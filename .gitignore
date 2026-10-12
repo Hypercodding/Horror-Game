@@ -32,3 +32,4 @@ config/*.secret.*
 # Logs and generated
 logs/
 .hook-fired
+.env.local
