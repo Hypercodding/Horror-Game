@@ -1,0 +1,218 @@
+{"t":204,"s":10.20,"kind":"clue_found","actor":"p1","detail":"clue.kitchen_order -> law.cannot_cross_salt (decoy)"}
+{"t":412,"s":20.60,"kind":"clue_found","actor":"p2","detail":"clue.tape_dont_say -> law.hunts_last_speaker_of_name"}
+{"t":599,"s":29.95,"kind":"clue_found","actor":"p2","detail":"clue.never_while_watched -> law.unobserved_motion"}
+{"t":745,"s":37.25,"kind":"clue_found","actor":"p4","detail":"clue.chart_observed -> law.unobserved_motion"}
+{"t":754,"s":37.70,"kind":"clue_found","actor":"p3","detail":"clue.patient_record_name -> law.hunts_last_speaker_of_name"}
+{"t":754,"s":37.70,"kind":"clue_found","actor":"p3","detail":"clue.footage_gap -> law.unobserved_motion"}
+{"t":760,"s":38.00,"kind":"law_marked","actor":"p1","detail":"law.hunts_last_speaker_of_name"}
+{"t":760,"s":38.00,"kind":"law_marked","actor":"p1","detail":"law.unobserved_motion"}
+{"t":760,"s":38.00,"kind":"component_picked","actor":"p3","detail":"item.mirror_shard"}
+{"t":761,"s":38.05,"kind":"unlock","actor":"director","detail":"ambush"}
+{"t":851,"s":42.55,"kind":"component_picked","actor":"p3","detail":"item.candle_stub"}
+{"t":900,"s":45.00,"kind":"pacing","actor":"director","detail":"BuildUp: relax over"}
+{"t":900,"s":45.00,"kind":"transition","actor":"entity","detail":"Dormant->Patrol: arrival grace period over"}
+{"t":901,"s":45.05,"kind":"pacing","actor":"director","detail":"SustainPeak: peak reached"}
+{"t":937,"s":46.85,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":945,"s":47.25,"kind":"transition","actor":"entity","detail":"Sense->Investigate: heard p3"}
+{"t":947,"s":47.35,"kind":"spotted","actor":"entity","detail":"p3"}
+{"t":947,"s":47.35,"kind":"transition","actor":"entity","detail":"Investigate->Chase: saw p3"}
+{"t":947,"s":47.35,"kind":"anchor_found","actor":"p3","detail":"room.solarium"}
+{"t":947,"s":47.35,"kind":"component_picked","actor":"p3","detail":"item.name_tag"}
+{"t":947,"s":47.35,"kind":"component_delivered","actor":"p3","detail":"item.candle_stub"}
+{"t":947,"s":47.35,"kind":"component_delivered","actor":"p3","detail":"item.name_tag"}
+{"t":947,"s":47.35,"kind":"component_delivered","actor":"p3","detail":"item.mirror_shard"}
+{"t":982,"s":49.10,"kind":"hid","actor":"p2","detail":"hide.ward_upper_curtain"}
+{"t":989,"s":49.45,"kind":"pacing","actor":"director","detail":"PeakFade: sustain over"}
+{"t":989,"s":49.45,"kind":"transition","actor":"entity","detail":"Chase->Retreat: peak fade: back off"}
+{"t":1122,"s":56.10,"kind":"clue_found","actor":"p2","detail":"clue.tape_silence -> law.drawn_to_loudest (decoy)"}
+{"t":1342,"s":67.10,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":1470,"s":73.50,"kind":"pacing","actor":"director","detail":"Relax: team calmed"}
+{"t":2216,"s":110.80,"kind":"pacing","actor":"director","detail":"BuildUp: relax over"}
+{"t":2216,"s":110.80,"kind":"director_event","actor":"director","detail":"false_ping"}
+{"t":2217,"s":110.85,"kind":"pacing","actor":"director","detail":"SustainPeak: peak reached"}
+{"t":2286,"s":114.30,"kind":"pacing","actor":"director","detail":"PeakFade: sustain over"}
+{"t":2286,"s":114.30,"kind":"transition","actor":"entity","detail":"Patrol->Retreat: peak fade: back off"}
+{"t":2587,"s":129.35,"kind":"pacing","actor":"director","detail":"Relax: team calmed"}
+{"t":2706,"s":135.30,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":3222,"s":161.10,"kind":"pacing","actor":"director","detail":"BuildUp: relax over"}
+{"t":3533,"s":176.65,"kind":"pacing","actor":"director","detail":"SustainPeak: peak reached"}
+{"t":3600,"s":180.00,"kind":"pacing","actor":"director","detail":"PeakFade: sustain over"}
+{"t":3600,"s":180.00,"kind":"transition","actor":"entity","detail":"Patrol->Retreat: peak fade: back off"}
+{"t":3931,"s":196.55,"kind":"pacing","actor":"director","detail":"Relax: team calmed"}
+{"t":4020,"s":201.00,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":4551,"s":227.55,"kind":"pacing","actor":"director","detail":"BuildUp: relax over"}
+{"t":4551,"s":227.55,"kind":"director_event","actor":"director","detail":"lights_fail"}
+{"t":4887,"s":244.35,"kind":"pacing","actor":"director","detail":"SustainPeak: peak reached"}
+{"t":4948,"s":247.40,"kind":"pacing","actor":"director","detail":"PeakFade: sustain over"}
+{"t":4948,"s":247.40,"kind":"transition","actor":"entity","detail":"Patrol->Retreat: peak fade: back off"}
+{"t":5270,"s":263.50,"kind":"pacing","actor":"director","detail":"Relax: team calmed"}
+{"t":5368,"s":268.40,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":5825,"s":291.25,"kind":"transition","actor":"entity","detail":"Patrol->Investigate: heard p3"}
+{"t":5847,"s":292.35,"kind":"spotted","actor":"entity","detail":"p1"}
+{"t":5847,"s":292.35,"kind":"transition","actor":"entity","detail":"Investigate->Stalk: target seen but director says calm"}
+{"t":5973,"s":298.65,"kind":"transition","actor":"entity","detail":"Stalk->Retreat: menace cap reached: backstage"}
+{"t":5973,"s":298.65,"kind":"director","actor":"director","detail":"menace cap -> retreat"}
+{"t":6070,"s":303.50,"kind":"pacing","actor":"director","detail":"BuildUp: relax over"}
+{"t":6071,"s":303.55,"kind":"pacing","actor":"director","detail":"SustainPeak: peak reached"}
+{"t":6143,"s":307.15,"kind":"pacing","actor":"director","detail":"PeakFade: sustain over"}
+{"t":6286,"s":314.30,"kind":"pacing","actor":"director","detail":"Relax: team calmed"}
+{"t":6391,"s":319.55,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":7090,"s":354.50,"kind":"pacing","actor":"director","detail":"BuildUp: relax over"}
+{"t":7090,"s":354.50,"kind":"director_event","actor":"director","detail":"distant_omen"}
+{"t":7165,"s":358.25,"kind":"pacing","actor":"director","detail":"SustainPeak: peak reached"}
+{"t":7246,"s":362.30,"kind":"pacing","actor":"director","detail":"PeakFade: sustain over"}
+{"t":7246,"s":362.30,"kind":"transition","actor":"entity","detail":"Patrol->Retreat: peak fade: back off"}
+{"t":7579,"s":378.95,"kind":"pacing","actor":"director","detail":"Relax: team calmed"}
+{"t":7666,"s":383.30,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":8274,"s":413.70,"kind":"pacing","actor":"director","detail":"BuildUp: relax over"}
+{"t":8537,"s":426.85,"kind":"pacing","actor":"director","detail":"SustainPeak: peak reached"}
+{"t":8600,"s":430.00,"kind":"transition","actor":"entity","detail":"Patrol->Investigate: heard p3"}
+{"t":8621,"s":431.05,"kind":"pacing","actor":"director","detail":"PeakFade: sustain over"}
+{"t":8621,"s":431.05,"kind":"transition","actor":"entity","detail":"Investigate->Retreat: peak fade: back off"}
+{"t":8931,"s":446.55,"kind":"pacing","actor":"director","detail":"Relax: team calmed"}
+{"t":9041,"s":452.05,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":9580,"s":479.00,"kind":"transition","actor":"entity","detail":"Patrol->Investigate: heard p4"}
+{"t":9620,"s":481.00,"kind":"transition","actor":"entity","detail":"Investigate->Stalk: target seen but director says calm"}
+{"t":9621,"s":481.05,"kind":"transition","actor":"entity","detail":"Stalk->Sense: something at the edge of sight"}
+{"t":9651,"s":482.55,"kind":"pacing","actor":"director","detail":"BuildUp: relax over"}
+{"t":9651,"s":482.55,"kind":"director_event","actor":"director","detail":"radio_jam"}
+{"t":9652,"s":482.60,"kind":"pacing","actor":"director","detail":"SustainPeak: peak reached"}
+{"t":9682,"s":484.10,"kind":"transition","actor":"entity","detail":"Sense->Patrol: nothing there"}
+{"t":9715,"s":485.75,"kind":"transition","actor":"entity","detail":"Patrol->Investigate: heard p1"}
+{"t":9718,"s":485.90,"kind":"pacing","actor":"director","detail":"PeakFade: sustain over"}
+{"t":9718,"s":485.90,"kind":"transition","actor":"entity","detail":"Investigate->Retreat: peak fade: back off"}
+{"t":10017,"s":500.85,"kind":"pacing","actor":"director","detail":"Relax: team calmed"}
+{"t":10138,"s":506.90,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":10665,"s":533.25,"kind":"transition","actor":"entity","detail":"Patrol->Investigate: heard p1"}
+{"t":10683,"s":534.15,"kind":"transition","actor":"entity","detail":"Investigate->Stalk: target seen but director says calm"}
+{"t":10791,"s":539.55,"kind":"transition","actor":"entity","detail":"Stalk->Retreat: menace cap reached: backstage"}
+{"t":10791,"s":539.55,"kind":"director","actor":"director","detail":"menace cap -> retreat"}
+{"t":10847,"s":542.35,"kind":"pacing","actor":"director","detail":"BuildUp: relax over"}
+{"t":10848,"s":542.40,"kind":"pacing","actor":"director","detail":"SustainPeak: peak reached"}
+{"t":10939,"s":546.95,"kind":"pacing","actor":"director","detail":"PeakFade: sustain over"}
+{"t":11135,"s":556.75,"kind":"pacing","actor":"director","detail":"Relax: team calmed"}
+{"t":11225,"s":561.25,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":12000,"s":600.00,"kind":"hidden_law_reveal","actor":"director","detail":"Every candle in the building gutters and leans the same way."}
+{"t":12023,"s":601.15,"kind":"pacing","actor":"director","detail":"BuildUp: relax over"}
+{"t":12023,"s":601.15,"kind":"director_event","actor":"director","detail":"nothing"}
+{"t":12024,"s":601.20,"kind":"pacing","actor":"director","detail":"SustainPeak: peak reached"}
+{"t":12035,"s":601.75,"kind":"transition","actor":"entity","detail":"Patrol->Investigate: heard p4"}
+{"t":12069,"s":603.45,"kind":"spotted","actor":"entity","detail":"p4"}
+{"t":12069,"s":603.45,"kind":"transition","actor":"entity","detail":"Investigate->Chase: saw p4"}
+{"t":12070,"s":603.50,"kind":"hid","actor":"p2","detail":"hide.office_wardrobe"}
+{"t":12071,"s":603.55,"kind":"hid","actor":"p1","detail":"hide.office_wardrobe"}
+{"t":12075,"s":603.75,"kind":"hid","actor":"p3","detail":"hide.office_wardrobe"}
+{"t":12100,"s":605.00,"kind":"pacing","actor":"director","detail":"PeakFade: sustain over"}
+{"t":12100,"s":605.00,"kind":"transition","actor":"entity","detail":"Chase->Retreat: peak fade: back off"}
+{"t":12284,"s":614.20,"kind":"spotted","actor":"entity","detail":"p2"}
+{"t":12520,"s":626.00,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":12521,"s":626.05,"kind":"transition","actor":"entity","detail":"Patrol->Chase: saw p3"}
+{"t":12538,"s":626.90,"kind":"hid","actor":"p1","detail":"hide.ward_upper_curtain"}
+{"t":12547,"s":627.35,"kind":"hid","actor":"p4","detail":"hide.office_wardrobe"}
+{"t":12549,"s":627.45,"kind":"hid","actor":"p2","detail":"hide.ward_upper_curtain"}
+{"t":12632,"s":631.60,"kind":"transition","actor":"entity","detail":"Chase->Retreat: menace cap reached: backstage"}
+{"t":12632,"s":631.60,"kind":"director","actor":"director","detail":"menace cap -> retreat"}
+{"t":13132,"s":656.60,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":13133,"s":656.65,"kind":"transition","actor":"entity","detail":"Patrol->Chase: saw p3"}
+{"t":13148,"s":657.40,"kind":"hid","actor":"p1","detail":"hide.office_wardrobe"}
+{"t":13160,"s":658.00,"kind":"hid","actor":"p4","detail":"hide.office_wardrobe"}
+{"t":13161,"s":658.05,"kind":"hid","actor":"p2","detail":"hide.ward_upper_curtain"}
+{"t":13200,"s":660.00,"kind":"pacing","actor":"director","detail":"Finale: finale: adaptive pacing off"}
+{"t":13348,"s":667.40,"kind":"hid","actor":"p1","detail":"hide.office_wardrobe"}
+{"t":13360,"s":668.00,"kind":"hid","actor":"p4","detail":"hide.office_wardrobe"}
+{"t":13431,"s":671.55,"kind":"hid","actor":"p2","detail":"hide.ward_upper_curtain"}
+{"t":13553,"s":677.65,"kind":"hid","actor":"p1","detail":"hide.office_wardrobe"}
+{"t":13562,"s":678.10,"kind":"hid","actor":"p4","detail":"hide.office_wardrobe"}
+{"t":13701,"s":685.05,"kind":"hid","actor":"p2","detail":"hide.ward_upper_curtain"}
+{"t":13757,"s":687.85,"kind":"hid","actor":"p1","detail":"hide.office_wardrobe"}
+{"t":13763,"s":688.15,"kind":"hid","actor":"p4","detail":"hide.office_wardrobe"}
+{"t":13957,"s":697.85,"kind":"hid","actor":"p1","detail":"hide.office_wardrobe"}
+{"t":13965,"s":698.25,"kind":"hid","actor":"p4","detail":"hide.office_wardrobe"}
+{"t":13973,"s":698.65,"kind":"hid","actor":"p2","detail":"hide.ward_upper_curtain"}
+{"t":14160,"s":708.00,"kind":"hid","actor":"p1","detail":"hide.office_wardrobe"}
+{"t":14165,"s":708.25,"kind":"hid","actor":"p4","detail":"hide.office_wardrobe"}
+{"t":14243,"s":712.15,"kind":"hid","actor":"p2","detail":"hide.ward_upper_curtain"}
+{"t":14362,"s":718.10,"kind":"hid","actor":"p1","detail":"hide.office_wardrobe"}
+{"t":14365,"s":718.25,"kind":"hid","actor":"p4","detail":"hide.office_wardrobe"}
+{"t":14513,"s":725.65,"kind":"hid","actor":"p2","detail":"hide.ward_upper_curtain"}
+{"t":14562,"s":728.10,"kind":"hid","actor":"p1","detail":"hide.office_wardrobe"}
+{"t":14565,"s":728.25,"kind":"hid","actor":"p4","detail":"hide.office_wardrobe"}
+{"t":14763,"s":738.15,"kind":"hid","actor":"p1","detail":"hide.office_wardrobe"}
+{"t":14765,"s":738.25,"kind":"hid","actor":"p4","detail":"hide.office_wardrobe"}
+{"t":14783,"s":739.15,"kind":"hid","actor":"p2","detail":"hide.ward_upper_curtain"}
+{"t":14963,"s":748.15,"kind":"hid","actor":"p1","detail":"hide.office_wardrobe"}
+{"t":14966,"s":748.30,"kind":"hid","actor":"p4","detail":"hide.office_wardrobe"}
+{"t":15053,"s":752.65,"kind":"hid","actor":"p2","detail":"hide.ward_upper_curtain"}
+{"t":15163,"s":758.15,"kind":"hid","actor":"p1","detail":"hide.office_wardrobe"}
+{"t":15169,"s":758.45,"kind":"hid","actor":"p4","detail":"hide.office_wardrobe"}
+{"t":15328,"s":766.40,"kind":"hid","actor":"p2","detail":"hide.ward_upper_curtain"}
+{"t":15364,"s":768.20,"kind":"hid","actor":"p1","detail":"hide.office_wardrobe"}
+{"t":15369,"s":768.45,"kind":"hid","actor":"p4","detail":"hide.office_wardrobe"}
+{"t":15564,"s":778.20,"kind":"hid","actor":"p1","detail":"hide.office_wardrobe"}
+{"t":15569,"s":778.45,"kind":"hid","actor":"p4","detail":"hide.office_wardrobe"}
+{"t":15608,"s":780.40,"kind":"hid","actor":"p2","detail":"hide.ward_upper_curtain"}
+{"t":15764,"s":788.20,"kind":"hid","actor":"p1","detail":"hide.office_wardrobe"}
+{"t":15771,"s":788.55,"kind":"hid","actor":"p4","detail":"hide.office_wardrobe"}
+{"t":15878,"s":793.90,"kind":"hid","actor":"p2","detail":"hide.ward_upper_curtain"}
+{"t":15965,"s":798.25,"kind":"hid","actor":"p1","detail":"hide.office_wardrobe"}
+{"t":15972,"s":798.60,"kind":"hid","actor":"p4","detail":"hide.office_wardrobe"}
+{"t":16148,"s":807.40,"kind":"hid","actor":"p2","detail":"hide.ward_upper_curtain"}
+{"t":16165,"s":808.25,"kind":"hid","actor":"p1","detail":"hide.office_wardrobe"}
+{"t":16174,"s":808.70,"kind":"hid","actor":"p4","detail":"hide.office_wardrobe"}
+{"t":16368,"s":818.40,"kind":"hid","actor":"p1","detail":"hide.office_wardrobe"}
+{"t":16374,"s":818.70,"kind":"hid","actor":"p4","detail":"hide.office_wardrobe"}
+{"t":16423,"s":821.15,"kind":"hid","actor":"p2","detail":"hide.ward_upper_curtain"}
+{"t":16568,"s":828.40,"kind":"hid","actor":"p1","detail":"hide.office_wardrobe"}
+{"t":16574,"s":828.70,"kind":"hid","actor":"p4","detail":"hide.office_wardrobe"}
+{"t":16693,"s":834.65,"kind":"hid","actor":"p2","detail":"hide.ward_upper_curtain"}
+{"t":16769,"s":838.45,"kind":"hid","actor":"p1","detail":"hide.office_wardrobe"}
+{"t":16778,"s":838.90,"kind":"hid","actor":"p4","detail":"hide.office_wardrobe"}
+{"t":16963,"s":848.15,"kind":"hid","actor":"p2","detail":"hide.ward_upper_curtain"}
+{"t":16969,"s":848.45,"kind":"hid","actor":"p1","detail":"hide.office_wardrobe"}
+{"t":16979,"s":848.95,"kind":"hid","actor":"p4","detail":"hide.office_wardrobe"}
+{"t":17170,"s":858.50,"kind":"hid","actor":"p1","detail":"hide.office_wardrobe"}
+{"t":17179,"s":858.95,"kind":"hid","actor":"p4","detail":"hide.office_wardrobe"}
+{"t":17233,"s":861.65,"kind":"hid","actor":"p2","detail":"hide.ward_upper_curtain"}
+{"t":17371,"s":868.55,"kind":"hid","actor":"p1","detail":"hide.office_wardrobe"}
+{"t":17381,"s":869.05,"kind":"hid","actor":"p4","detail":"hide.office_wardrobe"}
+{"t":17505,"s":875.25,"kind":"hid","actor":"p2","detail":"hide.ward_upper_curtain"}
+{"t":17571,"s":878.55,"kind":"hid","actor":"p1","detail":"hide.office_wardrobe"}
+{"t":17586,"s":879.30,"kind":"hid","actor":"p4","detail":"hide.office_wardrobe"}
+{"t":17771,"s":888.55,"kind":"hid","actor":"p1","detail":"hide.office_wardrobe"}
+{"t":17783,"s":889.15,"kind":"hid","actor":"p2","detail":"hide.ward_upper_curtain"}
+{"t":17786,"s":889.30,"kind":"hid","actor":"p4","detail":"hide.office_wardrobe"}
+{"t":17976,"s":898.80,"kind":"hid","actor":"p1","detail":"hide.office_wardrobe"}
+{"t":17987,"s":899.35,"kind":"hid","actor":"p4","detail":"hide.office_wardrobe"}
+{"t":18053,"s":902.65,"kind":"hid","actor":"p2","detail":"hide.ward_upper_curtain"}
+{"t":18176,"s":908.80,"kind":"hid","actor":"p1","detail":"hide.office_wardrobe"}
+{"t":18188,"s":909.40,"kind":"hid","actor":"p4","detail":"hide.office_wardrobe"}
+{"t":18323,"s":916.15,"kind":"hid","actor":"p2","detail":"hide.ward_upper_curtain"}
+{"t":18378,"s":918.90,"kind":"hid","actor":"p1","detail":"hide.office_wardrobe"}
+{"t":18388,"s":919.40,"kind":"hid","actor":"p4","detail":"hide.office_wardrobe"}
+{"t":18579,"s":928.95,"kind":"hid","actor":"p1","detail":"hide.office_wardrobe"}
+{"t":18589,"s":929.45,"kind":"hid","actor":"p4","detail":"hide.office_wardrobe"}
+{"t":18593,"s":929.65,"kind":"hid","actor":"p2","detail":"hide.ward_upper_curtain"}
+{"t":18783,"s":939.15,"kind":"hid","actor":"p1","detail":"hide.office_wardrobe"}
+{"t":18790,"s":939.50,"kind":"hid","actor":"p4","detail":"hide.office_wardrobe"}
+{"t":18863,"s":943.15,"kind":"hid","actor":"p2","detail":"hide.ward_upper_curtain"}
+{"t":18986,"s":949.30,"kind":"hid","actor":"p1","detail":"hide.office_wardrobe"}
+{"t":18993,"s":949.65,"kind":"hid","actor":"p4","detail":"hide.office_wardrobe"}
+{"t":19135,"s":956.75,"kind":"hid","actor":"p2","detail":"hide.ward_upper_curtain"}
+{"t":19186,"s":959.30,"kind":"hid","actor":"p1","detail":"hide.office_wardrobe"}
+{"t":19194,"s":959.70,"kind":"hid","actor":"p4","detail":"hide.office_wardrobe"}
+{"t":19386,"s":969.30,"kind":"hid","actor":"p1","detail":"hide.office_wardrobe"}
+{"t":19396,"s":969.80,"kind":"hid","actor":"p4","detail":"hide.office_wardrobe"}
+{"t":19405,"s":970.25,"kind":"hid","actor":"p2","detail":"hide.ward_upper_curtain"}
+{"t":19587,"s":979.35,"kind":"hid","actor":"p1","detail":"hide.office_wardrobe"}
+{"t":19601,"s":980.05,"kind":"hid","actor":"p4","detail":"hide.office_wardrobe"}
+{"t":19675,"s":983.75,"kind":"hid","actor":"p2","detail":"hide.ward_upper_curtain"}
+{"t":19787,"s":989.35,"kind":"hid","actor":"p1","detail":"hide.office_wardrobe"}
+{"t":19802,"s":990.10,"kind":"hid","actor":"p4","detail":"hide.office_wardrobe"}
+{"t":19945,"s":997.25,"kind":"hid","actor":"p2","detail":"hide.ward_upper_curtain"}
+{"t":19987,"s":999.35,"kind":"hid","actor":"p1","detail":"hide.office_wardrobe"}
+{"t":20003,"s":1000.15,"kind":"hid","actor":"p4","detail":"hide.office_wardrobe"}
+{"t":20188,"s":1009.40,"kind":"hid","actor":"p1","detail":"hide.office_wardrobe"}
+{"t":20208,"s":1010.40,"kind":"hid","actor":"p4","detail":"hide.office_wardrobe"}
+{"t":20215,"s":1010.75,"kind":"hid","actor":"p2","detail":"hide.ward_upper_curtain"}
+{"t":20388,"s":1019.40,"kind":"hid","actor":"p1","detail":"hide.office_wardrobe"}
+{"t":20400,"s":1020.00,"kind":"match_end","actor":"team","detail":"TimedOut"}

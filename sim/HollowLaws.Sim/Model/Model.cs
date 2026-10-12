@@ -30,6 +30,9 @@ namespace HollowLaws.Sim.Model
         public string? HiddenIn;
         public bool IsBot;
         public bool Sprinting;
+        /// <summary>Seconds of sprint left (players cannot outrun the entity forever).</summary>
+        public float Stamina = MaxStamina;
+        public const float MaxStamina = 6f;
         public List<string> Inventory { get; } = new List<string>();
         public int BleedOutTicks;
         public int Downs;

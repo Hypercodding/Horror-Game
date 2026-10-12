@@ -387,7 +387,8 @@ namespace HollowLaws.Sim
                 {
                     if (c.Found || !c.AvailableFromStart || c.RoomId != room.Id) continue;
                     if (c.Clue.LoneOnly && Players.Any(o => o != p && o.Active && Vec2.Distance(o.Pos, p.Pos) < 8f)) continue;
-                    if (Bots.TimeInRoom(p) < 3f) continue;
+                    // searching takes time: 6 s for a strong clue up to 12 s for a faint one
+                    if (Bots.TimeInRoom(p) < 6f + 6f * (1f - c.Clue.Strength)) continue;
                     c.Found = true;
                     BoardConfidence[c.LawId] = (BoardConfidence.TryGetValue(c.LawId, out var v) ? v : 0f) + c.Clue.Strength;
                     Emit("clue_found", p.Id, $"{c.Clue.Id} -> {c.LawId}{(c.Decoy ? " (decoy)" : "")}");
@@ -413,7 +414,8 @@ namespace HollowLaws.Sim
                 if (carrier.Active && RoomOf(carrier.Pos) == anchor) { comp.Delivered = true; comp.CarriedBy = null; comp.RoomId = anchor.Id; Emit("component_delivered", carrier.Id, comp.ItemId); }
             }
             bool allDelivered = Components.Count > 0 && Components.All(c => c.Delivered);
-            bool marksDone = Laws.Where(l => !l.IsHidden).All(l => MarkedLaws.Contains(l.Def.Id));
+            // all three Laws must be known: the hidden one can only be confirmed after its reveal (~10 min)
+            bool marksDone = Laws.All(l => MarkedLaws.Contains(l.Def.Id));
             if (allDelivered && marksDone && AnchorFound && channelers.Count > 0 && !Entity.Bound)
             {
                 if (!BindingStarted) { BindingStarted = true; Emit("binding_started", channelers[0].Id); Director.OnBindingStarted(); }

@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Headless match runner / balance sweep. Examples:
+#   tools/run_match --seed 42 --bots 4 --log reports/match.jsonl
+#   tools/run_match --sweep --seeds 20
+here="$(cd "$(dirname "$0")" && pwd)"
+export PATH="$HOME/.dotnet:$PATH" DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
+proj="$here/../sim/HollowLaws.Runner"
+dotnet build "$proj" -c Release -v q -nologo >/dev/null || { echo "build failed" >&2; exit 1; }
+exec dotnet "$proj/bin/Release/net8.0/HollowLaws.Runner.dll" "$@"

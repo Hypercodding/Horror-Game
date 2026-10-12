@@ -49,12 +49,12 @@ namespace HollowLaws.Sim.AI
                 float d = Vec2.Distance(p.Pos, e.Pos);
                 if (chased) v += 0.15f * dt * 4;
                 if (d < 10f && !e.Disguised) v += 0.05f * dt * 4;
-                if (!chased) v -= def.Pacing.IntensityDecayPerS * dt;
+                if (!chased) v -= def.Pacing.IntensityDecayPerS * dt * (State == PacingState.PeakFade ? 2.5f : 1f);
                 Intensity[p.Id] = Math.Max(0, Math.Min(1.5f, v));
             }
 
             // --- menace gauge: near + line of sight raise it; at the cap the entity backs off ---
-            bool dormant = e.State == EntityState.Dormant;
+            bool dormant = e.State == EntityState.Dormant || e.State == EntityState.Retreat;
             bool near = !dormant && _m.Players.Any(p => p.Active && Vec2.Distance(p.Pos, e.Pos) < def.Menace.NearDistanceM);
             bool los = !dormant && _m.Players.Any(p => p.Active && _m.Brain.SightRate(p) > 0);
             float gain = (near ? def.Menace.GainNearPerS : 0) + (los ? def.Menace.GainLosPerS : 0);
@@ -84,7 +84,11 @@ namespace HollowLaws.Sim.AI
                     }
                     break;
                 case PacingState.SustainPeak:
-                    if (t >= StateUntilTick) Go(PacingState.PeakFade, 0, "sustain over");
+                    if (t >= StateUntilTick)
+                    {
+                        Go(PacingState.PeakFade, 0, "sustain over");
+                        _m.Brain.OrderRetreat(6f, "peak fade: back off");
+                    }
                     break;
                 case PacingState.PeakFade:
                     if (TeamIntensity < 0.3f)

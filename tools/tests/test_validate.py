@@ -96,3 +96,13 @@ def test_errors_carry_line_numbers(data):
     err = next(e for e in validate(data) if "matron.yaml" in e)
     path, line, *_ = err.split(":")
     assert int(line) > 1
+
+
+def test_door_point_inside_a_third_room_is_caught(data):
+    def bad(d):
+        for door in d["doors"]:
+            if door["id"] == "door.stair_upper":
+                door["pos"] = [42, 2]  # lands inside the Matron's office on floor 1
+    edit(data / "maps" / "saltmarsh_slice.yaml", bad)
+    errs = validate(data)
+    assert any("does not touch room.ward_upper" in e or "lies inside room.matron_office" in e for e in errs), errs

@@ -1,0 +1,203 @@
+{"t":206,"s":10.30,"kind":"clue_found","actor":"p3","detail":"clue.tape_silence -> law.drawn_to_loudest (decoy)"}
+{"t":378,"s":18.90,"kind":"clue_found","actor":"p2","detail":"clue.breathing_coat -> law.hides_among_ordinary (decoy)"}
+{"t":533,"s":26.65,"kind":"clue_found","actor":"p3","detail":"clue.wrong_room_voice -> law.mimics_last_voice"}
+{"t":533,"s":26.65,"kind":"clue_found","actor":"p3","detail":"clue.patient_record_name -> law.hunts_last_speaker_of_name"}
+{"t":544,"s":27.20,"kind":"clue_found","actor":"p4","detail":"clue.tape_echo -> law.mimics_last_voice"}
+{"t":560,"s":28.00,"kind":"law_marked","actor":"p1","detail":"law.mimics_last_voice"}
+{"t":560,"s":28.00,"kind":"component_picked","actor":"p3","detail":"item.blank_tape"}
+{"t":561,"s":28.05,"kind":"unlock","actor":"director","detail":"ambush"}
+{"t":584,"s":29.20,"kind":"component_picked","actor":"p1","detail":"item.name_tag"}
+{"t":585,"s":29.25,"kind":"component_picked","actor":"p2","detail":"item.salt_pouch"}
+{"t":605,"s":30.25,"kind":"said_name","actor":"p1","detail":"by accident"}
+{"t":767,"s":38.35,"kind":"clue_found","actor":"p1","detail":"clue.tape_dont_say -> law.hunts_last_speaker_of_name"}
+{"t":800,"s":40.00,"kind":"law_marked","actor":"p1","detail":"law.hunts_last_speaker_of_name"}
+{"t":886,"s":44.30,"kind":"clue_found","actor":"p3","detail":"clue.kitchen_order -> law.cannot_cross_salt"}
+{"t":890,"s":44.50,"kind":"anchor_found","actor":"p4","detail":"room.solarium"}
+{"t":900,"s":45.00,"kind":"pacing","actor":"director","detail":"BuildUp: relax over"}
+{"t":900,"s":45.00,"kind":"transition","actor":"entity","detail":"Dormant->Patrol: arrival grace period over"}
+{"t":901,"s":45.05,"kind":"pacing","actor":"director","detail":"SustainPeak: peak reached"}
+{"t":974,"s":48.70,"kind":"pacing","actor":"director","detail":"PeakFade: sustain over"}
+{"t":974,"s":48.70,"kind":"transition","actor":"entity","detail":"Patrol->Retreat: peak fade: back off"}
+{"t":1291,"s":64.55,"kind":"pacing","actor":"director","detail":"Relax: team calmed"}
+{"t":1353,"s":67.65,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":1707,"s":85.35,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":1748,"s":87.40,"kind":"spotted","actor":"entity","detail":"p4"}
+{"t":1748,"s":87.40,"kind":"transition","actor":"entity","detail":"Sense->Stalk: target seen but director says calm"}
+{"t":1751,"s":87.55,"kind":"transition","actor":"entity","detail":"Stalk->Sense: something at the edge of sight"}
+{"t":1812,"s":90.60,"kind":"transition","actor":"entity","detail":"Sense->Patrol: nothing there"}
+{"t":1827,"s":91.35,"kind":"transition","actor":"entity","detail":"Patrol->Retreat: menace cap reached: backstage"}
+{"t":1827,"s":91.35,"kind":"director","actor":"director","detail":"menace cap -> retreat"}
+{"t":1943,"s":97.15,"kind":"pacing","actor":"director","detail":"BuildUp: relax over"}
+{"t":1943,"s":97.15,"kind":"director_event","actor":"director","detail":"lights_fail"}
+{"t":1944,"s":97.20,"kind":"pacing","actor":"director","detail":"SustainPeak: peak reached"}
+{"t":2041,"s":102.05,"kind":"pacing","actor":"director","detail":"PeakFade: sustain over"}
+{"t":2046,"s":102.30,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":2220,"s":111.00,"kind":"pacing","actor":"director","detail":"Relax: team calmed"}
+{"t":2592,"s":129.60,"kind":"transition","actor":"entity","detail":"Patrol->Retreat: menace cap reached: backstage"}
+{"t":2592,"s":129.60,"kind":"director","actor":"director","detail":"menace cap -> retreat"}
+{"t":2847,"s":142.35,"kind":"pacing","actor":"director","detail":"BuildUp: relax over"}
+{"t":2848,"s":142.40,"kind":"pacing","actor":"director","detail":"SustainPeak: peak reached"}
+{"t":2884,"s":144.20,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":2947,"s":147.35,"kind":"pacing","actor":"director","detail":"PeakFade: sustain over"}
+{"t":2947,"s":147.35,"kind":"transition","actor":"entity","detail":"Patrol->Retreat: peak fade: back off"}
+{"t":3067,"s":153.35,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":3098,"s":154.90,"kind":"pacing","actor":"director","detail":"Relax: team calmed"}
+{"t":3399,"s":169.95,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":3440,"s":172.00,"kind":"transition","actor":"entity","detail":"Sense->Stalk: target seen but director says calm"}
+{"t":3441,"s":172.05,"kind":"transition","actor":"entity","detail":"Stalk->Sense: something at the edge of sight"}
+{"t":3502,"s":175.10,"kind":"transition","actor":"entity","detail":"Sense->Patrol: nothing there"}
+{"t":3523,"s":176.15,"kind":"transition","actor":"entity","detail":"Patrol->Retreat: menace cap reached: backstage"}
+{"t":3523,"s":176.15,"kind":"director","actor":"director","detail":"menace cap -> retreat"}
+{"t":3735,"s":186.75,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":3915,"s":195.75,"kind":"pacing","actor":"director","detail":"BuildUp: relax over"}
+{"t":3915,"s":195.75,"kind":"director_event","actor":"director","detail":"radio_jam"}
+{"t":3916,"s":195.80,"kind":"pacing","actor":"director","detail":"SustainPeak: peak reached"}
+{"t":4016,"s":200.80,"kind":"pacing","actor":"director","detail":"PeakFade: sustain over"}
+{"t":4016,"s":200.80,"kind":"transition","actor":"entity","detail":"Patrol->Retreat: peak fade: back off"}
+{"t":4202,"s":210.10,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":4214,"s":210.70,"kind":"pacing","actor":"director","detail":"Relax: team calmed"}
+{"t":4535,"s":226.75,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":4576,"s":228.80,"kind":"transition","actor":"entity","detail":"Sense->Stalk: target seen but director says calm"}
+{"t":4581,"s":229.05,"kind":"transition","actor":"entity","detail":"Stalk->Sense: something at the edge of sight"}
+{"t":4642,"s":232.10,"kind":"transition","actor":"entity","detail":"Sense->Patrol: nothing there"}
+{"t":4652,"s":232.60,"kind":"transition","actor":"entity","detail":"Patrol->Retreat: menace cap reached: backstage"}
+{"t":4652,"s":232.60,"kind":"director","actor":"director","detail":"menace cap -> retreat"}
+{"t":4864,"s":243.20,"kind":"pacing","actor":"director","detail":"BuildUp: relax over"}
+{"t":4865,"s":243.25,"kind":"pacing","actor":"director","detail":"SustainPeak: peak reached"}
+{"t":4874,"s":243.70,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":4962,"s":248.10,"kind":"pacing","actor":"director","detail":"PeakFade: sustain over"}
+{"t":4962,"s":248.10,"kind":"transition","actor":"entity","detail":"Patrol->Retreat: peak fade: back off"}
+{"t":5082,"s":254.10,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":5104,"s":255.20,"kind":"pacing","actor":"director","detail":"Relax: team calmed"}
+{"t":5626,"s":281.30,"kind":"transition","actor":"entity","detail":"Patrol->Retreat: menace cap reached: backstage"}
+{"t":5626,"s":281.30,"kind":"director","actor":"director","detail":"menace cap -> retreat"}
+{"t":5975,"s":298.75,"kind":"pacing","actor":"director","detail":"BuildUp: relax over"}
+{"t":5975,"s":298.75,"kind":"director_event","actor":"director","detail":"lights_fail"}
+{"t":5976,"s":298.80,"kind":"pacing","actor":"director","detail":"SustainPeak: peak reached"}
+{"t":5999,"s":299.95,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":6050,"s":302.50,"kind":"pacing","actor":"director","detail":"PeakFade: sustain over"}
+{"t":6050,"s":302.50,"kind":"transition","actor":"entity","detail":"Patrol->Retreat: peak fade: back off"}
+{"t":6170,"s":308.50,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":6198,"s":309.90,"kind":"pacing","actor":"director","detail":"Relax: team calmed"}
+{"t":6502,"s":325.10,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":6543,"s":327.15,"kind":"transition","actor":"entity","detail":"Sense->Stalk: target seen but director says calm"}
+{"t":6551,"s":327.55,"kind":"transition","actor":"entity","detail":"Stalk->Sense: something at the edge of sight"}
+{"t":6612,"s":330.60,"kind":"transition","actor":"entity","detail":"Sense->Patrol: nothing there"}
+{"t":6615,"s":330.75,"kind":"transition","actor":"entity","detail":"Patrol->Retreat: menace cap reached: backstage"}
+{"t":6615,"s":330.75,"kind":"director","actor":"director","detail":"menace cap -> retreat"}
+{"t":6842,"s":342.10,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":6993,"s":349.65,"kind":"pacing","actor":"director","detail":"BuildUp: relax over"}
+{"t":6994,"s":349.70,"kind":"pacing","actor":"director","detail":"SustainPeak: peak reached"}
+{"t":7056,"s":352.80,"kind":"pacing","actor":"director","detail":"PeakFade: sustain over"}
+{"t":7056,"s":352.80,"kind":"transition","actor":"entity","detail":"Patrol->Retreat: peak fade: back off"}
+{"t":7147,"s":357.35,"kind":"pacing","actor":"director","detail":"Relax: team calmed"}
+{"t":7193,"s":359.65,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":7524,"s":376.20,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":7565,"s":378.25,"kind":"transition","actor":"entity","detail":"Sense->Stalk: target seen but director says calm"}
+{"t":7571,"s":378.55,"kind":"transition","actor":"entity","detail":"Stalk->Sense: something at the edge of sight"}
+{"t":7632,"s":381.60,"kind":"transition","actor":"entity","detail":"Sense->Patrol: nothing there"}
+{"t":7640,"s":382.00,"kind":"transition","actor":"entity","detail":"Patrol->Retreat: menace cap reached: backstage"}
+{"t":7640,"s":382.00,"kind":"director","actor":"director","detail":"menace cap -> retreat"}
+{"t":7863,"s":393.15,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":7991,"s":399.55,"kind":"pacing","actor":"director","detail":"BuildUp: relax over"}
+{"t":7991,"s":399.55,"kind":"director_event","actor":"director","detail":"false_ping"}
+{"t":7992,"s":399.60,"kind":"pacing","actor":"director","detail":"SustainPeak: peak reached"}
+{"t":8087,"s":404.35,"kind":"pacing","actor":"director","detail":"PeakFade: sustain over"}
+{"t":8087,"s":404.35,"kind":"transition","actor":"entity","detail":"Patrol->Retreat: peak fade: back off"}
+{"t":8174,"s":408.70,"kind":"pacing","actor":"director","detail":"Relax: team calmed"}
+{"t":8232,"s":411.60,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":8574,"s":428.70,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":8615,"s":430.75,"kind":"transition","actor":"entity","detail":"Sense->Stalk: target seen but director says calm"}
+{"t":8621,"s":431.05,"kind":"transition","actor":"entity","detail":"Stalk->Sense: something at the edge of sight"}
+{"t":8682,"s":434.10,"kind":"transition","actor":"entity","detail":"Sense->Patrol: nothing there"}
+{"t":8689,"s":434.45,"kind":"transition","actor":"entity","detail":"Patrol->Retreat: menace cap reached: backstage"}
+{"t":8689,"s":434.45,"kind":"director","actor":"director","detail":"menace cap -> retreat"}
+{"t":8891,"s":444.55,"kind":"pacing","actor":"director","detail":"BuildUp: relax over"}
+{"t":8892,"s":444.60,"kind":"pacing","actor":"director","detail":"SustainPeak: peak reached"}
+{"t":8913,"s":445.65,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":8974,"s":448.70,"kind":"pacing","actor":"director","detail":"PeakFade: sustain over"}
+{"t":8974,"s":448.70,"kind":"transition","actor":"entity","detail":"Patrol->Retreat: peak fade: back off"}
+{"t":9094,"s":454.70,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":9127,"s":456.35,"kind":"pacing","actor":"director","detail":"Relax: team calmed"}
+{"t":9426,"s":471.30,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":9467,"s":473.35,"kind":"transition","actor":"entity","detail":"Sense->Stalk: target seen but director says calm"}
+{"t":9471,"s":473.55,"kind":"transition","actor":"entity","detail":"Stalk->Sense: something at the edge of sight"}
+{"t":9532,"s":476.60,"kind":"transition","actor":"entity","detail":"Sense->Patrol: nothing there"}
+{"t":9545,"s":477.25,"kind":"transition","actor":"entity","detail":"Patrol->Retreat: menace cap reached: backstage"}
+{"t":9545,"s":477.25,"kind":"director","actor":"director","detail":"menace cap -> retreat"}
+{"t":9765,"s":488.25,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":9917,"s":495.85,"kind":"pacing","actor":"director","detail":"BuildUp: relax over"}
+{"t":9917,"s":495.85,"kind":"director_event","actor":"director","detail":"distant_omen"}
+{"t":9918,"s":495.90,"kind":"pacing","actor":"director","detail":"SustainPeak: peak reached"}
+{"t":9988,"s":499.40,"kind":"pacing","actor":"director","detail":"PeakFade: sustain over"}
+{"t":9988,"s":499.40,"kind":"transition","actor":"entity","detail":"Patrol->Retreat: peak fade: back off"}
+{"t":10076,"s":503.80,"kind":"pacing","actor":"director","detail":"Relax: team calmed"}
+{"t":10132,"s":506.60,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":10462,"s":523.10,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":10503,"s":525.15,"kind":"transition","actor":"entity","detail":"Sense->Stalk: target seen but director says calm"}
+{"t":10511,"s":525.55,"kind":"transition","actor":"entity","detail":"Stalk->Sense: something at the edge of sight"}
+{"t":10572,"s":528.60,"kind":"transition","actor":"entity","detail":"Sense->Patrol: nothing there"}
+{"t":10574,"s":528.70,"kind":"transition","actor":"entity","detail":"Patrol->Retreat: menace cap reached: backstage"}
+{"t":10574,"s":528.70,"kind":"director","actor":"director","detail":"menace cap -> retreat"}
+{"t":10788,"s":539.40,"kind":"pacing","actor":"director","detail":"BuildUp: relax over"}
+{"t":10789,"s":539.45,"kind":"pacing","actor":"director","detail":"SustainPeak: peak reached"}
+{"t":10801,"s":540.05,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":10872,"s":543.60,"kind":"pacing","actor":"director","detail":"PeakFade: sustain over"}
+{"t":10872,"s":543.60,"kind":"transition","actor":"entity","detail":"Patrol->Retreat: peak fade: back off"}
+{"t":10992,"s":549.60,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":11021,"s":551.05,"kind":"pacing","actor":"director","detail":"Relax: team calmed"}
+{"t":11324,"s":566.20,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":11365,"s":568.25,"kind":"transition","actor":"entity","detail":"Sense->Stalk: target seen but director says calm"}
+{"t":11371,"s":568.55,"kind":"transition","actor":"entity","detail":"Stalk->Sense: something at the edge of sight"}
+{"t":11432,"s":571.60,"kind":"transition","actor":"entity","detail":"Sense->Patrol: nothing there"}
+{"t":11440,"s":572.00,"kind":"transition","actor":"entity","detail":"Patrol->Retreat: menace cap reached: backstage"}
+{"t":11440,"s":572.00,"kind":"director","actor":"director","detail":"menace cap -> retreat"}
+{"t":11634,"s":581.70,"kind":"pacing","actor":"director","detail":"BuildUp: relax over"}
+{"t":11635,"s":581.75,"kind":"pacing","actor":"director","detail":"SustainPeak: peak reached"}
+{"t":11663,"s":583.15,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":11729,"s":586.45,"kind":"pacing","actor":"director","detail":"PeakFade: sustain over"}
+{"t":11729,"s":586.45,"kind":"transition","actor":"entity","detail":"Patrol->Retreat: peak fade: back off"}
+{"t":11849,"s":592.45,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":11880,"s":594.00,"kind":"pacing","actor":"director","detail":"Relax: team calmed"}
+{"t":12000,"s":600.00,"kind":"hidden_law_reveal","actor":"director","detail":"Every salt line in the building darkens, as if wet."}
+{"t":12060,"s":603.00,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":12085,"s":604.25,"kind":"spotted","actor":"entity","detail":"p3"}
+{"t":12085,"s":604.25,"kind":"transition","actor":"entity","detail":"Sense->Chase: saw p3"}
+{"t":12096,"s":604.80,"kind":"spotted","actor":"entity","detail":"p1"}
+{"t":12096,"s":604.80,"kind":"spotted","actor":"entity","detail":"p2"}
+{"t":12152,"s":607.60,"kind":"transition","actor":"entity","detail":"Chase->Attack: swipe on p3 (windup 0.6s)"}
+{"t":12152,"s":607.60,"kind":"attack_windup","actor":"entity","detail":"swipe p3"}
+{"t":12164,"s":608.20,"kind":"attack_hit","actor":"entity","detail":"swipe p3"}
+{"t":12164,"s":608.20,"kind":"injured","actor":"p3","detail":""}
+{"t":12164,"s":608.20,"kind":"transition","actor":"entity","detail":"Attack->Recover: attack finished"}
+{"t":12170,"s":608.50,"kind":"transition","actor":"entity","detail":"Recover->Retreat: menace cap reached: backstage"}
+{"t":12170,"s":608.50,"kind":"director","actor":"director","detail":"menace cap -> retreat"}
+{"t":12462,"s":623.10,"kind":"clue_found","actor":"p3","detail":"clue.salt_scatter -> law.cannot_cross_salt"}
+{"t":12480,"s":624.00,"kind":"law_marked","actor":"p1","detail":"law.cannot_cross_salt"}
+{"t":12526,"s":626.30,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":12644,"s":632.20,"kind":"pacing","actor":"director","detail":"BuildUp: relax over"}
+{"t":12644,"s":632.20,"kind":"director_event","actor":"director","detail":"lights_fail"}
+{"t":12687,"s":634.35,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":12748,"s":637.40,"kind":"transition","actor":"entity","detail":"Sense->Patrol: nothing there"}
+{"t":12749,"s":637.45,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":12768,"s":638.40,"kind":"transition","actor":"entity","detail":"Sense->Investigate: heard p1"}
+{"t":12770,"s":638.50,"kind":"pacing","actor":"director","detail":"SustainPeak: peak reached"}
+{"t":12772,"s":638.60,"kind":"transition","actor":"entity","detail":"Investigate->Chase: saw p1"}
+{"t":12773,"s":638.65,"kind":"hid","actor":"p4","detail":"hide.ward_lower_bed_a"}
+{"t":12833,"s":641.65,"kind":"pacing","actor":"director","detail":"PeakFade: sustain over"}
+{"t":12833,"s":641.65,"kind":"transition","actor":"entity","detail":"Chase->Retreat: peak fade: back off"}
+{"t":13027,"s":651.35,"kind":"component_delivered","actor":"p2","detail":"item.salt_pouch"}
+{"t":13027,"s":651.35,"kind":"component_delivered","actor":"p1","detail":"item.name_tag"}
+{"t":13040,"s":652.00,"kind":"component_delivered","actor":"p3","detail":"item.blank_tape"}
+{"t":13040,"s":652.00,"kind":"binding_started","actor":"p1","detail":""}
+{"t":13040,"s":652.00,"kind":"pacing","actor":"director","detail":"Finale: binding started"}
+{"t":13146,"s":657.30,"kind":"binding_step","actor":"p1","detail":"1/3"}
+{"t":13146,"s":657.30,"kind":"transition","actor":"entity","detail":"Retreat->Investigate: binding step: drawn to the anchor"}
+{"t":13253,"s":662.65,"kind":"binding_step","actor":"p1","detail":"2/3"}
+{"t":13359,"s":667.95,"kind":"binding_step","actor":"p1","detail":"3/3"}
+{"t":13359,"s":667.95,"kind":"bound","actor":"team","detail":"Solarium"}
+{"t":13587,"s":679.35,"kind":"escaped","actor":"p1","detail":""}
+{"t":13587,"s":679.35,"kind":"escaped","actor":"p2","detail":""}
+{"t":13598,"s":679.90,"kind":"escaped","actor":"p3","detail":""}
+{"t":13598,"s":679.90,"kind":"escaped","actor":"p4","detail":""}
+{"t":13598,"s":679.90,"kind":"match_end","actor":"team","detail":"Bound"}

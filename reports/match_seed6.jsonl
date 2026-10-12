@@ -1,0 +1,178 @@
+{"t":333,"s":16.65,"kind":"clue_found","actor":"p1","detail":"clue.never_while_watched -> law.unobserved_motion"}
+{"t":475,"s":23.75,"kind":"clue_found","actor":"p2","detail":"clue.count_tape -> law.counts_before_striking"}
+{"t":487,"s":24.35,"kind":"clue_found","actor":"p2","detail":"clue.tape_echo -> law.mimics_last_voice (decoy)"}
+{"t":721,"s":36.05,"kind":"clue_found","actor":"p4","detail":"clue.count_chart -> law.counts_before_striking"}
+{"t":739,"s":36.95,"kind":"clue_found","actor":"p3","detail":"clue.hymn_board -> law.flees_bell (decoy)"}
+{"t":760,"s":38.00,"kind":"law_marked","actor":"p1","detail":"law.counts_before_striking"}
+{"t":760,"s":38.00,"kind":"component_picked","actor":"p3","detail":"item.ward_key"}
+{"t":761,"s":38.05,"kind":"unlock","actor":"director","detail":"ambush"}
+{"t":791,"s":39.55,"kind":"component_picked","actor":"p4","detail":"item.pocket_watch"}
+{"t":830,"s":41.50,"kind":"component_picked","actor":"p3","detail":"item.mirror_shard"}
+{"t":900,"s":45.00,"kind":"pacing","actor":"director","detail":"BuildUp: relax over"}
+{"t":900,"s":45.00,"kind":"transition","actor":"entity","detail":"Dormant->Patrol: arrival grace period over"}
+{"t":908,"s":45.40,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":922,"s":46.10,"kind":"spotted","actor":"entity","detail":"p1"}
+{"t":922,"s":46.10,"kind":"transition","actor":"entity","detail":"Sense->Chase: saw p1"}
+{"t":934,"s":46.70,"kind":"hid","actor":"p2","detail":"hide.hydro_tub_a"}
+{"t":946,"s":47.30,"kind":"pacing","actor":"director","detail":"SustainPeak: peak reached"}
+{"t":1009,"s":50.45,"kind":"hid","actor":"p1","detail":"hide.linen_closet"}
+{"t":1030,"s":51.50,"kind":"clue_found","actor":"p3","detail":"clue.footage_gap -> law.unobserved_motion"}
+{"t":1040,"s":52.00,"kind":"law_marked","actor":"p1","detail":"law.unobserved_motion"}
+{"t":1041,"s":52.05,"kind":"pacing","actor":"director","detail":"PeakFade: sustain over"}
+{"t":1041,"s":52.05,"kind":"transition","actor":"entity","detail":"Chase->Retreat: peak fade: back off"}
+{"t":1054,"s":52.70,"kind":"clue_found","actor":"p3","detail":"clue.scrape_marks -> law.rearranges_unobserved_beds"}
+{"t":1124,"s":56.20,"kind":"clue_found","actor":"p2","detail":"clue.chart_observed -> law.unobserved_motion"}
+{"t":1161,"s":58.05,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":1210,"s":60.50,"kind":"anchor_found","actor":"p2","detail":"room.morgue"}
+{"t":1260,"s":63.00,"kind":"transition","actor":"entity","detail":"Patrol->Investigate: heard p2"}
+{"t":1282,"s":64.10,"kind":"pacing","actor":"director","detail":"Relax: team calmed"}
+{"t":1296,"s":64.80,"kind":"spotted","actor":"entity","detail":"p2"}
+{"t":1296,"s":64.80,"kind":"transition","actor":"entity","detail":"Investigate->Chase: saw p2"}
+{"t":1297,"s":64.85,"kind":"hid","actor":"p3","detail":"hide.rotunda_desk"}
+{"t":1297,"s":64.85,"kind":"hid","actor":"p4","detail":"hide.rotunda_desk"}
+{"t":1300,"s":65.00,"kind":"hid","actor":"p1","detail":"hide.rotunda_desk"}
+{"t":1395,"s":69.75,"kind":"transition","actor":"entity","detail":"Chase->Retreat: menace cap reached: backstage"}
+{"t":1395,"s":69.75,"kind":"director","actor":"director","detail":"menace cap -> retreat"}
+{"t":1895,"s":94.75,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":1896,"s":94.80,"kind":"transition","actor":"entity","detail":"Patrol->Chase: saw p2"}
+{"t":1898,"s":94.90,"kind":"hid","actor":"p1","detail":"hide.rotunda_desk"}
+{"t":1898,"s":94.90,"kind":"hid","actor":"p3","detail":"hide.rotunda_desk"}
+{"t":1899,"s":94.95,"kind":"hid","actor":"p4","detail":"hide.rotunda_desk"}
+{"t":2013,"s":100.65,"kind":"pacing","actor":"director","detail":"BuildUp: relax over"}
+{"t":2013,"s":100.65,"kind":"director_event","actor":"director","detail":"door_slam"}
+{"t":2014,"s":100.70,"kind":"pacing","actor":"director","detail":"SustainPeak: peak reached"}
+{"t":2052,"s":102.60,"kind":"transition","actor":"entity","detail":"Chase->Retreat: menace cap reached: backstage"}
+{"t":2052,"s":102.60,"kind":"director","actor":"director","detail":"menace cap -> retreat"}
+{"t":2094,"s":104.70,"kind":"pacing","actor":"director","detail":"PeakFade: sustain over"}
+{"t":2113,"s":105.65,"kind":"spotted","actor":"entity","detail":"p3"}
+{"t":2114,"s":105.70,"kind":"spotted","actor":"entity","detail":"p4"}
+{"t":2552,"s":127.60,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":2553,"s":127.65,"kind":"transition","actor":"entity","detail":"Patrol->Chase: saw p4"}
+{"t":2579,"s":128.95,"kind":"hid","actor":"p1","detail":"hide.rotunda_desk"}
+{"t":2582,"s":129.10,"kind":"hid","actor":"p3","detail":"hide.rotunda_desk"}
+{"t":2592,"s":129.60,"kind":"hid","actor":"p2","detail":"hide.rotunda_desk"}
+{"t":2709,"s":135.45,"kind":"transition","actor":"entity","detail":"Chase->Retreat: menace cap reached: backstage"}
+{"t":2709,"s":135.45,"kind":"director","actor":"director","detail":"menace cap -> retreat"}
+{"t":3209,"s":160.45,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":3210,"s":160.50,"kind":"transition","actor":"entity","detail":"Patrol->Chase: saw p4"}
+{"t":3235,"s":161.75,"kind":"hid","actor":"p1","detail":"hide.rotunda_desk"}
+{"t":3238,"s":161.90,"kind":"hid","actor":"p3","detail":"hide.rotunda_desk"}
+{"t":3249,"s":162.45,"kind":"hid","actor":"p2","detail":"hide.rotunda_desk"}
+{"t":3366,"s":168.30,"kind":"transition","actor":"entity","detail":"Chase->Retreat: menace cap reached: backstage"}
+{"t":3366,"s":168.30,"kind":"director","actor":"director","detail":"menace cap -> retreat"}
+{"t":3866,"s":193.30,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":3867,"s":193.35,"kind":"transition","actor":"entity","detail":"Patrol->Chase: saw p4"}
+{"t":3892,"s":194.60,"kind":"hid","actor":"p1","detail":"hide.rotunda_desk"}
+{"t":3897,"s":194.85,"kind":"hid","actor":"p3","detail":"hide.rotunda_desk"}
+{"t":3904,"s":195.20,"kind":"hid","actor":"p2","detail":"hide.rotunda_desk"}
+{"t":4023,"s":201.15,"kind":"transition","actor":"entity","detail":"Chase->Retreat: menace cap reached: backstage"}
+{"t":4023,"s":201.15,"kind":"director","actor":"director","detail":"menace cap -> retreat"}
+{"t":4523,"s":226.15,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":4524,"s":226.20,"kind":"transition","actor":"entity","detail":"Patrol->Chase: saw p4"}
+{"t":4551,"s":227.55,"kind":"hid","actor":"p1","detail":"hide.rotunda_desk"}
+{"t":4552,"s":227.60,"kind":"hid","actor":"p3","detail":"hide.rotunda_desk"}
+{"t":4562,"s":228.10,"kind":"hid","actor":"p2","detail":"hide.rotunda_desk"}
+{"t":4680,"s":234.00,"kind":"transition","actor":"entity","detail":"Chase->Retreat: menace cap reached: backstage"}
+{"t":4680,"s":234.00,"kind":"director","actor":"director","detail":"menace cap -> retreat"}
+{"t":5180,"s":259.00,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":5181,"s":259.05,"kind":"transition","actor":"entity","detail":"Patrol->Chase: saw p4"}
+{"t":5206,"s":260.30,"kind":"hid","actor":"p1","detail":"hide.rotunda_desk"}
+{"t":5209,"s":260.45,"kind":"hid","actor":"p3","detail":"hide.rotunda_desk"}
+{"t":5219,"s":260.95,"kind":"hid","actor":"p2","detail":"hide.rotunda_desk"}
+{"t":5337,"s":266.85,"kind":"transition","actor":"entity","detail":"Chase->Retreat: menace cap reached: backstage"}
+{"t":5337,"s":266.85,"kind":"director","actor":"director","detail":"menace cap -> retreat"}
+{"t":5837,"s":291.85,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":5838,"s":291.90,"kind":"transition","actor":"entity","detail":"Patrol->Chase: saw p4"}
+{"t":5863,"s":293.15,"kind":"hid","actor":"p1","detail":"hide.rotunda_desk"}
+{"t":5866,"s":293.30,"kind":"hid","actor":"p3","detail":"hide.rotunda_desk"}
+{"t":5876,"s":293.80,"kind":"hid","actor":"p2","detail":"hide.rotunda_desk"}
+{"t":5994,"s":299.70,"kind":"transition","actor":"entity","detail":"Chase->Retreat: menace cap reached: backstage"}
+{"t":5994,"s":299.70,"kind":"director","actor":"director","detail":"menace cap -> retreat"}
+{"t":6494,"s":324.70,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":6495,"s":324.75,"kind":"transition","actor":"entity","detail":"Patrol->Chase: saw p4"}
+{"t":6520,"s":326.00,"kind":"hid","actor":"p1","detail":"hide.rotunda_desk"}
+{"t":6525,"s":326.25,"kind":"hid","actor":"p3","detail":"hide.rotunda_desk"}
+{"t":6536,"s":326.80,"kind":"hid","actor":"p2","detail":"hide.rotunda_desk"}
+{"t":6651,"s":332.55,"kind":"transition","actor":"entity","detail":"Chase->Retreat: menace cap reached: backstage"}
+{"t":6651,"s":332.55,"kind":"director","actor":"director","detail":"menace cap -> retreat"}
+{"t":7151,"s":357.55,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":7152,"s":357.60,"kind":"transition","actor":"entity","detail":"Patrol->Chase: saw p4"}
+{"t":7178,"s":358.90,"kind":"hid","actor":"p1","detail":"hide.rotunda_desk"}
+{"t":7182,"s":359.10,"kind":"hid","actor":"p3","detail":"hide.rotunda_desk"}
+{"t":7190,"s":359.50,"kind":"hid","actor":"p2","detail":"hide.rotunda_desk"}
+{"t":7308,"s":365.40,"kind":"transition","actor":"entity","detail":"Chase->Retreat: menace cap reached: backstage"}
+{"t":7308,"s":365.40,"kind":"director","actor":"director","detail":"menace cap -> retreat"}
+{"t":7808,"s":390.40,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":7809,"s":390.45,"kind":"transition","actor":"entity","detail":"Patrol->Chase: saw p4"}
+{"t":7834,"s":391.70,"kind":"hid","actor":"p1","detail":"hide.rotunda_desk"}
+{"t":7839,"s":391.95,"kind":"hid","actor":"p3","detail":"hide.rotunda_desk"}
+{"t":7846,"s":392.30,"kind":"hid","actor":"p2","detail":"hide.rotunda_desk"}
+{"t":7965,"s":398.25,"kind":"transition","actor":"entity","detail":"Chase->Retreat: menace cap reached: backstage"}
+{"t":7965,"s":398.25,"kind":"director","actor":"director","detail":"menace cap -> retreat"}
+{"t":8465,"s":423.25,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":8466,"s":423.30,"kind":"transition","actor":"entity","detail":"Patrol->Chase: saw p4"}
+{"t":8491,"s":424.55,"kind":"hid","actor":"p1","detail":"hide.rotunda_desk"}
+{"t":8501,"s":425.05,"kind":"hid","actor":"p3","detail":"hide.rotunda_desk"}
+{"t":8503,"s":425.15,"kind":"hid","actor":"p2","detail":"hide.rotunda_desk"}
+{"t":8622,"s":431.10,"kind":"transition","actor":"entity","detail":"Chase->Retreat: menace cap reached: backstage"}
+{"t":8622,"s":431.10,"kind":"director","actor":"director","detail":"menace cap -> retreat"}
+{"t":9122,"s":456.10,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":9123,"s":456.15,"kind":"transition","actor":"entity","detail":"Patrol->Chase: saw p4"}
+{"t":9148,"s":457.40,"kind":"hid","actor":"p1","detail":"hide.rotunda_desk"}
+{"t":9152,"s":457.60,"kind":"hid","actor":"p3","detail":"hide.rotunda_desk"}
+{"t":9162,"s":458.10,"kind":"hid","actor":"p2","detail":"hide.rotunda_desk"}
+{"t":9279,"s":463.95,"kind":"transition","actor":"entity","detail":"Chase->Retreat: menace cap reached: backstage"}
+{"t":9279,"s":463.95,"kind":"director","actor":"director","detail":"menace cap -> retreat"}
+{"t":9779,"s":488.95,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":9780,"s":489.00,"kind":"transition","actor":"entity","detail":"Patrol->Chase: saw p4"}
+{"t":9808,"s":490.40,"kind":"hid","actor":"p1","detail":"hide.rotunda_desk"}
+{"t":9809,"s":490.45,"kind":"hid","actor":"p3","detail":"hide.rotunda_desk"}
+{"t":9820,"s":491.00,"kind":"hid","actor":"p2","detail":"hide.rotunda_desk"}
+{"t":9936,"s":496.80,"kind":"transition","actor":"entity","detail":"Chase->Retreat: menace cap reached: backstage"}
+{"t":9936,"s":496.80,"kind":"director","actor":"director","detail":"menace cap -> retreat"}
+{"t":10436,"s":521.80,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":10437,"s":521.85,"kind":"transition","actor":"entity","detail":"Patrol->Chase: saw p4"}
+{"t":10462,"s":523.10,"kind":"hid","actor":"p1","detail":"hide.rotunda_desk"}
+{"t":10467,"s":523.35,"kind":"hid","actor":"p3","detail":"hide.rotunda_desk"}
+{"t":10475,"s":523.75,"kind":"hid","actor":"p2","detail":"hide.rotunda_desk"}
+{"t":10593,"s":529.65,"kind":"transition","actor":"entity","detail":"Chase->Retreat: menace cap reached: backstage"}
+{"t":10593,"s":529.65,"kind":"director","actor":"director","detail":"menace cap -> retreat"}
+{"t":11093,"s":554.65,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":11094,"s":554.70,"kind":"transition","actor":"entity","detail":"Patrol->Chase: saw p4"}
+{"t":11124,"s":556.20,"kind":"hid","actor":"p1","detail":"hide.rotunda_desk"}
+{"t":11126,"s":556.30,"kind":"hid","actor":"p3","detail":"hide.rotunda_desk"}
+{"t":11135,"s":556.75,"kind":"hid","actor":"p2","detail":"hide.rotunda_desk"}
+{"t":11250,"s":562.50,"kind":"transition","actor":"entity","detail":"Chase->Retreat: menace cap reached: backstage"}
+{"t":11250,"s":562.50,"kind":"director","actor":"director","detail":"menace cap -> retreat"}
+{"t":11750,"s":587.50,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":11751,"s":587.55,"kind":"transition","actor":"entity","detail":"Patrol->Chase: saw p4"}
+{"t":11778,"s":588.90,"kind":"hid","actor":"p1","detail":"hide.rotunda_desk"}
+{"t":11781,"s":589.05,"kind":"hid","actor":"p3","detail":"hide.rotunda_desk"}
+{"t":11788,"s":589.40,"kind":"hid","actor":"p2","detail":"hide.rotunda_desk"}
+{"t":11907,"s":595.35,"kind":"transition","actor":"entity","detail":"Chase->Retreat: menace cap reached: backstage"}
+{"t":11907,"s":595.35,"kind":"director","actor":"director","detail":"menace cap -> retreat"}
+{"t":12000,"s":600.00,"kind":"hidden_law_reveal","actor":"director","detail":"Every bed in the building is suddenly facing the door."}
+{"t":12274,"s":613.70,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":12283,"s":614.15,"kind":"pacing","actor":"director","detail":"Relax: team calmed"}
+{"t":12345,"s":617.25,"kind":"clue_found","actor":"p2","detail":"clue.bed_photos -> law.rearranges_unobserved_beds"}
+{"t":12360,"s":618.00,"kind":"law_marked","actor":"p1","detail":"law.rearranges_unobserved_beds"}
+{"t":12510,"s":625.50,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":12523,"s":626.15,"kind":"transition","actor":"entity","detail":"Sense->Stalk: target seen but director says calm"}
+{"t":12577,"s":628.85,"kind":"transition","actor":"entity","detail":"Stalk->Chase: saw p4"}
+{"t":12671,"s":633.55,"kind":"transition","actor":"entity","detail":"Chase->Retreat: menace cap reached: backstage"}
+{"t":12671,"s":633.55,"kind":"director","actor":"director","detail":"menace cap -> retreat"}
+{"t":12787,"s":639.35,"kind":"component_delivered","actor":"p4","detail":"item.pocket_watch"}
+{"t":12848,"s":642.40,"kind":"component_delivered","actor":"p3","detail":"item.ward_key"}
+{"t":12848,"s":642.40,"kind":"component_delivered","actor":"p3","detail":"item.mirror_shard"}
+{"t":12848,"s":642.40,"kind":"binding_started","actor":"p3","detail":""}
+{"t":12848,"s":642.40,"kind":"pacing","actor":"director","detail":"Finale: binding started"}
+{"t":12954,"s":647.70,"kind":"binding_step","actor":"p1","detail":"1/3"}
+{"t":12954,"s":647.70,"kind":"transition","actor":"entity","detail":"Retreat->Investigate: binding step: drawn to the anchor"}
+{"t":13061,"s":653.05,"kind":"binding_step","actor":"p1","detail":"2/3"}
+{"t":13167,"s":658.35,"kind":"binding_step","actor":"p1","detail":"3/3"}
+{"t":13167,"s":658.35,"kind":"bound","actor":"team","detail":"Morgue"}
+{"t":13347,"s":667.35,"kind":"escaped","actor":"p1","detail":""}
+{"t":13347,"s":667.35,"kind":"escaped","actor":"p2","detail":""}
+{"t":13357,"s":667.85,"kind":"escaped","actor":"p3","detail":""}
+{"t":13357,"s":667.85,"kind":"escaped","actor":"p4","detail":""}
+{"t":13357,"s":667.85,"kind":"match_end","actor":"team","detail":"Bound"}

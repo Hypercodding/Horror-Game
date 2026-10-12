@@ -1,0 +1,201 @@
+{"t":158,"s":7.90,"kind":"anchor_found","actor":"p4","detail":"room.boiler"}
+{"t":287,"s":14.35,"kind":"clue_found","actor":"p3","detail":"clue.flinch -> law.flees_bell"}
+{"t":349,"s":17.45,"kind":"clue_found","actor":"p1","detail":"clue.tape_dont_say -> law.hunts_last_speaker_of_name (decoy)"}
+{"t":361,"s":18.05,"kind":"clue_found","actor":"p1","detail":"clue.breathing_coat -> law.hides_among_ordinary (decoy)"}
+{"t":529,"s":26.45,"kind":"clue_found","actor":"p2","detail":"clue.count_tape -> law.counts_before_striking"}
+{"t":553,"s":27.65,"kind":"clue_found","actor":"p2","detail":"clue.hymn_board -> law.flees_bell"}
+{"t":560,"s":28.00,"kind":"law_marked","actor":"p1","detail":"law.flees_bell"}
+{"t":581,"s":29.05,"kind":"component_picked","actor":"p1","detail":"item.lamp_oil"}
+{"t":582,"s":29.10,"kind":"unlock","actor":"director","detail":"ambush"}
+{"t":610,"s":30.50,"kind":"component_picked","actor":"p4","detail":"item.pocket_watch"}
+{"t":691,"s":34.55,"kind":"component_picked","actor":"p4","detail":"item.bell_clapper"}
+{"t":900,"s":45.00,"kind":"pacing","actor":"director","detail":"BuildUp: relax over"}
+{"t":900,"s":45.00,"kind":"transition","actor":"entity","detail":"Dormant->Patrol: arrival grace period over"}
+{"t":901,"s":45.05,"kind":"pacing","actor":"director","detail":"SustainPeak: peak reached"}
+{"t":970,"s":48.50,"kind":"pacing","actor":"director","detail":"PeakFade: sustain over"}
+{"t":970,"s":48.50,"kind":"transition","actor":"entity","detail":"Patrol->Retreat: peak fade: back off"}
+{"t":995,"s":49.75,"kind":"clue_found","actor":"p1","detail":"clue.radio_static_dark -> law.bolder_in_darkness"}
+{"t":998,"s":49.90,"kind":"clue_found","actor":"p3","detail":"clue.count_chart -> law.counts_before_striking"}
+{"t":1000,"s":50.00,"kind":"law_marked","actor":"p1","detail":"law.counts_before_striking"}
+{"t":1090,"s":54.50,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":1110,"s":55.50,"kind":"transition","actor":"entity","detail":"Patrol->Investigate: heard p1"}
+{"t":1148,"s":57.40,"kind":"spotted","actor":"entity","detail":"p1"}
+{"t":1148,"s":57.40,"kind":"transition","actor":"entity","detail":"Investigate->Chase: saw p1"}
+{"t":1149,"s":57.45,"kind":"bell_rung","actor":"p1","detail":"room.rotunda"}
+{"t":1149,"s":57.45,"kind":"ability","actor":"entity","detail":"flee_bell"}
+{"t":1149,"s":57.45,"kind":"transition","actor":"entity","detail":"Chase->Retreat: the bell rang"}
+{"t":1354,"s":67.70,"kind":"pacing","actor":"director","detail":"Relax: team calmed"}
+{"t":1397,"s":69.85,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":1660,"s":83.00,"kind":"transition","actor":"entity","detail":"Patrol->Investigate: heard p4"}
+{"t":1729,"s":86.45,"kind":"spotted","actor":"entity","detail":"p4"}
+{"t":1729,"s":86.45,"kind":"transition","actor":"entity","detail":"Investigate->Chase: saw p4"}
+{"t":1730,"s":86.50,"kind":"hid","actor":"p1","detail":"hide.rotunda_desk"}
+{"t":1730,"s":86.50,"kind":"hid","actor":"p2","detail":"hide.rotunda_desk"}
+{"t":1730,"s":86.50,"kind":"bell_rung","actor":"p4","detail":"room.rotunda"}
+{"t":1730,"s":86.50,"kind":"ability","actor":"entity","detail":"flee_bell"}
+{"t":1730,"s":86.50,"kind":"transition","actor":"entity","detail":"Chase->Retreat: the bell rang"}
+{"t":1972,"s":98.60,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":1995,"s":99.75,"kind":"pacing","actor":"director","detail":"BuildUp: relax over"}
+{"t":1995,"s":99.75,"kind":"director_event","actor":"director","detail":"distant_omen"}
+{"t":1996,"s":99.80,"kind":"pacing","actor":"director","detail":"SustainPeak: peak reached"}
+{"t":2071,"s":103.55,"kind":"pacing","actor":"director","detail":"PeakFade: sustain over"}
+{"t":2071,"s":103.55,"kind":"transition","actor":"entity","detail":"Patrol->Retreat: peak fade: back off"}
+{"t":2184,"s":109.20,"kind":"pacing","actor":"director","detail":"Relax: team calmed"}
+{"t":2191,"s":109.55,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":2480,"s":124.00,"kind":"transition","actor":"entity","detail":"Patrol->Investigate: heard p1"}
+{"t":2536,"s":126.80,"kind":"spotted","actor":"entity","detail":"p2"}
+{"t":2536,"s":126.80,"kind":"spotted","actor":"entity","detail":"p3"}
+{"t":2536,"s":126.80,"kind":"transition","actor":"entity","detail":"Investigate->Chase: saw p3"}
+{"t":2537,"s":126.85,"kind":"bell_rung","actor":"p3","detail":"room.rotunda"}
+{"t":2537,"s":126.85,"kind":"hid","actor":"p4","detail":"hide.rotunda_desk"}
+{"t":2537,"s":126.85,"kind":"ability","actor":"entity","detail":"flee_bell"}
+{"t":2537,"s":126.85,"kind":"transition","actor":"entity","detail":"Chase->Retreat: the bell rang"}
+{"t":2786,"s":139.30,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":3050,"s":152.50,"kind":"pacing","actor":"director","detail":"BuildUp: relax over"}
+{"t":3051,"s":152.55,"kind":"pacing","actor":"director","detail":"SustainPeak: peak reached"}
+{"t":3085,"s":154.25,"kind":"transition","actor":"entity","detail":"Patrol->Investigate: heard p3"}
+{"t":3123,"s":156.15,"kind":"pacing","actor":"director","detail":"PeakFade: sustain over"}
+{"t":3123,"s":156.15,"kind":"transition","actor":"entity","detail":"Investigate->Retreat: peak fade: back off"}
+{"t":3350,"s":167.50,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":3433,"s":171.65,"kind":"pacing","actor":"director","detail":"Relax: team calmed"}
+{"t":3640,"s":182.00,"kind":"transition","actor":"entity","detail":"Patrol->Investigate: heard p1"}
+{"t":3694,"s":184.70,"kind":"transition","actor":"entity","detail":"Investigate->Chase: saw p3"}
+{"t":3695,"s":184.75,"kind":"hid","actor":"p2","detail":"hide.rotunda_desk"}
+{"t":3695,"s":184.75,"kind":"bell_rung","actor":"p3","detail":"room.rotunda"}
+{"t":3695,"s":184.75,"kind":"hid","actor":"p4","detail":"hide.rotunda_desk"}
+{"t":3695,"s":184.75,"kind":"ability","actor":"entity","detail":"flee_bell"}
+{"t":3695,"s":184.75,"kind":"transition","actor":"entity","detail":"Chase->Retreat: the bell rang"}
+{"t":4065,"s":203.25,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":4160,"s":208.00,"kind":"pacing","actor":"director","detail":"BuildUp: relax over"}
+{"t":4160,"s":208.00,"kind":"director_event","actor":"director","detail":"door_slam"}
+{"t":4161,"s":208.05,"kind":"pacing","actor":"director","detail":"SustainPeak: peak reached"}
+{"t":4244,"s":212.20,"kind":"pacing","actor":"director","detail":"PeakFade: sustain over"}
+{"t":4244,"s":212.20,"kind":"transition","actor":"entity","detail":"Patrol->Retreat: peak fade: back off"}
+{"t":4319,"s":215.95,"kind":"pacing","actor":"director","detail":"Relax: team calmed"}
+{"t":4664,"s":233.20,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":5176,"s":258.80,"kind":"pacing","actor":"director","detail":"BuildUp: relax over"}
+{"t":5483,"s":274.15,"kind":"director_event","actor":"director","detail":"lights_fail"}
+{"t":5510,"s":275.50,"kind":"pacing","actor":"director","detail":"SustainPeak: peak reached"}
+{"t":5555,"s":277.75,"kind":"transition","actor":"entity","detail":"Patrol->Investigate: heard p3"}
+{"t":5608,"s":280.40,"kind":"pacing","actor":"director","detail":"PeakFade: sustain over"}
+{"t":5608,"s":280.40,"kind":"transition","actor":"entity","detail":"Investigate->Retreat: peak fade: back off"}
+{"t":5844,"s":292.20,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":5910,"s":295.50,"kind":"pacing","actor":"director","detail":"Relax: team calmed"}
+{"t":6115,"s":305.75,"kind":"transition","actor":"entity","detail":"Patrol->Investigate: heard p4"}
+{"t":6183,"s":309.15,"kind":"transition","actor":"entity","detail":"Investigate->Stalk: target seen but director says calm"}
+{"t":6185,"s":309.25,"kind":"transition","actor":"entity","detail":"Stalk->Chase: saw p4"}
+{"t":6186,"s":309.30,"kind":"hid","actor":"p1","detail":"hide.rotunda_desk"}
+{"t":6186,"s":309.30,"kind":"bell_rung","actor":"p4","detail":"room.rotunda"}
+{"t":6186,"s":309.30,"kind":"ability","actor":"entity","detail":"flee_bell"}
+{"t":6186,"s":309.30,"kind":"transition","actor":"entity","detail":"Chase->Retreat: the bell rang"}
+{"t":6429,"s":321.45,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":6644,"s":332.20,"kind":"pacing","actor":"director","detail":"BuildUp: relax over"}
+{"t":6690,"s":334.50,"kind":"transition","actor":"entity","detail":"Patrol->Investigate: heard p4"}
+{"t":6696,"s":334.80,"kind":"pacing","actor":"director","detail":"SustainPeak: peak reached"}
+{"t":6760,"s":338.00,"kind":"transition","actor":"entity","detail":"Investigate->Chase: saw p4"}
+{"t":6761,"s":338.05,"kind":"bell_rung","actor":"p4","detail":"room.rotunda"}
+{"t":6761,"s":338.05,"kind":"ability","actor":"entity","detail":"flee_bell"}
+{"t":6761,"s":338.05,"kind":"transition","actor":"entity","detail":"Chase->Retreat: the bell rang"}
+{"t":6766,"s":338.30,"kind":"pacing","actor":"director","detail":"PeakFade: sustain over"}
+{"t":7005,"s":350.25,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":7088,"s":354.40,"kind":"pacing","actor":"director","detail":"Relax: team calmed"}
+{"t":7265,"s":363.25,"kind":"transition","actor":"entity","detail":"Patrol->Investigate: heard p4"}
+{"t":7336,"s":366.80,"kind":"transition","actor":"entity","detail":"Investigate->Chase: saw p4"}
+{"t":7337,"s":366.85,"kind":"bell_rung","actor":"p4","detail":"room.rotunda"}
+{"t":7337,"s":366.85,"kind":"ability","actor":"entity","detail":"flee_bell"}
+{"t":7337,"s":366.85,"kind":"transition","actor":"entity","detail":"Chase->Retreat: the bell rang"}
+{"t":7580,"s":379.00,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":7705,"s":385.25,"kind":"pacing","actor":"director","detail":"BuildUp: relax over"}
+{"t":7705,"s":385.25,"kind":"director_event","actor":"director","detail":"false_ping"}
+{"t":7706,"s":385.30,"kind":"pacing","actor":"director","detail":"SustainPeak: peak reached"}
+{"t":7784,"s":389.20,"kind":"pacing","actor":"director","detail":"PeakFade: sustain over"}
+{"t":7784,"s":389.20,"kind":"transition","actor":"entity","detail":"Patrol->Retreat: peak fade: back off"}
+{"t":7860,"s":393.00,"kind":"pacing","actor":"director","detail":"Relax: team calmed"}
+{"t":7913,"s":395.65,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":8225,"s":411.25,"kind":"transition","actor":"entity","detail":"Patrol->Investigate: heard p4"}
+{"t":8258,"s":412.90,"kind":"transition","actor":"entity","detail":"Investigate->Chase: saw p4"}
+{"t":8259,"s":412.95,"kind":"hid","actor":"p1","detail":"hide.rotunda_desk"}
+{"t":8259,"s":412.95,"kind":"bell_rung","actor":"p4","detail":"room.rotunda"}
+{"t":8259,"s":412.95,"kind":"ability","actor":"entity","detail":"flee_bell"}
+{"t":8259,"s":412.95,"kind":"transition","actor":"entity","detail":"Chase->Retreat: the bell rang"}
+{"t":8502,"s":425.10,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":8631,"s":431.55,"kind":"pacing","actor":"director","detail":"BuildUp: relax over"}
+{"t":8632,"s":431.60,"kind":"pacing","actor":"director","detail":"SustainPeak: peak reached"}
+{"t":8713,"s":435.65,"kind":"pacing","actor":"director","detail":"PeakFade: sustain over"}
+{"t":8713,"s":435.65,"kind":"transition","actor":"entity","detail":"Patrol->Retreat: peak fade: back off"}
+{"t":8806,"s":440.30,"kind":"pacing","actor":"director","detail":"Relax: team calmed"}
+{"t":8847,"s":442.35,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":9165,"s":458.25,"kind":"transition","actor":"entity","detail":"Patrol->Investigate: heard p3"}
+{"t":9199,"s":459.95,"kind":"transition","actor":"entity","detail":"Investigate->Chase: saw p3"}
+{"t":9200,"s":460.00,"kind":"hid","actor":"p1","detail":"hide.rotunda_desk"}
+{"t":9200,"s":460.00,"kind":"hid","actor":"p2","detail":"hide.rotunda_desk"}
+{"t":9200,"s":460.00,"kind":"bell_rung","actor":"p3","detail":"room.rotunda"}
+{"t":9200,"s":460.00,"kind":"ability","actor":"entity","detail":"flee_bell"}
+{"t":9200,"s":460.00,"kind":"transition","actor":"entity","detail":"Chase->Retreat: the bell rang"}
+{"t":9449,"s":472.45,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":9602,"s":480.10,"kind":"pacing","actor":"director","detail":"BuildUp: relax over"}
+{"t":9602,"s":480.10,"kind":"director_event","actor":"director","detail":"radio_jam"}
+{"t":9603,"s":480.15,"kind":"pacing","actor":"director","detail":"SustainPeak: peak reached"}
+{"t":9690,"s":484.50,"kind":"pacing","actor":"director","detail":"PeakFade: sustain over"}
+{"t":9690,"s":484.50,"kind":"transition","actor":"entity","detail":"Patrol->Retreat: peak fade: back off"}
+{"t":9771,"s":488.55,"kind":"pacing","actor":"director","detail":"Relax: team calmed"}
+{"t":9847,"s":492.35,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":10345,"s":517.25,"kind":"transition","actor":"entity","detail":"Patrol->Investigate: heard p3"}
+{"t":10367,"s":518.35,"kind":"transition","actor":"entity","detail":"Investigate->Stalk: target seen but director says calm"}
+{"t":10444,"s":522.20,"kind":"transition","actor":"entity","detail":"Stalk->Retreat: menace cap reached: backstage"}
+{"t":10444,"s":522.20,"kind":"director","actor":"director","detail":"menace cap -> retreat"}
+{"t":10595,"s":529.75,"kind":"pacing","actor":"director","detail":"BuildUp: relax over"}
+{"t":10596,"s":529.80,"kind":"pacing","actor":"director","detail":"SustainPeak: peak reached"}
+{"t":10656,"s":532.80,"kind":"pacing","actor":"director","detail":"PeakFade: sustain over"}
+{"t":10672,"s":533.60,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":10782,"s":539.10,"kind":"pacing","actor":"director","detail":"Relax: team calmed"}
+{"t":10940,"s":547.00,"kind":"transition","actor":"entity","detail":"Patrol->Investigate: heard p3"}
+{"t":11014,"s":550.70,"kind":"transition","actor":"entity","detail":"Investigate->Chase: saw p3"}
+{"t":11015,"s":550.75,"kind":"bell_rung","actor":"p3","detail":"room.rotunda"}
+{"t":11015,"s":550.75,"kind":"hid","actor":"p4","detail":"hide.rotunda_desk"}
+{"t":11015,"s":550.75,"kind":"ability","actor":"entity","detail":"flee_bell"}
+{"t":11015,"s":550.75,"kind":"transition","actor":"entity","detail":"Chase->Retreat: the bell rang"}
+{"t":11263,"s":563.15,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":11570,"s":578.50,"kind":"pacing","actor":"director","detail":"BuildUp: relax over"}
+{"t":11570,"s":578.50,"kind":"director_event","actor":"director","detail":"false_ping"}
+{"t":11700,"s":585.00,"kind":"transition","actor":"entity","detail":"Patrol->Investigate: heard p3"}
+{"t":11722,"s":586.10,"kind":"transition","actor":"entity","detail":"Investigate->Chase: saw p3"}
+{"t":11723,"s":586.15,"kind":"hid","actor":"p2","detail":"hide.rotunda_desk"}
+{"t":11723,"s":586.15,"kind":"bell_rung","actor":"p3","detail":"room.rotunda"}
+{"t":11723,"s":586.15,"kind":"ability","actor":"entity","detail":"flee_bell"}
+{"t":11723,"s":586.15,"kind":"transition","actor":"entity","detail":"Chase->Retreat: the bell rang"}
+{"t":11756,"s":587.80,"kind":"pacing","actor":"director","detail":"SustainPeak: peak reached"}
+{"t":11819,"s":590.95,"kind":"pacing","actor":"director","detail":"PeakFade: sustain over"}
+{"t":11940,"s":597.00,"kind":"pacing","actor":"director","detail":"Relax: team calmed"}
+{"t":11952,"s":597.60,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":12000,"s":600.00,"kind":"hidden_law_reveal","actor":"director","detail":"The whole floor's lights dim to a brown glow."}
+{"t":12362,"s":618.10,"kind":"clue_found","actor":"p2","detail":"clue.dark_attacks -> law.bolder_in_darkness"}
+{"t":12400,"s":620.00,"kind":"law_marked","actor":"p1","detail":"law.bolder_in_darkness"}
+{"t":12602,"s":630.10,"kind":"component_delivered","actor":"p1","detail":"item.lamp_oil"}
+{"t":12603,"s":630.15,"kind":"lights_restored","actor":"p1","detail":"room.boiler"}
+{"t":12617,"s":630.85,"kind":"component_delivered","actor":"p4","detail":"item.bell_clapper"}
+{"t":12617,"s":630.85,"kind":"component_delivered","actor":"p4","detail":"item.pocket_watch"}
+{"t":12617,"s":630.85,"kind":"binding_started","actor":"p1","detail":""}
+{"t":12617,"s":630.85,"kind":"pacing","actor":"director","detail":"Finale: binding started"}
+{"t":12723,"s":636.15,"kind":"binding_step","actor":"p1","detail":"1/3"}
+{"t":12723,"s":636.15,"kind":"transition","actor":"entity","detail":"Patrol->Investigate: binding step: drawn to the anchor"}
+{"t":12816,"s":640.80,"kind":"transition","actor":"entity","detail":"Investigate->Chase: saw p2"}
+{"t":12817,"s":640.85,"kind":"hid","actor":"p1","detail":"hide.boiler_pipes"}
+{"t":12817,"s":640.85,"kind":"hid","actor":"p3","detail":"hide.boiler_pipes"}
+{"t":12822,"s":641.10,"kind":"transition","actor":"entity","detail":"Chase->Attack: swipe on p2 (windup 2.1s)"}
+{"t":12822,"s":641.10,"kind":"attack_windup","actor":"entity","detail":"swipe p2"}
+{"t":12823,"s":641.15,"kind":"ability","actor":"entity","detail":"count_aloud p2"}
+{"t":12830,"s":641.50,"kind":"binding_step","actor":"p1","detail":"2/3"}
+{"t":12864,"s":643.20,"kind":"attack_hit","actor":"entity","detail":"swipe p2"}
+{"t":12864,"s":643.20,"kind":"injured","actor":"p2","detail":""}
+{"t":12864,"s":643.20,"kind":"transition","actor":"entity","detail":"Attack->Recover: attack finished"}
+{"t":12924,"s":646.20,"kind":"transition","actor":"entity","detail":"Recover->Search: recovered after attack"}
+{"t":12925,"s":646.25,"kind":"transition","actor":"entity","detail":"Search->Sense: something at the edge of sight"}
+{"t":12936,"s":646.80,"kind":"binding_step","actor":"p1","detail":"3/3"}
+{"t":12936,"s":646.80,"kind":"transition","actor":"entity","detail":"Sense->Investigate: binding step: drawn to the anchor"}
+{"t":12936,"s":646.80,"kind":"bound","actor":"team","detail":"Boiler room"}
+{"t":13045,"s":652.25,"kind":"escaped","actor":"p2","detail":""}
+{"t":13054,"s":652.70,"kind":"escaped","actor":"p4","detail":""}
+{"t":13141,"s":657.05,"kind":"escaped","actor":"p1","detail":""}
+{"t":13141,"s":657.05,"kind":"escaped","actor":"p3","detail":""}
+{"t":13141,"s":657.05,"kind":"match_end","actor":"team","detail":"Bound"}

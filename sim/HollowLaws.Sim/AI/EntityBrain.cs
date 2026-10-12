@@ -167,7 +167,10 @@ namespace HollowLaws.Sim.AI
                     if (tick >= E.StateUntilTick) ChangeTo(EntityState.Search, "recovered after attack");
                     return;
                 case EntityState.Retreat:
-                    if (tick >= E.StateUntilTick) ChangeTo(EntityState.Patrol, "retreat finished");
+                    // stay backstage until both the time is up and it has actually got away (max 25 s)
+                    bool away = E.Goal == null || Vec2.Distance(E.Pos, E.Goal.Value) < 2f;
+                    if ((tick >= E.StateUntilTick && away) || tick >= E.StateUntilTick + SimTime.Seconds(15))
+                        ChangeTo(EntityState.Patrol, "retreat finished");
                     return;
             }
 
@@ -331,9 +334,21 @@ namespace HollowLaws.Sim.AI
 
         public void OrderRetreat(float seconds, string reason)
         {
-            if (E.State == EntityState.Attack || E.State == EntityState.Dormant) return;
-            var lair = _m.Map.Room(_m.LairRoomId.Length > 0 ? _m.LairRoomId : _m.Map.Hub.Id);
-            E.Goal = lair.Center;
+            if (E.State == EntityState.Attack || E.State == EntityState.Dormant || E.State == EntityState.Retreat) return;
+            // backstage = the room farthest (by walking distance) from every active player
+            var active = _m.Players.Where(p => p.Active).ToList();
+            Room dest = _m.Map.Room(_m.LairRoomId.Length > 0 ? _m.LairRoomId : _m.Map.Hub.Id);
+            if (active.Count > 0)
+            {
+                float best = -1f;
+                foreach (var r in _m.Map.Rooms)
+                {
+                    if (r.Def.Kind == "entry") continue;
+                    float nearest = active.Min(p => Vec2.Distance(p.Pos, r.Center));
+                    if (nearest > best) { best = nearest; dest = r; }
+                }
+            }
+            E.Goal = dest.Center;
             E.Path = null;
             E.StateUntilTick = _m.Tick + SimTime.Seconds(seconds);
             if (E.TargetId != null) { E.LastChasedId = E.TargetId; E.LastChaseEndTick = _m.Tick; E.TargetId = null; }
@@ -370,6 +385,11 @@ namespace HollowLaws.Sim.AI
                     speed = s.Patrol; break;
                 case EntityState.Stalk:
                     speed = s.Patrol; break;
+                case EntityState.Attack:
+                    // the lunge: keep closing on the target during the windup
+                    speed = s.Chase + E.ChaseSpeedBonus;
+                    if (tp0() is Player at && at.Active) E.Goal = at.Pos;
+                    break;
                 default:
                     speed = 0; break;
             }
@@ -410,6 +430,8 @@ namespace HollowLaws.Sim.AI
                 step = 0;
             }
         }
+
+        private Player? tp0() => _m.PlayerById(E.TargetId);
 
         public void ChangeTo(EntityState next, string reason)
         {

@@ -138,9 +138,11 @@ namespace HollowLaws.Sim.AI
             if (e.Bound) { MoveToward(p, _m.Map.Escape.Center, true); return; }
 
             // carrying a component: take it to the anchor (if known)
-            var carried = _m.Components.FirstOrDefault(c => c.CarriedBy == p.Id);
-            bool allReady = _m.Components.All(c => c.Delivered || c.CarriedBy != null);
-            if ((carried != null || (allReady && _m.Components.Any(c => c.Delivered))) && _m.AnchorFound)
+            // Only enter the lair to bind once the team holds every component and has marked the
+            // visible Laws; until then the lair is the most dangerous room in the building.
+            bool teamHasAll = _m.Components.All(c => c.Delivered || (c.CarriedBy != null && _m.PlayerById(c.CarriedBy)!.Active));
+            bool marksDone = _m.Laws.All(l => _m.MarkedLaws.Contains(l.Def.Id));
+            if (teamHasAll && marksDone && _m.AnchorFound)
             {
                 var anchor = _m.Map.Room(_m.LairRoomId);
                 MoveToward(p, Jitter(anchor.Center, p.Index), false);
@@ -175,11 +177,9 @@ namespace HollowLaws.Sim.AI
 
         public bool WantsComponent(Player p, PlacedComponent c)
         {
-            // only fetch components for Laws the team has marked, or the hidden Law after the reveal
-            var law = _m.Laws.FirstOrDefault(l => l.Def.BindingComponents.Contains(c.ItemId));
-            if (law == null) return false;
-            if (_m.MarkedLaws.Contains(law.Def.Id)) return true;
-            return law.IsHidden && _m.HiddenLawRevealed;
+            // Like real players, bots carry anything that might be a binding component once they
+            // understand what binding needs (at least one Law marked). Decoy items do not exist.
+            return _m.MarkedLaws.Count > 0 || _m.HiddenLawRevealed;
         }
 
         private Room? PickExploreRoom(Player p)
@@ -194,6 +194,8 @@ namespace HollowLaws.Sim.AI
             var pool = mine.Count > 0 ? mine : candidates;
             // stay in the current room long enough to pick up clues
             var here = _m.RoomOf(p.Pos);
+            // keep searching here while it still holds an unfound clue (searching takes 6-12 s)
+            if (unfound.Contains(here.Id) && TimeInRoom(p) < 14f) return here;
             if (pool.Contains(here) && TimeInRoom(p) < 4f) return here;
             return pool.OrderBy(r => _m.Map.PathLength(p.Pos, r.Center, _m.PlayerDoorPassable, out _)).First();
         }
@@ -243,6 +245,9 @@ namespace HollowLaws.Sim.AI
 
         public void MoveToward(Player p, Vec2 goal, bool sprint)
         {
+            // stamina: sprinting drains 1/s, walking recovers 0.5/s
+            if (sprint && p.Stamina > 0) p.Stamina = Math.Max(0, p.Stamina - SimTime.Dt);
+            else { sprint = false; p.Stamina = Math.Min(Player.MaxStamina, p.Stamina + 0.5f * SimTime.Dt); }
             p.Sprinting = sprint;
             var path = _m.Map.FindPath(p.Pos, goal, _m.PlayerDoorPassable);
             if (path == null || path.Count == 0) return;

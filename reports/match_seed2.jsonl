@@ -1,0 +1,52 @@
+{"t":206,"s":10.30,"kind":"clue_found","actor":"p3","detail":"clue.tape_echo -> law.mimics_last_voice"}
+{"t":378,"s":18.90,"kind":"clue_found","actor":"p2","detail":"clue.breathing_coat -> law.hides_among_ordinary (decoy)"}
+{"t":557,"s":27.85,"kind":"clue_found","actor":"p3","detail":"clue.hydro_log -> law.cannot_cross_running_water"}
+{"t":595,"s":29.75,"kind":"clue_found","actor":"p1","detail":"clue.ignores_sight -> law.drawn_to_loudest"}
+{"t":811,"s":40.55,"kind":"clue_found","actor":"p2","detail":"clue.footprints_stop -> law.cannot_cross_running_water"}
+{"t":831,"s":41.55,"kind":"clue_found","actor":"p1","detail":"clue.tape_silence -> law.drawn_to_loudest"}
+{"t":840,"s":42.00,"kind":"law_marked","actor":"p1","detail":"law.cannot_cross_running_water"}
+{"t":840,"s":42.00,"kind":"law_marked","actor":"p1","detail":"law.drawn_to_loudest"}
+{"t":854,"s":42.70,"kind":"valve_opened","actor":"p1","detail":"valve.channel_north"}
+{"t":882,"s":44.10,"kind":"component_picked","actor":"p3","detail":"item.tuning_fork"}
+{"t":883,"s":44.15,"kind":"unlock","actor":"director","detail":"ambush"}
+{"t":900,"s":45.00,"kind":"pacing","actor":"director","detail":"BuildUp: relax over"}
+{"t":900,"s":45.00,"kind":"transition","actor":"entity","detail":"Dormant->Patrol: arrival grace period over"}
+{"t":901,"s":45.05,"kind":"pacing","actor":"director","detail":"SustainPeak: peak reached"}
+{"t":963,"s":48.15,"kind":"component_picked","actor":"p3","detail":"item.blank_tape"}
+{"t":973,"s":48.65,"kind":"pacing","actor":"director","detail":"PeakFade: sustain over"}
+{"t":973,"s":48.65,"kind":"transition","actor":"entity","detail":"Patrol->Retreat: peak fade: back off"}
+{"t":984,"s":49.20,"kind":"component_picked","actor":"p1","detail":"item.channel_water"}
+{"t":1154,"s":57.70,"kind":"anchor_found","actor":"p4","detail":"room.solarium"}
+{"t":1273,"s":63.65,"kind":"pacing","actor":"director","detail":"Relax: team calmed"}
+{"t":1298,"s":64.90,"kind":"clue_found","actor":"p2","detail":"clue.scrape_marks -> law.rearranges_unobserved_beds (decoy)"}
+{"t":1349,"s":67.45,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":2017,"s":100.85,"kind":"pacing","actor":"director","detail":"BuildUp: relax over"}
+{"t":2017,"s":100.85,"kind":"director_event","actor":"director","detail":"radio_jam"}
+{"t":3607,"s":180.35,"kind":"director_event","actor":"director","detail":"door_slam"}
+{"t":5353,"s":267.65,"kind":"director_event","actor":"director","detail":"radio_jam"}
+{"t":6731,"s":336.55,"kind":"director_event","actor":"director","detail":"false_ping"}
+{"t":8019,"s":400.95,"kind":"director_event","actor":"director","detail":"nothing"}
+{"t":9398,"s":469.90,"kind":"director_event","actor":"director","detail":"radio_jam"}
+{"t":11173,"s":558.65,"kind":"director_event","actor":"director","detail":"nothing"}
+{"t":12000,"s":600.00,"kind":"hidden_law_reveal","actor":"director","detail":"The PA speakers whisper a line someone said earlier, in the wrong voice."}
+{"t":12210,"s":610.50,"kind":"clue_found","actor":"p3","detail":"clue.wrong_room_voice -> law.mimics_last_voice"}
+{"t":12240,"s":612.00,"kind":"law_marked","actor":"p1","detail":"law.mimics_last_voice"}
+{"t":12501,"s":625.05,"kind":"component_delivered","actor":"p1","detail":"item.channel_water"}
+{"t":12509,"s":625.45,"kind":"component_delivered","actor":"p3","detail":"item.tuning_fork"}
+{"t":12509,"s":625.45,"kind":"component_delivered","actor":"p3","detail":"item.blank_tape"}
+{"t":12509,"s":625.45,"kind":"binding_started","actor":"p1","detail":""}
+{"t":12509,"s":625.45,"kind":"pacing","actor":"director","detail":"Finale: binding started"}
+{"t":12615,"s":630.75,"kind":"binding_step","actor":"p1","detail":"1/3"}
+{"t":12615,"s":630.75,"kind":"transition","actor":"entity","detail":"Patrol->Investigate: binding step: drawn to the anchor"}
+{"t":12617,"s":630.85,"kind":"transition","actor":"entity","detail":"Investigate->Search: reached the noise"}
+{"t":12722,"s":636.10,"kind":"binding_step","actor":"p1","detail":"2/3"}
+{"t":12722,"s":636.10,"kind":"transition","actor":"entity","detail":"Search->Investigate: binding step: drawn to the anchor"}
+{"t":12724,"s":636.20,"kind":"transition","actor":"entity","detail":"Investigate->Search: reached the noise"}
+{"t":12828,"s":641.40,"kind":"binding_step","actor":"p1","detail":"3/3"}
+{"t":12828,"s":641.40,"kind":"transition","actor":"entity","detail":"Search->Investigate: binding step: drawn to the anchor"}
+{"t":12828,"s":641.40,"kind":"bound","actor":"team","detail":"Solarium"}
+{"t":13056,"s":652.80,"kind":"escaped","actor":"p1","detail":""}
+{"t":13056,"s":652.80,"kind":"escaped","actor":"p2","detail":""}
+{"t":13067,"s":653.35,"kind":"escaped","actor":"p3","detail":""}
+{"t":13067,"s":653.35,"kind":"escaped","actor":"p4","detail":""}
+{"t":13067,"s":653.35,"kind":"match_end","actor":"team","detail":"Bound"}

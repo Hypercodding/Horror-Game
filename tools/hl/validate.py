@@ -186,6 +186,30 @@ def check_cross_refs(docs, report: Report):
             for end in ("a", "b"):
                 if door.get(end) not in rooms:
                     report.add(d, ["doors", i, end], f"door end {door.get(end)} is not a room in this map")
+            # the door point must touch both rooms it joins (on its floor) and sit inside no third room
+            pos = door.get("pos") or [0, 0]
+            def ok_rect(r):
+                return isinstance(r.get("rect"), list) and len(r["rect"]) == 4
+            def touches(r, tol=0.05):
+                if not ok_rect(r):
+                    return True
+                x, y, w, dd = r["rect"]
+                return x - tol <= pos[0] <= x + w + tol and y - tol <= pos[1] <= y + dd + tol
+            def inside(r, tol=0.05):
+                if not ok_rect(r):
+                    return False
+                x, y, w, dd = r["rect"]
+                return x + tol < pos[0] < x + w - tol and y + tol < pos[1] < y + dd - tol
+            ends = [rooms.get(door.get("a")), rooms.get(door.get("b"))]
+            if door.get("kind") != "backstage" and all(ends):
+                for end in ends:
+                    if not touches(end):
+                        report.add(d, ["doors", i, "pos"], f"door point {pos} does not touch {end['id']}")
+                for other in rooms.values():
+                    if other in ends:
+                        continue
+                    if other["floor"] in (ends[0]["floor"], ends[1]["floor"]) and inside(other):
+                        report.add(d, ["doors", i, "pos"], f"door point {pos} lies inside {other['id']} (floor {other['floor']})")
             wc = door.get("water_channel")
             if wc and wc not in valves:
                 report.add(d, ["doors", i, "water_channel"], f"unknown valve {wc}")

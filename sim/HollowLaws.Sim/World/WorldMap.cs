@@ -114,18 +114,19 @@ namespace HollowLaws.Sim.World
         /// </summary>
         public List<Vec2>? FindPath(Vec2 from, Vec2 to, Func<Door, bool> passable)
         {
-            var start = NearestRoom(from);
-            var goal = NearestRoom(to);
-            if (start == goal) return new List<Vec2> { to };
+            // Points on a wall edge or doorway belong to every room they touch; search from all of
+            // them and stop at any room containing the goal, so the route never flip-flops.
+            var starts = RoomsTouching(from);
+            var goals = RoomsTouching(to);
+            foreach (var g in goals) if (starts.Contains(g)) return new List<Vec2> { to };
 
-            // Dijkstra over rooms; edge cost = distance between door points (small graphs).
             int n = _rooms.Count;
             var dist = Enumerable.Repeat(float.MaxValue, n).ToArray();
             var prevDoor = new Door?[n];
             var entryPoint = new Vec2[n];
             var done = new bool[n];
-            dist[start.Index] = 0;
-            entryPoint[start.Index] = from;
+            foreach (var s0 in starts) { dist[s0.Index] = 0; entryPoint[s0.Index] = from; }
+            Room? reached = null;
             for (int iter = 0; iter < n; iter++)
             {
                 int u = -1;
@@ -133,8 +134,8 @@ namespace HollowLaws.Sim.World
                 for (int i = 0; i < n; i++) if (!done[i] && dist[i] < best) { best = dist[i]; u = i; }
                 if (u < 0) break;
                 done[u] = true;
-                if (u == goal.Index) break;
                 var ru = _rooms[u];
+                if (goals.Contains(ru)) { reached = ru; break; }
                 foreach (var door in ru.Doors)
                 {
                     if (!passable(door)) continue;
@@ -149,11 +150,11 @@ namespace HollowLaws.Sim.World
                     }
                 }
             }
-            if (dist[goal.Index] == float.MaxValue) return null;
+            if (reached == null) return null;
 
             var path = new List<Vec2> { to };
-            var cur = goal;
-            while (cur != start)
+            var cur = reached;
+            while (prevDoor[cur.Index] != null)
             {
                 var door = prevDoor[cur.Index]!;
                 var prev = door.Other(cur);
@@ -163,6 +164,15 @@ namespace HollowLaws.Sim.World
             }
             path.Reverse();
             return path;
+        }
+
+        /// <summary>All rooms whose rectangle contains the point (edges count); the nearest room if none.</summary>
+        public List<Room> RoomsTouching(Vec2 p)
+        {
+            var list = new List<Room>(2);
+            foreach (var r in _rooms) if (r.Contains(p)) list.Add(r);
+            if (list.Count == 0) list.Add(NearestRoom(p));
+            return list;
         }
 
         public float PathLength(Vec2 from, Vec2 to, Func<Door, bool> passable, out int doorsCrossed)

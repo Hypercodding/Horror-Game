@@ -1,0 +1,450 @@
+{"t":180,"s":9.00,"kind":"clue_found","actor":"p1","detail":"clue.tape_silence -> law.drawn_to_loudest (decoy)"}
+{"t":400,"s":20.00,"kind":"clue_found","actor":"p2","detail":"clue.count_chart -> law.counts_before_striking"}
+{"t":482,"s":24.10,"kind":"anchor_found","actor":"p4","detail":"room.boiler"}
+{"t":698,"s":34.90,"kind":"clue_found","actor":"p1","detail":"clue.radio_static_dark -> law.bolder_in_darkness"}
+{"t":900,"s":45.00,"kind":"pacing","actor":"director","detail":"BuildUp: relax over"}
+{"t":900,"s":45.00,"kind":"transition","actor":"entity","detail":"Dormant->Patrol: arrival grace period over"}
+{"t":917,"s":45.85,"kind":"clue_found","actor":"p4","detail":"clue.looks_away -> law.blind_to_candlelight"}
+{"t":1029,"s":51.45,"kind":"clue_found","actor":"p2","detail":"clue.count_tape -> law.counts_before_striking"}
+{"t":1040,"s":52.00,"kind":"law_marked","actor":"p1","detail":"law.counts_before_striking"}
+{"t":1041,"s":52.05,"kind":"clue_found","actor":"p2","detail":"clue.tape_dont_say -> law.hunts_last_speaker_of_name (decoy)"}
+{"t":1070,"s":53.50,"kind":"component_picked","actor":"p4","detail":"item.pocket_watch"}
+{"t":1071,"s":53.55,"kind":"unlock","actor":"director","detail":"ambush"}
+{"t":1156,"s":57.80,"kind":"transition","actor":"entity","detail":"Patrol->Investigate: heard p1"}
+{"t":1157,"s":57.85,"kind":"component_picked","actor":"p1","detail":"item.lamp_oil"}
+{"t":1166,"s":58.30,"kind":"spotted","actor":"entity","detail":"p1"}
+{"t":1166,"s":58.30,"kind":"transition","actor":"entity","detail":"Investigate->Chase: saw p1"}
+{"t":1168,"s":58.40,"kind":"transition","actor":"entity","detail":"Chase->Attack: swipe on p1 (windup 2.1s)"}
+{"t":1168,"s":58.40,"kind":"attack_windup","actor":"entity","detail":"swipe p1"}
+{"t":1169,"s":58.45,"kind":"pacing","actor":"director","detail":"SustainPeak: peak reached"}
+{"t":1169,"s":58.45,"kind":"ability","actor":"entity","detail":"count_aloud p1"}
+{"t":1210,"s":60.50,"kind":"attack_hit","actor":"entity","detail":"swipe p1"}
+{"t":1210,"s":60.50,"kind":"injured","actor":"p1","detail":""}
+{"t":1210,"s":60.50,"kind":"transition","actor":"entity","detail":"Attack->Recover: attack finished"}
+{"t":1213,"s":60.65,"kind":"spotted","actor":"entity","detail":"p2"}
+{"t":1214,"s":60.70,"kind":"spotted","actor":"entity","detail":"p3"}
+{"t":1214,"s":60.70,"kind":"spotted","actor":"entity","detail":"p4"}
+{"t":1235,"s":61.75,"kind":"transition","actor":"entity","detail":"Recover->Retreat: menace cap reached: backstage"}
+{"t":1235,"s":61.75,"kind":"director","actor":"director","detail":"menace cap -> retreat"}
+{"t":1253,"s":62.65,"kind":"pacing","actor":"director","detail":"PeakFade: sustain over"}
+{"t":1338,"s":66.90,"kind":"component_picked","actor":"p1","detail":"item.candle_stub"}
+{"t":1562,"s":78.10,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":1650,"s":82.50,"kind":"pacing","actor":"director","detail":"Relax: team calmed"}
+{"t":1777,"s":88.85,"kind":"clue_found","actor":"p4","detail":"clue.dark_attacks -> law.bolder_in_darkness"}
+{"t":1800,"s":90.00,"kind":"law_marked","actor":"p1","detail":"law.bolder_in_darkness"}
+{"t":1930,"s":96.50,"kind":"transition","actor":"entity","detail":"Patrol->Investigate: heard p1"}
+{"t":1946,"s":97.30,"kind":"transition","actor":"entity","detail":"Investigate->Stalk: target seen but director says calm"}
+{"t":1951,"s":97.55,"kind":"transition","actor":"entity","detail":"Stalk->Investigate: heard p1"}
+{"t":1952,"s":97.60,"kind":"transition","actor":"entity","detail":"Investigate->Stalk: target seen but director says calm"}
+{"t":1961,"s":98.05,"kind":"transition","actor":"entity","detail":"Stalk->Investigate: heard p1"}
+{"t":1962,"s":98.10,"kind":"transition","actor":"entity","detail":"Investigate->Stalk: target seen but director says calm"}
+{"t":1965,"s":98.25,"kind":"transition","actor":"entity","detail":"Stalk->Chase: saw p1"}
+{"t":2001,"s":100.05,"kind":"transition","actor":"entity","detail":"Chase->Attack: swipe on p1 (windup 2.1s)"}
+{"t":2001,"s":100.05,"kind":"attack_windup","actor":"entity","detail":"swipe p1"}
+{"t":2002,"s":100.10,"kind":"ability","actor":"entity","detail":"count_aloud p1"}
+{"t":2043,"s":102.15,"kind":"attack_hit","actor":"entity","detail":"swipe p1"}
+{"t":2043,"s":102.15,"kind":"downed","actor":"p1","detail":"downs=1"}
+{"t":2043,"s":102.15,"kind":"transition","actor":"entity","detail":"Attack->Recover: attack finished"}
+{"t":2043,"s":102.15,"kind":"component_picked","actor":"p2","detail":"item.lamp_oil"}
+{"t":2043,"s":102.15,"kind":"component_picked","actor":"p2","detail":"item.candle_stub"}
+{"t":2060,"s":103.00,"kind":"transition","actor":"entity","detail":"Recover->Retreat: menace cap reached: backstage"}
+{"t":2060,"s":103.00,"kind":"director","actor":"director","detail":"menace cap -> retreat"}
+{"t":2122,"s":106.10,"kind":"revived","actor":"p1","detail":"by p2"}
+{"t":2385,"s":119.25,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":2537,"s":126.85,"kind":"pacing","actor":"director","detail":"BuildUp: relax over"}
+{"t":2537,"s":126.85,"kind":"director_event","actor":"director","detail":"false_ping"}
+{"t":2538,"s":126.90,"kind":"pacing","actor":"director","detail":"SustainPeak: peak reached"}
+{"t":2602,"s":130.10,"kind":"pacing","actor":"director","detail":"PeakFade: sustain over"}
+{"t":2602,"s":130.10,"kind":"transition","actor":"entity","detail":"Patrol->Retreat: peak fade: back off"}
+{"t":2692,"s":134.60,"kind":"pacing","actor":"director","detail":"Relax: team calmed"}
+{"t":2741,"s":137.05,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":3005,"s":150.25,"kind":"transition","actor":"entity","detail":"Patrol->Investigate: heard p3"}
+{"t":3079,"s":153.95,"kind":"transition","actor":"entity","detail":"Investigate->Chase: saw p3"}
+{"t":3080,"s":154.00,"kind":"hid","actor":"p1","detail":"hide.rotunda_desk"}
+{"t":3080,"s":154.00,"kind":"hid","actor":"p4","detail":"hide.rotunda_desk"}
+{"t":3083,"s":154.15,"kind":"hid","actor":"p2","detail":"hide.rotunda_desk"}
+{"t":3126,"s":156.30,"kind":"transition","actor":"entity","detail":"Chase->Attack: swipe on p3 (windup 2.1s)"}
+{"t":3126,"s":156.30,"kind":"attack_windup","actor":"entity","detail":"swipe p3"}
+{"t":3127,"s":156.35,"kind":"ability","actor":"entity","detail":"count_aloud p3"}
+{"t":3139,"s":156.95,"kind":"director","actor":"director","detail":"menace cap -> retreat"}
+{"t":3168,"s":158.40,"kind":"attack_hit","actor":"entity","detail":"swipe p3"}
+{"t":3168,"s":158.40,"kind":"injured","actor":"p3","detail":""}
+{"t":3168,"s":158.40,"kind":"transition","actor":"entity","detail":"Attack->Recover: attack finished"}
+{"t":3228,"s":161.40,"kind":"transition","actor":"entity","detail":"Recover->Search: recovered after attack"}
+{"t":3229,"s":161.45,"kind":"transition","actor":"entity","detail":"Search->Investigate: heard p3"}
+{"t":3235,"s":161.75,"kind":"transition","actor":"entity","detail":"Investigate->Chase: saw p3"}
+{"t":3239,"s":161.95,"kind":"transition","actor":"entity","detail":"Chase->Attack: swipe on p3 (windup 2.1s)"}
+{"t":3239,"s":161.95,"kind":"attack_windup","actor":"entity","detail":"swipe p3"}
+{"t":3240,"s":162.00,"kind":"ability","actor":"entity","detail":"count_aloud p3"}
+{"t":3281,"s":164.05,"kind":"attack_hit","actor":"entity","detail":"swipe p3"}
+{"t":3281,"s":164.05,"kind":"downed","actor":"p3","detail":"downs=1"}
+{"t":3281,"s":164.05,"kind":"transition","actor":"entity","detail":"Attack->Recover: attack finished"}
+{"t":3297,"s":164.85,"kind":"transition","actor":"entity","detail":"Recover->Retreat: menace cap reached: backstage"}
+{"t":3297,"s":164.85,"kind":"director","actor":"director","detail":"menace cap -> retreat"}
+{"t":3367,"s":168.35,"kind":"revived","actor":"p3","detail":"by p1"}
+{"t":3578,"s":178.90,"kind":"pacing","actor":"director","detail":"BuildUp: relax over"}
+{"t":3579,"s":178.95,"kind":"pacing","actor":"director","detail":"SustainPeak: peak reached"}
+{"t":3613,"s":180.65,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":3649,"s":182.45,"kind":"pacing","actor":"director","detail":"PeakFade: sustain over"}
+{"t":3649,"s":182.45,"kind":"transition","actor":"entity","detail":"Patrol->Retreat: peak fade: back off"}
+{"t":3769,"s":188.45,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":3805,"s":190.25,"kind":"pacing","actor":"director","detail":"Relax: team calmed"}
+{"t":4035,"s":201.75,"kind":"transition","actor":"entity","detail":"Patrol->Investigate: heard p3"}
+{"t":4108,"s":205.40,"kind":"transition","actor":"entity","detail":"Investigate->Chase: saw p3"}
+{"t":4109,"s":205.45,"kind":"hid","actor":"p1","detail":"hide.rotunda_desk"}
+{"t":4110,"s":205.50,"kind":"hid","actor":"p4","detail":"hide.rotunda_desk"}
+{"t":4111,"s":205.55,"kind":"hid","actor":"p2","detail":"hide.rotunda_desk"}
+{"t":4155,"s":207.75,"kind":"transition","actor":"entity","detail":"Chase->Attack: swipe on p3 (windup 2.1s)"}
+{"t":4155,"s":207.75,"kind":"attack_windup","actor":"entity","detail":"swipe p3"}
+{"t":4156,"s":207.80,"kind":"ability","actor":"entity","detail":"count_aloud p3"}
+{"t":4168,"s":208.40,"kind":"director","actor":"director","detail":"menace cap -> retreat"}
+{"t":4197,"s":209.85,"kind":"attack_hit","actor":"entity","detail":"swipe p3"}
+{"t":4197,"s":209.85,"kind":"downed","actor":"p3","detail":"downs=2"}
+{"t":4197,"s":209.85,"kind":"transition","actor":"entity","detail":"Attack->Recover: attack finished"}
+{"t":4257,"s":212.85,"kind":"transition","actor":"entity","detail":"Recover->Search: recovered after attack"}
+{"t":4258,"s":212.90,"kind":"transition","actor":"entity","detail":"Search->Investigate: heard p1"}
+{"t":4312,"s":215.60,"kind":"transition","actor":"entity","detail":"Investigate->Chase: saw p1"}
+{"t":4313,"s":215.65,"kind":"hid","actor":"p2","detail":"hide.rotunda_desk"}
+{"t":4313,"s":215.65,"kind":"transition","actor":"entity","detail":"Chase->Attack: grab on p1 (windup 2.3s)"}
+{"t":4313,"s":215.65,"kind":"attack_windup","actor":"entity","detail":"grab p1"}
+{"t":4314,"s":215.70,"kind":"ability","actor":"entity","detail":"count_aloud p1"}
+{"t":4359,"s":217.95,"kind":"attack_hit","actor":"entity","detail":"grab p1"}
+{"t":4359,"s":217.95,"kind":"downed","actor":"p1","detail":"downs=2"}
+{"t":4359,"s":217.95,"kind":"transition","actor":"entity","detail":"Attack->Recover: attack finished"}
+{"t":4382,"s":219.10,"kind":"transition","actor":"entity","detail":"Recover->Retreat: menace cap reached: backstage"}
+{"t":4382,"s":219.10,"kind":"director","actor":"director","detail":"menace cap -> retreat"}
+{"t":4521,"s":226.05,"kind":"pacing","actor":"director","detail":"BuildUp: relax over"}
+{"t":4521,"s":226.05,"kind":"director_event","actor":"director","detail":"distant_omen"}
+{"t":4522,"s":226.10,"kind":"pacing","actor":"director","detail":"SustainPeak: peak reached"}
+{"t":4534,"s":226.70,"kind":"revived","actor":"p1","detail":"by p2"}
+{"t":4613,"s":230.65,"kind":"pacing","actor":"director","detail":"PeakFade: sustain over"}
+{"t":4616,"s":230.80,"kind":"revived","actor":"p3","detail":"by p1"}
+{"t":4711,"s":235.55,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":4805,"s":240.25,"kind":"pacing","actor":"director","detail":"Relax: team calmed"}
+{"t":4985,"s":249.25,"kind":"transition","actor":"entity","detail":"Patrol->Investigate: heard p4"}
+{"t":5046,"s":252.30,"kind":"transition","actor":"entity","detail":"Investigate->Chase: saw p4"}
+{"t":5047,"s":252.35,"kind":"hid","actor":"p2","detail":"hide.rotunda_desk"}
+{"t":5047,"s":252.35,"kind":"hid","actor":"p3","detail":"hide.rotunda_desk"}
+{"t":5050,"s":252.50,"kind":"hid","actor":"p1","detail":"hide.rotunda_desk"}
+{"t":5106,"s":255.30,"kind":"transition","actor":"entity","detail":"Chase->Attack: swipe on p4 (windup 2.1s)"}
+{"t":5106,"s":255.30,"kind":"attack_windup","actor":"entity","detail":"swipe p4"}
+{"t":5107,"s":255.35,"kind":"ability","actor":"entity","detail":"count_aloud p4"}
+{"t":5110,"s":255.50,"kind":"director","actor":"director","detail":"menace cap -> retreat"}
+{"t":5148,"s":257.40,"kind":"attack_hit","actor":"entity","detail":"swipe p4"}
+{"t":5148,"s":257.40,"kind":"injured","actor":"p4","detail":""}
+{"t":5148,"s":257.40,"kind":"transition","actor":"entity","detail":"Attack->Recover: attack finished"}
+{"t":5208,"s":260.40,"kind":"transition","actor":"entity","detail":"Recover->Search: recovered after attack"}
+{"t":5209,"s":260.45,"kind":"transition","actor":"entity","detail":"Search->Sense: something at the edge of sight"}
+{"t":5210,"s":260.50,"kind":"transition","actor":"entity","detail":"Sense->Patrol: wandering"}
+{"t":5211,"s":260.55,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":5219,"s":260.95,"kind":"transition","actor":"entity","detail":"Sense->Chase: saw p4"}
+{"t":5231,"s":261.55,"kind":"transition","actor":"entity","detail":"Chase->Attack: swipe on p4 (windup 2.1s)"}
+{"t":5231,"s":261.55,"kind":"attack_windup","actor":"entity","detail":"swipe p4"}
+{"t":5232,"s":261.60,"kind":"ability","actor":"entity","detail":"count_aloud p4"}
+{"t":5273,"s":263.65,"kind":"director","actor":"director","detail":"menace cap -> retreat"}
+{"t":5273,"s":263.65,"kind":"attack_hit","actor":"entity","detail":"swipe p4"}
+{"t":5273,"s":263.65,"kind":"downed","actor":"p4","detail":"downs=1"}
+{"t":5273,"s":263.65,"kind":"transition","actor":"entity","detail":"Attack->Recover: attack finished"}
+{"t":5273,"s":263.65,"kind":"component_picked","actor":"p1","detail":"item.pocket_watch"}
+{"t":5333,"s":266.65,"kind":"transition","actor":"entity","detail":"Recover->Search: recovered after attack"}
+{"t":5334,"s":266.70,"kind":"transition","actor":"entity","detail":"Search->Chase: saw p2"}
+{"t":5335,"s":266.75,"kind":"transition","actor":"entity","detail":"Chase->Attack: grab on p2 (windup 2.3s)"}
+{"t":5335,"s":266.75,"kind":"attack_windup","actor":"entity","detail":"grab p2"}
+{"t":5336,"s":266.80,"kind":"ability","actor":"entity","detail":"count_aloud p2"}
+{"t":5341,"s":267.05,"kind":"hid","actor":"p2","detail":"hide.rotunda_desk"}
+{"t":5381,"s":269.05,"kind":"attack_miss","actor":"entity","detail":"grab"}
+{"t":5381,"s":269.05,"kind":"transition","actor":"entity","detail":"Attack->Recover: attack finished"}
+{"t":5441,"s":272.05,"kind":"transition","actor":"entity","detail":"Recover->Search: recovered after attack"}
+{"t":5442,"s":272.10,"kind":"transition","actor":"entity","detail":"Search->Investigate: heard p2"}
+{"t":5443,"s":272.15,"kind":"transition","actor":"entity","detail":"Investigate->Search: reached the noise"}
+{"t":5444,"s":272.20,"kind":"transition","actor":"entity","detail":"Search->Investigate: heard p2"}
+{"t":5445,"s":272.25,"kind":"transition","actor":"entity","detail":"Investigate->Search: reached the noise"}
+{"t":5446,"s":272.30,"kind":"transition","actor":"entity","detail":"Search->Investigate: heard p2"}
+{"t":5447,"s":272.35,"kind":"transition","actor":"entity","detail":"Investigate->Search: reached the noise"}
+{"t":5448,"s":272.40,"kind":"transition","actor":"entity","detail":"Search->Investigate: heard p2"}
+{"t":5449,"s":272.45,"kind":"transition","actor":"entity","detail":"Investigate->Search: reached the noise"}
+{"t":5450,"s":272.50,"kind":"transition","actor":"entity","detail":"Search->Investigate: heard p2"}
+{"t":5451,"s":272.55,"kind":"transition","actor":"entity","detail":"Investigate->Search: reached the noise"}
+{"t":5452,"s":272.60,"kind":"transition","actor":"entity","detail":"Search->Investigate: heard p2"}
+{"t":5453,"s":272.65,"kind":"transition","actor":"entity","detail":"Investigate->Search: reached the noise"}
+{"t":5454,"s":272.70,"kind":"transition","actor":"entity","detail":"Search->Investigate: heard p2"}
+{"t":5455,"s":272.75,"kind":"transition","actor":"entity","detail":"Investigate->Search: reached the noise"}
+{"t":5456,"s":272.80,"kind":"transition","actor":"entity","detail":"Search->Investigate: heard p2"}
+{"t":5457,"s":272.85,"kind":"transition","actor":"entity","detail":"Investigate->Search: reached the noise"}
+{"t":5458,"s":272.90,"kind":"transition","actor":"entity","detail":"Search->Investigate: heard p2"}
+{"t":5459,"s":272.95,"kind":"transition","actor":"entity","detail":"Investigate->Search: reached the noise"}
+{"t":5460,"s":273.00,"kind":"transition","actor":"entity","detail":"Search->Investigate: heard p2"}
+{"t":5461,"s":273.05,"kind":"transition","actor":"entity","detail":"Investigate->Search: reached the noise"}
+{"t":5462,"s":273.10,"kind":"transition","actor":"entity","detail":"Search->Investigate: heard p2"}
+{"t":5463,"s":273.15,"kind":"transition","actor":"entity","detail":"Investigate->Search: reached the noise"}
+{"t":5464,"s":273.20,"kind":"transition","actor":"entity","detail":"Search->Investigate: heard p2"}
+{"t":5465,"s":273.25,"kind":"transition","actor":"entity","detail":"Investigate->Search: reached the noise"}
+{"t":5466,"s":273.30,"kind":"transition","actor":"entity","detail":"Search->Investigate: heard p2"}
+{"t":5467,"s":273.35,"kind":"transition","actor":"entity","detail":"Investigate->Search: reached the noise"}
+{"t":5468,"s":273.40,"kind":"transition","actor":"entity","detail":"Search->Investigate: heard p2"}
+{"t":5469,"s":273.45,"kind":"transition","actor":"entity","detail":"Investigate->Search: reached the noise"}
+{"t":5470,"s":273.50,"kind":"transition","actor":"entity","detail":"Search->Investigate: heard p2"}
+{"t":5471,"s":273.55,"kind":"transition","actor":"entity","detail":"Investigate->Search: reached the noise"}
+{"t":5472,"s":273.60,"kind":"transition","actor":"entity","detail":"Search->Investigate: heard p2"}
+{"t":5473,"s":273.65,"kind":"transition","actor":"entity","detail":"Investigate->Search: reached the noise"}
+{"t":5474,"s":273.70,"kind":"transition","actor":"entity","detail":"Search->Investigate: heard p2"}
+{"t":5475,"s":273.75,"kind":"transition","actor":"entity","detail":"Investigate->Search: reached the noise"}
+{"t":5476,"s":273.80,"kind":"transition","actor":"entity","detail":"Search->Investigate: heard p2"}
+{"t":5477,"s":273.85,"kind":"transition","actor":"entity","detail":"Investigate->Search: reached the noise"}
+{"t":5478,"s":273.90,"kind":"transition","actor":"entity","detail":"Search->Investigate: heard p2"}
+{"t":5479,"s":273.95,"kind":"transition","actor":"entity","detail":"Investigate->Search: reached the noise"}
+{"t":5480,"s":274.00,"kind":"transition","actor":"entity","detail":"Search->Investigate: heard p2"}
+{"t":5481,"s":274.05,"kind":"transition","actor":"entity","detail":"Investigate->Search: reached the noise"}
+{"t":5482,"s":274.10,"kind":"transition","actor":"entity","detail":"Search->Investigate: heard p2"}
+{"t":5483,"s":274.15,"kind":"transition","actor":"entity","detail":"Investigate->Search: reached the noise"}
+{"t":5484,"s":274.20,"kind":"transition","actor":"entity","detail":"Search->Investigate: heard p2"}
+{"t":5485,"s":274.25,"kind":"transition","actor":"entity","detail":"Investigate->Search: reached the noise"}
+{"t":5486,"s":274.30,"kind":"transition","actor":"entity","detail":"Search->Investigate: heard p2"}
+{"t":5487,"s":274.35,"kind":"transition","actor":"entity","detail":"Investigate->Search: reached the noise"}
+{"t":5488,"s":274.40,"kind":"transition","actor":"entity","detail":"Search->Investigate: heard p2"}
+{"t":5489,"s":274.45,"kind":"transition","actor":"entity","detail":"Investigate->Search: reached the noise"}
+{"t":5490,"s":274.50,"kind":"transition","actor":"entity","detail":"Search->Investigate: heard p2"}
+{"t":5491,"s":274.55,"kind":"transition","actor":"entity","detail":"Investigate->Search: reached the noise"}
+{"t":5492,"s":274.60,"kind":"transition","actor":"entity","detail":"Search->Investigate: heard p2"}
+{"t":5493,"s":274.65,"kind":"transition","actor":"entity","detail":"Investigate->Search: reached the noise"}
+{"t":5494,"s":274.70,"kind":"transition","actor":"entity","detail":"Search->Investigate: heard p2"}
+{"t":5495,"s":274.75,"kind":"transition","actor":"entity","detail":"Investigate->Search: reached the noise"}
+{"t":5496,"s":274.80,"kind":"transition","actor":"entity","detail":"Search->Investigate: heard p2"}
+{"t":5497,"s":274.85,"kind":"transition","actor":"entity","detail":"Investigate->Search: reached the noise"}
+{"t":5498,"s":274.90,"kind":"transition","actor":"entity","detail":"Search->Investigate: heard p2"}
+{"t":5499,"s":274.95,"kind":"transition","actor":"entity","detail":"Investigate->Search: reached the noise"}
+{"t":5500,"s":275.00,"kind":"transition","actor":"entity","detail":"Search->Retreat: menace cap reached: backstage"}
+{"t":5500,"s":275.00,"kind":"director","actor":"director","detail":"menace cap -> retreat"}
+{"t":5564,"s":278.20,"kind":"pacing","actor":"director","detail":"BuildUp: relax over"}
+{"t":5565,"s":278.25,"kind":"pacing","actor":"director","detail":"SustainPeak: peak reached"}
+{"t":5628,"s":281.40,"kind":"revived","actor":"p4","detail":"by p1"}
+{"t":5662,"s":283.10,"kind":"pacing","actor":"director","detail":"PeakFade: sustain over"}
+{"t":5837,"s":291.85,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":5882,"s":294.10,"kind":"pacing","actor":"director","detail":"Relax: team calmed"}
+{"t":6310,"s":315.50,"kind":"transition","actor":"entity","detail":"Patrol->Investigate: heard p4"}
+{"t":6363,"s":318.15,"kind":"transition","actor":"entity","detail":"Investigate->Retreat: menace cap reached: backstage"}
+{"t":6363,"s":318.15,"kind":"director","actor":"director","detail":"menace cap -> retreat"}
+{"t":6596,"s":329.80,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":6633,"s":331.65,"kind":"pacing","actor":"director","detail":"BuildUp: relax over"}
+{"t":6633,"s":331.65,"kind":"director_event","actor":"director","detail":"lights_fail"}
+{"t":6634,"s":331.70,"kind":"pacing","actor":"director","detail":"SustainPeak: peak reached"}
+{"t":6709,"s":335.45,"kind":"pacing","actor":"director","detail":"PeakFade: sustain over"}
+{"t":6709,"s":335.45,"kind":"transition","actor":"entity","detail":"Patrol->Retreat: peak fade: back off"}
+{"t":6829,"s":341.45,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":6834,"s":341.70,"kind":"pacing","actor":"director","detail":"Relax: team calmed"}
+{"t":7095,"s":354.75,"kind":"transition","actor":"entity","detail":"Patrol->Investigate: heard p3"}
+{"t":7171,"s":358.55,"kind":"transition","actor":"entity","detail":"Investigate->Chase: saw p3"}
+{"t":7172,"s":358.60,"kind":"hid","actor":"p2","detail":"hide.rotunda_desk"}
+{"t":7172,"s":358.60,"kind":"hid","actor":"p4","detail":"hide.rotunda_desk"}
+{"t":7218,"s":360.90,"kind":"transition","actor":"entity","detail":"Chase->Attack: swipe on p3 (windup 2.1s)"}
+{"t":7218,"s":360.90,"kind":"attack_windup","actor":"entity","detail":"swipe p3"}
+{"t":7219,"s":360.95,"kind":"ability","actor":"entity","detail":"count_aloud p3"}
+{"t":7227,"s":361.35,"kind":"director","actor":"director","detail":"menace cap -> retreat"}
+{"t":7260,"s":363.00,"kind":"attack_hit","actor":"entity","detail":"swipe p3"}
+{"t":7260,"s":363.00,"kind":"downed","actor":"p3","detail":"downs=3"}
+{"t":7260,"s":363.00,"kind":"transition","actor":"entity","detail":"Attack->Recover: attack finished"}
+{"t":7320,"s":366.00,"kind":"transition","actor":"entity","detail":"Recover->Search: recovered after attack"}
+{"t":7331,"s":366.55,"kind":"transition","actor":"entity","detail":"Search->Sense: something at the edge of sight"}
+{"t":7363,"s":368.15,"kind":"transition","actor":"entity","detail":"Sense->Chase: saw p1"}
+{"t":7366,"s":368.30,"kind":"transition","actor":"entity","detail":"Chase->Attack: swipe on p1 (windup 2.1s)"}
+{"t":7366,"s":368.30,"kind":"attack_windup","actor":"entity","detail":"swipe p1"}
+{"t":7367,"s":368.35,"kind":"ability","actor":"entity","detail":"count_aloud p1"}
+{"t":7399,"s":369.95,"kind":"director","actor":"director","detail":"menace cap -> retreat"}
+{"t":7408,"s":370.40,"kind":"attack_hit","actor":"entity","detail":"swipe p1"}
+{"t":7408,"s":370.40,"kind":"downed","actor":"p1","detail":"downs=3"}
+{"t":7408,"s":370.40,"kind":"transition","actor":"entity","detail":"Attack->Recover: attack finished"}
+{"t":7408,"s":370.40,"kind":"component_picked","actor":"p2","detail":"item.pocket_watch"}
+{"t":7468,"s":373.40,"kind":"transition","actor":"entity","detail":"Recover->Search: recovered after attack"}
+{"t":7469,"s":373.45,"kind":"transition","actor":"entity","detail":"Search->Chase: saw p2"}
+{"t":7470,"s":373.50,"kind":"hid","actor":"p4","detail":"hide.rotunda_desk"}
+{"t":7470,"s":373.50,"kind":"transition","actor":"entity","detail":"Chase->Attack: grab on p2 (windup 2.3s)"}
+{"t":7470,"s":373.50,"kind":"attack_windup","actor":"entity","detail":"grab p2"}
+{"t":7471,"s":373.55,"kind":"ability","actor":"entity","detail":"count_aloud p2"}
+{"t":7504,"s":375.20,"kind":"echo","actor":"p3","detail":"bled out; now an echo"}
+{"t":7516,"s":375.80,"kind":"attack_hit","actor":"entity","detail":"grab p2"}
+{"t":7516,"s":375.80,"kind":"downed","actor":"p2","detail":"downs=1"}
+{"t":7516,"s":375.80,"kind":"transition","actor":"entity","detail":"Attack->Recover: attack finished"}
+{"t":7516,"s":375.80,"kind":"component_picked","actor":"p4","detail":"item.lamp_oil"}
+{"t":7516,"s":375.80,"kind":"component_picked","actor":"p4","detail":"item.pocket_watch"}
+{"t":7516,"s":375.80,"kind":"component_picked","actor":"p4","detail":"item.candle_stub"}
+{"t":7557,"s":377.85,"kind":"transition","actor":"entity","detail":"Recover->Retreat: menace cap reached: backstage"}
+{"t":7557,"s":377.85,"kind":"director","actor":"director","detail":"menace cap -> retreat"}
+{"t":7656,"s":382.80,"kind":"pacing","actor":"director","detail":"BuildUp: relax over"}
+{"t":7657,"s":382.85,"kind":"pacing","actor":"director","detail":"SustainPeak: peak reached"}
+{"t":7721,"s":386.05,"kind":"pacing","actor":"director","detail":"PeakFade: sustain over"}
+{"t":7754,"s":387.70,"kind":"revived","actor":"p1","detail":"by p4"}
+{"t":7759,"s":387.95,"kind":"revived","actor":"p2","detail":"by p1"}
+{"t":7877,"s":393.85,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":7878,"s":393.90,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":7928,"s":396.40,"kind":"pacing","actor":"director","detail":"Relax: team calmed"}
+{"t":7939,"s":396.95,"kind":"transition","actor":"entity","detail":"Sense->Patrol: nothing there"}
+{"t":7940,"s":397.00,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":8001,"s":400.05,"kind":"transition","actor":"entity","detail":"Sense->Patrol: nothing there"}
+{"t":8002,"s":400.10,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":8063,"s":403.15,"kind":"transition","actor":"entity","detail":"Sense->Patrol: nothing there"}
+{"t":8064,"s":403.20,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":8125,"s":406.25,"kind":"transition","actor":"entity","detail":"Sense->Patrol: nothing there"}
+{"t":8126,"s":406.30,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":8187,"s":409.35,"kind":"transition","actor":"entity","detail":"Sense->Patrol: nothing there"}
+{"t":8188,"s":409.40,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":8249,"s":412.45,"kind":"transition","actor":"entity","detail":"Sense->Patrol: nothing there"}
+{"t":8250,"s":412.50,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":8311,"s":415.55,"kind":"transition","actor":"entity","detail":"Sense->Patrol: nothing there"}
+{"t":8312,"s":415.60,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":8373,"s":418.65,"kind":"transition","actor":"entity","detail":"Sense->Patrol: nothing there"}
+{"t":8374,"s":418.70,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":8435,"s":421.75,"kind":"transition","actor":"entity","detail":"Sense->Patrol: nothing there"}
+{"t":8436,"s":421.80,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":8497,"s":424.85,"kind":"transition","actor":"entity","detail":"Sense->Patrol: nothing there"}
+{"t":8498,"s":424.90,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":8559,"s":427.95,"kind":"transition","actor":"entity","detail":"Sense->Patrol: nothing there"}
+{"t":8560,"s":428.00,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":8621,"s":431.05,"kind":"transition","actor":"entity","detail":"Sense->Patrol: nothing there"}
+{"t":8622,"s":431.10,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":8683,"s":434.15,"kind":"transition","actor":"entity","detail":"Sense->Patrol: nothing there"}
+{"t":8684,"s":434.20,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":8745,"s":437.25,"kind":"transition","actor":"entity","detail":"Sense->Patrol: nothing there"}
+{"t":8746,"s":437.30,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":8747,"s":437.35,"kind":"transition","actor":"entity","detail":"Sense->Patrol: wandering"}
+{"t":8748,"s":437.40,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":8809,"s":440.45,"kind":"transition","actor":"entity","detail":"Sense->Patrol: nothing there"}
+{"t":8810,"s":440.50,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":8828,"s":441.40,"kind":"pacing","actor":"director","detail":"BuildUp: relax over"}
+{"t":8828,"s":441.40,"kind":"director_event","actor":"director","detail":"radio_jam"}
+{"t":8871,"s":443.55,"kind":"transition","actor":"entity","detail":"Sense->Patrol: nothing there"}
+{"t":8872,"s":443.60,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":8933,"s":446.65,"kind":"transition","actor":"entity","detail":"Sense->Patrol: nothing there"}
+{"t":8934,"s":446.70,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":8995,"s":449.75,"kind":"transition","actor":"entity","detail":"Sense->Patrol: nothing there"}
+{"t":8996,"s":449.80,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":9057,"s":452.85,"kind":"transition","actor":"entity","detail":"Sense->Patrol: nothing there"}
+{"t":9058,"s":452.90,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":9119,"s":455.95,"kind":"transition","actor":"entity","detail":"Sense->Patrol: nothing there"}
+{"t":9120,"s":456.00,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":9181,"s":459.05,"kind":"transition","actor":"entity","detail":"Sense->Patrol: nothing there"}
+{"t":9182,"s":459.10,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":9243,"s":462.15,"kind":"transition","actor":"entity","detail":"Sense->Patrol: nothing there"}
+{"t":9244,"s":462.20,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":9305,"s":465.25,"kind":"transition","actor":"entity","detail":"Sense->Patrol: nothing there"}
+{"t":9306,"s":465.30,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":9367,"s":468.35,"kind":"transition","actor":"entity","detail":"Sense->Patrol: nothing there"}
+{"t":9368,"s":468.40,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":9429,"s":471.45,"kind":"transition","actor":"entity","detail":"Sense->Patrol: nothing there"}
+{"t":9430,"s":471.50,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":9491,"s":474.55,"kind":"transition","actor":"entity","detail":"Sense->Patrol: nothing there"}
+{"t":9492,"s":474.60,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":9553,"s":477.65,"kind":"transition","actor":"entity","detail":"Sense->Patrol: nothing there"}
+{"t":9554,"s":477.70,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":9615,"s":480.75,"kind":"transition","actor":"entity","detail":"Sense->Patrol: nothing there"}
+{"t":9616,"s":480.80,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":9677,"s":483.85,"kind":"transition","actor":"entity","detail":"Sense->Patrol: nothing there"}
+{"t":9678,"s":483.90,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":9739,"s":486.95,"kind":"transition","actor":"entity","detail":"Sense->Patrol: nothing there"}
+{"t":9740,"s":487.00,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":9801,"s":490.05,"kind":"transition","actor":"entity","detail":"Sense->Patrol: nothing there"}
+{"t":9802,"s":490.10,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":9863,"s":493.15,"kind":"transition","actor":"entity","detail":"Sense->Patrol: nothing there"}
+{"t":9864,"s":493.20,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":9925,"s":496.25,"kind":"transition","actor":"entity","detail":"Sense->Patrol: nothing there"}
+{"t":9926,"s":496.30,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":9987,"s":499.35,"kind":"transition","actor":"entity","detail":"Sense->Patrol: nothing there"}
+{"t":9988,"s":499.40,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":10049,"s":502.45,"kind":"transition","actor":"entity","detail":"Sense->Patrol: nothing there"}
+{"t":10050,"s":502.50,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":10111,"s":505.55,"kind":"transition","actor":"entity","detail":"Sense->Patrol: nothing there"}
+{"t":10112,"s":505.60,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":10173,"s":508.65,"kind":"transition","actor":"entity","detail":"Sense->Patrol: nothing there"}
+{"t":10174,"s":508.70,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":10235,"s":511.75,"kind":"transition","actor":"entity","detail":"Sense->Patrol: nothing there"}
+{"t":10236,"s":511.80,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":10297,"s":514.85,"kind":"transition","actor":"entity","detail":"Sense->Patrol: nothing there"}
+{"t":10298,"s":514.90,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":10359,"s":517.95,"kind":"transition","actor":"entity","detail":"Sense->Patrol: nothing there"}
+{"t":10360,"s":518.00,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":10421,"s":521.05,"kind":"transition","actor":"entity","detail":"Sense->Patrol: nothing there"}
+{"t":10422,"s":521.10,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":10483,"s":524.15,"kind":"transition","actor":"entity","detail":"Sense->Patrol: nothing there"}
+{"t":10484,"s":524.20,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":10501,"s":525.05,"kind":"director_event","actor":"director","detail":"door_slam"}
+{"t":10545,"s":527.25,"kind":"transition","actor":"entity","detail":"Sense->Patrol: nothing there"}
+{"t":10546,"s":527.30,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":10607,"s":530.35,"kind":"transition","actor":"entity","detail":"Sense->Patrol: nothing there"}
+{"t":10608,"s":530.40,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":10669,"s":533.45,"kind":"transition","actor":"entity","detail":"Sense->Patrol: nothing there"}
+{"t":10670,"s":533.50,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":10731,"s":536.55,"kind":"transition","actor":"entity","detail":"Sense->Patrol: nothing there"}
+{"t":10732,"s":536.60,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":10793,"s":539.65,"kind":"transition","actor":"entity","detail":"Sense->Patrol: nothing there"}
+{"t":10794,"s":539.70,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":10855,"s":542.75,"kind":"transition","actor":"entity","detail":"Sense->Patrol: nothing there"}
+{"t":10856,"s":542.80,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":10917,"s":545.85,"kind":"transition","actor":"entity","detail":"Sense->Patrol: nothing there"}
+{"t":10918,"s":545.90,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":10979,"s":548.95,"kind":"transition","actor":"entity","detail":"Sense->Patrol: nothing there"}
+{"t":10980,"s":549.00,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":11041,"s":552.05,"kind":"transition","actor":"entity","detail":"Sense->Patrol: nothing there"}
+{"t":11042,"s":552.10,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":11103,"s":555.15,"kind":"transition","actor":"entity","detail":"Sense->Patrol: nothing there"}
+{"t":11104,"s":555.20,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":11165,"s":558.25,"kind":"transition","actor":"entity","detail":"Sense->Patrol: nothing there"}
+{"t":11166,"s":558.30,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":11227,"s":561.35,"kind":"transition","actor":"entity","detail":"Sense->Patrol: nothing there"}
+{"t":11228,"s":561.40,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":11289,"s":564.45,"kind":"transition","actor":"entity","detail":"Sense->Patrol: nothing there"}
+{"t":11290,"s":564.50,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":11351,"s":567.55,"kind":"transition","actor":"entity","detail":"Sense->Patrol: nothing there"}
+{"t":11352,"s":567.60,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":11413,"s":570.65,"kind":"transition","actor":"entity","detail":"Sense->Patrol: nothing there"}
+{"t":11414,"s":570.70,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":11475,"s":573.75,"kind":"transition","actor":"entity","detail":"Sense->Patrol: nothing there"}
+{"t":11476,"s":573.80,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":11537,"s":576.85,"kind":"transition","actor":"entity","detail":"Sense->Patrol: nothing there"}
+{"t":11538,"s":576.90,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":11599,"s":579.95,"kind":"transition","actor":"entity","detail":"Sense->Patrol: nothing there"}
+{"t":11600,"s":580.00,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":11661,"s":583.05,"kind":"transition","actor":"entity","detail":"Sense->Patrol: nothing there"}
+{"t":11662,"s":583.10,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":11723,"s":586.15,"kind":"transition","actor":"entity","detail":"Sense->Patrol: nothing there"}
+{"t":11724,"s":586.20,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":11785,"s":589.25,"kind":"transition","actor":"entity","detail":"Sense->Patrol: nothing there"}
+{"t":11786,"s":589.30,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":11847,"s":592.35,"kind":"transition","actor":"entity","detail":"Sense->Patrol: nothing there"}
+{"t":11848,"s":592.40,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":11909,"s":595.45,"kind":"transition","actor":"entity","detail":"Sense->Patrol: nothing there"}
+{"t":11910,"s":595.50,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":11971,"s":598.55,"kind":"transition","actor":"entity","detail":"Sense->Patrol: nothing there"}
+{"t":11972,"s":598.60,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":12000,"s":600.00,"kind":"hidden_law_reveal","actor":"director","detail":"Every candle in the building gutters and leans the same way."}
+{"t":12033,"s":601.65,"kind":"transition","actor":"entity","detail":"Sense->Patrol: nothing there"}
+{"t":12034,"s":601.70,"kind":"transition","actor":"entity","detail":"Patrol->Sense: something at the edge of sight"}
+{"t":12095,"s":604.75,"kind":"transition","actor":"entity","detail":"Sense->Chase: saw p4"}
+{"t":12107,"s":605.35,"kind":"director_event","actor":"director","detail":"distant_omen"}
+{"t":12119,"s":605.95,"kind":"pacing","actor":"director","detail":"SustainPeak: peak reached"}
+{"t":12172,"s":608.60,"kind":"hid","actor":"p4","detail":"hide.linen_closet"}
+{"t":12188,"s":609.40,"kind":"pacing","actor":"director","detail":"PeakFade: sustain over"}
+{"t":12188,"s":609.40,"kind":"transition","actor":"entity","detail":"Chase->Retreat: peak fade: back off"}
+{"t":12352,"s":617.60,"kind":"transition","actor":"entity","detail":"Retreat->Patrol: retreat finished"}
+{"t":12353,"s":617.65,"kind":"transition","actor":"entity","detail":"Patrol->Chase: saw p1"}
+{"t":12354,"s":617.70,"kind":"transition","actor":"entity","detail":"Chase->Attack: grab on p1 (windup 2.3s)"}
+{"t":12354,"s":617.70,"kind":"attack_windup","actor":"entity","detail":"grab p1"}
+{"t":12355,"s":617.75,"kind":"ability","actor":"entity","detail":"count_aloud p1"}
+{"t":12400,"s":620.00,"kind":"attack_miss","actor":"entity","detail":"grab"}
+{"t":12400,"s":620.00,"kind":"transition","actor":"entity","detail":"Attack->Recover: attack finished"}
+{"t":12415,"s":620.75,"kind":"transition","actor":"entity","detail":"Recover->Retreat: menace cap reached: backstage"}
+{"t":12415,"s":620.75,"kind":"director","actor":"director","detail":"menace cap -> retreat"}
+{"t":12519,"s":625.95,"kind":"clue_found","actor":"p2","detail":"clue.wax_untouched -> law.blind_to_candlelight"}
+{"t":12520,"s":626.00,"kind":"law_marked","actor":"p1","detail":"law.blind_to_candlelight"}
+{"t":12588,"s":629.40,"kind":"component_delivered","actor":"p4","detail":"item.lamp_oil"}
+{"t":12588,"s":629.40,"kind":"component_delivered","actor":"p4","detail":"item.pocket_watch"}
+{"t":12588,"s":629.40,"kind":"component_delivered","actor":"p4","detail":"item.candle_stub"}
+{"t":12588,"s":629.40,"kind":"binding_started","actor":"p4","detail":""}
+{"t":12588,"s":629.40,"kind":"pacing","actor":"director","detail":"Finale: binding started"}
+{"t":12733,"s":636.65,"kind":"binding_step","actor":"p1","detail":"1/3"}
+{"t":12733,"s":636.65,"kind":"transition","actor":"entity","detail":"Retreat->Investigate: binding step: drawn to the anchor"}
+{"t":12840,"s":642.00,"kind":"binding_step","actor":"p1","detail":"2/3"}
+{"t":12946,"s":647.30,"kind":"binding_step","actor":"p1","detail":"3/3"}
+{"t":12946,"s":647.30,"kind":"bound","actor":"team","detail":"Boiler room"}
+{"t":13055,"s":652.75,"kind":"escaped","actor":"p1","detail":""}
+{"t":13055,"s":652.75,"kind":"escaped","actor":"p2","detail":""}
+{"t":13064,"s":653.20,"kind":"escaped","actor":"p4","detail":""}
+{"t":13064,"s":653.20,"kind":"match_end","actor":"team","detail":"Bound"}

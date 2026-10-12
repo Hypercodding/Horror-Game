@@ -140,7 +140,7 @@ doors:
   - {id: door.rotunda_ward, a: room.rotunda, b: room.ward_lower, pos: [24, 5], salt_socket: true}
   - {id: door.ward_linen, a: room.ward_lower, b: room.linen_store, pos: [28, 10]}
   - {id: door.ward_stair, a: room.ward_lower, b: room.stairwell, pos: [40, 5], kind: opening}
-  - {id: door.stair_upper, a: room.stairwell, b: room.ward_upper, pos: [42, 2], kind: stairs}
+  - {id: door.stair_upper, a: room.stairwell, b: room.ward_upper, pos: [40, 9], kind: stairs}
   - {id: door.upper_office, a: room.ward_upper, b: room.matron_office, pos: [40, 4], salt_socket: true}
   - {id: door.upper_solarium, a: room.ward_upper, b: room.solarium, pos: [31, 10]}
   - {id: door.rotunda_annexe, a: room.rotunda, b: room.annexe_hall, pos: [17, 14], kind: opening}
