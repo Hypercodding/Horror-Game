@@ -12,6 +12,16 @@ namespace HollowLaws.Sim.Model
         Attack, Search, LoseTarget, Reposition, Retreat, Recover
     }
 
+    /// <summary>One tick of a human player's input. Voice is a level 0..1 or a keyword flag only (CLAUDE.md rule 5).</summary>
+    public struct PlayerInput
+    {
+        public Vec2 Pos;
+        public float Facing;
+        public bool Sprinting;
+        public float VoiceLevel;
+        public bool SaidName;
+    }
+
     public sealed class Player
     {
         public string Id { get; }

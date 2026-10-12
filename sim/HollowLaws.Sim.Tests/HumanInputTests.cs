@@ -1,0 +1,88 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using HollowLaws.Sim.Core;
+using HollowLaws.Sim.Data;
+using HollowLaws.Sim.Model;
+using Xunit;
+
+namespace HollowLaws.Sim.Tests
+{
+    /// <summary>The seam Unity uses: humans drive players by input; content can come from bundled texts.</summary>
+    public class HumanInputTests
+    {
+        private static Match HumanMatch(ulong seed = 1) =>
+            new Match(TestContent.Get(), new MatchOptions { Seed = seed, Humans = 1, Bots = 3 });
+
+        [Fact]
+        public void HumansComeFirstAndBotsLeaveThemAlone()
+        {
+            var m = HumanMatch();
+            Assert.False(m.Players[0].IsBot);
+            Assert.All(m.Players.Skip(1), p => Assert.True(p.IsBot));
+            var start = m.Players[0].Pos;
+            m.Run(SimTime.Seconds(5));
+            Assert.Equal(start, m.Players[0].Pos); // no input, no movement: bots never steer a human
+        }
+
+        [Fact]
+        public void InputMovesTheHumanAndCountsAsMovement()
+        {
+            var m = HumanMatch();
+            var p = m.Players[0];
+            var start = p.Pos;
+            for (int i = 0; i < 20; i++)
+            {
+                m.SetInput(p.Id, new PlayerInput { Pos = new Vec2(p.Pos.X + 0.1f, p.Pos.Y, p.Pos.Floor), Facing = 0f });
+                m.Step();
+            }
+            Assert.InRange(p.Pos.X - start.X, 1.9f, 2.1f);
+            m.SetInput(p.Id, new PlayerInput { Pos = new Vec2(p.Pos.X + 0.1f, p.Pos.Y, p.Pos.Floor) });
+            m.Step();
+            Assert.True(p.Moved);
+        }
+
+        [Fact]
+        public void TeleportsAreClampedToHumanSpeed()
+        {
+            var m = HumanMatch();
+            var p = m.Players[0];
+            var start = p.Pos;
+            m.SetInput(p.Id, new PlayerInput { Pos = new Vec2(start.X + 50f, start.Y, start.Floor) });
+            m.Step();
+            Assert.InRange(Vec2.Distance(start, p.Pos), 0f, Match.MaxHumanSpeed * SimTime.Dt + 1e-3f);
+        }
+
+        [Fact]
+        public void VoiceIsALevelOnlyAndClamped()
+        {
+            var m = HumanMatch();
+            var p = m.Players[0];
+            m.SetInput(p.Id, new PlayerInput { Pos = p.Pos, VoiceLevel = 7f });
+            m.Step();
+            Assert.Equal(1f, p.VoiceLevel);
+        }
+
+        [Fact]
+        public void ContentFromTextsMatchesContentFromDisk()
+        {
+            var dir = ContentLoader.FindDataDir();
+            var texts = ContentLoader.Folders
+                .Where(f => Directory.Exists(Path.Combine(dir, f)))
+                .SelectMany(f => Directory.GetFiles(Path.Combine(dir, f), "*.yaml")
+                    .Select(file => new KeyValuePair<string, string>(f + "/" + Path.GetFileName(file), File.ReadAllText(file))))
+                .Reverse(); // order must not matter
+            var a = ContentLoader.Load();
+            var b = ContentLoader.LoadFromTexts(texts);
+            Assert.Equal(a.Laws.Keys.OrderBy(k => k), b.Laws.Keys.OrderBy(k => k));
+            Assert.Equal(a.Maps.Keys, b.Maps.Keys);
+            string Log(Content c)
+            {
+                var m = new Match(c, new MatchOptions { Seed = 9 });
+                m.Run(SimTime.Seconds(200));
+                return string.Join("\n", m.Events);
+            }
+            Assert.Equal(Log(a), Log(b));
+        }
+    }
+}

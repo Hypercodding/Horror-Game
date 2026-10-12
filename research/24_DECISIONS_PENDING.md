@@ -154,3 +154,13 @@ director can play), measured on real players (research/20 F1, F2). The honest-mo
 never move the Matron, show her where she is not, or fake damage.
 **Follow-up:** before Phase 3, write a "scare director" spec (shock types, cooldowns, how they pair with the
 Build-up/Peak/Relax pacing, and per-tier performance cost).
+
+## ✅ 2026-10-12: Scope of sim determinism (found while bringing the sim into Unity)
+**Finding:** for the same seed, Unity's Mono runtime and .NET 8 produced different matches. The first split was a clue
+found one tick apart: float seconds were compared against a threshold, and Mono keeps float intermediates at a different
+precision. After switching those thresholds to whole ticks, full 1,100 s matches play out with **identical events** in both
+runtimes, and positions differ only in the last float bits (< 1 mm).
+**Decision:** the sim is bit-exact within one runtime (replays, tests). Across runtimes the guarantee is identical events,
+with floats within tolerance, enforced by `unity/Assets/Tests/EditMode/SimInUnityTests.cs`. Multiplayer stays
+authority-based (Fusion Shared Mode, the master client runs the monster), never lockstep. Rule added to CLAUDE.md.
+**To do on device (Day 22+):** run the same check in an IL2CPP build on the phone.

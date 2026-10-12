@@ -1,0 +1,5 @@
+<!-- IL2CPP stripping: keep the rules engine and the YAML loader whole (YamlDotNet builds objects by reflection). -->
+<linker>
+  <assembly fullname="HollowLaws.Sim" preserve="all"/>
+  <assembly fullname="YamlDotNet" preserve="all"/>
+</linker>

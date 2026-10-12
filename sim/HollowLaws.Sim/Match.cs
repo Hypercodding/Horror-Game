@@ -19,6 +19,8 @@ namespace HollowLaws.Sim
         /// <summary>Force a specific Law set (ids). The last Law becomes the hidden one if it can be hidden.</summary>
         public List<string>? Laws;
         public int Bots = 4;
+        /// <summary>Human players (p1..pN, driven by SetInput); bots take the ids after them.</summary>
+        public int Humans;
         /// <summary>Scenario mode: no director, no objectives, players are static and invulnerable.</summary>
         public bool ScenarioMode;
         public bool LogTransitions = true;
@@ -125,9 +127,9 @@ namespace HollowLaws.Sim
             if (!options.ScenarioMode)
             {
                 SetupObjectives();
-                for (int i = 0; i < options.Bots; i++)
+                for (int i = 0; i < options.Humans + options.Bots; i++)
                 {
-                    var p = new Player("p" + (i + 1), i) { IsBot = true };
+                    var p = new Player("p" + (i + 1), i) { IsBot = i >= options.Humans };
                     p.Pos = p.PrevPos = Jitter(Map.Entry.Center, i);
                     Players.Add(p);
                 }
@@ -368,6 +370,7 @@ namespace HollowLaws.Sim
             }
             World.Tick();
 
+            ApplyHumanInput();
             if (!Options.ScenarioMode) Bots.Tick();
             GeneratePlayerNoise();
             if (!Options.ScenarioMode) Director.Tick();
@@ -381,6 +384,61 @@ namespace HollowLaws.Sim
                 CheckOutcome();
             }
             Tick++;
+        }
+
+        /// <summary>Fastest a human may move per second; anything faster is clamped (the sim is authoritative).</summary>
+        public const float MaxHumanSpeed = 5f;
+        private readonly Dictionary<string, PlayerInput> _input = new Dictionary<string, PlayerInput>();
+
+        /// <summary>Queue a human player's input for the next Step. Only a voice LEVEL reaches the sim, never audio.</summary>
+        public void SetInput(string playerId, PlayerInput input) => _input[playerId] = input;
+
+        private void ApplyHumanInput()
+        {
+            foreach (var kv in _input)
+            {
+                var p = PlayerById(kv.Key);
+                if (p == null || p.IsBot || !p.Active) continue;
+                var i = kv.Value;
+                var step = i.Pos - p.Pos;
+                float max = MaxHumanSpeed * SimTime.Dt;
+                float len = Vec2.Distance(i.Pos, p.Pos);
+                p.Pos = len > max && len > 0 ? p.Pos + step.Normalized() * max : new Vec2(i.Pos.X, i.Pos.Y, p.Pos.Floor == i.Pos.Floor || len <= 2f ? i.Pos.Floor : p.Pos.Floor);
+                p.Facing = i.Facing;
+                p.Sprinting = i.Sprinting;
+                p.VoiceLevel = Math.Max(0f, Math.Min(1f, i.VoiceLevel));
+                if (i.SaidName) p.SaidNameTick = Tick;
+            }
+            _input.Clear();
+        }
+
+        /// <summary>
+        /// Deterministic fingerprint of the match so far (FNV-1a 64): every event's tick/kind/actor plus the exact float bits
+        /// of every position. The same seed must give the same fingerprint on .NET, Mono and IL2CPP (multiplayer depends on it).
+        /// Event detail text is left out on purpose: it is display text and may format numbers by locale.
+        /// </summary>
+        public string Fingerprint() => Hash(includePositionBits: true);
+
+        /// <summary>
+        /// Fingerprint of what happened (event tick/kind/actor and every player's life state), without float bits.
+        /// Must be identical across runtimes: .NET, Unity's Mono and IL2CPP keep float intermediates at different
+        /// precisions, so positions may differ in the last bits but the match must not (checked in Unity's EditMode tests).
+        /// </summary>
+        public string EventFingerprint() => Hash(includePositionBits: false);
+
+        private string Hash(bool includePositionBits)
+        {
+            ulong h = 14695981039346656037UL;
+            void Mix(string s) { foreach (char c in s) { h ^= c; h *= 1099511628211UL; } h ^= 0xFF; h *= 1099511628211UL; }
+            void MixF(float f) => Mix(BitConverter.SingleToInt32Bits(f).ToString(System.Globalization.CultureInfo.InvariantCulture));
+            foreach (var e in Events) { Mix(e.Tick.ToString(System.Globalization.CultureInfo.InvariantCulture)); Mix(e.Kind); Mix(e.Actor ?? ""); }
+            if (includePositionBits) { MixF(Entity.Pos.X); MixF(Entity.Pos.Y); }
+            foreach (var p in Players)
+            {
+                if (includePositionBits) { MixF(p.Pos.X); MixF(p.Pos.Y); }
+                Mix(p.Life.ToString());
+            }
+            return h.ToString("x16");
         }
 
         public void Run(int ticks) { for (int i = 0; i < ticks && Outcome == MatchOutcome.Running; i++) Step(); }
@@ -470,7 +528,8 @@ namespace HollowLaws.Sim
                     if (c.Found || c.NeedsWitness || !c.AvailableFromStart || c.RoomId != room.Id) continue;
                     if (c.Clue.LoneOnly && !IsAlone(p)) continue;
                     // searching takes time: 6 s for a strong clue up to 12 s for a faint one
-                    if (Bots.TimeInRoom(p) < 6f + 6f * (1f - c.Clue.Strength)) continue;
+                    // thresholds in whole ticks: float seconds compare differently on .NET and Mono at the boundary
+                    if (Bots.TicksInRoom(p) < SimTime.Seconds(6f + 6f * (1f - c.Clue.Strength))) continue;
                     CreditClue(c, p, c.Decoy ? " (decoy)" : "");
                 }
                 // components: pick up

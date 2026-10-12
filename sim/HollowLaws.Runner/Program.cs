@@ -22,6 +22,16 @@ var argsMap = ParseArgs(args);
 var content = ContentLoader.Load(argsMap.TryGetValue("data", out var dataDir) ? dataDir : null);
 
 if (argsMap.ContainsKey("sweep")) return Sweep(content, argsMap);
+if (argsMap.ContainsKey("fingerprint"))
+{
+    // run_match --fingerprint --seed 7 --seconds 300 : the reference value Unity's determinism test compares against
+    var fm = new Match(content, BuildOptions(argsMap, ulong.Parse(argsMap.GetValueOrDefault("seed", "7"))));
+    fm.Run(SimTime.Seconds(float.Parse(argsMap.GetValueOrDefault("seconds", "300"), CultureInfo.InvariantCulture)));
+    var inv = CultureInfo.InvariantCulture;
+    // "<event fingerprint> <entity x> <entity y>": Unity compares events exactly and positions within a tolerance
+    Console.WriteLine($"{fm.EventFingerprint()} {fm.Entity.Pos.X.ToString("R", inv)} {fm.Entity.Pos.Y.ToString("R", inv)}");
+    return 0;
+}
 return Single(content, argsMap);
 
 static int Single(Content content, Dictionary<string, string> a)

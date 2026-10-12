@@ -24,7 +24,7 @@ Original mobile (Android + iOS) co-op supernatural horror for 1–5 players. Pla
 ## Hard rules
 1. **Never hand-edit** `.unity`, `.prefab`, `.asset` or `.meta` files. Use Unity MCP or editor scripts. A hook blocks this.
 2. **Game rules go in `sim/` or `data/`**, never in Unity MonoBehaviours. Unity code only adapts input, time and presentation.
-3. The sim is **deterministic**: fixed 20 Hz tick, seeded RNG per subsystem, no wall-clock time, no `System.Random` without a seed.
+3. The sim is **deterministic**: fixed 20 Hz tick, seeded RNG per subsystem, no wall-clock time, no `System.Random` without a seed. Bit-exact within one runtime; across .NET/Mono/IL2CPP the events must match and floats agree within tolerance (Unity EditMode test), so never design lockstep netcode. Compare durations as whole ticks, not float seconds.
 4. **Honest monster.** The director may only output hints, budgets, unlocks, backstage and events. It never moves the monster or gives it player positions. Attacks have windups of at least 0.6 s. No teleporting into view.
 5. **Voice privacy.** Only a loudness level or a keyword flag reaches the sim. Never record, store or clone player audio.
 6. **Licensing.** No free-tier AI output and no Hunyuan3D output in shipped assets. No SCP or Weeping Angel names, text or likeness. No GPL/AGPL dependencies. Every shipped asset needs a provenance line.

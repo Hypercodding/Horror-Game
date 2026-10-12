@@ -33,3 +33,6 @@ config/*.secret.*
 logs/
 .hook-fired
 .env.local
+unity/Assets/Plugins/YamlDotNet.*
+unity/Assets/Resources/HollowLawsData/
+unity/Assets/Resources/HollowLawsData.meta

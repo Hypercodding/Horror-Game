@@ -37,30 +37,55 @@ namespace HollowLaws.Sim.Data
             throw new DirectoryNotFoundException("Could not find data/laws above " + (start ?? AppContext.BaseDirectory));
         }
 
+        public static readonly string[] Folders = { "laws", "bodies", "items", "maps", "director", "puzzles" };
+
+        /// <summary>Load data/ from disk (tools, tests, editor).</summary>
         public static Content Load(string? dataDir = null)
         {
             dataDir ??= FindDataDir();
+            var files = new List<KeyValuePair<string, string>>();
+            foreach (var folder in Folders)
+            {
+                var dir = Path.Combine(dataDir, folder);
+                if (!Directory.Exists(dir)) continue;
+                foreach (var file in Directory.GetFiles(dir, "*.yaml"))
+                    files.Add(new KeyValuePair<string, string>(folder + "/" + Path.GetFileName(file), File.ReadAllText(file)));
+            }
+            return LoadFromTexts(files);
+        }
+
+        /// <summary>
+        /// Load from (relative path, YAML text) pairs such as "laws/flees_bell.yaml". Used where there is no data/ folder
+        /// (a phone build bundles the texts). Files are read in sorted path order so content never depends on the filesystem.
+        /// </summary>
+        public static Content LoadFromTexts(IEnumerable<KeyValuePair<string, string>> files)
+        {
             var c = new Content();
-            LoadFolder(Path.Combine(dataDir, "laws"), c.Laws, (LawDef d) => d.Id);
-            LoadFolder(Path.Combine(dataDir, "bodies"), c.Bodies, (BodyDef d) => d.Id);
-            LoadFolder(Path.Combine(dataDir, "items"), c.Items, (ItemDef d) => d.Id);
-            LoadFolder(Path.Combine(dataDir, "maps"), c.Maps, (MapDef d) => d.Id);
-            LoadFolder(Path.Combine(dataDir, "director"), c.Directors, (DirectorDef d) => d.Id);
-            LoadFolder(Path.Combine(dataDir, "puzzles"), c.Puzzles, (PuzzleDef d) => d.Id);
+            var sorted = new List<KeyValuePair<string, string>>(files);
+            sorted.Sort((a, b) => string.CompareOrdinal(a.Key, b.Key));
+            foreach (var f in sorted)
+            {
+                string folder = f.Key.Replace('\\', '/').Split('/')[0];
+                switch (folder)
+                {
+                    case "laws": Add(c.Laws, f.Value, (LawDef d) => d.Id); break;
+                    case "bodies": Add(c.Bodies, f.Value, (BodyDef d) => d.Id); break;
+                    case "items": Add(c.Items, f.Value, (ItemDef d) => d.Id); break;
+                    case "maps": Add(c.Maps, f.Value, (MapDef d) => d.Id); break;
+                    case "director": Add(c.Directors, f.Value, (DirectorDef d) => d.Id); break;
+                    case "puzzles": Add(c.Puzzles, f.Value, (PuzzleDef d) => d.Id); break;
+                }
+            }
             foreach (var law in c.Laws.Values)
                 foreach (var t in law.Tests)
                     MarkTargetSpecified(law, t);
             return c;
         }
 
-        private static void LoadFolder<T>(string dir, Dictionary<string, T> into, Func<T, string> id)
+        private static void Add<T>(Dictionary<string, T> into, string yaml, Func<T, string> id)
         {
-            if (!Directory.Exists(dir)) return;
-            foreach (var file in Directory.GetFiles(dir, "*.yaml"))
-            {
-                var doc = Yaml.Deserialize<T>(File.ReadAllText(file));
-                if (doc != null) into[id(doc)] = doc;
-            }
+            var doc = Yaml.Deserialize<T>(yaml);
+            if (doc != null) into[id(doc)] = doc;
         }
 
         // `target: null` in YAML means "expect no target"; distinguish it from "not specified".

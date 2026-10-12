@@ -1,0 +1,23 @@
+{
+    "name": "HollowLaws.Tests.PlayMode",
+    "rootNamespace": "HollowLaws.Tests",
+    "references": [
+        "UnityEngine.TestRunner",
+        "HollowLaws.Game"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll",
+        "HollowLaws.Sim.dll",
+        "YamlDotNet.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

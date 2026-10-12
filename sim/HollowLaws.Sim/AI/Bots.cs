@@ -31,6 +31,14 @@ namespace HollowLaws.Sim.AI
 
         public Bots(Match m) { _m = m; }
 
+        /// <summary>Whole ticks the player has spent in their current room (0 if they just arrived).</summary>
+        public int TicksInRoom(Player p)
+        {
+            var room = _m.RoomOf(p.Pos).Id;
+            if (!_roomOf.TryGetValue(p.Id, out var r) || r != room) return 0;
+            return _m.Tick - (_enteredRoomTick.TryGetValue(p.Id, out var t) ? t : _m.Tick);
+        }
+
         public float TimeInRoom(Player p)
         {
             var room = _m.RoomOf(p.Pos).Id;
@@ -54,7 +62,8 @@ namespace HollowLaws.Sim.AI
             {
                 var room = _m.RoomOf(p.Pos).Id;
                 if (!_roomOf.TryGetValue(p.Id, out var prev) || prev != room) { _roomOf[p.Id] = room; _enteredRoomTick[p.Id] = _m.Tick; }
-                if (!p.IsBot || !p.Active) { p.VoiceLevel = 0; continue; }
+                if (!p.Active) { p.VoiceLevel = 0; continue; }
+                if (!p.IsBot) continue; // humans are driven by Match.SetInput
                 Talk(p);
                 Decide(p);
             }
@@ -208,8 +217,8 @@ namespace HollowLaws.Sim.AI
             // stay in the current room long enough to pick up clues
             var here = _m.RoomOf(p.Pos);
             // keep searching here while it still holds an unfound clue (searching takes 6-12 s)
-            if (unfound.Contains(here.Id) && TimeInRoom(p) < 14f) return here;
-            if (pool.Contains(here) && TimeInRoom(p) < 4f) return here;
+            if (unfound.Contains(here.Id) && TicksInRoom(p) < SimTime.Seconds(14)) return here;
+            if (pool.Contains(here) && TicksInRoom(p) < SimTime.Seconds(4)) return here;
             return pool.OrderBy(r => _m.Map.PathLength(p.Pos, r.Center, _m.PlayerDoorPassable, out _)).First();
         }
 
