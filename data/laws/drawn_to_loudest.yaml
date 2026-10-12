@@ -22,7 +22,7 @@ clues:
   - {id: clue.ignores_sight, type: behaviour, instrument: null, strength: 0.6, text: "It walked past a teammate in its torchlight to reach a slammed door."}
 binding_components: [item.tuning_fork]
 map_requires: {}
-late_tell: Every sound in the building seems to echo twice.
+late_tell: "The PA crackles, and every echo comes back a beat too late."
 tests:
   - name: a loud voice beats a visible quiet player
     setup:

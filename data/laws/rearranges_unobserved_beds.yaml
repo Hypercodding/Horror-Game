@@ -21,7 +21,7 @@ clues:
   - {id: clue.scrape_marks, type: physical, instrument: null, strength: 0.4, text: "Fresh scrape arcs on the tiles under each bed."}
 binding_components: [item.ward_key]
 map_requires: {bed: 3}
-late_tell: Every bed in the building is suddenly facing the door.
+late_tell: "Somewhere a door you left open is now closed, and a chair has turned to face the wall."
 tests:
   - name: an unwatched ward gets rearranged
     setup:

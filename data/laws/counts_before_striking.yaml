@@ -20,7 +20,7 @@ clues:
   - {id: clue.count_chart, type: document, instrument: null, strength: 0.4, text: "Chart note: 'Counts the beds, counts the patients. Always to three.'"}
 binding_components: [item.pocket_watch]
 map_requires: {}
-late_tell: Somewhere in the building, a voice starts counting and does not stop.
+late_tell: "Somewhere, metal rings: once, twice, three times."
 tests:
   - name: the count is announced before striking
     setup:

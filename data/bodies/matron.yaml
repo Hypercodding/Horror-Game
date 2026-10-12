@@ -21,10 +21,10 @@ recover_s: 3
 can_use_backstage: true
 tells:
   far_audio: A gurney wheel squeaking somewhere in the building.
-  near_audio: Starched fabric rustling and a slow, wet breath.
+  near_audio: Starched fabric rustling, and the click of a heel on tile.
   chase_audio: The gurney rattles fast; the chase music layer rises.
-  chase_visual: Her veil lifts and the corridor lights strobe.
-  approach_visual: Fog thickens and the lights dim one by one.
+  chase_visual: Her veil lifts, and the gurney's wheels shriek behind her.
+  approach_visual: The air goes cold and smells of carbolic.
 law_pool:
   - law.unobserved_motion
   - law.cannot_cross_running_water

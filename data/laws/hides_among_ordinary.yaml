@@ -27,7 +27,7 @@ binding_components: [item.film_roll]
 map_requires: {}
 conflicts:
   - {law: law.unobserved_motion, reason: "Disguised and unwatchable together removes the observe counter entirely."}
-late_tell: A coat on a hook turns its collar toward you.
+late_tell: "Somewhere a door you left open is now closed, and a chair has turned to face the wall."
 tests:
   - name: alone, it disguises itself
     setup:

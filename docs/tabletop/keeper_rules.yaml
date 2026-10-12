@@ -4,6 +4,7 @@
 # say:     what the Keeper says aloud when the Law acts where a Warden can see or hear it (the tell).
 # witness: when to hand out this Law's behaviour card (once; lone_only cards need the Warden alone in the room).
 # rite:    the Law's step in the binding, done in the lair (1 action). Public: every Law card shows its rite.
+# v3: no Law may lock her down for good. Held in place, she still winds up and strikes in her own room.
 _map_items:  # public items lying in rooms from the start; they say nothing about which Laws are in play
   room.rotunda: [glass bottle, glass bottle]
   room.ward_lower: [tuning fork]
@@ -15,12 +16,12 @@ _map_items:  # public items lying in rooms from the start; they say nothing abou
   room.matron_office: [mirror shard, ward key]
   room.solarium: [candle stub]
 law.unobserved_motion:
-  rule: She cannot move in a Keeper phase if any Warden is watching her (see Watch). If nobody is watching, she moves one extra room.
+  rule: She cannot move in a Keeper phase while a Warden is watching her (Watch from her room, or from the next room holding the mirror shard). If nobody is watching, she moves one extra room. Held in place, she still winds up and strikes in her own room.
   say: '"Stone on tile." (each time she moves while in view)'
   witness: A lone Warden is watching her and she fails to move.
   rite: Hold the mirror shard up to the lair door.
 law.cannot_cross_running_water:
-  rule: She cannot pass a door whose water channel is running. Valves are in the Hydrotherapy baths (1 action, loud; the south channel starts running). Wardens wade through freely.
+  rule: She cannot pass a door whose channel is running. Valves are in the Hydrotherapy baths (1 action, loud). Only one channel runs at a time, and a channel runs for 2 rounds, then stops (the south channel starts running). Wardens wade through freely.
   say: '"She stops at the water''s edge."'
   rite: Pour a flask of running water across the lair floor (fill the flask at a running channel door, 1 action).
 law.hunts_last_speaker_of_name:
@@ -33,7 +34,7 @@ law.blind_to_candlelight:
   witness: A lone Warden in candlelight shares her room and she ignores them.
   rite: Light a candle stub in the lair.
 law.drawn_to_loudest:
-  rule: Each Keeper phase she moves toward the loudest noise made this round within 4 rooms, even past a Warden she can see. Loudness - sprint < valve or bottle < bell, shout or rite.
+  rule: Each Keeper phase she moves toward the loudest noise made this round within 4 rooms, even past a Warden she can see - but never toward the same source twice in a row (a thrown bottle is gone; the bell or a room she already reached is ignored next time). Loudness - sprint < valve or bottle < bell, shout or rite.
   say: '"Her head snaps toward the sound."'
   witness: She passes up a Warden in view to go for a noise; give it to that Warden.
   rite: Strike the tuning fork (loud).
@@ -55,9 +56,9 @@ law.flees_bell:
   witness: She flees the bell while in view; give it to each Warden who saw it.
   rite: Ring the bell clapper in the lair (loud).
 law.mimics_last_voice:
-  rule: Once every 2 rounds, after any noise, put the Lure token in a room within 2 of her and say "You hear [a Warden] calling from [room]." The nearest Warden who cannot see that room spends their next action moving toward it.
+  rule: Once every 2 rounds, after a noise, put the Lure in a room within 2 of her and say "You hear [a Warden who spoke in the last 2 rounds] calling from [room]." The nearest Warden who can't see that room (tie - last to speak) spends their next action on a plain Move toward it.
   say: (the call itself)
-  rite: Silence - no Warden says anything at the table during that Wardens' phase.
+  rite: Silence - no Warden says anything at the table for a whole round (both phases).
 law.hides_among_ordinary:
   rule: If she ends a Keeper phase out of every Warden's view (even mid-chase), you may disguise her - remove the figure; put face-down Furniture tokens in her room and 2 others. Disguised, she cannot move. She drops it when a Warden ends an action in her room (wind up on them at once) or after 3 rounds (then 2 rounds before the next). A photograph (camera, 1 action, room in view) flips that room's token.
   say: '"Something slow is breathing."'

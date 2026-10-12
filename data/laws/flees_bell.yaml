@@ -22,7 +22,7 @@ clues:
   - {id: clue.flinch, type: behaviour, instrument: null, strength: 0.6, text: "The rotunda bell rang by itself and it ran."}
 binding_components: [item.bell_clapper]
 map_requires: {bell: 1}
-late_tell: The bell rings three times with nobody near it.
+late_tell: "Somewhere, metal rings: once, twice, three times."
 tests:
   - name: the bell makes it retreat
     setup:

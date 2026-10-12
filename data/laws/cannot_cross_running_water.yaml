@@ -20,7 +20,7 @@ clues:
   - {id: clue.hydro_log, type: document, instrument: null, strength: 0.4, text: "Hydrotherapy log: 'Keep the channels running at night. She will not come through.'"}
 binding_components: [item.channel_water]
 map_requires: {water_valve: 1}
-late_tell: Somewhere below, a valve wheel turns by itself.
+late_tell: "Every threshold in the building is suddenly cold, and grit crunches underfoot."
 tests:
   - name: running water blocks the doorway
     setup:

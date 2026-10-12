@@ -22,7 +22,7 @@ clues:
   - {id: clue.looks_away, type: behaviour, instrument: candle, strength: 0.6, lone_only: true, text: "It walked straight past you while you held the candle."}
 binding_components: [item.candle_stub]
 map_requires: {candle_sconce: 2}
-late_tell: Every candle in the building gutters and leans the same way.
+late_tell: "Every flame and bulb in the building gutters at once, then steadies."
 tests:
   - name: candlelight hides a visible player
     setup:

@@ -66,3 +66,27 @@ def test_every_law_has_a_rite_and_rulings_page_exists():
     for lid in kit.law_ids:
         assert kit.rules[lid]["rite"] and kit.rules[lid]["rite"].split(" ")[0] in pages["law_cards.html"]
     assert "Rulings" in pages["rulings.html"]
+
+
+TELL_WORDS = r"\b(breath\w*|footsteps?|footprints?|wet|drip\w*|water|light\w*|dim\w*|flames?|candles?|mirrors?|voices?|whisper\w*|call\w*|count\w*|bells?|ring\w*|scrap\w*|shift\w*|turn\w*|moved?|closer|stone|fog)\b"
+
+
+def test_atmosphere_never_sounds_like_a_law_tell():
+    # v2 playtest: Keepers' scripted atmosphere ("wet footprints", "lights dim", "a slow, wet breath") read as Law tells
+    import re
+
+    from tools.hl.tabletop import ROOM_LINES
+
+    kit = Kit()
+    lines = list(ROOM_LINES.values()) + [kit.body["tells"][k] for k in ("far_audio", "near_audio", "approach_visual")]
+    offenders = [ln for ln in lines if re.search(TELL_WORDS, ln, re.I)]
+    assert not offenders, offenders
+
+
+def test_each_omen_fits_at_least_two_hideable_laws():
+    kit = Kit()
+    hideable = [l for l in kit.law_ids if kit.laws[l]["visibility"] != "discoverable"]
+    for lid in hideable:
+        omen = kit.laws[lid]["late_tell"]
+        sharing = [o for o in hideable if kit.laws[o]["late_tell"] == omen]
+        assert len(sharing) >= 2, f"{lid}: omen names it outright"

@@ -145,3 +145,12 @@ D-03 teen-plus dread · D-05 Unity 6.3 LTS (provisional until the Phase 3 test b
 **Decision:** binding items are generic relics that say nothing about the Laws. Each Law adds its own rite to the binding (e.g. ring the bell in the lair, say her name aloud). The binding is loud and draws the Matron; the escape is a timed collapse.
 **Status:** done in the paper kit v2. The sim and data (`binding_components` in data/laws) still use themed components; change them when the game's binding is built (Phase 3+), and re-run the balance sweep then.
 **Owner direction (same day):** the game must be very horror and tense; v2 adds the horror script, darkness and limited light, and a monster that can actually land hits.
+
+## ✅ 2026-10-12: Where the fear comes from (owner direction)
+Owner: "what actually tells if it's scary or not is its actual realistic graphics of horror and sudden incidents of horror."
+**Meaning for the plan:** the paper kit and bot sims test rules, deduction and dominant strategies only. Fear is
+tested in the Unity vertical slice (Phase 3+) with realistic lighting, audio and **sudden incidents** (scripted shocks the
+director can play), measured on real players (research/20 F1, F2). The honest-monster rules still apply: a shock may
+never move the Matron, show her where she is not, or fake damage.
+**Follow-up:** before Phase 3, write a "scare director" spec (shock types, cooldowns, how they pair with the
+Build-up/Peak/Relax pacing, and per-tier performance cost).

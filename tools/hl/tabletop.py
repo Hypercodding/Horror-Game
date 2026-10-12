@@ -20,7 +20,7 @@ import yaml
 from tools.hl.validate import ROOT
 
 OUT = ROOT / "docs" / "tabletop"
-KIT_VERSION = "v2"
+KIT_VERSION = "v3"
 
 
 EVENT_TEXT = {
@@ -370,7 +370,7 @@ or at the end of round {r['end']}.</p>
 <li><b>Laws.</b> Shuffle the Law cards; draw until you hold 3 that fit: never <i>hides among ordinary</i> with <i>moves only when no one is watching</i>.
 Exactly one is the <b>hidden Law</b>; it must say “can be hidden” or “always hidden” (an “always hidden” Law must be it).</li>
 <li><b>Clues.</b> Take the 3 Laws' clue cards (Keeper sheet key). Keep the <b>witness</b> cards. Deal face down onto random clue sockets (circles 1–{n_clue}):
-the open Laws' other clues, the hidden Law's ◆ clue, and the ◆ clue of 2 Laws not in play (decoys). Put a <b>Dust card</b> on every empty socket.</li>
+the open Laws' other clues, the hidden Law's ◆ clue, and the ◆ clue of 2 Laws not in play (decoys). Put a <b>Dust card</b> on every empty socket. Lay faint clues <b>sideways</b> so Wardens can see they will take 2 actions.</li>
 <li><b>Lair and relics.</b> Secretly pick one LAIR? room. Put the 3 identical <b>Relic</b> tokens face down on random relic sockets (squares {comp[0]}–{comp[-1]}).</li>
 <li><b>Items</b> go in the rooms printed on the map. Wardens start in the Ambulance bay with camera, tape recorder, radio and flashlight
 (<b>8 charges</b>). The Matron starts off the board, in the walls.</li>
@@ -386,9 +386,10 @@ the open Laws' other clues, the hidden Law's ◆ clue, and the ◆ clue of 2 Law
 Faint clues take 2 actions in a row by the same Warden (may carry into the next round). Photo, recording and radio clues need that instrument.</li>
 <li><b>Take, drop or pass</b> an item or relic.</li>
 <li><b>Hide</b> in a hide spot (H). She cannot target you — unless she saw you hide.</li>
-<li><b>Watch</b>: until your next turn, whenever she is in view, you are watching her.</li>
+<li><b>Watch</b>: until your next turn you watch her if she is in your room (or in the next room while you hold the mirror shard). Not two rounds running.</li>
+<li><b>Inspect</b> a LAIR? room you are in (needs light if dark): the Keeper tells you whether it is her lair.</li>
 <li><b>Use</b> a room or item: ring the bell · light a candle or sconce · lay salt · switch a valve (loud) · lock with the ward key ·
-photograph a room in view · throw a bottle (a noise up to 2 rooms away) · fill the flask at running water.</li>
+photograph a room in view · throw a bottle (a noise up to 2 rooms away; the bottle is gone) · fill the flask at running water.</li>
 <li><b>Revive</b> a downed Warden in your room (they get up injured; she can't target them next Keeper phase).</li>
 </ul>
 <p><b>Noise</b>: sprint, bell, bottle, valve, shout, loud rites. Say “noise” when you make one.</p>
@@ -399,14 +400,14 @@ in Peak), and she hears the Warden who named it. <b>No third Law can be marked b
 
 <h2>Binding — the finale</h2>
 <ol>
-<li>With 3 Laws marked and 3 relics in the lair, Wardens in the lair perform the 3 marked Laws' <b>rites</b> in one Wardens' phase (1 action each; see each Law card).</li>
-<li>The rites scream through the building: next Keeper phase she moves <b>2 extra rooms toward the lair</b>.</li>
-<li>Next Wardens' phase, a Warden in the lair spends 1 action to <b>Seal</b>. She is bound.</li>
-<li><b>Collapse:</b> you have 3 rounds to reach the Ambulance bay. Anyone still inside is lost.</li>
+<li>With 3 Laws marked and 3 relics in the lair, Wardens in the lair perform the 3 marked Laws' <b>rites</b> in one Wardens' phase (1 action each; see each Law card). Rites outside the lair are wasted, but she still hears them.</li>
+<li>The rites scream through the building: she goes to <b>Peak</b> and knows exactly where every Warden in the lair is. Her Laws still apply.</li>
+<li>Next Wardens' phase, a Warden in the lair spends 1 action to <b>Seal</b>. If she is in the lair, she strikes the sealer first; if that downs them, the Seal fails.</li>
+<li><b>Collapse:</b> 3 rounds to reach the Ambulance bay, even past round {r['end']}. You win only if the sealer, or a Warden who was in the lair at the Seal, gets out.</li>
 </ol>
 
 <h2>Hurt</h2>
-<p>A hit makes you <b>injured</b> (no sprinting); a second hit, <b>downed</b> (drop everything). Downed for 2 Keeper phases without a revive: you become an
+<p>A <b>wind-up</b> on you resolves at her next Strike: be out of her room by then. A hit makes you <b>injured</b> (no sprinting); a second hit, <b>downed</b> (drop everything). Downed for 2 Keeper phases without a revive: you become an
 <b>Echo</b> — no actions but one <b>Ping</b> a round (point at a room, say what is there). Echoes keep talking.</p>
 </div>"""
     p2 = f"""
@@ -424,11 +425,11 @@ Never say where she is otherwise — use the <b>horror script</b> on the Keeper 
 <ol>
 <li><b>Move.</b> Build-up: 1 room (2 if chasing someone she saw this round). Peak: 2 rooms. Relax: 1 room away from the Wardens she knows about.
 She may stay put. She may use the shafts, but never leaves one into a room a Warden has in view.</li>
-<li><b>Strike.</b> Each wound-up Warden who is in her room after she moves is hit. A Warden who hid out of her sight is safe; one who hid in front of her is not —
-she tears the hide open.</li>
+<li><b>Strike.</b> Each wound-up Warden who is in her room after she moves is hit; then remove every wind-up marker. A Warden who hid out of her sight is safe;
+one who hid in front of her is not — she tears the hide open. Held in place by a Law, she still strikes in her own room.</li>
 <li><b>Wind up</b> on one Warden she can see in her room (not in Relax): place the marker and say “she rears back”. They get one full turn to react.</li>
 <li><b>Laws.</b> Apply every Law card. Say the tell whenever a Law acts where a Warden can see or hear it. Hand out witness cards as each card says.</li>
-<li><b>Search a hide.</b> Once any Warden has escaped her by hiding, she may check one hide spot in her room each phase.</li>
+<li><b>Search a hide.</b> Once a Warden has hidden in a room she then entered without finding them, she may check one hide spot in her room each phase. Found: wind up on them at once.</li>
 </ol>
 
 <h2>The director</h2>
@@ -438,13 +439,14 @@ she tears the hide open.</li>
 <li><b>Peak</b> when the sand runs out, a Warden is downed, or a Law is marked wrong: 2 Keeper phases at full speed. Say
 <i>“{E(k.body['tells']['chase_audio'].split(';')[0])}.”</i></li>
 <li><b>Relax:</b> 1 round — and make the silence feel wrong. Then Build-up again.</li>
-<li><b>Round {r['reveal']}: the omen.</b> Read the hidden Law's omen; swap its other clues for Dust cards.
+<li><b>Round {r['reveal']}: the omen.</b> Read the hidden Law's omen (each omen fits 2–3 Laws). Its other clues replace Dust cards.
 <b>Round {r['finale']}+:</b> no Relax. <b>Round {r['overtime']}+:</b> always Peak. <b>End of round {r['end']}:</b> the Wardens lose.</li>
 </ul>
 
 <h2>Binding and collapse</h2>
-<p>A rite done for a Law that is not in play does nothing, but she still hears it. Once she is sealed, count the collapse aloud at the start of each round:
-“The ceiling groans.” “Plaster rains down.” “The floor gives.” Each round, block one door with rubble — never the last way out.</p>
+<p>A rite for a Law not in play, or outside the lair, does nothing, but she still hears it. <b>Inspect</b>: answer truthfully — “the cold here is wrong” in her lair,
+“just a room” anywhere else. Once she is sealed, count the collapse aloud each round: “The ceiling groans.” “Plaster rains down.” “The floor gives.”
+Each round, block one door with rubble — never the last way out.</p>
 
 <h2>Voice Laws on paper</h2>
 <p><i>Hunts the last speaker of her name</i> listens to the table itself. <i>Speaks with the last voice</i> uses the Lure. Both are rough stand-ins for voice chat.</p>
@@ -493,10 +495,11 @@ def keeper_sheet(k: Kit) -> str:
         "<li>Never name her room. Sounds come from a wing or a floor.</li>"
         "<li>Pause three seconds before you reveal a search, a strike, or what is in a room.</li>"
         "<li>Describe what they <i>hear</i> first, then what they see.</li>"
-        "<li>When she leaves view, never say she has gone. Say what is <i>missing</i>: the breathing stopped; the wheel is quiet.</li>"
-        "<li>In Relax, make the silence wrong: a tap stops dripping; the PA hums with nobody on it.</li>"
+        "<li>When she leaves view, never say she has gone. Say what is <i>missing</i>: the starch stopped rustling; the wheel is quiet.</li>"
+        "<li>In Relax, make the silence wrong: the building stops creaking all at once; the cold gets closer.</li>"
         "<li>Use a Warden's name when something is close to <i>them</i>.</li>"
-        "<li>Don't use a line that sounds like a Law's tell unless that Law acted. Atmosphere must never lie about the rules.</li></ul>"
+        "<li><b>Tells only from Law cards</b>, framed as “You hear: …” or “You see: …”. Atmosphere never describes her moving, light, water, breath, voices or beds.</li>"
+        "<li>Never choose a move whose only explanation is a Law that is not in play.</li></ul>"
         f"<h2>Room lines (once each, when a Warden first enters)</h2><ul style=\"column-count:2;column-gap:6mm\">{room_rows}</ul>")
     rec = ("<h2>Match record (copy into docs/tabletop/results.md)</h2><table>"
            "<tr><th>Players (Wardens)</th><th>Outcome (bound / wiped / time)</th><th>Last round</th><th>Downs</th><th>Wrong marks</th></tr>"
@@ -593,18 +596,25 @@ DUST_CARDS = 8  # empty sockets get one, so a visible card no longer means a clu
 def rulings(k: Kit) -> str:
     items = [
         ("Board", "Card and relic positions are public; Dust cards hide which sockets matter. Searching a Dust card uses the action."),
-        ("View", "In view = same room, or next room through a door or archway. Stairs, shafts and dark rooms (from outside) block view. Wardens see the same way."),
+        ("View", "In view = same room, or next room through a door or archway. Stairs and shafts block view. From inside a dark room you see out; nobody sees in. Wardens see the same way."),
         ("Turn order", "Each Warden finishes both actions before the next Warden acts. Marking is free and happens at any point in the Wardens' phase."),
-        ("Faint clues", "The same Warden's next action must continue the search, even across rounds; anything else wastes the first action."),
+        ("Faint clues", "Laid sideways, so you know before you start. The same Warden's next action must continue the search, even across rounds; anything else wastes the first action."),
+        ("Instruments", "Searching a photo, recording or radio clue without that instrument spends the action and tells you only the clue's type."),
+        ("Start kit", "One shared set: camera, tape recorder, radio, flashlight. Pass items freely in the same room."),
+        ("Hides", "Leaving a hide is part of your next Move. An escape by hiding = you hid in a room she then entered without finding you."),
         ("Light", "A lit candle stub lasts until dropped. The flashlight has 8 charges; one per dark search. A room made dark by an event stays dark until a Warden spends 1 action there."),
         ("Water", "Wardens wade through running water. Filling the flask: 1 action at a door with running water."),
         ("Watch", "Watch lasts until your next turn and counts at any moment she is in view."),
-        ("Wind-ups", "Cleared when she flees (bell), when the target is revived, or when she cannot see the target at the moment of the strike (hidden out of sight, candlelight)."),
+        ("Wind-ups", "Every marker is removed at her next Strike, hit or miss. Also cleared when she flees the bell, or if she cannot see the target at the strike (hidden out of sight, candlelight)."),
+        ("Locks", "No counter holds her forever: Watch can't be repeated by the same Warden two rounds running; a water channel runs 2 rounds; a noise source draws her once in a row. Held in place, she still winds up and strikes in her own room."),
+        ("Law order", "When effects clash, apply in order: barriers (salt, water) > being watched > the bell > noise > everything else. The rites' scream sets Peak and tells her where the binders are; it never breaks a Law."),
         ("Dormant", "Laws, far sounds and events start when she is placed on the board."),
         ("Events", "One card each time Build-up starts."),
         ("Relics", "All three are alike; any relic counts. Carried relics count once the carrier stands in the lair."),
-        ("Binding", "Rites can be split between Wardens but all 3 must happen in one Wardens' phase. Seal needs the lair free of her: if she is in the lair, strike first."),
-        ("Shafts", "Hers only. Moving through one costs 1 room. Its rooms count for noise distance."),
+        ("Binding", "Relics must be in the lair before the first rite. Rites can be split between Wardens but all 3 must happen in one Wardens' phase. Sealing with her in the lair: she strikes the sealer first; if that downs them, the Seal fails and the rites must be redone."),
+        ("Collapse", "Always runs 3 rounds, even past the last round. A Warden waiting in the Ambulance bay does not count unless they were in the lair at the Seal."),
+        ("Lure", "The voice is one she heard: a Warden who spoke in the last 2 rounds. The forced action is a plain Move (no sprint)."),
+        ("Shafts", "Hers only. Moving through one costs 1 room. Its rooms count for noise distance. Describe any sound from a shaft as coming \"from inside the walls\"."),
         ("Echoes", "Echoes cannot be targeted and cannot carry. Their pings are public."),
     ]
     rows = "".join(f"<tr><th style=\"width:26mm\">{E(a)}</th><td>{E(b)}</td></tr>" for a, b in items)
@@ -613,18 +623,20 @@ def rulings(k: Kit) -> str:
 
 
 ROOM_LINES = {
-        "room.rotunda": "The PA clicks on. A breath. It clicks off.",
-        "room.ward_lower": "A sheet on the third bed settles, as if someone just stood up.",
-        "room.ward_upper": "Every pillow has a dent in it.",
-        "room.linen_store": "The shelves smell of carbolic and something sweeter underneath.",
-        "room.hydro_baths": "Water drips in a rhythm that is almost, but not quite, footsteps.",
-        "room.morgue": "One drawer stands open a hand's width. It was closed a moment ago.",
-        "room.boiler": "The pipes knock — three, then a long pause, then one.",
-        "room.solarium": "Frost on the inside of the glass, in the shape of a palm.",
-        "room.matron_office": "The duty roster has tonight's date. Your names are on it.",
-        "room.annexe_hall": "The floor is wet in a line of narrow footprints that stop mid-corridor.",
-        "room.stairwell": "Something on the floor above shifts its weight.",
-        "room.ambulance_bay": "The engine of the old ambulance ticks, as if it has just been driven.",
+    # Atmosphere only: the room's smell, temperature and objects. Never movement, light, water, breath, voices,
+    # beds shifting or anything else a Law tell uses (tools/tests/test_tabletop.py checks this).
+    "room.rotunda": "Dust sheets over the visitors' chairs. The reception clock stopped at ten past three.",
+    "room.ward_lower": "Carbolic, and under it something sweet. Name cards still slotted above each bed.",
+    "room.ward_upper": "It is colder up here than it should be. A child's slipper sits in the middle of the floor.",
+    "room.linen_store": "Shelves of folded shrouds, each tagged with a date. The newest tag is tonight's.",
+    "room.hydro_baths": "Cracked green tiles. Leather restraints hang from the rim of every tub.",
+    "room.morgue": "Every drawer has a name card. One card is blank.",
+    "room.boiler": "The iron door of the furnace is warm to the touch, though nothing has burned here in fifty years.",
+    "room.solarium": "Wicker chairs face the marsh. On the sill, a row of medicine cups, all empty.",
+    "room.matron_office": "The duty roster has tonight's date. Your names are on it.",
+    "room.annexe_hall": "A wheelchair stands against the wall, its brake on, a blanket folded on the seat.",
+    "room.stairwell": "Fingernail marks in the paint, at the height of a kneeling person.",
+    "room.ambulance_bay": "The old ambulance's rear doors are open. The stretcher inside has been strapped down.",
 }
 
 

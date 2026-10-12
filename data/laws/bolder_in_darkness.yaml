@@ -21,7 +21,7 @@ clues:
   - {id: clue.radio_static_dark, type: radio, instrument: radio, strength: 0.4, text: "Radio static spikes whenever a room goes dark."}
 binding_components: [item.lamp_oil]
 map_requires: {}
-late_tell: The whole floor's lights dim to a brown glow.
+late_tell: "Every flame and bulb in the building gutters at once, then steadies."
 tests:
   - name: darkness raises menace gain
     setup:

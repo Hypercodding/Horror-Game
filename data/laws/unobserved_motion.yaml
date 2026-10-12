@@ -26,7 +26,7 @@ binding_components: [item.mirror_shard]
 map_requires: {mirror: 2}
 conflicts:
   - {law: law.hides_among_ordinary, reason: "Disguised and unwatchable together removes the observe counter entirely."}
-late_tell: Every mirror in the building fogs at once.
+late_tell: "Somewhere a door you left open is now closed, and a chair has turned to face the wall."
 tests:
   - name: watched entity cannot move
     setup:

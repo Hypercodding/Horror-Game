@@ -20,7 +20,7 @@ clues:
   - {id: clue.kitchen_order, type: document, instrument: null, strength: 0.3, text: "Kitchen order, 1979: 'Salt — 40 lb. For the doors, not the soup.'"}
 binding_components: [item.salt_pouch]
 map_requires: {salt_socket: 2}
-late_tell: Every salt line in the building darkens, as if wet.
+late_tell: "Every threshold in the building is suddenly cold, and grit crunches underfoot."
 tests:
   - name: a salt line seals the doorway
     setup:

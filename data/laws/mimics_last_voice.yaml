@@ -23,7 +23,7 @@ clues:
   - {id: clue.tape_echo, type: recording, instrument: tape_recorder, strength: 0.5, text: "Played back, the tape holds two copies of the same sentence, one delayed."}
 binding_components: [item.blank_tape]
 map_requires: {}
-late_tell: The PA speakers whisper a line someone said earlier, in the wrong voice.
+late_tell: "The PA crackles, and every echo comes back a beat too late."
 notes: Legal rule (research/22) — lines come from a pre-made synthetic set chosen by category; player audio is never captured or replayed.
 tests:
   - name: hearing a voice lets it mimic

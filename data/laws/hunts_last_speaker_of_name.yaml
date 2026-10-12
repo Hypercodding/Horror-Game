@@ -21,7 +21,7 @@ clues:
   - {id: clue.tape_dont_say, type: recording, instrument: tape_recorder, strength: 0.5, text: "Survey tape: 'Whatever you do, don't call her by it. She answers.'"}
 binding_components: [item.name_tag]
 map_requires: {}
-late_tell: The PA system crackles and someone reads the name aloud.
+late_tell: "The PA crackles, and every echo comes back a beat too late."
 tests:
   - name: speaking the name makes you the target
     setup:
