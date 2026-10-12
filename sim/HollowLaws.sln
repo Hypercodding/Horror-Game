@@ -1,0 +1,34 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HollowLaws.Sim", "HollowLaws.Sim\HollowLaws.Sim.csproj", "{4E657693-C1CB-48ED-9455-D4F48A3F6DE2}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HollowLaws.Sim.Tests", "HollowLaws.Sim.Tests\HollowLaws.Sim.Tests.csproj", "{0158BBAC-803B-4171-8B67-F7CDC725CDF2}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HollowLaws.Runner", "HollowLaws.Runner\HollowLaws.Runner.csproj", "{718A6F41-ABFF-424F-94FA-BFE638F8327D}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{4E657693-C1CB-48ED-9455-D4F48A3F6DE2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4E657693-C1CB-48ED-9455-D4F48A3F6DE2}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4E657693-C1CB-48ED-9455-D4F48A3F6DE2}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4E657693-C1CB-48ED-9455-D4F48A3F6DE2}.Release|Any CPU.Build.0 = Release|Any CPU
+		{0158BBAC-803B-4171-8B67-F7CDC725CDF2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0158BBAC-803B-4171-8B67-F7CDC725CDF2}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0158BBAC-803B-4171-8B67-F7CDC725CDF2}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0158BBAC-803B-4171-8B67-F7CDC725CDF2}.Release|Any CPU.Build.0 = Release|Any CPU
+		{718A6F41-ABFF-424F-94FA-BFE638F8327D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{718A6F41-ABFF-424F-94FA-BFE638F8327D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{718A6F41-ABFF-424F-94FA-BFE638F8327D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{718A6F41-ABFF-424F-94FA-BFE638F8327D}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal

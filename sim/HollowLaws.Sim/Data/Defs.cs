@@ -1,0 +1,318 @@
+using System.Collections.Generic;
+
+namespace HollowLaws.Sim.Data
+{
+    // Plain data classes mirroring schemas/*.schema.json. Loaded by ContentLoader.
+    // Property names map from snake_case YAML keys.
+
+    public sealed class TellsDef
+    {
+        public string? Audio { get; set; }
+        public string? Visual { get; set; }
+        public string? Haptic { get; set; }
+    }
+
+    public sealed class CounterplayDef
+    {
+        public string Channel { get; set; } = "";
+        public string Text { get; set; } = "";
+    }
+
+    public sealed class ClueDef
+    {
+        public string Id { get; set; } = "";
+        public string Type { get; set; } = "";
+        public string? Instrument { get; set; }
+        public float Strength { get; set; }
+        public bool LoneOnly { get; set; }
+        public string Text { get; set; } = "";
+    }
+
+    public sealed class ConflictDef
+    {
+        public string Law { get; set; } = "";
+        public string Reason { get; set; } = "";
+    }
+
+    public sealed class LawDef
+    {
+        public string Id { get; set; } = "";
+        public string Name { get; set; } = "";
+        public string? Summary { get; set; }
+        public string Module { get; set; } = "";
+        public string Visibility { get; set; } = "either";
+        public List<string> Tags { get; set; } = new List<string>();
+        public List<string> Hooks { get; set; } = new List<string>();
+        public Dictionary<string, object> Params { get; set; } = new Dictionary<string, object>();
+        public TellsDef Tells { get; set; } = new TellsDef();
+        public List<string> SuppressesTells { get; set; } = new List<string>();
+        public string? SilencesSense { get; set; }
+        public string Cost { get; set; } = "";
+        public List<CounterplayDef> Counterplay { get; set; } = new List<CounterplayDef>();
+        public List<string> CancelsChannels { get; set; } = new List<string>();
+        public List<ClueDef> Clues { get; set; } = new List<ClueDef>();
+        public List<string> BindingComponents { get; set; } = new List<string>();
+        public Dictionary<string, int> MapRequires { get; set; } = new Dictionary<string, int>();
+        public List<ConflictDef> Conflicts { get; set; } = new List<ConflictDef>();
+        public string? LateTell { get; set; }
+        public List<ScenarioDef> Tests { get; set; } = new List<ScenarioDef>();
+        public string? Notes { get; set; }
+
+        public bool CanBeHidden => Visibility == "hidden_late" || Visibility == "either";
+        public bool CanBeVisible => Visibility == "discoverable" || Visibility == "either";
+
+        public float P(string key, float fallback)
+        {
+            if (Params != null && Params.TryGetValue(key, out var v) && v != null &&
+                float.TryParse(v.ToString(), System.Globalization.NumberStyles.Float,
+                    System.Globalization.CultureInfo.InvariantCulture, out var f))
+                return f;
+            return fallback;
+        }
+    }
+
+    public sealed class ConeDef
+    {
+        public float HalfAngleDeg { get; set; }
+        public float RangeM { get; set; }
+        public float Rate { get; set; }
+    }
+
+    public sealed class SensesDef
+    {
+        public float CloseRadiusM { get; set; } = 2f;
+        public ConeDef Focused { get; set; } = new ConeDef();
+        public ConeDef Peripheral { get; set; } = new ConeDef();
+        public float HearingRangeM { get; set; } = 25f;
+        public float DoorOcclusionDb { get; set; } = 6f;
+        public float MemoryS { get; set; } = 20f;
+    }
+
+    public sealed class SpeedsDef
+    {
+        public float Patrol { get; set; }
+        public float Investigate { get; set; }
+        public float Chase { get; set; }
+        public float ChaseRampPerS { get; set; }
+        public float ChaseMax { get; set; }
+    }
+
+    public sealed class AttackDef
+    {
+        public string Id { get; set; } = "";
+        public float WindupS { get; set; }
+        public float RangeM { get; set; }
+        public string Effect { get; set; } = "down";
+        public float CooldownS { get; set; }
+    }
+
+    public sealed class BodyTellsDef
+    {
+        public string FarAudio { get; set; } = "";
+        public string NearAudio { get; set; } = "";
+        public string ChaseAudio { get; set; } = "";
+        public string ChaseVisual { get; set; } = "";
+        public string? ApproachVisual { get; set; }
+    }
+
+    public sealed class BodyDef
+    {
+        public string Id { get; set; } = "";
+        public string Name { get; set; } = "";
+        public string? Description { get; set; }
+        public SpeedsDef Speeds { get; set; } = new SpeedsDef();
+        public SensesDef Senses { get; set; } = new SensesDef();
+        public List<AttackDef> Attacks { get; set; } = new List<AttackDef>();
+        public float RecoverS { get; set; } = 3f;
+        public bool CanUseBackstage { get; set; }
+        public BodyTellsDef Tells { get; set; } = new BodyTellsDef();
+        public List<string> LawPool { get; set; } = new List<string>();
+        public List<string> Animations { get; set; } = new List<string>();
+    }
+
+    public sealed class ItemDef
+    {
+        public string Id { get; set; } = "";
+        public string Name { get; set; } = "";
+        public string Kind { get; set; } = "component";
+        public string? Description { get; set; }
+        public int Uses { get; set; } = 1;
+        public float NoiseOnUse { get; set; }
+        public float LightRadiusM { get; set; }
+        public string Spawn { get; set; } = "socket";
+    }
+
+    public sealed class HideDef
+    {
+        public string Id { get; set; } = "";
+        public string Type { get; set; } = "";
+        public List<float> Pos { get; set; } = new List<float>();
+    }
+
+    public sealed class RoomDef
+    {
+        public string Id { get; set; } = "";
+        public string Name { get; set; } = "";
+        public int Floor { get; set; }
+        public List<float> Rect { get; set; } = new List<float>();
+        public string Kind { get; set; } = "room";
+        public string? Wing { get; set; }
+        public string Light { get; set; } = "dim";
+        public bool LairCandidate { get; set; }
+        public Dictionary<string, int> Features { get; set; } = new Dictionary<string, int>();
+        public List<HideDef> Hides { get; set; } = new List<HideDef>();
+        public int ClueSockets { get; set; }
+        public int ComponentSockets { get; set; }
+    }
+
+    public sealed class DoorDef
+    {
+        public string Id { get; set; } = "";
+        public string A { get; set; } = "";
+        public string B { get; set; } = "";
+        public List<float> Pos { get; set; } = new List<float>();
+        public string Kind { get; set; } = "door";
+        public bool StartsLocked { get; set; }
+        public bool SaltSocket { get; set; }
+        public string? WaterChannel { get; set; }
+    }
+
+    public sealed class ValveDef
+    {
+        public string Id { get; set; } = "";
+        public string Room { get; set; } = "";
+        public bool DefaultOn { get; set; }
+    }
+
+    public sealed class MapDef
+    {
+        public string Id { get; set; } = "";
+        public string Name { get; set; } = "";
+        public string? Description { get; set; }
+        public string EntryRoom { get; set; } = "";
+        public string HubRoom { get; set; } = "";
+        public string EscapeRoom { get; set; } = "";
+        public List<RoomDef> Rooms { get; set; } = new List<RoomDef>();
+        public List<DoorDef> Doors { get; set; } = new List<DoorDef>();
+        public List<ValveDef> Valves { get; set; } = new List<ValveDef>();
+        public Dictionary<string, object>? VoiceOcclusion { get; set; }
+    }
+
+    public sealed class PacingDef
+    {
+        public float PeakThreshold { get; set; } = 0.7f;
+        public List<float> SustainPeakS { get; set; } = new List<float> { 3, 5 };
+        public float RelaxMinS { get; set; } = 30;
+        public float RelaxMaxS { get; set; } = 45;
+        public float IntensityDecayPerS { get; set; } = 0.04f;
+    }
+
+    public sealed class MenaceDef
+    {
+        public float Cap { get; set; } = 10;
+        public float GainNearPerS { get; set; } = 0.6f;
+        public float GainLosPerS { get; set; } = 0.9f;
+        public float DecayPerS { get; set; } = 0.25f;
+        public float NearDistanceM { get; set; } = 12;
+    }
+
+    public sealed class UnlockDef
+    {
+        public string Behaviour { get; set; } = "";
+        public string After { get; set; } = "";
+    }
+
+    public sealed class TimelineDef
+    {
+        public float SafeUntilS { get; set; } = 45;
+        public float HiddenLawRevealS { get; set; } = 600;
+        public float FinaleFromS { get; set; } = 660;
+        public float OvertimeFromS { get; set; } = 900;
+    }
+
+    public sealed class DirectorDef
+    {
+        public string Id { get; set; } = "";
+        public float MatchLengthS { get; set; } = 900;
+        public PacingDef Pacing { get; set; } = new PacingDef();
+        public MenaceDef Menace { get; set; } = new MenaceDef();
+        public List<string> EventDeck { get; set; } = new List<string>();
+        public List<UnlockDef> Unlocks { get; set; } = new List<UnlockDef>();
+        public TimelineDef Timeline { get; set; } = new TimelineDef();
+    }
+
+    public sealed class PuzzleDef
+    {
+        public string Id { get; set; } = "";
+        public string Name { get; set; } = "";
+        public int Players { get; set; } = 1;
+        public Dictionary<string, int> Requires { get; set; } = new Dictionary<string, int>();
+        public float DurationS { get; set; }
+        public float Noise { get; set; }
+        public List<string> Steps { get; set; } = new List<string>();
+        public string? Reward { get; set; }
+    }
+
+    // ---- Law test scenarios ----
+
+    public sealed class ScenarioEntityDef
+    {
+        public string Room { get; set; } = "";
+        public string? State { get; set; }
+        public string? Target { get; set; }
+        public string? GoalRoom { get; set; }
+    }
+
+    public sealed class ScenarioPlayerDef
+    {
+        public string Id { get; set; } = "";
+        public string Room { get; set; } = "";
+        public bool WatchingEntity { get; set; }
+        public bool Flashlight { get; set; }
+        public string? Holding { get; set; }
+        public float VoiceLevel { get; set; }
+        public bool SaidName { get; set; }
+        public bool Downed { get; set; }
+    }
+
+    public sealed class ScenarioFeaturesDef
+    {
+        public List<string> WaterOn { get; set; } = new List<string>();
+        public List<string> SaltLines { get; set; } = new List<string>();
+        public List<string> CandlesLit { get; set; } = new List<string>();
+        public List<string> LightsOff { get; set; } = new List<string>();
+        public bool BellRinging { get; set; }
+    }
+
+    public sealed class ScenarioSetupDef
+    {
+        public ScenarioEntityDef Entity { get; set; } = new ScenarioEntityDef();
+        public List<ScenarioPlayerDef> Players { get; set; } = new List<ScenarioPlayerDef>();
+        public ScenarioFeaturesDef Features { get; set; } = new ScenarioFeaturesDef();
+    }
+
+    public sealed class ScenarioExpectDef
+    {
+        public bool? EntityMoved { get; set; }
+        public string? EntityInRoom { get; set; }
+        public string? EntityNotInRoom { get; set; }
+        public string? EntityState { get; set; }
+        public string? EntityStateNot { get; set; }
+        public string? Target { get; set; }
+        public bool TargetSpecified { get; set; }
+        public string? AbilityFired { get; set; }
+        public string? AbilityNotFired { get; set; }
+        public string? Spotted { get; set; }
+        public string? NotSpotted { get; set; }
+        public float? MenaceMultAtLeast { get; set; }
+    }
+
+    public sealed class ScenarioDef
+    {
+        public string Name { get; set; } = "";
+        public string Map { get; set; } = "map.test_grid";
+        public ScenarioSetupDef Setup { get; set; } = new ScenarioSetupDef();
+        public int Ticks { get; set; }
+        public ScenarioExpectDef Expect { get; set; } = new ScenarioExpectDef();
+    }
+}

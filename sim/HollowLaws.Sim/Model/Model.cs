@@ -1,0 +1,117 @@
+using System.Collections.Generic;
+using HollowLaws.Sim.Core;
+using HollowLaws.Sim.Data;
+
+namespace HollowLaws.Sim.Model
+{
+    public enum LifeState { Healthy, Injured, Downed, Echo, Escaped }
+
+    public enum EntityState
+    {
+        Dormant, Idle, Patrol, Investigate, Sense, Stalk, Ambush, Chase,
+        Attack, Search, LoseTarget, Reposition, Retreat, Recover
+    }
+
+    public sealed class Player
+    {
+        public string Id { get; }
+        public int Index { get; }
+        public Vec2 Pos;
+        public Vec2 PrevPos;
+        /// <summary>View direction in radians. Sent as input in multiplayer (observation Laws use it).</summary>
+        public float Facing;
+        public bool FlashlightOn = true;
+        public string? Holding;
+        /// <summary>0..1 loudness of the player's voice this tick (never audio).</summary>
+        public float VoiceLevel;
+        public int SaidNameTick = -1;
+        public LifeState Life = LifeState.Healthy;
+        public bool Invulnerable;
+        public string? HiddenIn;
+        public bool IsBot;
+        public bool Sprinting;
+        public List<string> Inventory { get; } = new List<string>();
+        public int BleedOutTicks;
+        public int Downs;
+        public int ProtectedUntilTick;
+        public int ReviveProgressTicks;
+        public HashSet<string> VisitedRooms { get; } = new HashSet<string>();
+
+        public Player(string id, int index) { Id = id; Index = index; }
+
+        public bool Active => Life == LifeState.Healthy || Life == LifeState.Injured;
+        public bool Present => Life != LifeState.Escaped && Life != LifeState.Echo;
+        public bool Moved => Vec2.Distance(Pos, PrevPos) > 0.01f;
+    }
+
+    /// <summary>What the entity believes about one player. Beliefs can be wrong.</summary>
+    public sealed class Memory
+    {
+        public Vec2 LastSeenPos;
+        public int LastSeenTick = -100000;
+        public Vec2 LastHeardPos;
+        public int LastHeardTick = -100000;
+        public float LastHeardLoudness;
+        public bool SeenNow;
+    }
+
+    public sealed class Entity
+    {
+        public BodyDef Body { get; }
+        public Vec2 Pos;
+        public Vec2 StartPos;
+        public float Facing;
+        public EntityState State = EntityState.Idle;
+        public int StateEnteredTick;
+        public string? TargetId;
+        public int TargetSinceTick;
+        public Dictionary<string, Memory> Memory { get; } = new Dictionary<string, Memory>();
+        public Dictionary<string, float> Suspicion { get; } = new Dictionary<string, float>();
+        public HashSet<string> EverSpotted { get; } = new HashSet<string>();
+        public List<Vec2>? Path;
+        public Vec2? Goal;
+        public string? ForcedGoalRoom;
+        public bool HoldPosition;
+        public float ChaseSpeedBonus;
+        public AttackDef? CurrentAttack;
+        public int AttackResolveTick;
+        public int StateUntilTick;
+        public Dictionary<string, int> CooldownUntil { get; } = new Dictionary<string, int>();
+        public bool Disguised;
+        public int IdleSinceTick;
+        public Vec2 SearchCenter;
+        public float SearchRadius = 8f;
+        public string? LastChasedId;
+        public int LastChaseEndTick = -100000;
+        public bool Bound;
+        public HashSet<string> Unlocked { get; } = new HashSet<string>();
+
+        public Entity(BodyDef body) { Body = body; }
+
+        public Memory MemoryOf(string playerId)
+        {
+            if (!Memory.TryGetValue(playerId, out var m)) Memory[playerId] = m = new Memory();
+            return m;
+        }
+
+        public bool Ready(string key, int tick) => !CooldownUntil.TryGetValue(key, out var t) || tick >= t;
+    }
+
+    public sealed class Noise
+    {
+        public Vec2 Pos;
+        public float Loudness;
+        public string Category = "";
+        public string? SourcePlayer;
+        public int Tick;
+    }
+
+    public sealed class SimEvent
+    {
+        public int Tick;
+        public string Kind = "";
+        public string? Actor;
+        public string? Detail;
+        public override string ToString() => $"{Tick,5} {Kind,-18} {Actor,-10} {Detail}";
+    }
+}

@@ -1,0 +1,487 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using HollowLaws.Sim.AI;
+using HollowLaws.Sim.Core;
+using HollowLaws.Sim.Data;
+using HollowLaws.Sim.Laws;
+using HollowLaws.Sim.Model;
+using HollowLaws.Sim.World;
+
+namespace HollowLaws.Sim
+{
+    public sealed class MatchOptions
+    {
+        public ulong Seed = 1;
+        public string BodyId = "body.matron";
+        public string MapId = "map.saltmarsh_slice";
+        public string DirectorId = "director.default";
+        /// <summary>Force a specific Law set (ids). The last Law becomes the hidden one if it can be hidden.</summary>
+        public List<string>? Laws;
+        public int Bots = 4;
+        /// <summary>Scenario mode: no director, no objectives, players are static and invulnerable.</summary>
+        public bool ScenarioMode;
+        public bool LogTransitions = true;
+    }
+
+    public enum MatchOutcome { Running, Bound, Wiped, TimedOut }
+
+    /// <summary>A placed clue on the map.</summary>
+    public sealed class PlacedClue
+    {
+        public ClueDef Clue = null!;
+        public string LawId = "";
+        public bool Decoy;
+        public string RoomId = "";
+        public bool Found;
+        public bool AvailableFromStart = true;
+    }
+
+    public sealed class PlacedComponent
+    {
+        public string ItemId = "";
+        public string RoomId = "";
+        public string? CarriedBy;
+        public bool Delivered;
+    }
+
+    /// <summary>
+    /// One match of Hollow Laws: the whole deterministic simulation.
+    /// Inputs come from bots (headless) or from the Unity adapter (commands); outputs are state + events.
+    /// </summary>
+    public sealed class Match
+    {
+        public Content Content { get; }
+        public MatchOptions Options { get; }
+        public WorldMap Map { get; }
+        public WorldState World { get; }
+        public BodyDef Body { get; }
+        public DirectorDef DirectorDef { get; }
+        public Entity Entity { get; }
+        public List<Player> Players { get; } = new List<Player>();
+        public List<LawModule> Laws { get; } = new List<LawModule>();
+        public EntityBrain Brain { get; }
+        public Director Director { get; }
+        public Bots Bots { get; }
+        public int Tick { get; private set; }
+        public float Time => Tick * SimTime.Dt;
+        public List<SimEvent> Events { get; } = new List<SimEvent>();
+        public List<Noise> Noises { get; } = new List<Noise>();
+        public MatchOutcome Outcome { get; private set; } = MatchOutcome.Running;
+
+        // RNG per subsystem
+        public Rng RngSetup { get; }
+        public Rng RngEntity { get; }
+        public Rng RngDirector { get; }
+        public Rng RngBots { get; }
+
+        // Objectives
+        public string LairRoomId { get; private set; } = "";
+        public bool AnchorFound { get; set; }
+        public List<PlacedClue> Clues { get; } = new List<PlacedClue>();
+        public List<PlacedComponent> Components { get; } = new List<PlacedComponent>();
+        public Dictionary<string, float> BoardConfidence { get; } = new Dictionary<string, float>();
+        public HashSet<string> MarkedLaws { get; } = new HashSet<string>();
+        public int WrongMarks { get; private set; }
+        public bool HiddenLawRevealed { get; private set; }
+        public float BindProgressS { get; set; }
+        public int BindStep { get; private set; }
+        public bool BindingStarted { get; private set; }
+        public int Escapes { get; set; }
+        public int HideEscapes { get; set; }
+        public Dictionary<string, int> AbilityCounts { get; } = new Dictionary<string, int>();
+
+        public const float BindStepS = 8f;
+        public const int BindSteps = 3;
+
+        public Match(Content content, MatchOptions options)
+        {
+            Content = content;
+            Options = options;
+            RngSetup = Rng.For(options.Seed, "setup");
+            RngEntity = Rng.For(options.Seed, "entity");
+            RngDirector = Rng.For(options.Seed, "director");
+            RngBots = Rng.For(options.Seed, "bots");
+            Map = new WorldMap(content.Maps[options.MapId]);
+            World = new WorldState(Map);
+            Body = content.Bodies[options.BodyId];
+            DirectorDef = content.Directors.TryGetValue(options.DirectorId, out var dd) ? dd : new DirectorDef();
+            Entity = new Entity(Body);
+            Brain = new EntityBrain(this);
+            Director = new Director(this);
+            Bots = new Bots(this);
+
+            ChooseLaws();
+            if (!options.ScenarioMode)
+            {
+                SetupObjectives();
+                for (int i = 0; i < options.Bots; i++)
+                {
+                    var p = new Player("p" + (i + 1), i) { IsBot = true };
+                    p.Pos = p.PrevPos = Jitter(Map.Entry.Center, i);
+                    Players.Add(p);
+                }
+                var lair = Map.Room(LairRoomId);
+                Entity.Pos = Entity.StartPos = lair.Center;
+                Entity.State = EntityState.Dormant;
+            }
+            foreach (var l in Laws) l.Init(this);
+        }
+
+        // ---------------- setup ----------------
+
+        private void ChooseLaws()
+        {
+            List<LawDef> chosen;
+            if (Options.Laws != null)
+            {
+                chosen = Options.Laws.Select(id => Content.Laws[id]).ToList();
+            }
+            else
+            {
+                var pool = Body.LawPool.Where(Content.Laws.ContainsKey).Select(id => Content.Laws[id]).ToList();
+                chosen = new List<LawDef>();
+                for (int attempt = 0; attempt < 500 && chosen.Count == 0; attempt++)
+                {
+                    var pick = pool.OrderBy(_ => RngSetup.NextUInt()).Take(3).ToList();
+                    if (IsPlayableSet(pick)) chosen = pick;
+                }
+                if (chosen.Count == 0) throw new InvalidOperationException("No playable Law set in pool");
+            }
+
+            // Hidden Law: the last one that can be hidden (forced sets put it last).
+            int hiddenIdx = -1;
+            for (int i = chosen.Count - 1; i >= 0; i--)
+                if (chosen[i].CanBeHidden) { hiddenIdx = i; break; }
+            if (Options.ScenarioMode) hiddenIdx = -1;
+            for (int i = 0; i < chosen.Count; i++)
+            {
+                var mod = LawRegistry.Create(chosen[i]);
+                mod.IsHidden = i == hiddenIdx && chosen.Count == 3;
+                Laws.Add(mod);
+            }
+        }
+
+        public static bool IsPlayableSet(IList<LawDef> set)
+        {
+            var ids = new HashSet<string>(set.Select(l => l.Id));
+            foreach (var l in set)
+                foreach (var c in l.Conflicts)
+                    if (ids.Contains(c.Law)) return false;
+            // need one hideable Law with the other two visible-capable
+            return set.Any(h => h.CanBeHidden && set.Where(o => o != h).All(o => o.CanBeVisible));
+        }
+
+        private void SetupObjectives()
+        {
+            var lairs = Map.Rooms.Where(r => r.Def.LairCandidate).ToList();
+            LairRoomId = lairs.Count > 0 ? lairs[RngSetup.Next(lairs.Count)].Id : Map.Hub.Id;
+
+            // Clue sockets: one entry per socket.
+            var clueSlots = Map.Rooms.SelectMany(r => Enumerable.Repeat(r.Id, r.Def.ClueSockets)).OrderBy(_ => RngSetup.NextUInt()).ToList();
+            int slot = 0;
+            foreach (var law in Laws)
+            {
+                var clues = law.Def.Clues.ToList();
+                for (int i = 0; i < clues.Count && slot < clueSlots.Count; i++)
+                {
+                    // Hidden Law: only its weakest clue is out at the start; the rest appear at the reveal.
+                    bool early = !law.IsHidden || i == clues.Count - 1;
+                    Clues.Add(new PlacedClue { Clue = clues[i], LawId = law.Def.Id, RoomId = clueSlots[slot++], AvailableFromStart = early });
+                }
+            }
+            // Decoys: clues from Laws not in play, so deduction can go wrong.
+            var inPlay = new HashSet<string>(Laws.Select(l => l.Def.Id));
+            var decoyLaws = Body.LawPool.Where(id => !inPlay.Contains(id) && Content.Laws.ContainsKey(id)).OrderBy(_ => RngSetup.NextUInt()).Take(2);
+            foreach (var id in decoyLaws)
+            {
+                if (slot >= clueSlots.Count) break;
+                var def = Content.Laws[id];
+                var weakest = def.Clues.OrderBy(c => c.Strength).First();
+                Clues.Add(new PlacedClue { Clue = weakest, LawId = id, Decoy = true, RoomId = clueSlots[slot++] });
+            }
+
+            var compSlots = Map.Rooms.SelectMany(r => Enumerable.Repeat(r.Id, r.Def.ComponentSockets)).OrderBy(_ => RngSetup.NextUInt()).ToList();
+            int cs = 0;
+            foreach (var law in Laws)
+                foreach (var item in law.Def.BindingComponents.Take(1))
+                    Components.Add(new PlacedComponent { ItemId = item, RoomId = compSlots[cs++ % compSlots.Count] });
+        }
+
+        private Vec2 Jitter(Vec2 c, int i) => new Vec2(c.X + (i % 3 - 1) * 1.2f, c.Y + (i / 3) * 1.2f, c.Floor);
+
+        // ---------------- queries used by AI and Laws ----------------
+
+        public Player? PlayerById(string? id) => id == null ? null : Players.FirstOrDefault(p => p.Id == id);
+        public LawModule? Law(string module) => Laws.FirstOrDefault(l => l.Def.Module == module);
+        public bool HasLaw(string module) => Laws.Any(l => l.Def.Module == module);
+        public Room RoomOf(Vec2 p) => Map.NearestRoom(p);
+
+        public bool EntityDoorPassable(Door door, bool allowBackstage)
+        {
+            if (door.Backstage && !(allowBackstage && Body.CanUseBackstage)) return false;
+            if (World.LockedDoors.Contains(door.Id)) return false;
+            foreach (var l in Laws) if (!l.DoorPassable(this, door)) return false;
+            return true;
+        }
+
+        public bool PlayerDoorPassable(Door door) => World.DoorOpenForPlayers(door);
+
+        public bool EntityCanMove()
+        {
+            foreach (var l in Laws) if (!l.AllowMove(this)) return false;
+            return true;
+        }
+
+        /// <summary>True if this player is looking at the entity with clear line of sight (server-evaluated).</summary>
+        public bool IsWatching(Player p, float maxDist = 30f, float maxAngleDeg = 35f)
+        {
+            if (!p.Active || p.HiddenIn != null) return false;
+            float d = Vec2.Distance(p.Pos, Entity.Pos);
+            if (d > maxDist) return false;
+            if (!Map.LineOfSight(p.Pos, Entity.Pos, World.DoorOpenForPlayers)) return false;
+            float heading = Vec2.Heading(p.Pos, Entity.Pos);
+            return d < 1.0f || Angles.Delta(heading, p.Facing) <= maxAngleDeg * Angles.Deg2Rad;
+        }
+
+        public bool AnyoneWatching(float maxDist = 30f, float maxAngleDeg = 35f) =>
+            Players.Any(p => IsWatching(p, maxDist, maxAngleDeg));
+
+        public bool RoomObserved(Room room) =>
+            Players.Any(p => p.Active && p.HiddenIn == null && (RoomOf(p.Pos) == room ||
+                Map.LineOfSight(p.Pos, room.Center, World.DoorOpenForPlayers)));
+
+        public float MenaceGainMult()
+        {
+            float m = 1f;
+            foreach (var l in Laws) m *= l.MenaceGainMult(this);
+            return m;
+        }
+
+        public void Emit(string kind, string? actor = null, string? detail = null)
+        {
+            Events.Add(new SimEvent { Tick = Tick, Kind = kind, Actor = actor, Detail = detail });
+        }
+
+        public void FireAbility(string ability, string? detail = null)
+        {
+            AbilityCounts[ability] = AbilityCounts.TryGetValue(ability, out var n) ? n + 1 : 1;
+            Emit("ability", "entity", ability + (detail != null ? " " + detail : ""));
+        }
+
+        public void MakeNoise(Vec2 pos, float loudness, string category, string? source)
+        {
+            Noises.Add(new Noise { Pos = pos, Loudness = loudness, Category = category, SourcePlayer = source, Tick = Tick });
+        }
+
+        // ---------------- the tick ----------------
+
+        public void Step()
+        {
+            if (Outcome != MatchOutcome.Running) return;
+            Noises.Clear();
+            foreach (var p in Players)
+            {
+                p.PrevPos = p.Pos;
+                if (p.Present) p.VisitedRooms.Add(RoomOf(p.Pos).Id);
+            }
+            World.Tick();
+
+            if (!Options.ScenarioMode) Bots.Tick();
+            GeneratePlayerNoise();
+            if (!Options.ScenarioMode) Director.Tick();
+            foreach (var l in Laws) l.Tick(this);
+            Brain.Tick();
+            if (!Options.ScenarioMode)
+            {
+                UpdateDowned();
+                UpdateObjectives();
+                CheckOutcome();
+            }
+            Tick++;
+        }
+
+        public void Run(int ticks) { for (int i = 0; i < ticks && Outcome == MatchOutcome.Running; i++) Step(); }
+
+        private void GeneratePlayerNoise()
+        {
+            foreach (var p in Players)
+            {
+                if (!p.Active) continue;
+                if (p.VoiceLevel > 0.05f && Tick % 5 == 0) MakeNoise(p.Pos, p.VoiceLevel, "voice", p.Id);
+                if (p.SaidNameTick == Tick) MakeNoise(p.Pos, Math.Max(0.5f, p.VoiceLevel), "voice_keyword", p.Id);
+                if (p.Moved && Tick % 4 == 0) MakeNoise(p.Pos, p.Sprinting ? 0.45f : 0.15f, p.Sprinting ? "footstep_run" : "footstep_walk", p.Id);
+            }
+        }
+
+        // ---------------- damage, downed, revive, echo ----------------
+
+        public void HitPlayer(Player p, string effect)
+        {
+            if (p.Invulnerable || !p.Active) return;
+            if (effect == "injure" && p.Life == LifeState.Healthy)
+            {
+                p.Life = LifeState.Injured;
+                Emit("injured", p.Id);
+                return;
+            }
+            p.Life = LifeState.Downed;
+            p.Downs++;
+            p.BleedOutTicks = SimTime.Seconds(Math.Max(10f, 30f - 10f * (p.Downs - 1)));
+            p.HiddenIn = null;
+            // drop carried components where they fell
+            foreach (var c in Components.Where(c => c.CarriedBy == p.Id)) { c.CarriedBy = null; c.RoomId = RoomOf(p.Pos).Id; }
+            Emit("downed", p.Id, $"downs={p.Downs}");
+            Director.OnPlayerDowned(p);
+        }
+
+        private void UpdateDowned()
+        {
+            foreach (var p in Players)
+            {
+                if (p.Life != LifeState.Downed) continue;
+                var helper = Players.FirstOrDefault(o => o != p && o.Active && Vec2.Distance(o.Pos, p.Pos) < 1.5f);
+                if (helper != null)
+                {
+                    if (++p.ReviveProgressTicks >= SimTime.Seconds(4))
+                    {
+                        p.Life = LifeState.Injured;
+                        p.ReviveProgressTicks = 0;
+                        p.ProtectedUntilTick = Tick + SimTime.Seconds(25);
+                        Emit("revived", p.Id, "by " + helper.Id);
+                    }
+                    continue;
+                }
+                p.ReviveProgressTicks = 0;
+                if (--p.BleedOutTicks <= 0)
+                {
+                    p.Life = LifeState.Echo;
+                    Emit("echo", p.Id, "bled out; now an echo");
+                }
+            }
+        }
+
+        // ---------------- objectives ----------------
+
+        private void UpdateObjectives()
+        {
+            // hidden Law reveal (~minute 10): omen + its remaining clues appear
+            if (!HiddenLawRevealed && Time >= DirectorDef.Timeline.HiddenLawRevealS)
+            {
+                HiddenLawRevealed = true;
+                var hidden = Laws.FirstOrDefault(l => l.IsHidden);
+                foreach (var c in Clues) c.AvailableFromStart = true;
+                Emit("hidden_law_reveal", "director", hidden?.Def.LateTell ?? "omen");
+            }
+
+            foreach (var p in Players.Where(p => p.Active))
+            {
+                var room = RoomOf(p.Pos);
+                if (!AnchorFound && room.Id == LairRoomId)
+                {
+                    AnchorFound = true;
+                    Emit("anchor_found", p.Id, room.Id);
+                }
+                // clues: being in the room long enough reveals them
+                foreach (var c in Clues)
+                {
+                    if (c.Found || !c.AvailableFromStart || c.RoomId != room.Id) continue;
+                    if (c.Clue.LoneOnly && Players.Any(o => o != p && o.Active && Vec2.Distance(o.Pos, p.Pos) < 8f)) continue;
+                    if (Bots.TimeInRoom(p) < 3f) continue;
+                    c.Found = true;
+                    BoardConfidence[c.LawId] = (BoardConfidence.TryGetValue(c.LawId, out var v) ? v : 0f) + c.Clue.Strength;
+                    Emit("clue_found", p.Id, $"{c.Clue.Id} -> {c.LawId}{(c.Decoy ? " (decoy)" : "")}");
+                }
+                // components: pick up
+                foreach (var comp in Components)
+                {
+                    if (comp.CarriedBy == null && !comp.Delivered && comp.RoomId == room.Id && Bots.WantsComponent(p, comp))
+                    {
+                        comp.CarriedBy = p.Id;
+                        Emit("component_picked", p.Id, comp.ItemId);
+                        Director.OnComponentPicked();
+                    }
+                }
+            }
+
+            // binding: all components in the anchor room + a channeler present
+            var anchor = Map.Room(LairRoomId);
+            var channelers = Players.Where(p => p.Active && RoomOf(p.Pos) == anchor).ToList();
+            foreach (var comp in Components.Where(c => c.CarriedBy != null && !c.Delivered))
+            {
+                var carrier = PlayerById(comp.CarriedBy)!;
+                if (carrier.Active && RoomOf(carrier.Pos) == anchor) { comp.Delivered = true; comp.CarriedBy = null; comp.RoomId = anchor.Id; Emit("component_delivered", carrier.Id, comp.ItemId); }
+            }
+            bool allDelivered = Components.Count > 0 && Components.All(c => c.Delivered);
+            bool marksDone = Laws.Where(l => !l.IsHidden).All(l => MarkedLaws.Contains(l.Def.Id));
+            if (allDelivered && marksDone && AnchorFound && channelers.Count > 0 && !Entity.Bound)
+            {
+                if (!BindingStarted) { BindingStarted = true; Emit("binding_started", channelers[0].Id); Director.OnBindingStarted(); }
+                BindProgressS += SimTime.Dt * Math.Min(2, channelers.Count) * 0.75f;
+                int step = (int)(BindProgressS / BindStepS);
+                if (step > BindStep && step <= BindSteps)
+                {
+                    BindStep = step;
+                    Emit("binding_step", channelers[0].Id, $"{BindStep}/{BindSteps}");
+                    Brain.OnBindingStep();
+                }
+                if (BindStep >= BindSteps)
+                {
+                    Entity.Bound = true;
+                    Emit("bound", "team", Map.Room(LairRoomId).Def.Name);
+                }
+            }
+
+            // escape after binding
+            if (Entity.Bound)
+            {
+                foreach (var p in Players.Where(p => p.Active && RoomOf(p.Pos) == Map.Escape))
+                {
+                    p.Life = LifeState.Escaped;
+                    Escapes++;
+                    Emit("escaped", p.Id);
+                }
+            }
+        }
+
+        /// <summary>Team marks a Law on the case board. Wrong marks cost menace and draw a card.</summary>
+        public bool MarkLaw(string lawId, string byPlayer)
+        {
+            if (MarkedLaws.Contains(lawId)) return true;
+            bool correct = Laws.Any(l => l.Def.Id == lawId && !l.IsHidden) ||
+                           (HiddenLawRevealed && Laws.Any(l => l.Def.Id == lawId));
+            if (correct)
+            {
+                MarkedLaws.Add(lawId);
+                Emit("law_marked", byPlayer, lawId);
+                return true;
+            }
+            WrongMarks++;
+            BoardConfidence[lawId] = -1f; // ruled out
+            Emit("wrong_mark", byPlayer, lawId);
+            Director.OnWrongMark();
+            return false;
+        }
+
+        private void CheckOutcome()
+        {
+            if (Entity.Bound && Players.All(p => p.Life == LifeState.Escaped || p.Life == LifeState.Echo || p.Life == LifeState.Downed))
+            {
+                Outcome = Escapes > 0 ? MatchOutcome.Bound : MatchOutcome.Wiped;
+                Emit("match_end", "team", Outcome.ToString());
+                return;
+            }
+            if (Players.Count > 0 && Players.All(p => !p.Active && p.Life != LifeState.Escaped))
+            {
+                Outcome = Escapes > 0 ? MatchOutcome.Bound : MatchOutcome.Wiped;
+                Emit("match_end", "team", Outcome.ToString());
+                return;
+            }
+            if (Time >= DirectorDef.Timeline.OvertimeFromS + 120f)
+            {
+                Outcome = Entity.Bound && Escapes > 0 ? MatchOutcome.Bound : MatchOutcome.TimedOut;
+                Emit("match_end", "team", Outcome.ToString());
+            }
+        }
+    }
+}

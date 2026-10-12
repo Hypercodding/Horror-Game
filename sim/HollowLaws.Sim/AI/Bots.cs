@@ -1,0 +1,268 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using HollowLaws.Sim.Core;
+using HollowLaws.Sim.Model;
+using HollowLaws.Sim.World;
+
+namespace HollowLaws.Sim.AI
+{
+    /// <summary>
+    /// Headless Warden bots for balance testing and AI companions.
+    /// Left 4 Dead split: a "Main" layer picks the goal, a "Legs" layer moves.
+    /// Bots collect evidence and mark Laws only from evidence they found (no cheating).
+    /// </summary>
+    public sealed class Bots
+    {
+        private readonly Match _m;
+        private readonly Dictionary<string, Vec2?> _goal = new Dictionary<string, Vec2?>();
+        private readonly Dictionary<string, string> _roomOf = new Dictionary<string, string>();
+        private readonly Dictionary<string, int> _enteredRoomTick = new Dictionary<string, int>();
+        private readonly Dictionary<string, int> _lureUntil = new Dictionary<string, int>();
+        private readonly Dictionary<string, Vec2> _lureGoal = new Dictionary<string, Vec2>();
+        private readonly Dictionary<string, int> _hideUntil = new Dictionary<string, int>();
+        private readonly Dictionary<string, int> _nextTalkTick = new Dictionary<string, int>();
+        private bool _nameSaidByAccident;
+
+        public const float WalkSpeed = 3.0f;
+        public const float SprintSpeed = 4.0f;
+        /// <summary>Chance per marking attempt that a bot misreads the board (human error model).</summary>
+        public float MisreadChance = 0.08f;
+
+        public Bots(Match m) { _m = m; }
+
+        public float TimeInRoom(Player p)
+        {
+            var room = _m.RoomOf(p.Pos).Id;
+            if (!_roomOf.TryGetValue(p.Id, out var r) || r != room) return 0f;
+            return (_m.Tick - _enteredRoomTick[p.Id]) * SimTime.Dt;
+        }
+
+        private bool Knows(string module) =>
+            _m.Laws.Any(l => l.Def.Module == module && _m.MarkedLaws.Contains(l.Def.Id));
+
+        public void Tick()
+        {
+            // a Law becomes "markable" once the team has enough evidence for it
+            TryMark();
+
+            foreach (var p in _m.Players)
+            {
+                var room = _m.RoomOf(p.Pos).Id;
+                if (!_roomOf.TryGetValue(p.Id, out var prev) || prev != room) { _roomOf[p.Id] = room; _enteredRoomTick[p.Id] = _m.Tick; }
+                if (!p.IsBot || !p.Active) { p.VoiceLevel = 0; continue; }
+                Talk(p);
+                Decide(p);
+            }
+        }
+
+        private void Talk(Player p)
+        {
+            // Bots chat now and then, unless the team knows talking is dangerous.
+            bool quiet = Knows("drawn_to_loudest") || Knows("mimics_last_voice");
+            if (!_nextTalkTick.TryGetValue(p.Id, out var next)) next = _nextTalkTick[p.Id] = SimTime.Seconds(5 + 7 * p.Index);
+            if (_m.Tick >= next)
+            {
+                p.VoiceLevel = quiet ? 0.15f : 0.45f;
+                _nextTalkTick[p.Id] = _m.Tick + SimTime.Seconds(_m.RngBots.Range(12, 30));
+                // the name: said once by accident if someone found it and the team does not yet know the Law
+                bool nameKnown = _m.Clues.Any(c => c.Found && c.Clue.Id == "clue.patient_record_name");
+                if (nameKnown && !_nameSaidByAccident && !Knows("hunts_last_speaker_of_name") && _m.RngBots.NextFloat() < 0.35f)
+                {
+                    _nameSaidByAccident = true;
+                    p.SaidNameTick = _m.Tick;
+                    _m.Emit("said_name", p.Id, "by accident");
+                }
+            }
+            else if (_m.Tick > next - SimTime.Seconds(10) && p.VoiceLevel > 0 && (_m.Tick % SimTime.Seconds(2) == 0)) p.VoiceLevel = 0;
+        }
+
+        private void TryMark()
+        {
+            if (_m.Tick % SimTime.Seconds(2) != 0) return;
+            var marker = _m.Players.FirstOrDefault(p => p.Active);
+            if (marker == null) return;
+            foreach (var kv in _m.BoardConfidence.Where(kv => kv.Value >= 0.9f && !_m.MarkedLaws.Contains(kv.Key)).ToList())
+            {
+                string lawId = kv.Key;
+                if (_m.RngBots.NextFloat() < MisreadChance)
+                {
+                    // misread: mark a decoy/rumoured Law instead
+                    var wrong = _m.Body.LawPool.Where(id => _m.BoardConfidence.TryGetValue(id, out var c) && c > 0 && c < 0.9f).FirstOrDefault();
+                    if (wrong != null) { _m.MarkLaw(wrong, marker.Id); continue; }
+                }
+                _m.MarkLaw(lawId, marker.Id);
+            }
+        }
+
+        // ---------------- decisions ----------------
+
+        private void Decide(Player p)
+        {
+            var e = _m.Entity;
+            bool threatened = e.TargetId == p.Id && (e.State == EntityState.Chase || e.State == EntityState.Attack)
+                              && Vec2.Distance(p.Pos, e.Pos) < 18f && !e.Disguised;
+            bool entityVisible = !e.Disguised && Vec2.Distance(p.Pos, e.Pos) < 14f && _m.Map.LineOfSight(p.Pos, e.Pos, _m.World.DoorOpenForPlayers);
+
+            // hiding: stay put until the timer runs out
+            if (p.HiddenIn != null)
+            {
+                if (_m.Tick < (_hideUntil.TryGetValue(p.Id, out var hu) ? hu : 0)) return;
+                p.HiddenIn = null;
+                if (e.TargetId == null && e.LastChasedId == p.Id) _m.HideEscapes++;
+            }
+
+            // known Laws: apply their counters (each module decides)
+            foreach (var law in _m.Laws)
+                if (_m.MarkedLaws.Contains(law.Def.Id) && law.BotCounter(_m, p, threatened)) return;
+
+            if (threatened || (entityVisible && e.State == EntityState.Chase))
+            {
+                Flee(p);
+                return;
+            }
+            p.Sprinting = false;
+
+            // lured by a fake voice?
+            if (_lureUntil.TryGetValue(p.Id, out var lu) && _m.Tick < lu) { MoveToward(p, _lureGoal[p.Id], false); return; }
+
+            // revive a downed teammate
+            var downed = _m.Players.Where(o => o.Life == LifeState.Downed).OrderBy(o => Vec2.Distance(o.Pos, p.Pos)).FirstOrDefault();
+            if (downed != null && Vec2.Distance(downed.Pos, p.Pos) < 30f && Vec2.Distance(e.Pos, downed.Pos) > 6f)
+            {
+                MoveToward(p, downed.Pos, true);
+                return;
+            }
+
+            // after binding: escape
+            if (e.Bound) { MoveToward(p, _m.Map.Escape.Center, true); return; }
+
+            // carrying a component: take it to the anchor (if known)
+            var carried = _m.Components.FirstOrDefault(c => c.CarriedBy == p.Id);
+            bool allReady = _m.Components.All(c => c.Delivered || c.CarriedBy != null);
+            if ((carried != null || (allReady && _m.Components.Any(c => c.Delivered))) && _m.AnchorFound)
+            {
+                var anchor = _m.Map.Room(_m.LairRoomId);
+                MoveToward(p, Jitter(anchor.Center, p.Index), false);
+                return;
+            }
+
+            // fetch a needed component
+            var want = _m.Components
+                .Where(c => c.CarriedBy == null && !c.Delivered && WantsComponent(p, c))
+                .OrderBy(c => Vec2.Distance(p.Pos, _m.Map.Room(c.RoomId).Center)).FirstOrDefault();
+            if (want != null && _m.Components.Count(c => c.CarriedBy == null && !c.Delivered && WantsComponent(p, c)) > 0
+                && (p.Index % 2 == 0 || _m.MarkedLaws.Count >= 1))
+            {
+                MoveToward(p, _m.Map.Room(want.RoomId).Center, false);
+                return;
+            }
+
+            // explore: split up, each bot heads to a different unvisited room
+            var target = PickExploreRoom(p);
+            if (target != null) { MoveToward(p, Jitter(target.Center, p.Index), false); return; }
+
+            // nothing to do: find the anchor or wait in the hub
+            if (!_m.AnchorFound)
+            {
+                var lairs = _m.Map.Rooms.Where(r => r.Def.LairCandidate).ToList();
+                var lair = lairs[(p.Index + _m.Tick / SimTime.Seconds(30)) % lairs.Count];
+                MoveToward(p, lair.Center, false);
+                return;
+            }
+            MoveToward(p, Jitter(_m.Map.Hub.Center, p.Index), false);
+        }
+
+        public bool WantsComponent(Player p, PlacedComponent c)
+        {
+            // only fetch components for Laws the team has marked, or the hidden Law after the reveal
+            var law = _m.Laws.FirstOrDefault(l => l.Def.BindingComponents.Contains(c.ItemId));
+            if (law == null) return false;
+            if (_m.MarkedLaws.Contains(law.Def.Id)) return true;
+            return law.IsHidden && _m.HiddenLawRevealed;
+        }
+
+        private Room? PickExploreRoom(Player p)
+        {
+            var visitedByTeam = new HashSet<string>(_m.Players.SelectMany(x => x.VisitedRooms));
+            var unfound = new HashSet<string>(_m.Clues.Where(c => !c.Found && c.AvailableFromStart).Select(c => c.RoomId));
+            var candidates = _m.Map.Rooms.Where(r => (!visitedByTeam.Contains(r.Id) || unfound.Contains(r.Id)) && (r.Def.ClueSockets > 0 || r.Def.LairCandidate)).ToList();
+            if (candidates.Count == 0) return null;
+            // split: each bot prefers rooms whose index matches its own modulo team size
+            int team = Math.Max(1, _m.Players.Count(x => x.IsBot));
+            var mine = candidates.Where(r => r.Index % team == p.Index % team).ToList();
+            var pool = mine.Count > 0 ? mine : candidates;
+            // stay in the current room long enough to pick up clues
+            var here = _m.RoomOf(p.Pos);
+            if (pool.Contains(here) && TimeInRoom(p) < 4f) return here;
+            return pool.OrderBy(r => _m.Map.PathLength(p.Pos, r.Center, _m.PlayerDoorPassable, out _)).First();
+        }
+
+        private void Flee(Player p)
+        {
+            var e = _m.Entity;
+            var room = _m.RoomOf(p.Pos);
+            // hide if a hide spot is right here and it cannot see us
+            var hide = room.Def.Hides.FirstOrDefault();
+            bool unseen = !e.MemoryOf(p.Id).SeenNow;
+            if (hide != null && unseen && _m.RngBots.NextFloat() < 0.5f)
+            {
+                p.Pos = new Vec2(hide.Pos[0], hide.Pos[1], room.Floor);
+                p.HiddenIn = hide.Id;
+                _hideUntil[p.Id] = _m.Tick + SimTime.Seconds(10);
+                _m.Emit("hid", p.Id, hide.Id);
+                return;
+            }
+            // run to the reachable room that is farthest from the entity, preferring routes it cannot follow
+            Room best = room;
+            float bestScore = float.MinValue;
+            foreach (var door in room.Doors)
+            {
+                if (!_m.PlayerDoorPassable(door)) continue;
+                var next = door.Other(room);
+                float score = Vec2.Distance(next.Center, e.Pos) - Vec2.Distance(room.Center, e.Pos);
+                if (!_m.EntityDoorPassable(door, false)) score += 15f; // a Law blocks it for the entity
+                if (score > bestScore) { bestScore = score; best = next; }
+            }
+            p.Sprinting = true;
+            MoveToward(p, best == room ? room.Clamp(p.Pos + (p.Pos - e.Pos).Normalized() * 4f) : best.Center, true);
+        }
+
+        public void OnLure(Room from)
+        {
+            // the nearest bot that does not know the mimic Law walks toward the "teammate" voice
+            if (Knows("mimics_last_voice")) return;
+            var bot = _m.Players.Where(p => p.IsBot && p.Active).OrderBy(p => Vec2.Distance(p.Pos, from.Center)).FirstOrDefault();
+            if (bot == null) return;
+            _lureUntil[bot.Id] = _m.Tick + SimTime.Seconds(8);
+            _lureGoal[bot.Id] = from.Center;
+            _m.Emit("lured", bot.Id, from.Id);
+        }
+
+        // ---------------- legs ----------------
+
+        public void MoveToward(Player p, Vec2 goal, bool sprint)
+        {
+            p.Sprinting = sprint;
+            var path = _m.Map.FindPath(p.Pos, goal, _m.PlayerDoorPassable);
+            if (path == null || path.Count == 0) return;
+            float step = (sprint ? SprintSpeed : WalkSpeed) * SimTime.Dt;
+            var pos = p.Pos;
+            int i = 0;
+            while (step > 0 && i < path.Count)
+            {
+                var w = path[i];
+                if (w.Floor != pos.Floor) { pos = w; i++; continue; }
+                float d = Vec2.Distance(pos, w);
+                if (d <= step) { pos = w; step -= d; i++; continue; }
+                var dir = (w - pos).Normalized();
+                pos = new Vec2(pos.X + dir.X * step, pos.Y + dir.Y * step, pos.Floor);
+                p.Facing = (float)Math.Atan2(dir.Y, dir.X);
+                step = 0;
+            }
+            p.Pos = pos;
+        }
+
+        private static Vec2 Jitter(Vec2 c, int i) => new Vec2(c.X + (i % 2 == 0 ? -1.2f : 1.2f), c.Y + (i < 2 ? -1f : 1f), c.Floor);
+    }
+}
