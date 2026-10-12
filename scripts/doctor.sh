@@ -14,7 +14,7 @@ unity=$(ls -d /Applications/Unity/Hub/Editor/6000.3.* 2>/dev/null | sort -V | ta
 if [ -n "$unity" ]; then
   ok unity "$(basename "$unity")"
   for m in AndroidPlayer iOSSupport; do
-    [ -d "$unity/PlaybackEngines/$m" ] && ok "unity-$m" "module installed" || bad "unity-$m" "Unity Hub > Installs > 6000.3 > Add modules > ${m/AndroidPlayer/Android Build Support (SDK, NDK, OpenJDK)}"
+    { [ -d "$unity/PlaybackEngines/$m" ] || [ -d "$unity/Unity.app/Contents/PlaybackEngines/$m" ]; } && ok "unity-$m" "module installed" || bad "unity-$m" "Unity Hub > Installs > 6000.3 > Add modules > ${m/AndroidPlayer/Android Build Support (SDK, NDK, OpenJDK)}"
   done
 else
   [ -d "/Applications/Unity Hub.app" ] && bad unity "Unity Hub is installed; add Unity 6.3 LTS (6000.3.x) with Android + iOS modules" \
