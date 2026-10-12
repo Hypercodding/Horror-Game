@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Summarise balance sweeps into markdown. See tools/hl/balance_report.py.
+here="$(cd "$(dirname "$0")" && pwd)"
+py="$here/.venv/bin/python"
+[ -x "$py" ] || { echo "tools/balance_report: Python venv missing. Run: python3 -m venv tools/.venv && tools/.venv/bin/pip install -r tools/requirements.txt" >&2; exit 1; }
+cd "$here/.." && exec "$py" -m tools.hl.balance_report "$@"
