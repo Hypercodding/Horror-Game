@@ -34,7 +34,7 @@ def test_yaml_syntax_error_reports_line(data):
 @pytest.mark.parametrize("folder,file,mutate,needle", [
     ("laws", "flees_bell.yaml", lambda d: d.pop("tells"), "'tells' is a required property"),
     ("laws", "flees_bell.yaml", lambda d: d.update(visibility="sometimes"), "visibility"),
-    ("laws", "flees_bell.yaml", lambda d: d["clues"].pop(), "should be non-empty" if False else "clues"),
+    ("laws", "flees_bell.yaml", lambda d: d.update(clues=d["clues"][:1]), "clues"),
     ("bodies", "matron.yaml", lambda d: d["attacks"][0].update(windup_s=0.3), "less than the minimum of 0.6"),
     ("items", "salt_pouch.yaml", lambda d: d.update(kind="weapon"), "kind"),
     ("maps", "test_grid.yaml", lambda d: d["rooms"][0].update(rect=[0, 0, 8]), "rect"),
@@ -106,3 +106,12 @@ def test_door_point_inside_a_third_room_is_caught(data):
     edit(data / "maps" / "saltmarsh_slice.yaml", bad)
     errs = validate(data)
     assert any("does not touch room.ward_upper" in e or "lies inside room.matron_office" in e for e in errs), errs
+
+
+def test_law_must_be_markable_without_witnessing(data):
+    def weaken(d):
+        for c in d["clues"]:
+            if c["type"] != "behaviour":
+                c["strength"] = 0.2
+    edit(data / "laws" / "flees_bell.yaml", weaken)
+    assert any("searchable clues sum to" in e for e in validate(data))

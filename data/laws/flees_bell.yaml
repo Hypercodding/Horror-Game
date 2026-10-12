@@ -18,6 +18,7 @@ counterplay:
   - {channel: item, text: Carry the clapper to ring any bell you find.}
 clues:
   - {id: clue.hymn_board, type: document, instrument: null, strength: 0.4, text: "Hymn board chalk: 'When she walks, ring for the nurse.'"}
+  - {id: clue.scored_floor, type: physical, instrument: null, strength: 0.5, text: "Under the rotunda bell the floor tiles are scored in long streaks, all leading away from it."}
   - {id: clue.flinch, type: behaviour, instrument: null, strength: 0.6, text: "The rotunda bell rang by itself and it ran."}
 binding_components: [item.bell_clapper]
 map_requires: {bell: 1}

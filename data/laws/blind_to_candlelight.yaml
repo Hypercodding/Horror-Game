@@ -18,6 +18,7 @@ counterplay:
   - {channel: item, text: Carry a candle stub instead of the flashlight through open rooms.}
 clues:
   - {id: clue.wax_untouched, type: physical, instrument: null, strength: 0.4, text: "Every room it ransacked has one corner left untouched: around the chapel candles."}
+  - {id: clue.chaplain_log, type: document, instrument: null, strength: 0.5, text: "Chaplain's night log: 'Kept the vigil candles lit. She passed the pews and never once turned her head.'"}
   - {id: clue.looks_away, type: behaviour, instrument: candle, strength: 0.6, lone_only: true, text: "It walked straight past you while you held the candle."}
 binding_components: [item.candle_stub]
 map_requires: {candle_sconce: 2}

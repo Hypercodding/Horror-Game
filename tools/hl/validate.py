@@ -13,6 +13,8 @@ from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
 
 ROOT = Path(__file__).resolve().parents[2]
+# Bots and the case board mark a Law at this summed clue strength (sim/HollowLaws.Sim/AI/Bots.cs).
+MARK_THRESHOLD = 0.9
 SCHEMAS = ROOT / "schemas"
 FOLDER_SCHEMA = {
     "laws": "law.schema.json",
@@ -143,6 +145,12 @@ def check_cross_refs(docs, report: Report):
             if cid in clue_ids and clue_ids[cid] != law_id:
                 report.add(d, ["clues", i, "id"], f"clue id {cid} already used by {clue_ids[cid]}")
             clue_ids[cid] = law_id
+        # every Law must be solvable by searching; witnessing behaviour is the faster route, never the only one
+        clues = d.data.get("clues", [])
+        searchable = sum(c.get("strength", 0) for c in clues if c.get("type") != "behaviour")
+        if clues and searchable < MARK_THRESHOLD - 1e-9:
+            report.add(d, ["clues"], f"searchable clues sum to {searchable:.1f}; need {MARK_THRESHOLD} "
+                                     "so the Law can be marked without witnessing it")
         # scenario rooms must exist in the scenario's map
         for i, t in enumerate(d.data.get("tests", [])):
             mid = t.get("map", "map.test_grid")

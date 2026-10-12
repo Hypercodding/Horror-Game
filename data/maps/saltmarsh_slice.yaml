@@ -138,16 +138,16 @@ rooms:
 doors:
   - {id: door.bay_rotunda, a: room.ambulance_bay, b: room.rotunda, pos: [10, 5]}
   - {id: door.rotunda_ward, a: room.rotunda, b: room.ward_lower, pos: [24, 5], salt_socket: true}
-  - {id: door.ward_linen, a: room.ward_lower, b: room.linen_store, pos: [28, 10]}
+  - {id: door.ward_linen, a: room.ward_lower, b: room.linen_store, pos: [28, 10], salt_socket: true}
   - {id: door.ward_stair, a: room.ward_lower, b: room.stairwell, pos: [40, 5], kind: opening}
   - {id: door.stair_upper, a: room.stairwell, b: room.ward_upper, pos: [40, 9], kind: stairs}
   - {id: door.upper_office, a: room.ward_upper, b: room.matron_office, pos: [40, 4], salt_socket: true}
-  - {id: door.upper_solarium, a: room.ward_upper, b: room.solarium, pos: [31, 10]}
+  - {id: door.upper_solarium, a: room.ward_upper, b: room.solarium, pos: [31, 10], salt_socket: true}
   - {id: door.rotunda_annexe, a: room.rotunda, b: room.annexe_hall, pos: [17, 14], kind: opening}
   - {id: door.annexe_hydro, a: room.annexe_hall, b: room.hydro_baths, pos: [10, 17], water_channel: valve.channel_north}
   - {id: door.hydro_morgue, a: room.hydro_baths, b: room.morgue, pos: [5, 28], water_channel: valve.channel_south}
   - {id: door.annexe_boiler, a: room.annexe_hall, b: room.boiler, pos: [16, 20], salt_socket: true}
-  - {id: door.linen_annexe, a: room.linen_store, b: room.annexe_hall, pos: [24, 15]}
+  - {id: door.linen_annexe, a: room.linen_store, b: room.annexe_hall, pos: [24, 15], salt_socket: true}
   # backstage: monster-only shafts (dumbwaiter and heating duct)
   - {id: door.shaft_boiler_linen, a: room.boiler, b: room.linen_store, pos: [22, 22], kind: backstage}
   - {id: door.shaft_morgue_solarium, a: room.morgue, b: room.solarium, pos: [8, 34], kind: backstage}

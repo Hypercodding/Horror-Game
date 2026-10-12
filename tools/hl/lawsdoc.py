@@ -11,9 +11,7 @@ from pathlib import Path
 
 import yaml
 
-from tools.hl.validate import ROOT
-
-MARK_THRESHOLD = 0.9  # bots mark a Law at this summed clue strength (sim/HollowLaws.Sim/AI/Bots.cs)
+from tools.hl.validate import MARK_THRESHOLD, ROOT
 
 
 def _load(folder: Path) -> dict[str, dict]:
@@ -38,7 +36,7 @@ def render(data_dir: Path = ROOT / "data") -> str:
         "",
         f"{len(laws)} Laws. *Search* is the summed strength of clues found by searching rooms; "
         f"*witness* is behaviour clues earned only by seeing the Law act. "
-        f"A Law can be marked at {MARK_THRESHOLD} — when search alone is below that, the team must witness it.",
+        f"A Law can be marked at {MARK_THRESHOLD}; `tools/validate` requires search alone to reach it.",
         "",
         "| Law | Visibility | Hooks | Counterplay | Binding components | Search | Witness |",
         "|---|---|---|---|---|---|---|",
