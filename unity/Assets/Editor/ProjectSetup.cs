@@ -107,7 +107,7 @@ namespace HollowLaws.EditorTools
                 asset.renderScale = t.RenderScale;
                 asset.msaaSampleCount = t.Msaa;
                 asset.shadowDistance = t.ShadowDistance;
-                asset.supportsHDR = t.Name != "Low";
+                asset.supportsHDR = true; // R11G11B10 on phones; without it ACES crushes the darks on Low
 
                 var so = new SerializedObject(asset);
                 Set(so, "m_MainLightShadowsSupported", t.MainLightShadows);
@@ -115,6 +115,9 @@ namespace HollowLaws.EditorTools
                 Set(so, "m_MainLightShadowmapResolution", t.ShadowResolution);
                 Set(so, "m_AdditionalLightsShadowmapResolution", t.ShadowResolution);
                 Set(so, "m_AdditionalLightsPerObjectLimit", t.AdditionalLightsPerObject);
+                Set(so, "m_SoftShadowsSupported", t.Name != "Low"); // filtered edges; Low has no shadows anyway
+                SetF(so, "m_ShadowDepthBias", 2.0f);  // grazing flashlight on long floors: avoid shadow acne stripes
+                SetF(so, "m_ShadowNormalBias", 1.5f);
                 so.ApplyModifiedPropertiesWithoutUndo();
                 EditorUtility.SetDirty(asset);
                 result[i] = asset;
@@ -128,6 +131,7 @@ namespace HollowLaws.EditorTools
 
         private static void Set(SerializedObject so, string name, bool v) => Prop(so, name).boolValue = v;
         private static void Set(SerializedObject so, string name, int v) => Prop(so, name).intValue = v;
+        private static void SetF(SerializedObject so, string name, float v) => Prop(so, name).floatValue = v;
 
         // ---------------- quality levels ----------------
 

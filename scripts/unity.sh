@@ -13,6 +13,6 @@ set +e
 "$unity" -batchmode -nographics -projectPath "$here/unity" -executeMethod "$method" -logFile "$log"
 code=$?
 set -e
-grep -E "\[ProjectSetup\]|error CS|Exception" "$log" | grep -v "^UnityEngine" | head -40 || true
+grep -E "\[ProjectSetup\]|\[DarkCorridor\]|error CS|Exception" "$log" | grep -v "^UnityEngine" | head -40 || true
 echo "unity exit $code (log: $log)"
 exit $code
