@@ -7,6 +7,9 @@ tags: [vision, deception, ability]
 hooks: [ability]
 params:
   idle_before_disguise_s: 6
+  max_disguise_s: 25
+  cooldown_s: 30
+  breath_audible_m: 6
 tells:
   audio: Slow breathing from something that should not breathe.
   visual: null

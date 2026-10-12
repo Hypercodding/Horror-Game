@@ -16,6 +16,15 @@ namespace HollowLaws.Sim.Laws
 
         public override float MenaceGainMult(Match m) => Def.P("menace_gain_mult", 0.85f);
 
+        public override void Tick(Match m)
+        {
+            var s = m.Entity.State;
+            if (s == EntityState.Dormant || s == EntityState.Idle || !m.WantsWitness(this)) return;
+            float dist = Def.P("observer_max_dist_m", 30), angle = Def.P("observer_max_angle_deg", 35);
+            foreach (var p in m.Players)
+                if (m.IsWatching(p, dist, angle)) m.Witness(this, p);
+        }
+
         public override bool BotCounter(Match m, Player bot, bool beingChased)
         {
             if (!beingChased) return false;
@@ -60,9 +69,24 @@ namespace HollowLaws.Sim.Laws
             if (InCandleGlow(m, p)) sightMult *= Def.P("sight_mult_in_candle", 0f);
         }
 
+        public override void Tick(Match m)
+        {
+            var e = m.Entity;
+            if (e.State == EntityState.Dormant || e.State == EntityState.Retreat || !m.WantsWitness(this)) return;
+            var focused = e.Body.Senses.Focused;
+            foreach (var p in m.Players)
+            {
+                if (!InCandleGlow(m, p) || !m.SeesEntity(p, focused.RangeM)) continue;
+                if (Angles.Delta(Vec2.Heading(e.Pos, p.Pos), e.Facing) <= focused.HalfAngleDeg * Angles.Deg2Rad) m.Witness(this, p);
+            }
+        }
+
+        public override float FleeRoomBonus(Match m, Room room) => room.Feature("candle_sconce") > 0 ? 8f : 0f;
+
         private bool InCandleGlow(Match m, Player p)
         {
-            if (p.Holding == "item.candle_stub") return true;
+            // held only while still carried (dropped when downed, left behind when delivered)
+            if (p.Holding == "item.candle_stub" && (m.Options.ScenarioMode || m.IsCarrying(p, "item.candle_stub"))) return true;
             var room = m.RoomOf(p.Pos);
             return m.World.CandlesLit.Contains(room.Id) && Vec2.Distance(p.Pos, room.Center) <= Def.P("candle_radius_m", 4);
         }
@@ -70,6 +94,13 @@ namespace HollowLaws.Sim.Laws
         public override bool BotCounter(Match m, Player bot, bool beingChased)
         {
             if (!beingChased) return false;
+            // a carried stub is lit and held up; the bot keeps running
+            if (bot.Holding == null && m.IsCarrying(bot, "item.candle_stub"))
+            {
+                bot.Holding = "item.candle_stub";
+                m.Emit("candle_held", bot.Id);
+                return false;
+            }
             var room = m.RoomOf(bot.Pos);
             if (room.Feature("candle_sconce") == 0) return false;
             if (m.World.CandlesLit.Add(room.Id)) m.Emit("candle_lit", bot.Id, room.Id);
@@ -89,6 +120,15 @@ namespace HollowLaws.Sim.Laws
             var mem = m.Entity.MemoryOf(p.Id);
             if (m.Tick - mem.LastHeardTick > SimTime.Seconds(3)) return 0f;
             return Def.P("loud_bonus", 2.5f) * Math.Min(1f, mem.LastHeardLoudness * 2f);
+        }
+
+        public override void Tick(Match m)
+        {
+            var e = m.Entity;
+            if ((e.State != EntityState.Chase && e.State != EntityState.Investigate) || e.TargetId == null || !m.WantsWitness(this)) return;
+            if (m.Tick - e.MemoryOf(e.TargetId).LastHeardTick > SimTime.Seconds(2)) return;
+            foreach (var p in m.Players)
+                if (p.Id != e.TargetId && m.SeesEntity(p, 10f)) m.Witness(this, p);
         }
     }
 
@@ -159,12 +199,16 @@ namespace HollowLaws.Sim.Laws
     /// <summary>law.flees_bell — the bell drives it away for a few seconds.</summary>
     public sealed class FleesBell : LawModule
     {
+        public override float FleeRoomBonus(Match m, Room room) => room.Feature("bell") > 0 ? 8f : 0f;
+
         public override void Tick(Match m)
         {
             var e = m.Entity;
             if (!m.World.BellRinging || e.State == EntityState.Retreat || !e.Ready("ability.flee_bell", m.Tick)) return;
             m.FireAbility("flee_bell");
             m.Brain.OrderRetreat(Def.P("flee_s", 8), "the bell rang");
+            foreach (var p in m.Players)
+                if (m.SeesEntity(p, 20f)) m.Witness(this, p);
             e.CooldownUntil["ability.flee_bell"] = m.Tick + SimTime.Seconds(Def.P("cooldown_s", 25));
         }
 
@@ -172,7 +216,7 @@ namespace HollowLaws.Sim.Laws
         {
             if (!beingChased || m.World.BellRinging) return false;
             var room = m.RoomOf(bot.Pos);
-            if (room.Feature("bell") == 0 && !bot.Inventory.Contains("item.bell_clapper")) return false;
+            if (room.Feature("bell") == 0 && !m.IsCarrying(bot, "item.bell_clapper")) return false;
             m.World.RingBell(SimTime.Seconds(2));
             m.MakeNoise(bot.Pos, 0.9f, "bell", bot.Id);
             m.Emit("bell_rung", bot.Id, room.Id);
@@ -215,15 +259,28 @@ namespace HollowLaws.Sim.Laws
             if (e.Disguised)
             {
                 bool someoneClose = m.Players.Any(p => p.Active && Vec2.Distance(p.Pos, e.Pos) < 3.5f);
-                if (someoneClose || e.TargetId != null || m.Tick - _disguisedAt > SimTime.Seconds(25))
+                // the tell: slow breathing from the 'furniture', heard by someone alone in the same room
+                if (m.WantsWitness(this))
+                {
+                    var room = m.RoomOf(e.Pos);
+                    foreach (var p in m.Players)
+                        if (p.Active && m.RoomOf(p.Pos) == room && Vec2.Distance(p.Pos, e.Pos) <= Def.P("breath_audible_m", 6)) m.Witness(this, p);
+                }
+                if (someoneClose || e.TargetId != null || m.Tick - _disguisedAt > SimTime.Seconds(Def.P("max_disguise_s", 25)))
                 {
                     e.Disguised = false;
+                    // it has to move on before it can hide again (otherwise it stands in one room all match)
+                    e.IdleSinceTick = m.Tick;
+                    e.CooldownUntil["ability.disguise"] = m.Tick + SimTime.Seconds(Def.P("cooldown_s", 30));
                     m.Emit("disguise_dropped", "entity", someoneClose ? "someone came close" : "timed out");
+                    if (someoneClose)
+                        foreach (var p in m.Players)
+                            if (p.Active && Vec2.Distance(p.Pos, e.Pos) < 3.5f) m.Witness(this, p);
                 }
                 return;
             }
             bool calm = e.TargetId == null && (e.State == EntityState.Idle || e.State == EntityState.Patrol);
-            if (calm && m.Tick - e.IdleSinceTick >= SimTime.Seconds(Def.P("idle_before_disguise_s", 6)))
+            if (calm && e.Ready("ability.disguise", m.Tick) && m.Tick - e.IdleSinceTick >= SimTime.Seconds(Def.P("idle_before_disguise_s", 6)))
             {
                 e.Disguised = true;
                 _disguisedAt = m.Tick;

@@ -38,6 +38,10 @@ namespace HollowLaws.Sim.AI
             return (_m.Tick - _enteredRoomTick[p.Id]) * SimTime.Dt;
         }
 
+        /// <summary>Some evidence for this Law, not yet marked and not ruled out.</summary>
+        private bool Suspects(string lawId) =>
+            _m.BoardConfidence.TryGetValue(lawId, out var c) && c > 0f && !_m.MarkedLaws.Contains(lawId);
+
         private bool Knows(string module) =>
             _m.Laws.Any(l => l.Def.Module == module && _m.MarkedLaws.Contains(l.Def.Id));
 
@@ -112,9 +116,10 @@ namespace HollowLaws.Sim.AI
                 if (e.TargetId == null && e.LastChasedId == p.Id) _m.HideEscapes++;
             }
 
-            // known Laws: apply their counters (each module decides)
+            // known or suspected Laws: apply their counters (each module decides). Players test hunches,
+            // which is how behaviour clues get witnessed ("ring the bell and see what it does").
             foreach (var law in _m.Laws)
-                if (_m.MarkedLaws.Contains(law.Def.Id) && law.BotCounter(_m, p, threatened)) return;
+                if ((_m.MarkedLaws.Contains(law.Def.Id) || Suspects(law.Def.Id)) && law.BotCounter(_m, p, threatened)) return;
 
             if (threatened || (entityVisible && e.State == EntityState.Chase))
             {
@@ -172,6 +177,14 @@ namespace HollowLaws.Sim.AI
                 MoveToward(p, lair.Center, false);
                 return;
             }
+            // Laws still unsolved: keep sweeping the building (each bot on its own round, 20 s per room)
+            if (!marksDone)
+            {
+                var rooms = _m.Map.Rooms;
+                var sweep = rooms[(p.Index * 3 + _m.Tick / SimTime.Seconds(20)) % rooms.Count];
+                MoveToward(p, sweep.Center, false);
+                return;
+            }
             MoveToward(p, Jitter(_m.Map.Hub.Center, p.Index), false);
         }
 
@@ -185,7 +198,7 @@ namespace HollowLaws.Sim.AI
         private Room? PickExploreRoom(Player p)
         {
             var visitedByTeam = new HashSet<string>(_m.Players.SelectMany(x => x.VisitedRooms));
-            var unfound = new HashSet<string>(_m.Clues.Where(c => !c.Found && c.AvailableFromStart).Select(c => c.RoomId));
+            var unfound = new HashSet<string>(_m.Clues.Where(c => !c.Found && !c.NeedsWitness && c.AvailableFromStart).Select(c => c.RoomId));
             var candidates = _m.Map.Rooms.Where(r => (!visitedByTeam.Contains(r.Id) || unfound.Contains(r.Id)) && (r.Def.ClueSockets > 0 || r.Def.LairCandidate)).ToList();
             if (candidates.Count == 0) return null;
             // split: each bot prefers rooms whose index matches its own modulo team size
@@ -224,6 +237,8 @@ namespace HollowLaws.Sim.AI
                 var next = door.Other(room);
                 float score = Vec2.Distance(next.Center, e.Pos) - Vec2.Distance(room.Center, e.Pos);
                 if (!_m.EntityDoorPassable(door, false)) score += 15f; // a Law blocks it for the entity
+                foreach (var law in _m.Laws)
+                    if (_m.MarkedLaws.Contains(law.Def.Id) || Suspects(law.Def.Id)) score += law.FleeRoomBonus(_m, next);
                 if (score > bestScore) { bestScore = score; best = next; }
             }
             p.Sprinting = true;

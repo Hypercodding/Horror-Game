@@ -35,6 +35,8 @@ namespace HollowLaws.Sim
         public string RoomId = "";
         public bool Found;
         public bool AvailableFromStart = true;
+        /// <summary>Behaviour clues are not searched for: a player must see the Law act (Match.Witness).</summary>
+        public bool NeedsWitness => !Decoy && Clue.Type == "behaviour";
     }
 
     public sealed class PlacedComponent
@@ -244,6 +246,56 @@ namespace HollowLaws.Sim
             return d < 1.0f || Angles.Delta(heading, p.Facing) <= maxAngleDeg * Angles.Deg2Rad;
         }
 
+        /// <summary>True if the player carries this item (a picked-up component, or a scenario inventory item).</summary>
+        public bool IsCarrying(Player p, string itemId)
+        {
+            if (p.Inventory.Contains(itemId)) return true;
+            foreach (var c in Components)
+                if (c.CarriedBy == p.Id && c.ItemId == itemId) return true;
+            return false;
+        }
+
+        /// <summary>No other active Warden within 8 m (for lone_only clues).</summary>
+        public bool IsAlone(Player p)
+        {
+            foreach (var o in Players)
+                if (o != p && o.Active && Vec2.Distance(o.Pos, p.Pos) < 8f) return false;
+            return true;
+        }
+
+        /// <summary>True while this Law still has a behaviour clue that someone could witness.</summary>
+        public bool WantsWitness(LawModule law)
+        {
+            foreach (var c in Clues)
+                if (!c.Found && c.NeedsWitness && c.AvailableFromStart && c.LawId == law.Def.Id) return true;
+            return false;
+        }
+
+        /// <summary>This player can see the entity: same floor, within range, clear line of sight, not disguised.</summary>
+        public bool SeesEntity(Player p, float maxDist)
+        {
+            if (!p.Active || p.HiddenIn != null || Entity.Disguised || p.Pos.Floor != Entity.Pos.Floor) return false;
+            return Vec2.Distance(p.Pos, Entity.Pos) <= maxDist && Map.LineOfSight(p.Pos, Entity.Pos, World.DoorOpenForPlayers);
+        }
+
+        /// <summary>A player saw a Law act: they get its behaviour clue, if one is still unfound (lone_only respected).</summary>
+        public void Witness(LawModule law, Player p)
+        {
+            foreach (var c in Clues)
+            {
+                if (c.Found || !c.NeedsWitness || !c.AvailableFromStart || c.LawId != law.Def.Id) continue;
+                if (c.Clue.LoneOnly && !IsAlone(p)) continue;
+                CreditClue(c, p, " (witnessed)");
+            }
+        }
+
+        private void CreditClue(PlacedClue c, Player p, string note)
+        {
+            c.Found = true;
+            BoardConfidence[c.LawId] = (BoardConfidence.TryGetValue(c.LawId, out var v) ? v : 0f) + c.Clue.Strength;
+            Emit("clue_found", p.Id, $"{c.Clue.Id} -> {c.LawId}{note}");
+        }
+
         public bool AnyoneWatching(float maxDist = 30f, float maxAngleDeg = 35f) =>
             Players.Any(p => IsWatching(p, maxDist, maxAngleDeg));
 
@@ -385,13 +437,11 @@ namespace HollowLaws.Sim
                 // clues: being in the room long enough reveals them
                 foreach (var c in Clues)
                 {
-                    if (c.Found || !c.AvailableFromStart || c.RoomId != room.Id) continue;
-                    if (c.Clue.LoneOnly && Players.Any(o => o != p && o.Active && Vec2.Distance(o.Pos, p.Pos) < 8f)) continue;
+                    if (c.Found || c.NeedsWitness || !c.AvailableFromStart || c.RoomId != room.Id) continue;
+                    if (c.Clue.LoneOnly && !IsAlone(p)) continue;
                     // searching takes time: 6 s for a strong clue up to 12 s for a faint one
                     if (Bots.TimeInRoom(p) < 6f + 6f * (1f - c.Clue.Strength)) continue;
-                    c.Found = true;
-                    BoardConfidence[c.LawId] = (BoardConfidence.TryGetValue(c.LawId, out var v) ? v : 0f) + c.Clue.Strength;
-                    Emit("clue_found", p.Id, $"{c.Clue.Id} -> {c.LawId}{(c.Decoy ? " (decoy)" : "")}");
+                    CreditClue(c, p, c.Decoy ? " (decoy)" : "");
                 }
                 // components: pick up
                 foreach (var comp in Components)

@@ -44,6 +44,9 @@ namespace HollowLaws.Sim.Laws
 
         /// <summary>Bots that know this Law may apply its counter. Return true if the bot acted.</summary>
         public virtual bool BotCounter(Match m, Player bot, bool beingChased) => false;
+
+        /// <summary>Bots fleeing from a known or suspected Law prefer rooms where its counter works.</summary>
+        public virtual float FleeRoomBonus(Match m, Room room) => 0f;
     }
 
     public static class LawRegistry
