@@ -1,0 +1,46 @@
+# How each Law plays on paper. Source for tools/tabletop (with data/laws for names, tells, counters, clues).
+# "In view" = same room, or the next room through a door/opening (stairs and backstage shafts block view).
+# rule:    what the Keeper must do; Laws never lie, so apply it every Keeper phase.
+# say:     what the Keeper says aloud when the Law acts where a Warden can see or hear it (the tell).
+# witness: when to hand out this Law's behaviour card (only once; lone_only cards need the Warden alone in the room).
+law.unobserved_motion:
+  rule: It cannot move in a Keeper phase if any Warden used Watch and still has it in view. If nobody is watching, it moves one extra room.
+  say: '"Stone on tile." (each time it moves while in view)'
+  witness: A lone Warden is watching it and it fails to move.
+law.cannot_cross_running_water:
+  rule: It cannot pass a door whose water channel is running. Valves are in the Hydrotherapy baths (1 action to switch; the south channel starts running).
+  say: '"It stops at the water''s edge."'
+law.hunts_last_speaker_of_name:
+  rule: The patient record clue gives a name (the Keeper chooses one, e.g. "Agnes Pell", and reads it out when found). Any Warden who says the name at the table becomes its target for the next 3 Keeper phases; it moves one extra room toward them, even from out of view.
+  say: '"A whisper answers with the name."'
+law.blind_to_candlelight:
+  rule: It cannot see or wind up on a Warden holding a lit candle stub or standing in a room with a lit sconce (1 action to light). Flashlights do not count.
+  say: '"It walks past without turning its head."'
+  witness: A lone Warden in candlelight shares its room and it ignores them.
+law.drawn_to_loudest:
+  rule: Each Keeper phase it moves toward the loudest noise made this round within 3 rooms, even past a Warden it can see. Loudness - sprint < valve or bottle < bell or shout.
+  say: '"Its head snaps toward the sound."'
+  witness: It passes up a Warden in view to go for a noise; give it to that Warden.
+law.cannot_cross_salt:
+  rule: It cannot pass a salt door (marked S) holding a salt line. A pouch lays 3 lines (1 action at the door); lines are permanent.
+  say: '"It stops at the line and hisses."'
+law.rearranges_unobserved_beds:
+  rule: Once every 2 rounds, if no Warden is in or has view of a ward (3+ beds), the Keeper may block one of its doors with beds (1 action to shove clear) or move one bed hide. Locking the ward with the ward key (1 action) stops this.
+  say: '"Bed wheels scrape in an empty ward."'
+law.bolder_in_darkness:
+  rule: In a dark room it moves one extra room and sees Wardens one room further. If it is in a dark room when the timer runs out, the Peak lasts one extra Keeper phase.
+  say: '"The dark seems to lean toward you."'
+law.flees_bell:
+  rule: When a Warden rings the bell (Rotunda, or anywhere while carrying the clapper; 1 action, loud) it at once retreats 2 rooms from the bell and avoids that room next round. It works once every 2 rounds; ring again sooner and it ignores it.
+  say: '"A shriek, then fast footsteps going away."'
+  witness: It flees the bell while in view; give it to each Warden who saw it.
+law.mimics_last_voice:
+  rule: Once every 3 rounds, after any noise, put the Lure token in a room within 2 of her and say "You hear [a Warden] calling from [room]." The nearest Warden who cannot see that room spends their next action moving toward it, unless this Law is marked.
+  say: (the call itself)
+law.hides_among_ordinary:
+  rule: If it ends a Keeper phase out of everyone's view and was not chasing, the Keeper may disguise it - remove the figure and put face-down Furniture tokens in its room and 2 others. Disguised, it cannot move. It drops the disguise when a Warden ends an action in its room (wind up on them at once) or after 3 rounds (then 2 rounds before it can disguise again). Photograph (camera, 1 action, room in view) flips that room's Furniture token.
+  say: '"Something slow is breathing."'
+  witness: A lone Warden shares its room while it is disguised.
+law.counts_before_striking:
+  rule: Its wind-up lasts two Keeper phases; count "one... two..." aloud. On "three" it strikes even a Warden who hid in that room; only leaving its view saves them.
+  say: '"One... two..."'
