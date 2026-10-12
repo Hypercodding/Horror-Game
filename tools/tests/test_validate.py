@@ -115,3 +115,13 @@ def test_law_must_be_markable_without_witnessing(data):
                 c["strength"] = 0.2
     edit(data / "laws" / "flees_bell.yaml", weaken)
     assert any("searchable clues sum to" in e for e in validate(data))
+
+
+def test_incident_needs_a_known_consequence(data):
+    edit(data / "director" / "default.yaml", lambda d: d["incidents"]["deck"][0].update(consequence="boo"))
+    assert any("boo" in e for e in validate(data))
+
+
+def test_incidents_cannot_be_spammed(data):
+    edit(data / "director" / "default.yaml", lambda d: d["incidents"].update(min_gap_s=5))
+    assert any("min_gap_s" in e or "minimum" in e for e in validate(data))

@@ -56,6 +56,7 @@ static int Single(Content content, Dictionary<string, string> a)
 
     Console.WriteLine($"seed {opts.Seed}  laws [{string.Join(", ", m.Laws.Select(l => l.Def.Id + (l.IsHidden ? " (hidden)" : "")))}]");
     Console.WriteLine($"outcome {s.Outcome} at {s.EndS:0}s  escapes {s.Escapes}/{m.Players.Count}  downs {s.Downs}  echoes {s.Echoes}");
+    Console.WriteLine($"threat uptime {s.ThreatUptime:P0} (share of her active time she could reach an exposed Warden)");
     Console.WriteLine($"second Law marked at {(s.SecondMarkS < 0 ? "never" : s.SecondMarkS.ToString("0") + "s")}");
     Console.WriteLine($"clues {s.CluesFound}/{m.Clues.Count}  marked {m.MarkedLaws.Count}  wrong marks {m.WrongMarks}  peaks {s.Peaks}  chases {s.Chases}");
     Console.WriteLine($"abilities {string.Join(" ", m.AbilityCounts.Select(kv => kv.Key + "=" + kv.Value))}");
@@ -75,7 +76,7 @@ static int Sweep(Content content, Dictionary<string, string> a)
     }
     var outPath = a.GetValueOrDefault("out", FindRepoFile("reports/balance.csv"));
     Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(outPath))!);
-    var sb = new StringBuilder("law_a,law_b,law_c,runs,win_rate,wipe_rate,timeout_rate,mean_end_s,mean_downs,mean_escapes,mean_peaks,mean_wrong_marks,two_laws_by_8min,median_second_mark_s\n");
+    var sb = new StringBuilder("law_a,law_b,law_c,runs,win_rate,wipe_rate,timeout_rate,mean_end_s,mean_downs,mean_escapes,mean_peaks,mean_wrong_marks,two_laws_by_8min,median_second_mark_s,threat_uptime\n");
     var sw = Stopwatch.StartNew();
     var rows = new List<(string[] set, double win, double wipe, double timeout, double end, double downs)>();
     var perSet = new Summary[sets.Count][];
@@ -105,6 +106,7 @@ static int Sweep(Content content, Dictionary<string, string> a)
             seeds.ToString(), F(win), F(wipe), F(to), F(end), F(downs),
             F(results.Average(r => r.Escapes)), F(results.Average(r => r.Peaks)), F(results.Average(r => r.WrongMarks)),
             F(results.Count(r => r.SecondMarkS >= 0 && r.SecondMarkS <= 480) / (double)seeds), F(Median(results.Select(r => r.SecondMarkS < 0 ? 9999f : r.SecondMarkS))),
+            F(results.Average(r => r.ThreatUptime)),
         }));
     }
     File.WriteAllText(outPath, sb.ToString());
@@ -112,6 +114,7 @@ static int Sweep(Content content, Dictionary<string, string> a)
     double all = rows.Count == 0 ? 0 : rows.Average(r => r.win);
     int low = rows.Count(r => r.win < 0.25), high = rows.Count(r => r.win > 0.90);
     var all2 = perSet.SelectMany(x => x).ToList();
+    Console.WriteLine($"threat uptime: mean {all2.Average(r => r.ThreatUptime):P0}, lowest set {perSet.Min(x => x.Average(r => r.ThreatUptime)):P0}");
     Console.WriteLine($"F4 (2 Laws correct by 8 min): {all2.Count(r => r.SecondMarkS >= 0 && r.SecondMarkS <= 480) / (double)Math.Max(1, all2.Count):P0} of matches; median second mark {Median(all2.Select(r => r.SecondMarkS < 0 ? 9999f : r.SecondMarkS)):0}s");
     Console.WriteLine($"{rows.Count} sets x {seeds} seeds = {rows.Count * seeds} matches in {sw.Elapsed.TotalSeconds:0}s");
     Console.WriteLine($"mean win rate {all:P0}; outliers: {low} below 25%, {high} above 90%. Written to {outPath}");
@@ -144,6 +147,7 @@ static Summary Summarise(Match m) => new Summary
     Peaks = m.Director.Peaks,
     Chases = m.Events.Count(e => e.Kind == "transition" && e.Detail != null && e.Detail.Contains("->Chase")),
     WrongMarks = m.WrongMarks,
+    ThreatUptime = m.ThreatUptime,
     SecondMarkS = m.Events.Where(e => e.Kind == "law_marked").Skip(1).Select(e => e.Tick * SimTime.Dt).DefaultIfEmpty(-1).First(),
 };
 
@@ -183,4 +187,5 @@ sealed class Summary
     public int Escapes, Downs, Echoes, CluesFound, Peaks, Chases, WrongMarks;
     /// <summary>Seconds until the team had marked two Laws correctly (-1 if it never did).</summary>
     public float SecondMarkS = -1;
+    public float ThreatUptime;
 }

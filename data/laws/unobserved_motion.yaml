@@ -6,6 +6,8 @@ visibility: discoverable
 tags: [vision, movement]
 hooks: [movement_gate, director]
 params:
+  max_stare_s: 5
+  blink_s: 1
   observer_max_dist_m: 30
   observer_max_angle_deg: 35
   grace_s: 0.2
@@ -34,6 +36,24 @@ tests:
       players: [{id: p1, room: room.b, watching_entity: true}]
     ticks: 60
     expect: {entity_moved: false}
+  - name: watched from the next room she holds until the watcher blinks
+    setup:
+      entity: {room: room.b, goal_room: room.c}
+      players: [{id: p1, room: room.a, watching_entity: true}]
+    ticks: 90
+    expect: {entity_moved: false}
+  - name: a lone watcher cannot stare forever
+    setup:
+      entity: {room: room.b, goal_room: room.c}
+      players: [{id: p1, room: room.a, watching_entity: true}]
+    ticks: 160
+    expect: {entity_moved: true}
+  - name: held in place she still strikes in her own room
+    setup:
+      entity: {room: room.b}
+      players: [{id: p1, room: room.b, watching_entity: true}]
+    ticks: 40
+    expect: {entity_moved: false, hit: p1}
   - name: unwatched entity moves
     setup:
       entity: {room: room.b, goal_room: room.c}

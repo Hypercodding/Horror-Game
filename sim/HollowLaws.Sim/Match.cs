@@ -85,6 +85,13 @@ namespace HollowLaws.Sim
         public Dictionary<string, float> BoardConfidence { get; } = new Dictionary<string, float>();
         public HashSet<string> MarkedLaws { get; } = new HashSet<string>();
         public int WrongMarks { get; private set; }
+        /// <summary>Seconds (sampled once a second) while she was active, and how many of those she could threaten someone.</summary>
+        public int ActiveSamples { get; private set; }
+        public int ThreatSamples { get; private set; }
+        /// <summary>Share of her active time in which she could reach an exposed Warden (design rule: counters are windows, not walls).</summary>
+        public float ThreatUptime => ActiveSamples == 0 ? 0f : ThreatSamples / (float)ActiveSamples;
+        /// <summary>Walkable distance within which she counts as a threat.</summary>
+        public const float ThreatRadiusM = 25f;
         public bool HiddenLawRevealed { get; private set; }
         public float BindProgressS { get; set; }
         public int BindStep { get; private set; }
@@ -106,6 +113,7 @@ namespace HollowLaws.Sim
             RngBots = Rng.For(options.Seed, "bots");
             Map = new WorldMap(content.Maps[options.MapId]);
             World = new WorldState(Map);
+            World.Expired = (kind, id) => Emit(kind, "world", id);
             Body = content.Bodies[options.BodyId];
             DirectorDef = content.Directors.TryGetValue(options.DirectorId, out var dd) ? dd : new DirectorDef();
             Entity = new Entity(Body);
@@ -218,6 +226,27 @@ namespace HollowLaws.Sim
         public LawModule? Law(string module) => Laws.FirstOrDefault(l => l.Def.Module == module);
         public bool HasLaw(string module) => Laws.Any(l => l.Def.Module == module);
         public Room RoomOf(Vec2 p) => Map.NearestRoom(p);
+
+        /// <summary>
+        /// One sample of "could she threaten someone right now": an exposed Warden in her room, or (if she is free to move)
+        /// one she can walk to within ThreatRadiusM by doors she may pass.
+        /// </summary>
+        private void SampleThreat()
+        {
+            if (Entity.Bound || Entity.State == EntityState.Dormant) return;
+            ActiveSamples++;
+            var here = RoomOf(Entity.Pos);
+            bool canMove = EntityCanMove();
+            foreach (var p in Players)
+            {
+                if (!p.Active || p.HiddenIn != null) continue;
+                if (RoomOf(p.Pos) == here || (canMove && Map.PathLength(Entity.Pos, p.Pos, d => EntityDoorPassable(d, true), out _) <= ThreatRadiusM))
+                {
+                    ThreatSamples++;
+                    return;
+                }
+            }
+        }
 
         public bool EntityDoorPassable(Door door, bool allowBackstage)
         {
@@ -348,6 +377,7 @@ namespace HollowLaws.Sim
             {
                 UpdateDowned();
                 UpdateObjectives();
+                if (Tick % SimTime.Seconds(1) == 0) SampleThreat();
                 CheckOutcome();
             }
             Tick++;

@@ -6,6 +6,7 @@ visibility: either
 tags: [movement, item]
 hooks: [nav_filter]
 params:
+  line_duration_s: 90
   lines_per_pouch: 3
 tells:
   audio: Scratching at the threshold.

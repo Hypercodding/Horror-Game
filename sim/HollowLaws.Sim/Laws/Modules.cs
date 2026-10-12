@@ -11,13 +11,32 @@ namespace HollowLaws.Sim.Laws
     /// <summary>law.unobserved_motion — cannot move while any Warden watches it.</summary>
     public sealed class UnobservedMotion : LawModule
     {
-        public override bool AllowMove(Match m) =>
-            !m.AnyoneWatching(Def.P("observer_max_dist_m", 30), Def.P("observer_max_angle_deg", 35));
+        // Nobody can stare forever: after max_stare_s of unbroken watching a Warden blinks for blink_s,
+        // and in that moment she may move (unless someone else is watching). Teams must take turns.
+        private readonly System.Collections.Generic.Dictionary<string, int> _watchTicks = new System.Collections.Generic.Dictionary<string, int>();
+
+        public override bool AllowMove(Match m)
+        {
+            float dist = Def.P("observer_max_dist_m", 30), angle = Def.P("observer_max_angle_deg", 35);
+            foreach (var p in m.Players)
+                if (m.IsWatching(p, dist, angle) && !Blinking(p)) return false;
+            return true;
+        }
+
+        private bool Blinking(Player p)
+        {
+            int stare = SimTime.Seconds(Def.P("max_stare_s", 5)), blink = SimTime.Seconds(Def.P("blink_s", 1));
+            return _watchTicks.TryGetValue(p.Id, out var t) && t % (stare + blink) >= stare;
+        }
 
         public override float MenaceGainMult(Match m) => Def.P("menace_gain_mult", 0.85f);
 
         public override void Tick(Match m)
         {
+            float d0 = Def.P("observer_max_dist_m", 30), a0 = Def.P("observer_max_angle_deg", 35);
+            foreach (var p in m.Players)
+                _watchTicks[p.Id] = m.IsWatching(p, d0, a0) ? (_watchTicks.TryGetValue(p.Id, out var t) ? t + 1 : 1) : 0;
+
             var s = m.Entity.State;
             if (s == EntityState.Dormant || s == EntityState.Idle || !m.WantsWitness(this)) return;
             float dist = Def.P("observer_max_dist_m", 30), angle = Def.P("observer_max_angle_deg", 35);
@@ -41,10 +60,13 @@ namespace HollowLaws.Sim.Laws
 
         public override bool BotCounter(Match m, Player bot, bool beingChased)
         {
+            // one channel at a time: run the one whose door is nearest her, to cut her off
             var room = m.RoomOf(bot.Pos);
-            foreach (var v in m.Map.Def.Valves)
-                if (v.Room == room.Id && m.World.ValvesOn.Add(v.Id))
-                    m.Emit("valve_opened", bot.Id, v.Id);
+            var pick = m.Map.Doors.Where(d => d.Def.WaterChannel != null && m.Map.Def.Valves.Any(v => v.Id == d.Def.WaterChannel && v.Room == room.Id))
+                .OrderBy(d => Vec2.Distance(new Vec2(d.Def.Pos[0], d.Def.Pos[1], m.RoomOf(m.Entity.Pos).Floor), m.Entity.Pos))
+                .Select(d => d.Def.WaterChannel!).FirstOrDefault();
+            if (pick != null && m.World.OpenValve(pick, SimTime.Seconds(Def.P("channel_duration_s", 60))))
+                m.Emit("valve_opened", bot.Id, pick);
             return false;
         }
     }
@@ -103,7 +125,7 @@ namespace HollowLaws.Sim.Laws
             }
             var room = m.RoomOf(bot.Pos);
             if (room.Feature("candle_sconce") == 0) return false;
-            if (m.World.CandlesLit.Add(room.Id)) m.Emit("candle_lit", bot.Id, room.Id);
+            if (m.World.LightCandles(room.Id, SimTime.Seconds(Def.P("candle_burn_s", 60)))) m.Emit("candle_lit", bot.Id, room.Id);
             m.Bots.MoveToward(bot, room.Center, sprint: true);
             return true;
         }
@@ -146,7 +168,7 @@ namespace HollowLaws.Sim.Laws
             var entityRoom = m.RoomOf(m.Entity.Pos);
             var door = room.Doors.FirstOrDefault(d => d.Def.SaltSocket && d.Other(room) == entityRoom && !m.World.Salted(d));
             if (door == null) return false;
-            m.World.SaltLines.Add(door.Id);
+            m.World.LaySalt(door.Id, SimTime.Seconds(Def.P("line_duration_s", 90)));
             _linesLeft--;
             m.Emit("salt_line", bot.Id, door.Id);
             return false;

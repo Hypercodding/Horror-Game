@@ -21,7 +21,7 @@ law.unobserved_motion:
   witness: A lone Warden is watching her and she fails to move.
   rite: Hold the mirror shard up to the lair door.
 law.cannot_cross_running_water:
-  rule: She cannot pass a door whose channel is running. Valves are in the Hydrotherapy baths (1 action, loud). Only one channel runs at a time, and a channel runs for 2 rounds, then stops (the south channel starts running). Wardens wade through freely.
+  rule: She cannot pass a door whose channel is running. Valves are in the Hydrotherapy baths (1 action, loud). Only one channel runs at a time, and a channel runs for 2 rounds, then stops. Both start dry. Wardens wade through freely.
   say: '"She stops at the water''s edge."'
   rite: Pour a flask of running water across the lair floor (fill the flask at a running channel door, 1 action).
 law.hunts_last_speaker_of_name:

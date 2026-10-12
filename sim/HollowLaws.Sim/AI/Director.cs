@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using HollowLaws.Sim.Core;
 using HollowLaws.Sim.Model;
+using HollowLaws.Sim.World;
 
 namespace HollowLaws.Sim.AI
 {
@@ -25,6 +26,9 @@ namespace HollowLaws.Sim.AI
         public List<string> Deck { get; } = new List<string>();
         private string? _lastCard;
         private int _nextCardTick;
+        private int _nextIncidentTick;
+        /// <summary>Incident ids played this match, in order (never repeated).</summary>
+        public List<string> Incidents { get; } = new List<string>();
         private int _componentsPicked;
 
         public Director(Match m)
@@ -32,6 +36,7 @@ namespace HollowLaws.Sim.AI
             _m = m;
             StateUntilTick = SimTime.Seconds(m.DirectorDef.Timeline.SafeUntilS);
             _nextCardTick = SimTime.Seconds(90);
+            _nextIncidentTick = SimTime.Seconds(m.DirectorDef.Incidents.FirstAfterS);
         }
 
         public void Tick()
@@ -123,6 +128,9 @@ namespace HollowLaws.Sim.AI
                 _nextCardTick = t + SimTime.Seconds(_m.RngDirector.Range(60, 100));
             }
 
+            // --- sudden incidents: rare, no repeats, never right after a wind-up, always with a consequence ---
+            if (State == PacingState.BuildUp && t >= _nextIncidentTick) TryIncident(t);
+
             // --- behaviour unlocks (never from deaths) ---
             foreach (var u in def.Unlocks)
             {
@@ -133,6 +141,43 @@ namespace HollowLaws.Sim.AI
                     _m.Emit("unlock", "director", u.Behaviour);
                 }
             }
+        }
+
+        private void TryIncident(int t)
+        {
+            var rules = _m.DirectorDef.Incidents;
+            if (Incidents.Count >= rules.MaxPerMatch || _m.Entity.Bound) return;
+            if (t - _m.Entity.LastWindupTick < SimTime.Seconds(rules.QuietAfterWindupS)) return;
+            var active = _m.Players.Where(p => p.Active).ToList();
+            if (active.Count == 0) return;
+            // chosen without looking at where she is, so an incident is never information about her
+            var who = active[_m.RngDirector.Next(active.Count)];
+            var unused = rules.Deck.Where(i => !Incidents.Contains(i.Id)).OrderBy(_ => _m.RngDirector.NextUInt()).ToList();
+            foreach (var inc in unused)
+            {
+                var room = PickIncidentRoom(inc, who);
+                if (room == null) continue;
+                bool heard = false;
+                switch (inc.Consequence)
+                {
+                    case "draws_her": heard = _m.Brain.HearWorldSound(room.Center, inc.Loudness, inc.Id); break;
+                    case "light_off": _m.World.LightsOff.Add(room.Id); break;
+                    case "radio_burst": _m.MakeNoise(who.Pos, inc.Loudness, "radio_burst", who.Id); break;
+                }
+                Incidents.Add(inc.Id);
+                _m.Emit("incident", "director", $"{inc.Id} {room.Id} {inc.Presentation}{(heard ? " (she heard it)" : "")}");
+                _nextIncidentTick = t + SimTime.Seconds(rules.MinGapS + _m.RngDirector.Range(0, 30));
+                return;
+            }
+        }
+
+        private Room? PickIncidentRoom(Data.IncidentDef inc, Player who)
+        {
+            var here = _m.RoomOf(who.Pos);
+            if (inc.Consequence == "radio_burst") return here;
+            var options = here.Doors.Where(d => !d.Backstage).Select(d => d.Other(here)).Append(here)
+                .Where(r => inc.NeedsFeature == null || r.Feature(inc.NeedsFeature) > 0).ToList();
+            return options.Count == 0 ? null : options[_m.RngDirector.Next(options.Count)];
         }
 
         private void Go(PacingState s, int durationTicks, string reason)

@@ -86,6 +86,7 @@ namespace HollowLaws.Sim.Model
         public float SearchRadius = 8f;
         public string? LastChasedId;
         public int LastChaseEndTick = -100000;
+        public int LastWindupTick = -100000;
         public bool Bound;
         public HashSet<string> Unlocked { get; } = new HashSet<string>();
 

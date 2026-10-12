@@ -308,6 +308,7 @@ namespace HollowLaws.Sim.AI
             E.CooldownUntil["attack." + attack.Id] = _m.Tick + SimTime.Seconds(attack.WindupS + extra + attack.CooldownS);
             ChangeTo(EntityState.Attack, $"{attack.Id} on {target.Id} (windup {attack.WindupS + extra:0.0}s)");
             _m.Emit("attack_windup", "entity", $"{attack.Id} {target.Id}");
+            E.LastWindupTick = _m.Tick;
         }
 
         private void ResolveAttack()
@@ -353,6 +354,25 @@ namespace HollowLaws.Sim.AI
             E.StateUntilTick = _m.Tick + SimTime.Seconds(seconds);
             if (E.TargetId != null) { E.LastChasedId = E.TargetId; E.LastChaseEndTick = _m.Tick; E.TargetId = null; }
             ChangeTo(EntityState.Retreat, reason);
+        }
+
+        /// <summary>
+        /// A sound in the world with no Warden behind it (an incident). Her own hearing decides: if it reaches her and she
+        /// is not busy hunting someone, she goes to look. The director never places her.
+        /// </summary>
+        public bool HearWorldSound(Vec2 pos, float loudness, string what)
+        {
+            if (E.Bound || E.State == EntityState.Dormant || E.State == EntityState.Attack || E.State == EntityState.Recover
+                || E.State == EntityState.Chase || E.State == EntityState.Retreat || !_m.EntityCanMove()) return false;
+            var senses = E.Body.Senses;
+            float dist = _m.Map.PathLength(E.Pos, pos, d => !d.Backstage, out int doors);
+            if (dist > senses.HearingRangeM) return false;
+            float perceived = loudness * (1f - dist / senses.HearingRangeM) - doors * (senses.DoorOcclusionDb / 50f);
+            if (perceived < HearThreshold) return false;
+            E.Goal = pos;
+            E.Path = null;
+            ChangeTo(EntityState.Investigate, $"heard {what}");
+            return true;
         }
 
         public void OnBindingStep()

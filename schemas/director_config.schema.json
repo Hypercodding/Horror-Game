@@ -29,6 +29,30 @@
       }
     },
     "event_deck": {"type": "array", "minItems": 2, "items": {"enum": ["lights_fail", "false_ping", "radio_jam", "door_slam", "distant_omen", "nothing"]}},
+    "incidents": {
+      "type": "object", "additionalProperties": false,
+      "required": ["max_per_match", "first_after_s", "min_gap_s", "quiet_after_windup_s", "deck"],
+      "description": "Sudden incidents (research/29_SCARE_DIRECTOR.md): rare, never repeated, always with a consequence.",
+      "properties": {
+        "max_per_match": {"type": "integer", "minimum": 0, "maximum": 10},
+        "first_after_s": {"type": "number", "minimum": 60},
+        "min_gap_s": {"type": "number", "minimum": 45},
+        "quiet_after_windup_s": {"type": "number", "minimum": 5},
+        "deck": {
+          "type": "array", "minItems": 1,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["id", "consequence", "presentation"],
+            "properties": {
+              "id": {"type": "string", "pattern": "^incident\\.[a-z0-9_]+$"},
+              "consequence": {"enum": ["draws_her", "light_off", "radio_burst"]},
+              "loudness": {"type": "number", "minimum": 0, "maximum": 1},
+              "needs_feature": {"type": "string"},
+              "presentation": {"type": "string", "pattern": "^[a-z0-9_.]+$", "description": "Key the Unity presentation layer plays; the sim never interprets it."}
+            }
+          }
+        }
+      }
+    },
     "unlocks": {
       "type": "array",
       "items": {

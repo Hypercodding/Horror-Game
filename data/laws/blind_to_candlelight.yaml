@@ -6,6 +6,7 @@ visibility: either
 tags: [vision, light]
 hooks: [perception]
 params:
+  candle_burn_s: 60
   candle_radius_m: 4
   sight_mult_in_candle: 0.0
 tells:

@@ -153,4 +153,4 @@ doors:
   - {id: door.shaft_morgue_solarium, a: room.morgue, b: room.solarium, pos: [8, 34], kind: backstage}
 valves:
   - {id: valve.channel_north, room: room.hydro_baths, default_on: false}
-  - {id: valve.channel_south, room: room.hydro_baths, default_on: true}
+  - {id: valve.channel_south, room: room.hydro_baths, default_on: false}  # counters are windows: no channel runs by itself

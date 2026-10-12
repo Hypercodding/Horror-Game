@@ -237,8 +237,31 @@ namespace HollowLaws.Sim.Data
         public PacingDef Pacing { get; set; } = new PacingDef();
         public MenaceDef Menace { get; set; } = new MenaceDef();
         public List<string> EventDeck { get; set; } = new List<string>();
+        public IncidentRulesDef Incidents { get; set; } = new IncidentRulesDef();
         public List<UnlockDef> Unlocks { get; set; } = new List<UnlockDef>();
         public TimelineDef Timeline { get; set; } = new TimelineDef();
+    }
+
+    /// <summary>Sudden incidents (research/29): rare, never repeated, always with a consequence.</summary>
+    public sealed class IncidentRulesDef
+    {
+        public int MaxPerMatch { get; set; }
+        public float FirstAfterS { get; set; } = 120;
+        public float MinGapS { get; set; } = 75;
+        public float QuietAfterWindupS { get; set; } = 8;
+        public List<IncidentDef> Deck { get; set; } = new List<IncidentDef>();
+    }
+
+    public sealed class IncidentDef
+    {
+        public string Id { get; set; } = "";
+        /// <summary>draws_her (a real sound she may hear), light_off (the room goes dark), radio_burst (a Warden's own radio betrays them).</summary>
+        public string Consequence { get; set; } = "";
+        public float Loudness { get; set; } = 0.8f;
+        /// <summary>Map feature the room must have (e.g. pa_speaker), or null for any room.</summary>
+        public string? NeedsFeature { get; set; }
+        /// <summary>Key the Unity presentation layer plays (sound, animation, VFX). The sim never interprets it.</summary>
+        public string Presentation { get; set; } = "";
     }
 
     public sealed class PuzzleDef
@@ -305,6 +328,7 @@ namespace HollowLaws.Sim.Data
         public string? Spotted { get; set; }
         public string? NotSpotted { get; set; }
         public float? MenaceMultAtLeast { get; set; }
+        public string? Hit { get; set; }
     }
 
     public sealed class ScenarioDef

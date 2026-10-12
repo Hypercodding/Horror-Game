@@ -6,6 +6,7 @@ visibility: either
 tags: [movement, environment]
 hooks: [nav_filter]
 params:
+  channel_duration_s: 60
   blocks_doors_with_running_water: true
 tells:
   audio: A hiss and a step back at the edge of a channel.

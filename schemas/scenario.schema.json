@@ -170,6 +170,10 @@
         },
         "ability_not_fired": {
           "type": "string"
+        },
+        "hit": {
+          "type": "string",
+          "description": "Player id the entity must have hit (attack_hit event)."
         }
       }
     }

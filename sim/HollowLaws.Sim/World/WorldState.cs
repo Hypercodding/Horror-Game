@@ -32,6 +32,55 @@ namespace HollowLaws.Sim.World
 
         public bool Salted(Door door) => SaltLines.Contains(door.Id);
 
+        // Counters are windows, not walls: things Wardens set up wear off (reports/playtest_ai_v3).
+        private readonly Dictionary<string, int> _saltLeft = new Dictionary<string, int>();
+        private readonly Dictionary<string, int> _candleLeft = new Dictionary<string, int>();
+        private readonly Dictionary<string, int> _valveLeft = new Dictionary<string, int>();
+        /// <summary>Raised when a timed counter wears off: (kind, id).</summary>
+        public System.Action<string, string>? Expired;
+
+        /// <summary>Lay a salt line on a door for this many ticks (0 or less = permanent).</summary>
+        public bool LaySalt(string doorId, int ticks) => Start(SaltLines, _saltLeft, doorId, ticks);
+        /// <summary>Light a room's candles for this many ticks (0 or less = permanent).</summary>
+        public bool LightCandles(string roomId, int ticks) => Start(CandlesLit, _candleLeft, roomId, ticks);
+        /// <summary>
+        /// Open a valve for this many ticks. The plumbing feeds one channel at a time, so any other running channel stops
+        /// (playtest v2/v3: two channels together caged her for good).
+        /// </summary>
+        public bool OpenValve(string valveId, int ticks)
+        {
+            if (ValvesOn.Contains(valveId)) return false;
+            foreach (var other in new List<string>(ValvesOn))
+            {
+                ValvesOn.Remove(other);
+                _valveLeft.Remove(other);
+                Expired?.Invoke("valve_closed", other);
+            }
+            return Start(ValvesOn, _valveLeft, valveId, ticks);
+        }
+
+        private static bool Start(HashSet<string> set, Dictionary<string, int> left, string id, int ticks)
+        {
+            bool added = set.Add(id);
+            if (added && ticks > 0) left[id] = ticks;
+            return added;
+        }
+
+        private void Wear(HashSet<string> set, Dictionary<string, int> left, string kind)
+        {
+            if (left.Count == 0) return;
+            List<string>? done = null;
+            foreach (var key in new List<string>(left.Keys))
+                if (--left[key] <= 0) (done ??= new List<string>()).Add(key);
+            if (done == null) return;
+            foreach (var id in done)
+            {
+                left.Remove(id);
+                set.Remove(id);
+                Expired?.Invoke(kind, id);
+            }
+        }
+
         /// <summary>Doors temporarily blocked for players (e.g. rearranged beds), with ticks remaining.</summary>
         public Dictionary<string, int> BlockedForPlayers { get; } = new Dictionary<string, int>();
 
@@ -63,6 +112,9 @@ namespace HollowLaws.Sim.World
         public void Tick()
         {
             if (BellRingTicksLeft > 0 && --BellRingTicksLeft == 0) BellRinging = false;
+            Wear(SaltLines, _saltLeft, "salt_faded");
+            Wear(CandlesLit, _candleLeft, "candles_out");
+            Wear(ValvesOn, _valveLeft, "valve_closed");
             if (BlockedForPlayers.Count > 0)
             {
                 var expired = new List<string>();

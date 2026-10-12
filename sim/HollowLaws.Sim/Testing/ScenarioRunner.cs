@@ -127,6 +127,8 @@ namespace HollowLaws.Sim.Testing
                 r.Failures.Add($"spotted {x.Spotted} expected but never spotted");
             if (x.NotSpotted != null && e.EverSpotted.Contains(x.NotSpotted))
                 r.Failures.Add($"not_spotted {x.NotSpotted} but was spotted");
+            if (x.Hit != null && !m.Events.Any(ev => ev.Kind == "attack_hit" && ev.Detail != null && ev.Detail.EndsWith(" " + x.Hit)))
+                r.Failures.Add($"hit {x.Hit} expected but she never hit them");
             if (x.MenaceMultAtLeast.HasValue && m.MenaceGainMult() + 1e-4f < x.MenaceMultAtLeast.Value)
                 r.Failures.Add($"menace multiplier {m.MenaceGainMult():0.00} < {x.MenaceMultAtLeast}");
             return r;
