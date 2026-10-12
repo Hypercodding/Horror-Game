@@ -1,0 +1,11 @@
+id: puzzle.valve_routing
+name: Valve routing
+players: 2
+requires: {water_valve: 2}
+duration_s: 20
+noise: 0.4
+steps:
+  - One Warden turns a valve wheel in the baths.
+  - The other reads the pressure gauge in the annexe hall and calls it out.
+  - Three correct settings route running water across the chosen doorway.
+reward: Running water across a doorway (blocks water-bound entities; masks footsteps).

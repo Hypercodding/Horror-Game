@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "map_meta.schema.json",
+  "title": "Map metadata",
+  "description": "A map as a room graph the sim can reason about. Unity builds the real geometry; this is the gameplay skeleton.",
+  "type": "object", "additionalProperties": false,
+  "required": ["id", "name", "rooms", "doors", "entry_room", "escape_room", "hub_room"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^map\\.[a-z0-9_]+$"},
+    "name": {"type": "string"},
+    "description": {"type": "string"},
+    "entry_room": {"type": "string"},
+    "hub_room": {"type": "string"},
+    "escape_room": {"type": "string"},
+    "rooms": {
+      "type": "array", "minItems": 2,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "name", "floor", "rect", "kind"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^room\\.[a-z0-9_]+$"},
+          "name": {"type": "string"},
+          "floor": {"type": "integer", "minimum": 0, "maximum": 3},
+          "rect": {"type": "array", "items": {"type": "number"}, "minItems": 4, "maxItems": 4, "description": "[x, y, width, depth] in metres."},
+          "kind": {"enum": ["entry", "hub", "corridor", "room", "lair", "flavour", "stairs"]},
+          "wing": {"type": "string"},
+          "light": {"enum": ["lit", "dim", "dark"], "default": "dim"},
+          "lair_candidate": {"type": "boolean"},
+          "features": {
+            "type": "object", "additionalProperties": {"type": "integer", "minimum": 1},
+            "propertyNames": {"enum": ["mirror", "salt_socket", "candle_sconce", "water_valve", "bell", "pa_speaker", "bed"]}
+          },
+          "hides": {
+            "type": "array",
+            "items": {
+              "type": "object", "additionalProperties": false, "required": ["id", "type", "pos"],
+              "properties": {
+                "id": {"type": "string", "pattern": "^hide\\.[a-z0-9_]+$"},
+                "type": {"enum": ["closet", "bed", "cabinet", "curtain", "tub"]},
+                "pos": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2}
+              }
+            }
+          },
+          "clue_sockets": {"type": "integer", "minimum": 0},
+          "component_sockets": {"type": "integer", "minimum": 0}
+        }
+      }
+    },
+    "doors": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "a", "b", "pos"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^door\\.[a-z0-9_]+$"},
+          "a": {"type": "string"}, "b": {"type": "string"},
+          "pos": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2},
+          "kind": {"enum": ["door", "opening", "stairs", "backstage"], "default": "door"},
+          "starts_locked": {"type": "boolean"},
+          "salt_socket": {"type": "boolean"},
+          "water_channel": {"type": ["string", "null"], "description": "Valve id whose running water crosses this doorway."}
+        }
+      }
+    },
+    "valves": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "room", "default_on"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^valve\\.[a-z0-9_]+$"},
+          "room": {"type": "string"},
+          "default_on": {"type": "boolean"}
+        }
+      }
+    },
+    "voice_occlusion": {"type": "object"}
+  }
+}

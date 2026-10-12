@@ -1,0 +1,4 @@
+id: item.pocket_watch
+name: Stopped pocket watch
+kind: component
+description: Wound once, it ticks a little faster than it should.

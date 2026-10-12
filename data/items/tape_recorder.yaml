@@ -1,0 +1,5 @@
+id: item.tape_recorder
+name: Tape recorder
+kind: tool
+spawn: start_kit
+description: Records sound; played back it can lure or reveal.

@@ -1,0 +1,35 @@
+id: law.cannot_cross_running_water
+name: It cannot cross running water.
+summary: Moving water is a wall to it. Still water is not.
+module: cannot_cross_running_water
+visibility: either
+tags: [movement, environment]
+hooks: [nav_filter]
+params:
+  blocks_doors_with_running_water: true
+tells:
+  audio: A hiss and a step back at the edge of a channel.
+  visual: Wet footprints stop dead at the drainage channel.
+  haptic: null
+cost: Dry corridors become its hunting ground; it waits where the water ends.
+counterplay:
+  - {channel: block_path, text: Open the valves to put running water between you and it.}
+  - {channel: distance, text: Lead a chase across a running channel to break it off.}
+clues:
+  - {id: clue.footprints_stop, type: physical, instrument: null, strength: 0.5, text: "Wet footprints end exactly at the channel lip, then start again on the far side of the room."}
+  - {id: clue.hydro_log, type: document, instrument: null, strength: 0.4, text: "Hydrotherapy log: 'Keep the channels running at night. She will not come through.'"}
+binding_components: [item.channel_water]
+map_requires: {water_valve: 1}
+late_tell: Somewhere below, a valve wheel turns by itself.
+tests:
+  - name: running water blocks the doorway
+    setup:
+      entity: {room: room.b, goal_room: room.c}
+      features: {water_on: [door.b_c]}
+    ticks: 300
+    expect: {entity_not_in_room: room.c}
+  - name: no water, it walks through
+    setup:
+      entity: {room: room.b, goal_room: room.c}
+    ticks: 300
+    expect: {entity_in_room: room.c}

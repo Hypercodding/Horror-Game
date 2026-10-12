@@ -1,0 +1,25 @@
+# Small deterministic map used only by automated Law tests.
+#  a  b  c        floor 0, each room 8x8 m
+#  d  e  f
+id: map.test_grid
+name: Test grid
+entry_room: room.a
+hub_room: room.b
+escape_room: room.f
+rooms:
+  - {id: room.a, name: A, floor: 0, rect: [0, 0, 8, 8], kind: entry, light: lit}
+  - {id: room.b, name: B, floor: 0, rect: [8, 0, 8, 8], kind: hub, light: lit, features: {bell: 1}}
+  - {id: room.c, name: C, floor: 0, rect: [16, 0, 8, 8], kind: room, light: dim, features: {mirror: 2, candle_sconce: 1}}
+  - {id: room.d, name: D, floor: 0, rect: [0, 8, 8, 8], kind: room, light: dim, features: {bed: 3}}
+  - {id: room.e, name: E, floor: 0, rect: [8, 8, 8, 8], kind: room, light: dark, features: {pa_speaker: 1}}
+  - {id: room.f, name: F, floor: 0, rect: [16, 8, 8, 8], kind: room, light: dim}
+doors:
+  - {id: door.a_b, a: room.a, b: room.b, pos: [8, 4]}
+  - {id: door.b_c, a: room.b, b: room.c, pos: [16, 4], salt_socket: true, water_channel: valve.test}
+  - {id: door.a_d, a: room.a, b: room.d, pos: [4, 8]}
+  - {id: door.b_e, a: room.b, b: room.e, pos: [12, 8]}
+  - {id: door.c_f, a: room.c, b: room.f, pos: [20, 8]}
+  - {id: door.d_e, a: room.d, b: room.e, pos: [8, 12]}
+  - {id: door.e_f, a: room.e, b: room.f, pos: [16, 12]}
+valves:
+  - {id: valve.test, room: room.b, default_on: false}

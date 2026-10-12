@@ -1,0 +1,5 @@
+id: item.salt_pouch
+name: Pouch of coarse salt
+kind: component
+uses: 3
+description: Enough for three unbroken lines across a doorway.

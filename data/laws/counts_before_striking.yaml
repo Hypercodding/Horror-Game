@@ -1,0 +1,36 @@
+id: law.counts_before_striking
+name: It counts aloud before it strikes.
+summary: Every attack is preceded by a slow count; the count is your warning and your window.
+module: counts_before_striking
+visibility: either
+tags: [attack, sound]
+hooks: [ability]
+params:
+  extra_windup_s: 1.5
+tells:
+  audio: A whispered count, one to three, before each attack.
+  visual: Its hand rises with each number.
+  haptic: three slow pulses
+cost: Panic at the count and you run into a dead end; it never misses on 'three'.
+counterplay:
+  - {channel: distance, text: Use the count to get out of reach.}
+  - {channel: break_sight, text: Break line of sight before the count ends.}
+clues:
+  - {id: clue.count_tape, type: recording, instrument: tape_recorder, strength: 0.6, text: "A tape of a night round: 'one... two...' then a scream."}
+  - {id: clue.count_chart, type: document, instrument: null, strength: 0.4, text: "Chart note: 'Counts the beds, counts the patients. Always to three.'"}
+binding_components: [item.pocket_watch]
+map_requires: {}
+late_tell: Somewhere in the building, a voice starts counting and does not stop.
+tests:
+  - name: the count is announced before striking
+    setup:
+      entity: {room: room.b, state: Chase, target: p1}
+      players: [{id: p1, room: room.b}]
+    ticks: 40
+    expect: {ability_fired: count_aloud}
+  - name: one second in it is still winding up
+    setup:
+      entity: {room: room.b, state: Chase, target: p1}
+      players: [{id: p1, room: room.b}]
+    ticks: 20
+    expect: {entity_state: Attack}

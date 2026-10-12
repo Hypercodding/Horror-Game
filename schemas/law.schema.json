@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "law.schema.json",
+  "title": "Law",
+  "description": "A rule the entity obeys. One YAML file per Law in data/laws/. Behaviour comes from the C# module named by `module`, configured by `params`.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "name", "module", "visibility", "hooks", "tells", "cost", "counterplay", "clues", "binding_components", "tests"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^law\\.[a-z0-9_]+$"},
+    "name": {"type": "string", "minLength": 8, "description": "How the Law reads in the notebook."},
+    "summary": {"type": "string"},
+    "module": {"type": "string", "pattern": "^[a-z0-9_]+$", "description": "C# module key in HollowLaws.Sim.Laws."},
+    "visibility": {"enum": ["discoverable", "hidden_late", "either"]},
+    "tags": {"type": "array", "items": {"type": "string"}},
+    "hooks": {
+      "type": "array", "minItems": 1, "uniqueItems": true,
+      "items": {"enum": ["perception", "movement_gate", "nav_filter", "targeting", "ability", "director"]}
+    },
+    "params": {"type": "object", "description": "Module-specific tuning values."},
+    "tells": {
+      "type": "object", "additionalProperties": false, "required": ["audio", "visual"],
+      "properties": {
+        "audio": {"type": ["string", "null"]},
+        "visual": {"type": ["string", "null"]},
+        "haptic": {"type": ["string", "null"]}
+      }
+    },
+    "suppresses_tells": {
+      "type": "array", "items": {"enum": ["chase_audio", "chase_visual", "approach_audio", "approach_visual"]},
+      "description": "Tells this Law removes from the entity (used by the combo validator)."
+    },
+    "silences_sense": {"type": ["string", "null"], "enum": ["sight", "hearing", null], "description": "Set if this Law makes the entity ignore one sense entirely."},
+    "cost": {"type": "string", "description": "What happens if players ignore this Law."},
+    "counterplay": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["channel", "text"],
+        "properties": {
+          "channel": {"enum": ["break_sight", "block_path", "light", "sound", "observe", "item", "silence", "distance"]},
+          "text": {"type": "string"}
+        }
+      }
+    },
+    "cancels_channels": {
+      "type": "array", "items": {"enum": ["break_sight", "block_path", "light", "sound", "observe", "item", "silence", "distance"]},
+      "description": "Counterplay channels this Law makes useless (e.g. a hidden Law that ignores light)."
+    },
+    "clues": {
+      "type": "array", "minItems": 2,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "type", "strength", "text"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^clue\\.[a-z0-9_]+$"},
+          "type": {"enum": ["physical", "recording", "photo", "document", "behaviour", "radio"]},
+          "instrument": {"type": ["string", "null"], "enum": ["film_camera", "tape_recorder", "radio", "thermometer", "salt", "candle", null]},
+          "strength": {"type": "number", "minimum": 0, "maximum": 1},
+          "lone_only": {"type": "boolean", "description": "Only perceivable by a player with no teammate within 8 m."},
+          "text": {"type": "string"}
+        }
+      }
+    },
+    "binding_components": {"type": "array", "minItems": 1, "items": {"type": "string", "pattern": "^item\\.[a-z0-9_]+$"}},
+    "map_requires": {
+      "type": "object",
+      "additionalProperties": {"type": "integer", "minimum": 1},
+      "propertyNames": {"enum": ["mirror", "salt_socket", "candle_sconce", "water_valve", "bell", "pa_speaker", "bed"]}
+    },
+    "conflicts": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["law", "reason"],
+        "properties": {"law": {"type": "string", "pattern": "^law\\.[a-z0-9_]+$"}, "reason": {"type": "string"}}
+      }
+    },
+    "late_tell": {"type": ["string", "null"], "description": "Omen played when this Law is the hidden Law and is revealed (~minute 10)."},
+    "tests": {
+      "type": "array", "minItems": 2,
+      "items": {"$ref": "scenario.schema.json"}
+    },
+    "notes": {"type": "string"}
+  }
+}

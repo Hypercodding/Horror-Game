@@ -1,0 +1,37 @@
+id: law.hunts_last_speaker_of_name
+name: It hunts whoever last spoke its name.
+summary: Saying the name from the records marks you as its target.
+module: hunts_last_speaker_of_name
+visibility: discoverable
+tags: [voice, targeting]
+hooks: [targeting]
+params:
+  name_bonus: 3.0
+  memory_s: 60
+tells:
+  audio: It whispers the name back in the speaker's direction.
+  visual: null
+  haptic: double pulse for the marked player
+cost: Saying it on voice chat, even by accident, turns it toward you.
+counterplay:
+  - {channel: sound, text: Say the name on purpose to lure it away from a teammate.}
+  - {channel: silence, text: Agree a code word and never say the real name.}
+clues:
+  - {id: clue.patient_record_name, type: document, instrument: null, strength: 0.6, text: "A patient record gives a name, underlined twice."}
+  - {id: clue.tape_dont_say, type: recording, instrument: tape_recorder, strength: 0.5, text: "Survey tape: 'Whatever you do, don't call her by it. She answers.'"}
+binding_components: [item.name_tag]
+map_requires: {}
+late_tell: The PA system crackles and someone reads the name aloud.
+tests:
+  - name: speaking the name makes you the target
+    setup:
+      entity: {room: room.b}
+      players: [{id: p1, room: room.b}, {id: p2, room: room.c, said_name: true}]
+    ticks: 40
+    expect: {target: p2}
+  - name: without the name it takes the nearest
+    setup:
+      entity: {room: room.b}
+      players: [{id: p1, room: room.b}, {id: p2, room: room.c}]
+    ticks: 40
+    expect: {target: p1}

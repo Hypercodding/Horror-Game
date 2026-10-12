@@ -1,0 +1,38 @@
+id: law.hides_among_ordinary
+name: It hides among ordinary things.
+summary: When nobody is near, it stands still and passes for furniture or a coat on a hook.
+module: hides_among_ordinary
+visibility: hidden_late
+tags: [vision, deception, ability]
+hooks: [ability]
+params:
+  idle_before_disguise_s: 6
+tells:
+  audio: Slow breathing from something that should not breathe.
+  visual: null
+  haptic: null
+suppresses_tells: [approach_visual]
+cost: Walking past the wrong 'coat' puts it right behind you.
+counterplay:
+  - {channel: item, text: Photograph rooms; the film shows a figure the eye does not.}
+  - {channel: observe, text: Learn the room; notice what was not there before.}
+clues:
+  - {id: clue.extra_figure_photo, type: photo, instrument: film_camera, strength: 0.7, text: "A photo of the ward shows one more coat on the hooks than there are hooks."}
+  - {id: clue.breathing_coat, type: behaviour, instrument: null, strength: 0.4, lone_only: true, text: "Alone in the linen store, you hear breathing from the laundry pile."}
+binding_components: [item.film_roll]
+map_requires: {}
+conflicts:
+  - {law: law.unobserved_motion, reason: "Disguised and unwatchable together removes the observe counter entirely."}
+late_tell: A coat on a hook turns its collar toward you.
+tests:
+  - name: alone, it disguises itself
+    setup:
+      entity: {room: room.f}
+    ticks: 200
+    expect: {ability_fired: disguise}
+  - name: mid-chase, no disguise
+    setup:
+      entity: {room: room.f, state: Chase, target: p1}
+      players: [{id: p1, room: room.f}]
+    ticks: 200
+    expect: {ability_not_fired: disguise}

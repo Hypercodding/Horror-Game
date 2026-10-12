@@ -1,0 +1,38 @@
+id: law.bolder_in_darkness
+name: It grows bolder in the dark.
+summary: In unlit rooms it sees better and presses harder.
+module: bolder_in_darkness
+visibility: either
+tags: [light, director]
+hooks: [perception, director]
+params:
+  menace_gain_mult_dark: 1.3
+  sight_rate_mult_dark: 1.25
+tells:
+  audio: The hum of the lights drops a note before it comes.
+  visual: Lights flicker in the room it is about to enter.
+  haptic: null
+cost: Letting the generator lights fail turns every corridor against you.
+counterplay:
+  - {channel: light, text: Keep lights on and refill lanterns with lamp oil.}
+  - {channel: distance, text: Fall back to lit rooms when it presses.}
+clues:
+  - {id: clue.dark_attacks, type: document, instrument: null, strength: 0.5, text: "Night-nurse log: every incident happened after lights-out."}
+  - {id: clue.radio_static_dark, type: radio, instrument: radio, strength: 0.4, text: "Radio static spikes whenever a room goes dark."}
+binding_components: [item.lamp_oil]
+map_requires: {}
+late_tell: The whole floor's lights dim to a brown glow.
+tests:
+  - name: darkness raises menace gain
+    setup:
+      entity: {room: room.b}
+      features: {lights_off: [room.b]}
+    ticks: 5
+    expect: {menace_mult_at_least: 1.3}
+  - name: it still finds a lit player in a dark room
+    setup:
+      entity: {room: room.b}
+      players: [{id: p1, room: room.c, flashlight: true}]
+      features: {lights_off: [room.c]}
+    ticks: 60
+    expect: {spotted: p1}

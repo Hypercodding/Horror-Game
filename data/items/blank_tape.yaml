@@ -1,0 +1,4 @@
+id: item.blank_tape
+name: Blank cassette
+kind: component
+description: A tape that has never been recorded over. For capturing what speaks back.

@@ -1,0 +1,38 @@
+id: law.blind_to_candlelight
+name: It cannot see you by candlelight.
+summary: Within a lit candle's glow you are invisible to its eyes, not its ears.
+module: blind_to_candlelight
+visibility: either
+tags: [vision, light]
+hooks: [perception]
+params:
+  candle_radius_m: 4
+  sight_mult_in_candle: 0.0
+tells:
+  audio: A low hiss when a candle flares nearby.
+  visual: It turns its head away from flame.
+  haptic: null
+cost: Step out of the glow and its eyes find you again; flashlights do not count.
+counterplay:
+  - {channel: light, text: Light candles where you need to work and stand in their glow.}
+  - {channel: item, text: Carry a candle stub instead of the flashlight through open rooms.}
+clues:
+  - {id: clue.wax_untouched, type: physical, instrument: null, strength: 0.4, text: "Every room it ransacked has one corner left untouched: around the chapel candles."}
+  - {id: clue.looks_away, type: behaviour, instrument: candle, strength: 0.6, lone_only: true, text: "It walked straight past you while you held the candle."}
+binding_components: [item.candle_stub]
+map_requires: {candle_sconce: 2}
+late_tell: Every candle in the building gutters and leans the same way.
+tests:
+  - name: candlelight hides a visible player
+    setup:
+      entity: {room: room.b}
+      players: [{id: p1, room: room.c, flashlight: true}]
+      features: {candles_lit: [room.c]}
+    ticks: 80
+    expect: {not_spotted: p1}
+  - name: without a candle the player is seen
+    setup:
+      entity: {room: room.b}
+      players: [{id: p1, room: room.c, flashlight: true}]
+    ticks: 80
+    expect: {spotted: p1}

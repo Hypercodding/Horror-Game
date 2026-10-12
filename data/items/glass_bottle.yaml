@@ -1,0 +1,6 @@
+id: item.glass_bottle
+name: Glass bottle
+kind: consumable
+uses: 1
+noise_on_use: 0.8
+description: Thrown, it shatters loudly somewhere you are not.

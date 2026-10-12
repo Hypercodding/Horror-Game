@@ -1,0 +1,38 @@
+id: law.flees_bell
+name: It flees the sound of the bell.
+summary: The nurses' call bell drives it away for a few seconds.
+module: flees_bell
+visibility: either
+tags: [sound, item]
+hooks: [ability]
+params:
+  flee_s: 8
+  cooldown_s: 25
+tells:
+  audio: A shriek and fast retreating footsteps whenever the bell rings.
+  visual: It flinches and turns away mid-chase.
+  haptic: null
+cost: Ring it too often and it learns to wait out of earshot.
+counterplay:
+  - {channel: sound, text: Ring the bell to break a chase.}
+  - {channel: item, text: Carry the clapper to ring any bell you find.}
+clues:
+  - {id: clue.hymn_board, type: document, instrument: null, strength: 0.4, text: "Hymn board chalk: 'When she walks, ring for the nurse.'"}
+  - {id: clue.flinch, type: behaviour, instrument: null, strength: 0.6, text: "The rotunda bell rang by itself and it ran."}
+binding_components: [item.bell_clapper]
+map_requires: {bell: 1}
+late_tell: The bell rings three times with nobody near it.
+tests:
+  - name: the bell makes it retreat
+    setup:
+      entity: {room: room.b}
+      players: [{id: p1, room: room.b}]
+      features: {bell_ringing: true}
+    ticks: 20
+    expect: {entity_state: Retreat}
+  - name: no bell, no retreat
+    setup:
+      entity: {room: room.b}
+      players: [{id: p1, room: room.b}]
+    ticks: 20
+    expect: {entity_state_not: Retreat}

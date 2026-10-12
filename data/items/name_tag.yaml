@@ -1,0 +1,4 @@
+id: item.name_tag
+name: Patient name tag
+kind: component
+description: A cloth tag stitched with the name the record gave it.

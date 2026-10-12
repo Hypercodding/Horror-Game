@@ -1,0 +1,40 @@
+id: law.mimics_last_voice
+name: It speaks with the last voice it heard.
+summary: It plays back a teammate-like line to lure Wardens. Synthetic lines only, never real player audio.
+module: mimics_last_voice
+visibility: either
+tags: [voice, ability, deception]
+hooks: [ability]
+params:
+  cooldown_s: 30
+  heard_within_s: 20
+  min_voice_level: 0.3
+  line_set: lure_lines_v1
+tells:
+  audio: A familiar call for help, slightly too slow and from the wrong room.
+  visual: null
+  haptic: null
+cost: Following a voice without checking can walk you into its arms.
+counterplay:
+  - {channel: observe, text: Confirm teammates by ping or line of sight before answering.}
+  - {channel: silence, text: Talk less; it can only echo what it has heard.}
+clues:
+  - {id: clue.wrong_room_voice, type: radio, instrument: radio, strength: 0.6, text: "Your teammate's voice came from a room they were never in."}
+  - {id: clue.tape_echo, type: recording, instrument: tape_recorder, strength: 0.5, text: "Played back, the tape holds two copies of the same sentence, one delayed."}
+binding_components: [item.blank_tape]
+map_requires: {}
+late_tell: The PA speakers whisper a line someone said earlier, in the wrong voice.
+notes: Legal rule (research/22) — lines come from a pre-made synthetic set chosen by category; player audio is never captured or replayed.
+tests:
+  - name: hearing a voice lets it mimic
+    setup:
+      entity: {room: room.b}
+      players: [{id: p1, room: room.c, voice_level: 0.6}]
+    ticks: 800
+    expect: {ability_fired: mimic_voice}
+  - name: silence gives it nothing to mimic
+    setup:
+      entity: {room: room.b}
+      players: [{id: p1, room: room.c}]
+    ticks: 800
+    expect: {ability_not_fired: mimic_voice}

@@ -1,0 +1,35 @@
+id: law.cannot_cross_salt
+name: It cannot cross an unbroken line of salt.
+summary: A salt line across a doorway seals it to the entity until the line is broken.
+module: cannot_cross_salt
+visibility: either
+tags: [movement, item]
+hooks: [nav_filter]
+params:
+  lines_per_pouch: 3
+tells:
+  audio: Scratching at the threshold.
+  visual: Salt grains scatter outward from the doorway, never inward.
+  haptic: null
+cost: Salt is limited; seal the wrong doors and you trap yourself with it.
+counterplay:
+  - {channel: block_path, text: Lay salt across doorways to seal rooms and create safe routes.}
+  - {channel: item, text: Keep a pouch for an emergency seal during a chase.}
+clues:
+  - {id: clue.salt_scatter, type: physical, instrument: salt, strength: 0.6, text: "An old salt line in the office doorway, scuffed from the outside only."}
+  - {id: clue.kitchen_order, type: document, instrument: null, strength: 0.3, text: "Kitchen order, 1979: 'Salt — 40 lb. For the doors, not the soup.'"}
+binding_components: [item.salt_pouch]
+map_requires: {salt_socket: 2}
+late_tell: Every salt line in the building darkens, as if wet.
+tests:
+  - name: a salt line seals the doorway
+    setup:
+      entity: {room: room.b, goal_room: room.c}
+      features: {salt_lines: [door.b_c]}
+    ticks: 300
+    expect: {entity_not_in_room: room.c}
+  - name: no salt, it walks through
+    setup:
+      entity: {room: room.b, goal_room: room.c}
+    ticks: 300
+    expect: {entity_in_room: room.c}

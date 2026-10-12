@@ -1,0 +1,24 @@
+id: director.default
+match_length_s: 900
+pacing:
+  peak_threshold: 0.7
+  sustain_peak_s: [3, 5]
+  relax_min_s: 30
+  relax_max_s: 45
+  intensity_decay_per_s: 0.04
+menace:
+  cap: 10
+  gain_near_per_s: 0.6
+  gain_los_per_s: 0.9
+  decay_per_s: 0.25
+  near_distance_m: 12
+event_deck: [lights_fail, false_ping, radio_jam, door_slam, distant_omen, nothing]
+unlocks:
+  - {behaviour: check_hides, after: "hide_escapes>=2"}
+  - {behaviour: ambush, after: "components>=1"}
+  - {behaviour: tight_search, after: "escapes>=3"}
+timeline:
+  safe_until_s: 45
+  hidden_law_reveal_s: 600
+  finale_from_s: 660
+  overtime_from_s: 900

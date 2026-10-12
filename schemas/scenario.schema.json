@@ -1,0 +1,177 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "scenario.schema.json",
+  "title": "Law test scenario",
+  "description": "A small, deterministic situation run headless by the sim test generator.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "name",
+    "setup",
+    "ticks",
+    "expect"
+  ],
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "map": {
+      "type": "string",
+      "default": "map.test_grid"
+    },
+    "setup": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "entity"
+      ],
+      "properties": {
+        "entity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "room"
+          ],
+          "properties": {
+            "room": {
+              "type": "string"
+            },
+            "state": {
+              "type": "string"
+            },
+            "target": {
+              "type": "string"
+            },
+            "goal_room": {
+              "type": "string",
+              "description": "Force the entity to try to walk to this room."
+            }
+          }
+        },
+        "players": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "room"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "room": {
+                "type": "string"
+              },
+              "watching_entity": {
+                "type": "boolean"
+              },
+              "flashlight": {
+                "type": "boolean"
+              },
+              "holding": {
+                "type": "string"
+              },
+              "voice_level": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "said_name": {
+                "type": "boolean"
+              },
+              "downed": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "features": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "water_on": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Rooms/doors whose running water is on."
+            },
+            "salt_lines": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Door ids with a salt line."
+            },
+            "candles_lit": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Rooms with a lit candle."
+            },
+            "lights_off": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "bell_ringing": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    },
+    "ticks": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2400
+    },
+    "expect": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "entity_moved": {
+          "type": "boolean"
+        },
+        "entity_in_room": {
+          "type": "string"
+        },
+        "entity_not_in_room": {
+          "type": "string"
+        },
+        "entity_state": {
+          "type": "string"
+        },
+        "entity_state_not": {
+          "type": "string"
+        },
+        "target": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ability_fired": {
+          "type": "string"
+        },
+        "spotted": {
+          "type": "string"
+        },
+        "not_spotted": {
+          "type": "string"
+        },
+        "menace_mult_at_least": {
+          "type": "number"
+        },
+        "ability_not_fired": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

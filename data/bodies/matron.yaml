@@ -1,0 +1,41 @@
+id: body.matron
+name: The Matron
+description: Tall, starched, face lost under a veil. Walks slowly, then lunges. A gurney rolls somewhere near her.
+speeds:
+  patrol: 1.4
+  investigate: 1.9
+  chase: 2.7
+  chase_ramp_per_s: 0.05
+  chase_max: 3.5        # player sprint is about 4.0 m/s: escapes depend on routes, not raw speed
+senses:
+  close_radius_m: 2.0
+  focused: {half_angle_deg: 20, range_m: 22, rate: 1.2}
+  peripheral: {half_angle_deg: 60, range_m: 10, rate: 0.5}
+  hearing_range_m: 25
+  door_occlusion_db: 6
+  memory_s: 20
+attacks:
+  - {id: grab, windup_s: 0.8, range_m: 1.6, effect: down, cooldown_s: 3}
+  - {id: swipe, windup_s: 0.6, range_m: 1.9, effect: injure, cooldown_s: 2}
+recover_s: 3
+can_use_backstage: true
+tells:
+  far_audio: A gurney wheel squeaking somewhere in the building.
+  near_audio: Starched fabric rustling and a slow, wet breath.
+  chase_audio: The gurney rattles fast; the chase music layer rises.
+  chase_visual: Her veil lifts and the corridor lights strobe.
+  approach_visual: Fog thickens and the lights dim one by one.
+law_pool:
+  - law.unobserved_motion
+  - law.cannot_cross_running_water
+  - law.hunts_last_speaker_of_name
+  - law.blind_to_candlelight
+  - law.drawn_to_loudest
+  - law.cannot_cross_salt
+  - law.rearranges_unobserved_beds
+  - law.bolder_in_darkness
+  - law.flees_bell
+  - law.mimics_last_voice
+  - law.hides_among_ordinary
+  - law.counts_before_striking
+animations: [idle_still, walk_slow, investigate_turn, lunge, grab, swipe, search_look, stagger_recover, head_turn_wrong, retreat]

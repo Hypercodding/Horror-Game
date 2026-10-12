@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "director_config.schema.json",
+  "title": "Director config",
+  "type": "object", "additionalProperties": false,
+  "required": ["id", "match_length_s", "pacing", "menace", "event_deck", "timeline"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^director\\.[a-z0-9_]+$"},
+    "match_length_s": {"type": "number", "minimum": 60},
+    "pacing": {
+      "type": "object", "additionalProperties": false,
+      "required": ["peak_threshold", "sustain_peak_s", "relax_min_s", "relax_max_s", "intensity_decay_per_s"],
+      "properties": {
+        "peak_threshold": {"type": "number", "minimum": 0, "maximum": 1},
+        "sustain_peak_s": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2},
+        "relax_min_s": {"type": "number", "minimum": 0},
+        "relax_max_s": {"type": "number", "minimum": 0},
+        "intensity_decay_per_s": {"type": "number", "minimum": 0}
+      }
+    },
+    "menace": {
+      "type": "object", "additionalProperties": false, "required": ["cap", "gain_near_per_s", "gain_los_per_s", "decay_per_s"],
+      "properties": {
+        "cap": {"type": "number", "exclusiveMinimum": 0},
+        "gain_near_per_s": {"type": "number", "minimum": 0},
+        "gain_los_per_s": {"type": "number", "minimum": 0},
+        "decay_per_s": {"type": "number", "minimum": 0},
+        "near_distance_m": {"type": "number", "minimum": 0}
+      }
+    },
+    "event_deck": {"type": "array", "minItems": 2, "items": {"enum": ["lights_fail", "false_ping", "radio_jam", "door_slam", "distant_omen", "nothing"]}},
+    "unlocks": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["behaviour", "after"],
+        "properties": {
+          "behaviour": {"enum": ["check_hides", "ambush", "tight_search"]},
+          "after": {"type": "string", "description": "e.g. 'hide_escapes>=2', 'components>=1', 'escapes>=3'"}
+        }
+      }
+    },
+    "timeline": {
+      "type": "object", "additionalProperties": false,
+      "required": ["safe_until_s", "hidden_law_reveal_s", "finale_from_s", "overtime_from_s"],
+      "properties": {
+        "safe_until_s": {"type": "number"}, "hidden_law_reveal_s": {"type": "number"},
+        "finale_from_s": {"type": "number"}, "overtime_from_s": {"type": "number"}
+      }
+    }
+  }
+}

@@ -1,0 +1,5 @@
+id: item.tuning_fork
+name: Tuning fork
+kind: component
+noise_on_use: 0.6
+description: Struck once, it holds a single clean note.

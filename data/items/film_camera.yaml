@@ -1,0 +1,7 @@
+id: item.film_camera
+name: Survey film camera
+kind: tool
+spawn: start_kit
+uses: 12
+noise_on_use: 0.2
+description: 1970s rangefinder. Photos reveal tells the eye misses.

@@ -1,0 +1,4 @@
+id: item.channel_water
+name: Flask of running water
+kind: component
+description: Water drawn from a moving channel, sealed while it still runs.

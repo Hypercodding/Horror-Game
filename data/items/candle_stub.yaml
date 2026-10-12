@@ -1,0 +1,5 @@
+id: item.candle_stub
+name: Chapel candle stub
+kind: component
+light_radius_m: 4
+description: Half-burnt beeswax from the sanatorium chapel.

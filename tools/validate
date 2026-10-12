@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
-# Placeholder data validator. Replaced by the real schema validator on Day 7.
-echo "tools/validate: placeholder (no checks yet) - OK"
-exit 0
+# Validate data/ against schemas/ and cross-references. See tools/hl/validate.py.
+here="$(cd "$(dirname "$0")" && pwd)"
+py="$here/.venv/bin/python"
+[ -x "$py" ] || { echo "tools/validate: Python venv missing. Run: python3 -m venv tools/.venv && tools/.venv/bin/pip install -r tools/requirements.txt" >&2; exit 1; }
+cd "$here/.." && exec "$py" -m tools.hl.validate "$@"

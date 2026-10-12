@@ -1,0 +1,6 @@
+id: item.flashlight
+name: Flashlight
+kind: tool
+spawn: start_kit
+light_radius_m: 12
+description: Standard issue. The beam is your main light.

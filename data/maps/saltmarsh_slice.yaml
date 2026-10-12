@@ -1,0 +1,156 @@
+# Saltmarsh Sanatorium, vertical-slice cut (research/15_LEVEL_DESIGN.md, research/20_VERTICAL_SLICE.md).
+# Hub-and-spoke: Rotunda hub, Patient Ward wing (2 floors), Hydrotherapy Annexe wing,
+# a cross-link loop (ward <-> annexe), backstage shafts for the Matron, 3 lair candidates.
+id: map.saltmarsh_slice
+name: Saltmarsh Sanatorium (slice)
+description: 1920s tuberculosis sanatorium on a tidal marsh. Teaching map; water valves reshape where water-bound entities can walk.
+entry_room: room.ambulance_bay
+hub_room: room.rotunda
+escape_room: room.ambulance_bay
+rooms:
+  # floor 0
+  - id: room.ambulance_bay
+    name: Ambulance bay
+    floor: 0
+    rect: [0, 0, 10, 10]
+    kind: entry
+    light: dim
+    clue_sockets: 1
+  - id: room.rotunda
+    name: Reception rotunda
+    floor: 0
+    rect: [10, 0, 14, 14]
+    kind: hub
+    light: lit
+    features: {mirror: 1, bell: 1, pa_speaker: 1}
+    hides:
+      - {id: hide.rotunda_desk, type: cabinet, pos: [17, 3]}
+    clue_sockets: 2
+    component_sockets: 1
+  - id: room.ward_lower
+    name: Patient ward, ground floor
+    floor: 0
+    rect: [24, 0, 16, 10]
+    kind: room
+    wing: ward
+    light: dim
+    features: {bed: 4}
+    hides:
+      - {id: hide.ward_lower_bed_a, type: bed, pos: [27, 3]}
+      - {id: hide.ward_lower_bed_b, type: bed, pos: [37, 7]}
+    clue_sockets: 2
+    component_sockets: 2
+  - id: room.linen_store
+    name: Linen store
+    floor: 0
+    rect: [24, 10, 8, 6]
+    kind: flavour
+    wing: ward
+    light: dark
+    hides:
+      - {id: hide.linen_closet, type: closet, pos: [28, 13]}
+    component_sockets: 1
+  - id: room.stairwell
+    name: Ward stairwell
+    floor: 0
+    rect: [40, 0, 5, 10]
+    kind: stairs
+    wing: ward
+    light: dim
+  - id: room.annexe_hall
+    name: Annexe hall
+    floor: 0
+    rect: [10, 14, 14, 6]
+    kind: corridor
+    wing: annexe
+    light: dim
+    features: {pa_speaker: 1}
+    clue_sockets: 1
+  - id: room.hydro_baths
+    name: Hydrotherapy baths
+    floor: 0
+    rect: [0, 14, 10, 14]
+    kind: room
+    wing: annexe
+    light: dim
+    features: {water_valve: 2}
+    hides:
+      - {id: hide.hydro_tub_a, type: tub, pos: [2, 17]}
+      - {id: hide.hydro_tub_b, type: tub, pos: [7, 25]}
+    clue_sockets: 2
+    component_sockets: 2
+  - id: room.boiler
+    name: Boiler room
+    floor: 0
+    rect: [10, 20, 12, 10]
+    kind: lair
+    wing: annexe
+    light: dark
+    lair_candidate: true
+    hides:
+      - {id: hide.boiler_pipes, type: cabinet, pos: [14, 27]}
+    component_sockets: 1
+  - id: room.morgue
+    name: Morgue
+    floor: 0
+    rect: [0, 28, 10, 8]
+    kind: lair
+    wing: annexe
+    light: dark
+    lair_candidate: true
+    clue_sockets: 1
+  # floor 1
+  - id: room.ward_upper
+    name: Patient ward, first floor
+    floor: 1
+    rect: [24, 0, 16, 10]
+    kind: room
+    wing: ward
+    light: dim
+    features: {bed: 4}
+    hides:
+      - {id: hide.ward_upper_curtain, type: curtain, pos: [28, 6]}
+      - {id: hide.ward_upper_bed, type: bed, pos: [37, 3]}
+    clue_sockets: 2
+    component_sockets: 1
+  - id: room.matron_office
+    name: Matron's office
+    floor: 1
+    rect: [40, 0, 8, 8]
+    kind: room
+    wing: ward
+    light: dim
+    features: {mirror: 1, candle_sconce: 2}
+    hides:
+      - {id: hide.office_wardrobe, type: closet, pos: [46, 6]}
+    clue_sockets: 2
+    component_sockets: 1
+  - id: room.solarium
+    name: Solarium
+    floor: 1
+    rect: [24, 10, 14, 8]
+    kind: lair
+    wing: ward
+    light: dim
+    lair_candidate: true
+    features: {mirror: 1, candle_sconce: 1}
+    component_sockets: 1
+doors:
+  - {id: door.bay_rotunda, a: room.ambulance_bay, b: room.rotunda, pos: [10, 5]}
+  - {id: door.rotunda_ward, a: room.rotunda, b: room.ward_lower, pos: [24, 5], salt_socket: true}
+  - {id: door.ward_linen, a: room.ward_lower, b: room.linen_store, pos: [28, 10]}
+  - {id: door.ward_stair, a: room.ward_lower, b: room.stairwell, pos: [40, 5], kind: opening}
+  - {id: door.stair_upper, a: room.stairwell, b: room.ward_upper, pos: [42, 2], kind: stairs}
+  - {id: door.upper_office, a: room.ward_upper, b: room.matron_office, pos: [40, 4], salt_socket: true}
+  - {id: door.upper_solarium, a: room.ward_upper, b: room.solarium, pos: [31, 10]}
+  - {id: door.rotunda_annexe, a: room.rotunda, b: room.annexe_hall, pos: [17, 14], kind: opening}
+  - {id: door.annexe_hydro, a: room.annexe_hall, b: room.hydro_baths, pos: [10, 17], water_channel: valve.channel_north}
+  - {id: door.hydro_morgue, a: room.hydro_baths, b: room.morgue, pos: [5, 28], water_channel: valve.channel_south}
+  - {id: door.annexe_boiler, a: room.annexe_hall, b: room.boiler, pos: [16, 20], salt_socket: true}
+  - {id: door.linen_annexe, a: room.linen_store, b: room.annexe_hall, pos: [24, 15]}
+  # backstage: monster-only shafts (dumbwaiter and heating duct)
+  - {id: door.shaft_boiler_linen, a: room.boiler, b: room.linen_store, pos: [22, 22], kind: backstage}
+  - {id: door.shaft_morgue_solarium, a: room.morgue, b: room.solarium, pos: [8, 34], kind: backstage}
+valves:
+  - {id: valve.channel_north, room: room.hydro_baths, default_on: false}
+  - {id: valve.channel_south, room: room.hydro_baths, default_on: true}

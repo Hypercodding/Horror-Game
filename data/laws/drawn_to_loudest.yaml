@@ -1,0 +1,37 @@
+id: law.drawn_to_loudest
+name: It always goes to the loudest sound.
+summary: Its hearing is sharp and it chooses noise over sight.
+module: drawn_to_loudest
+visibility: either
+tags: [hearing, targeting, voice]
+hooks: [perception, targeting]
+params:
+  hearing_mult: 1.5
+  loud_bonus: 2.5
+tells:
+  audio: It stops mid-step and tilts toward any sound.
+  visual: Its head snaps toward noise before its body follows.
+  haptic: null
+cost: Shouting, sprinting and dropped items pull it straight to you.
+counterplay:
+  - {channel: silence, text: Crouch-walk and keep voices low.}
+  - {channel: sound, text: Throw a bottle or play a tape to send it elsewhere.}
+clues:
+  - {id: clue.tape_silence, type: recording, instrument: tape_recorder, strength: 0.5, text: "A recording: footsteps rush toward a dropped tray, ignoring a nurse in plain view."}
+  - {id: clue.ignores_sight, type: behaviour, instrument: null, strength: 0.6, text: "It walked past a teammate in its torchlight to reach a slammed door."}
+binding_components: [item.tuning_fork]
+map_requires: {}
+late_tell: Every sound in the building seems to echo twice.
+tests:
+  - name: a loud voice beats a visible quiet player
+    setup:
+      entity: {room: room.b}
+      players: [{id: p1, room: room.e, voice_level: 0.9}, {id: p2, room: room.c}]
+    ticks: 40
+    expect: {target: p1}
+  - name: with no noise it takes who it sees
+    setup:
+      entity: {room: room.b}
+      players: [{id: p1, room: room.e}, {id: p2, room: room.c}]
+    ticks: 40
+    expect: {target: p2}

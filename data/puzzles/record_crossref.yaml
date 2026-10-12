@@ -1,0 +1,11 @@
+id: puzzle.record_crossref
+name: Record cross-reference
+players: 1
+requires: {}
+duration_s: 30
+noise: 0.1
+steps:
+  - Find two patient records in different rooms.
+  - Match the bed numbers against the ward photo.
+  - The matching record gives the entity's catalogue name (speaking it is a risk).
+reward: The entity's name (enables name-based Laws and binding).

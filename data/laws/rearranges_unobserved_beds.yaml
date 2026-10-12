@@ -1,0 +1,36 @@
+id: law.rearranges_unobserved_beds
+name: It rearranges the beds when no one is looking.
+summary: Unwatched wards change shape; beds block old routes and open new ones.
+module: rearranges_unobserved_beds
+visibility: either
+tags: [environment, ability]
+hooks: [ability]
+params:
+  cooldown_s: 45
+  min_beds: 3
+tells:
+  audio: Bed frames scraping across tile in an empty ward.
+  visual: Beds you passed a minute ago are in different places.
+  haptic: null
+cost: A memorised escape route through a ward can vanish behind you.
+counterplay:
+  - {channel: observe, text: Keep someone watching the ward you plan to flee through.}
+  - {channel: item, text: Lock the ward with the ward key to freeze its layout.}
+clues:
+  - {id: clue.bed_photos, type: photo, instrument: film_camera, strength: 0.6, text: "Two photos of the same ward, minutes apart: every bed has turned."}
+  - {id: clue.scrape_marks, type: physical, instrument: null, strength: 0.4, text: "Fresh scrape arcs on the tiles under each bed."}
+binding_components: [item.ward_key]
+map_requires: {bed: 3}
+late_tell: Every bed in the building is suddenly facing the door.
+tests:
+  - name: an unwatched ward gets rearranged
+    setup:
+      entity: {room: room.d}
+    ticks: 1300
+    expect: {ability_fired: rearrange_beds}
+  - name: a watched ward stays put
+    setup:
+      entity: {room: room.d}
+      players: [{id: p1, room: room.d, watching_entity: true}]
+    ticks: 1300
+    expect: {ability_not_fired: rearrange_beds}

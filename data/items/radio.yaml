@@ -1,0 +1,5 @@
+id: item.radio
+name: Walkie radio
+kind: tool
+spawn: start_kit
+description: Long-range voice. Static rises when something is near.

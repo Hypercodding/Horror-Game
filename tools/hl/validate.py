@@ -1,0 +1,250 @@
+"""Validate every YAML file under data/ against its JSON Schema, then check
+cross-references between files. Prints errors as `file:line: message`.
+Exit code 0 = valid, 1 = errors found."""
+from __future__ import annotations
+
+import json
+import sys
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import yaml
+from jsonschema import Draft202012Validator
+from referencing import Registry, Resource
+
+ROOT = Path(__file__).resolve().parents[2]
+SCHEMAS = ROOT / "schemas"
+FOLDER_SCHEMA = {
+    "laws": "law.schema.json",
+    "bodies": "body.schema.json",
+    "items": "item.schema.json",
+    "maps": "map_meta.schema.json",
+    "director": "director_config.schema.json",
+    "puzzles": "puzzle_template.schema.json",
+}
+
+
+@dataclass
+class Doc:
+    path: Path
+    data: dict
+    node: yaml.Node
+
+    def line(self, json_path) -> int:
+        """1-based line of the node at json_path (list of keys/indexes)."""
+        node = self.node
+        for key in json_path:
+            if isinstance(node, yaml.MappingNode):
+                nxt = next((v for k, v in node.value if k.value == key), None)
+            elif isinstance(node, yaml.SequenceNode) and isinstance(key, int) and key < len(node.value):
+                nxt = node.value[key]
+            else:
+                nxt = None
+            if nxt is None:
+                break
+            node = nxt
+        return node.start_mark.line + 1
+
+
+def rel(path: Path) -> str:
+    """Path shown in messages: relative to the repo, or to the data folder's parent."""
+    for base in (ROOT, _BASE[0]):
+        try:
+            return str(Path(path).resolve().relative_to(base.resolve()))
+        except ValueError:
+            continue
+    return str(path)
+
+
+_BASE = [ROOT]
+
+
+@dataclass
+class Report:
+    errors: list[str] = field(default_factory=list)
+
+    def add(self, doc: Doc | Path, json_path, msg: str):
+        if isinstance(doc, Doc):
+            self.errors.append(f"{rel(doc.path)}:{doc.line(list(json_path))}: {msg}")
+        else:
+            self.errors.append(f"{rel(doc)}:1: {msg}")
+
+
+def _registry() -> Registry:
+    reg = Registry()
+    for p in SCHEMAS.glob("*.schema.json"):
+        reg = reg.with_resource(p.name, Resource.from_contents(json.loads(p.read_text())))
+    return reg
+
+
+def load_docs(data_dir: Path, report: Report) -> dict[str, list[Doc]]:
+    docs: dict[str, list[Doc]] = {k: [] for k in FOLDER_SCHEMA}
+    for folder in FOLDER_SCHEMA:
+        for path in sorted((data_dir / folder).glob("*.yaml")):
+            text = path.read_text()
+            try:
+                node = yaml.compose(text)
+                data = yaml.safe_load(text)
+            except yaml.YAMLError as e:
+                mark = getattr(e, "problem_mark", None)
+                line = mark.line + 1 if mark else 1
+                report.errors.append(f"{rel(path)}:{line}: YAML syntax error: {e}")
+                continue
+            if not isinstance(data, dict):
+                report.add(path, [], "file must contain a mapping (key: value pairs)")
+                continue
+            docs[folder].append(Doc(path, data, node))
+    return docs
+
+
+def check_schemas(docs, report: Report):
+    reg = _registry()
+    for folder, schema_name in FOLDER_SCHEMA.items():
+        schema = json.loads((SCHEMAS / schema_name).read_text())
+        validator = Draft202012Validator(schema, registry=reg)
+        for doc in docs[folder]:
+            for err in sorted(validator.iter_errors(doc.data), key=lambda e: list(e.path)):
+                where = "/".join(str(p) for p in err.path) or "(root)"
+                report.add(doc, err.path, f"{where}: {err.message}")
+
+
+def check_cross_refs(docs, report: Report):
+    def ids(folder):
+        return {d.data.get("id"): d for d in docs[folder] if isinstance(d.data.get("id"), str)}
+
+    laws, items, bodies, maps = ids("laws"), ids("items"), ids("bodies"), ids("maps")
+
+    # duplicate ids and file name convention
+    for folder in FOLDER_SCHEMA:
+        seen = {}
+        for d in docs[folder]:
+            i = d.data.get("id")
+            if not isinstance(i, str):
+                continue
+            if i in seen:
+                report.add(d, ["id"], f"duplicate id {i} (also in {rel(seen[i])})")
+            seen[i] = d.path
+            expected = i.split(".", 1)[-1] + ".yaml"
+            if d.path.name != expected:
+                report.add(d, ["id"], f"file should be named {expected} to match id {i}")
+
+    clue_ids = {}
+    for law_id, d in laws.items():
+        for i, comp in enumerate(d.data.get("binding_components", [])):
+            if comp not in items:
+                report.add(d, ["binding_components", i], f"unknown item {comp} (add it to data/items/)")
+        for i, c in enumerate(d.data.get("conflicts", [])):
+            if c.get("law") not in laws:
+                report.add(d, ["conflicts", i, "law"], f"conflict names unknown law {c.get('law')}")
+            elif c.get("law") == law_id:
+                report.add(d, ["conflicts", i, "law"], "a Law cannot conflict with itself")
+        for i, c in enumerate(d.data.get("clues", [])):
+            cid = c.get("id")
+            if cid in clue_ids and clue_ids[cid] != law_id:
+                report.add(d, ["clues", i, "id"], f"clue id {cid} already used by {clue_ids[cid]}")
+            clue_ids[cid] = law_id
+        # scenario rooms must exist in the scenario's map
+        for i, t in enumerate(d.data.get("tests", [])):
+            mid = t.get("map", "map.test_grid")
+            m = maps.get(mid)
+            if m is None:
+                report.add(d, ["tests", i], f"test map {mid} not found in data/maps/")
+                continue
+            room_ids = {r["id"] for r in m.data.get("rooms", [])}
+            door_ids = {x["id"] for x in m.data.get("doors", [])}
+            setup = t.get("setup", {})
+            refs = [("setup/entity/room", setup.get("entity", {}).get("room"))]
+            refs.append(("setup/entity/goal_room", setup.get("entity", {}).get("goal_room")))
+            refs += [(f"setup/players/{j}/room", p.get("room")) for j, p in enumerate(setup.get("players", []))]
+            for key in ("candles_lit", "lights_off", "water_on"):
+                refs += [(f"setup/features/{key}", r) for r in setup.get("features", {}).get(key, []) if r.startswith("room.")]
+            for key in ("entity_in_room", "entity_not_in_room"):
+                refs.append((f"expect/{key}", t.get("expect", {}).get(key)))
+            for where, rid in refs:
+                if rid and rid not in room_ids:
+                    report.add(d, ["tests", i], f"{where}: room {rid} not in {mid}")
+            for key in ("salt_lines", "water_on"):
+                for door in setup.get("features", {}).get(key, []):
+                    if door.startswith("door.") and door not in door_ids:
+                        report.add(d, ["tests", i], f"setup/features/{key}: door {door} not in {mid}")
+
+    for d in bodies.values():
+        for i, law in enumerate(d.data.get("law_pool", [])):
+            if law not in laws:
+                report.add(d, ["law_pool", i], f"law_pool names unknown law {law}")
+
+    for d in maps.values():
+        rooms = {r["id"]: r for r in d.data.get("rooms", [])}
+        for key in ("entry_room", "hub_room", "escape_room"):
+            if d.data.get(key) not in rooms:
+                report.add(d, [key], f"{key} {d.data.get(key)} is not a room in this map")
+        valves = {v["id"]: v for v in d.data.get("valves", [])}
+        for i, v in enumerate(d.data.get("valves", [])):
+            if v["room"] not in rooms:
+                report.add(d, ["valves", i, "room"], f"valve room {v['room']} not in map")
+        for i, door in enumerate(d.data.get("doors", [])):
+            for end in ("a", "b"):
+                if door.get(end) not in rooms:
+                    report.add(d, ["doors", i, end], f"door end {door.get(end)} is not a room in this map")
+            wc = door.get("water_channel")
+            if wc and wc not in valves:
+                report.add(d, ["doors", i, "water_channel"], f"unknown valve {wc}")
+        # every room reachable from the entry (players can walk it, ignoring backstage)
+        adj = {r: set() for r in rooms}
+        for door in d.data.get("doors", []):
+            if door.get("kind") != "backstage" and door.get("a") in adj and door.get("b") in adj:
+                adj[door["a"]].add(door["b"]); adj[door["b"]].add(door["a"])
+        start = d.data.get("entry_room")
+        if start in adj:
+            seen, stack = {start}, [start]
+            while stack:
+                for n in adj[stack.pop()] - seen:
+                    seen.add(n); stack.append(n)
+            for rid in rooms:
+                if rid not in seen:
+                    report.add(d, ["rooms"], f"room {rid} cannot be reached from {start} on foot")
+
+    # each Law in a body's pool must be playable on at least one real (non-test) map
+    real_maps = [m for mid, m in maps.items() if not mid.startswith("map.test")]
+    if real_maps:
+        for law_id, d in laws.items():
+            req = d.data.get("map_requires", {}) or {}
+            if not req:
+                continue
+            def satisfied(m):
+                totals = {}
+                for r in m.data.get("rooms", []):
+                    for f, n in (r.get("features") or {}).items():
+                        totals[f] = totals.get(f, 0) + n
+                totals["salt_socket"] = totals.get("salt_socket", 0) + sum(1 for x in m.data.get("doors", []) if x.get("salt_socket"))
+                totals["water_valve"] = max(totals.get("water_valve", 0), len(m.data.get("valves", [])))
+                return all(totals.get(f, 0) >= n for f, n in req.items())
+            if not any(satisfied(m) for m in real_maps):
+                report.add(d, ["map_requires"], f"no map in data/maps/ meets map_requires {req}")
+
+
+def validate(data_dir: Path = ROOT / "data") -> list[str]:
+    _BASE[0] = Path(data_dir).resolve().parent
+    report = Report()
+    docs = load_docs(data_dir, report)
+    check_schemas(docs, report)
+    check_cross_refs(docs, report)
+    return report.errors
+
+
+def main() -> int:
+    data_dir = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else ROOT / "data"
+    errors = validate(data_dir)
+    for e in errors:
+        print(e)
+    counts = {f: len(list((data_dir / f).glob("*.yaml"))) for f in FOLDER_SCHEMA}
+    summary = ", ".join(f"{n} {f}" for f, n in counts.items() if n)
+    if errors:
+        print(f"tools/validate: {len(errors)} error(s) in {summary or 'no files'}")
+        return 1
+    print(f"tools/validate: OK ({summary or 'no data yet'})")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

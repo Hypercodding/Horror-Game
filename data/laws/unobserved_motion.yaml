@@ -1,0 +1,42 @@
+id: law.unobserved_motion
+name: It moves only when no one is watching.
+summary: While any Warden can see it, it cannot take a single step.
+module: unobserved_motion
+visibility: discoverable
+tags: [vision, movement]
+hooks: [movement_gate, director]
+params:
+  observer_max_dist_m: 30
+  observer_max_angle_deg: 35
+  grace_s: 0.2
+  menace_gain_mult: 0.85
+tells:
+  audio: A stone-on-tile scrape each time it shifts.
+  visual: It is closer every time you look back.
+  haptic: single soft tick when it moves
+cost: Everyone looking away at once lets it close the distance in seconds.
+counterplay:
+  - {channel: observe, text: Take turns watching it while others work.}
+  - {channel: item, text: Angle mirror shards to keep it in view around corners.}
+clues:
+  - {id: clue.footage_gap, type: photo, instrument: film_camera, strength: 0.6, text: "Two photos, two seconds apart: in the second it stands somewhere else."}
+  - {id: clue.never_while_watched, type: behaviour, instrument: null, strength: 0.5, lone_only: true, text: "Alone in the ward, you notice it never moves while you face it."}
+  - {id: clue.chart_observed, type: document, instrument: null, strength: 0.4, text: "Chart note, 1979: 'Patient restless only when unobserved.'"}
+binding_components: [item.mirror_shard]
+map_requires: {mirror: 2}
+conflicts:
+  - {law: law.hides_among_ordinary, reason: "Disguised and unwatchable together removes the observe counter entirely."}
+late_tell: Every mirror in the building fogs at once.
+tests:
+  - name: watched entity cannot move
+    setup:
+      entity: {room: room.b, goal_room: room.c}
+      players: [{id: p1, room: room.b, watching_entity: true}]
+    ticks: 60
+    expect: {entity_moved: false}
+  - name: unwatched entity moves
+    setup:
+      entity: {room: room.b, goal_room: room.c}
+      players: [{id: p1, room: room.a, watching_entity: false}]
+    ticks: 60
+    expect: {entity_moved: true}

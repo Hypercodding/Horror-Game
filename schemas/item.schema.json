@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "item.schema.json",
+  "title": "Item",
+  "type": "object", "additionalProperties": false,
+  "required": ["id", "name", "kind"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^item\\.[a-z0-9_]+$"},
+    "name": {"type": "string"},
+    "kind": {"enum": ["component", "tool", "consumable"]},
+    "description": {"type": "string"},
+    "uses": {"type": "integer", "minimum": 1},
+    "noise_on_use": {"type": "number", "minimum": 0, "maximum": 1},
+    "light_radius_m": {"type": "number", "minimum": 0},
+    "spawn": {"enum": ["socket", "start_kit", "law_feature"], "default": "socket"}
+  }
+}

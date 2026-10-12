@@ -1,0 +1,4 @@
+id: item.lamp_oil
+name: Lamp oil
+kind: component
+description: Refills a storm lantern. The lights must stay on.
