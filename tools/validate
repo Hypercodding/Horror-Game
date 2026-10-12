@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Placeholder data validator. Replaced by the real schema validator on Day 7.
+echo "tools/validate: placeholder (no checks yet) - OK"
+exit 0

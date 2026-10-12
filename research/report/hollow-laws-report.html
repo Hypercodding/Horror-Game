@@ -1,0 +1,868 @@
+<title>Hollow Laws Research</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#EDF1EF; --surface:#F9FBFA; --surface-2:#E3E9E7; --ink:#162120; --muted:#55666A; --line:#C8D2D0;
+  --sea:#1F7476; --sea-soft:#D3E7E6; --amber:#AD6516; --amber-soft:#F3E3CC; --risk:#9C3A30; --risk-soft:#F1DAD6;
+  --fact:#1F7476; --inf:#8B6A12; --rec:#4552A0; --rec-soft:#DDE0F2;
+  --display:"IM Fell English", Georgia, "Times New Roman", serif;
+  --body:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#0D1415; --surface:#141D1F; --surface-2:#1B2729; --ink:#DCE6E4; --muted:#93A4A5; --line:#2A3A3C;
+    --sea:#5EC3BE; --sea-soft:#183334; --amber:#E2A250; --amber-soft:#33281A; --risk:#E58074; --risk-soft:#3A2220;
+    --fact:#5EC3BE; --inf:#D9B455; --rec:#9AA5EC; --rec-soft:#23263E;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0D1415; --surface:#141D1F; --surface-2:#1B2729; --ink:#DCE6E4; --muted:#93A4A5; --line:#2A3A3C;
+  --sea:#5EC3BE; --sea-soft:#183334; --amber:#E2A250; --amber-soft:#33281A; --risk:#E58074; --risk-soft:#3A2220;
+  --fact:#5EC3BE; --inf:#D9B455; --rec:#9AA5EC; --rec-soft:#23263E;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;margin:0}
+.wrap{max-width:1080px;margin:0 auto;padding-inline:20px}
+h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.15;text-wrap:balance;margin:0}
+h2{font-size:clamp(28px,4.2vw,40px)}
+h3{font-size:22px}
+p{margin:0}
+.prose{max-width:66ch}
+.muted{color:var(--muted)}
+.mono{font-family:var(--mono)}
+a{color:var(--sea)}
+:focus-visible{outline:2px solid var(--sea);outline-offset:3px;border-radius:4px}
+
+/* nav */
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;gap:6px;overflow-x:auto;padding-block:10px;scrollbar-width:none}
+.nav a{flex:none;font-family:var(--mono);font-size:12px;letter-spacing:.04em;text-transform:uppercase;text-decoration:none;color:var(--muted);padding:6px 10px;border-radius:999px}
+.nav a:hover{color:var(--ink);background:var(--surface-2)}
+
+/* hero */
+.hero{padding-block:56px 40px;display:grid;gap:28px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--sea)}
+.hero h1{font-size:clamp(48px,9vw,96px);letter-spacing:-.01em}
+.hero h1 em{font-style:italic;color:var(--sea)}
+.hero .lede{font-size:clamp(18px,2.2vw,21px);max-width:58ch}
+.status{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;background:var(--amber-soft);color:var(--amber);padding:6px 12px;border-radius:999px;width:fit-content}
+.status::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--amber)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.stat{background:var(--surface);padding:16px 18px}
+.stat b{display:block;font-family:var(--display);font-size:34px;font-weight:400;font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:var(--muted)}
+@media (max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}}
+
+.legend{display:flex;flex-wrap:wrap;gap:10px 18px;font-size:13px;color:var(--muted)}
+.tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;font-weight:500;padding:2px 7px;border-radius:4px;border:1px solid currentColor;white-space:nowrap;vertical-align:1px}
+.t-fact{color:var(--fact)} .t-inf{color:var(--inf)} .t-rec{color:var(--rec)} .t-red{color:var(--risk)}
+
+/* sections */
+section.block{padding-block:56px;border-top:1px solid var(--line)}
+.sec-head{display:grid;gap:10px;margin-bottom:28px}
+.sec-num{font-family:var(--mono);font-size:12px;color:var(--muted);letter-spacing:.08em}
+
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,1fr)} .g3{grid-template-columns:repeat(3,1fr)} .g4{grid-template-columns:repeat(4,1fr)}
+@media (max-width:860px){.g3,.g4{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:560px){.g2,.g3,.g4{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px 20px;display:grid;gap:8px;align-content:start}
+.card h4{margin:0;font-size:15px;font-weight:600}
+.card .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.card p{font-size:14.5px}
+
+/* tldr */
+.tldr .card{border-top:3px solid var(--sea)}
+.tldr .card.risk{border-top-color:var(--risk)}
+
+/* bars */
+.chart{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px}
+.chart h4{margin:0 0 4px;font-size:15px;font-weight:600}
+.chart .sub{font-size:13px;color:var(--muted);margin-bottom:16px}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:150px 1fr 64px;align-items:center;gap:12px;font-size:14px}
+.bar .track{height:14px;background:var(--surface-2);border-radius:3px;overflow:hidden}
+.bar .fill{height:100%;background:var(--sea);border-radius:3px}
+.bar .fill.alt{background:var(--amber)}
+.bar .fill.dim{background:var(--muted);opacity:.55}
+.bar .v{font-family:var(--mono);font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+@media (max-width:560px){.bar{grid-template-columns:100px 1fr 52px;font-size:13px}}
+.axis{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--muted);margin:6px 64px 0 162px}
+@media (max-width:560px){.axis{margin:6px 52px 0 112px}}
+.key{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-top:14px}
+.key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+
+/* love/hate */
+.lh ol{margin:0;padding-left:20px;display:grid;gap:6px;font-size:14.5px}
+.lh .card.hate{border-left:3px solid var(--risk)}
+.lh .card.love{border-left:3px solid var(--sea)}
+
+/* loop flow */
+.flow{display:flex;align-items:stretch;gap:0;overflow-x:auto;padding-bottom:6px}
+.step{flex:1 0 150px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;display:grid;gap:6px;align-content:start;position:relative}
+.step .n{font-family:var(--mono);font-size:11px;color:var(--sea)}
+.step b{font-size:15px}
+.step span{font-size:13px;color:var(--muted)}
+.step.hot{border-color:var(--sea);background:var(--sea-soft)}
+.arrow{flex:none;width:26px;display:grid;place-items:center;color:var(--muted);font-size:18px}
+@media (max-width:760px){.flow{flex-direction:column}.arrow{width:auto;height:22px;transform:rotate(90deg)}}
+
+/* law cards */
+.law{background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:grid}
+.law header{padding:14px 18px;background:var(--surface-2);font-family:var(--display);font-size:20px;font-style:italic;border-bottom:1px dashed var(--line)}
+.law dl{margin:0;padding:14px 18px;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px}
+.law dt{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding-top:3px}
+.law dd{margin:0}
+
+/* timeline */
+.tl{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;overflow-x:auto}
+.tl svg{display:block;width:100%;min-width:620px;height:auto}
+.tl text{font-family:var(--mono);font-size:11px;fill:var(--muted)}
+.tl .ph{font-family:var(--body);font-size:12px;fill:var(--ink);font-weight:500}
+
+/* pillars */
+.pillar{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px;display:grid;gap:6px}
+.pillar .code{font-family:var(--mono);font-size:11px;color:var(--sea)}
+.pillar b{font-family:var(--display);font-size:19px;font-weight:400}
+.pillar p{font-size:13.5px;color:var(--muted)}
+
+/* stack diagram */
+.stack{display:grid;gap:8px;max-width:760px}
+.layer{display:grid;grid-template-columns:180px 1fr;gap:16px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 16px}
+.layer b{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.layer span{font-size:14px;color:var(--muted)}
+.layer.top{background:var(--rec-soft);border-color:var(--rec)} .layer.top b{color:var(--rec)}
+.layer.law{background:var(--sea-soft);border-color:var(--sea)} .layer.law b{color:var(--sea)}
+.down{text-align:center;color:var(--muted);font-size:13px;font-family:var(--mono);max-width:760px}
+@media (max-width:560px){.layer{grid-template-columns:1fr;gap:4px}}
+
+/* map diagram */
+.mapd{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;overflow-x:auto}
+.mapd svg{display:block;width:100%;min-width:560px;height:auto}
+.mapd text{font-family:var(--body);font-size:12px;fill:var(--ink)}
+.mapd .small{font-family:var(--mono);font-size:10px;fill:var(--muted)}
+
+/* chapters */
+.chapters{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.ch{background:var(--surface);padding:18px;display:grid;gap:8px;align-content:start;border-right:1px solid var(--line)}
+.ch:last-child{border-right:0}
+.ch .k{font-family:var(--mono);font-size:11px;color:var(--amber);letter-spacing:.08em;text-transform:uppercase}
+.ch h4{font-family:var(--display);font-size:21px;font-weight:400;margin:0}
+.ch p{font-size:13.5px}
+.ch .rev{font-size:13px;color:var(--muted);border-top:1px dashed var(--line);padding-top:8px}
+@media (max-width:860px){.chapters{grid-template-columns:1fr 1fr}.ch:nth-child(2){border-right:0}.ch:nth-child(-n+2){border-bottom:1px solid var(--line)}}
+@media (max-width:560px){.chapters{grid-template-columns:1fr}.ch{border-right:0;border-bottom:1px solid var(--line)}}
+
+/* tables */
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:560px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:500;background:var(--surface-2)}
+tr:last-child td{border-bottom:0}
+td.num{font-variant-numeric:tabular-nums;font-family:var(--mono)}
+
+/* architecture */
+.arch{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:10px;align-items:center}
+.arch .node{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;display:grid;gap:4px;text-align:center}
+.arch .node b{font-size:14px}
+.arch .node span{font-size:12.5px;color:var(--muted)}
+.arch .node.cloud{border-color:var(--sea);background:var(--sea-soft)}
+.arch .lnk{font-family:var(--mono);font-size:12px;color:var(--muted);text-align:center}
+@media (max-width:760px){.arch{grid-template-columns:1fr}.arch .lnk{transform:none}}
+
+/* pipeline */
+.pipe{display:grid;gap:10px}
+.pipe .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{font-size:13px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px}
+.chip.gate{border-color:var(--rec);color:var(--rec);background:var(--rec-soft);font-weight:500}
+.chip.start{border-color:var(--amber);color:var(--amber);background:var(--amber-soft);font-weight:500}
+.sep{color:var(--muted)}
+.routes{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media (max-width:860px){.routes{grid-template-columns:1fr 1fr}}
+@media (max-width:480px){.routes{grid-template-columns:1fr}}
+.route{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;display:grid;gap:6px;align-content:start}
+.route .k{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--sea)}
+.route b{font-size:15px}
+.route p{font-size:13px;color:var(--muted)}
+
+/* art options */
+.opt{background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:grid}
+.swatch{height:84px;display:flex}
+.swatch i{flex:1}
+.opt .body{padding:16px 18px;display:grid;gap:8px}
+.opt.pick{border-color:var(--rec);box-shadow:0 0 0 1px var(--rec)}
+.meter{display:grid;grid-template-columns:1fr 70px;gap:4px 10px;font-size:12.5px;align-items:center}
+.meter .dots{font-family:var(--mono);letter-spacing:2px;color:var(--sea)}
+
+/* risks */
+.risk{display:grid;grid-template-columns:28px 1fr auto;gap:14px;align-items:start;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.risk .rn{font-family:var(--display);font-size:24px;color:var(--risk);line-height:1}
+.risk b{font-size:15px}
+.risk p{font-size:13.5px;color:var(--muted);margin-top:4px}
+.pi{display:flex;gap:6px}
+.pi span{font-family:var(--mono);font-size:11px;padding:2px 7px;border-radius:4px;background:var(--risk-soft);color:var(--risk);white-space:nowrap}
+
+/* roadmap */
+.road{display:grid;gap:6px}
+.ph-row{display:grid;grid-template-columns:200px 1fr;gap:14px;align-items:center;font-size:14px}
+.ph-row .lane{height:26px;position:relative;background:var(--surface-2);border-radius:4px}
+.ph-row .seg{position:absolute;top:0;bottom:0;border-radius:4px;background:var(--sea);display:flex;align-items:center;padding-left:8px;font-family:var(--mono);font-size:11px;color:var(--surface);white-space:nowrap;overflow:hidden}
+.ph-row .seg.later{background:var(--muted);opacity:.6}
+.ph-row .seg.done{background:var(--amber)}
+@media (max-width:560px){.ph-row{grid-template-columns:1fr;gap:4px}}
+
+/* questions */
+.q{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px 22px;display:grid;gap:12px}
+.q .qh{display:flex;gap:14px;align-items:baseline}
+.q .qn{font-family:var(--display);font-size:28px;color:var(--sea);line-height:1;flex:none}
+.q h3{font-size:22px}
+.q .why{font-size:14.5px}
+.q .ex{display:grid;gap:6px}
+.q .ex div{font-size:14px;background:var(--surface-2);border-radius:8px;padding:8px 12px}
+.q .ex div b{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--muted);margin-right:8px;font-weight:500}
+.q .ev{font-size:13.5px;border-left:3px solid var(--sea);padding:4px 0 4px 12px;color:var(--muted)}
+.q .ev strong{color:var(--ink);font-weight:600}
+.q .act{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.btn{font:inherit;font-size:14px;font-weight:500;background:var(--ink);color:var(--surface);border:0;border-radius:999px;padding:9px 16px;cursor:pointer}
+.btn:hover{background:var(--sea)}
+.q .note{font-size:12.5px;color:var(--muted)}
+
+/* decisions */
+.dec td:first-child{font-family:var(--mono);font-size:12px;white-space:nowrap}
+.gate-red{color:var(--risk);font-family:var(--mono);font-size:11px}
+.gate-yel{color:var(--inf);font-family:var(--mono);font-size:11px}
+
+footer{border-top:1px solid var(--line);padding-block:40px 64px;font-size:13.5px;color:var(--muted);display:grid;gap:10px}
+.callout{background:var(--amber-soft);color:var(--ink);border-radius:10px;padding:16px 18px;font-size:14.5px;border-left:3px solid var(--amber)}
+.callout b{color:var(--amber)}
+@media (prefers-reduced-motion:no-preference){.btn{transition:background .15s}}
+</style>
+
+<nav class="nav" aria-label="Sections">
+  <div class="wrap">
+    <a href="#summary">Summary</a><a href="#market">Market</a><a href="#game">The game</a><a href="#monster">Monster</a>
+    <a href="#maps">Maps</a><a href="#story">Story</a><a href="#tech">Tech</a><a href="#art">Art</a>
+    <a href="#business">Business</a><a href="#risks">Risks</a><a href="#roadmap">Roadmap</a><a href="#questions">Your views</a><a href="#decisions">Decisions</a>
+  </div>
+</nav>
+
+<main class="wrap">
+  <header class="hero">
+    <span class="eyebrow">Phase 0 research report · October 2026</span>
+    <h1>Hollow <em>Laws</em></h1>
+    <p class="lede">An original co-op horror game for phones. Up to five friends investigate a supernatural entity, work out the hidden rules it obeys, then use those rules to trap it before it takes them.</p>
+    <span class="status">Research complete · waiting on key decisions · nothing built yet</span>
+    <div class="stats" role="list">
+      <div class="stat" role="listitem"><b>~35</b><span>games studied across mobile, PC and asymmetric horror</span></div>
+      <div class="stat" role="listitem"><b>834</b><span>unique sources cited</span></div>
+      <div class="stat" role="listitem"><b>6</b><span>original concepts compared; one approved</span></div>
+      <div class="stat" role="listitem"><b>15 min</b><span>target match length, built for phones</span></div>
+    </div>
+    <div class="legend">
+      <span><span class="tag t-fact">FACT</span> backed by a cited source</span>
+      <span><span class="tag t-inf">INFERENCE</span> our reasoning from facts</span>
+      <span><span class="tag t-rec">RECOMMENDED</span> what we propose</span>
+      <span><span class="tag t-red">DECISION</span> needs the owner's approval</span>
+    </div>
+  </header>
+
+  <!-- SUMMARY -->
+  <section class="block" id="summary">
+    <div class="sec-head">
+      <span class="sec-num">01 · THE SHORT VERSION</span>
+      <h2>Six things to know</h2>
+    </div>
+    <div class="grid g3 tldr">
+      <div class="card"><span class="k">The gap</span><h4>No great co-op horror game lives on phones</h4><p>The big PC hits (Phasmophobia, Lethal Company, R.E.P.O.) have no official mobile version. Mobile co-op horror tops out around 10 million downloads. <span class="tag t-fact">FACT</span></p></div>
+      <div class="card"><span class="k">The idea</span><h4>Figure out the monster's rules, then turn them against it</h4><p>Each match the entity follows three hidden Laws. Two can be deduced; one stays hidden until late. Deduction is how you survive, not the end of the round.</p></div>
+      <div class="card"><span class="k">Engine</span><h4>Unity 6.3, about 75% confident</h4><p>Scored 7.91 of 10 versus Godot 6.62 and Unreal 6.50. Unity has official tools that let an AI coding assistant drive it. <span class="tag t-rec">RECOMMENDED</span></p></div>
+      <div class="card"><span class="k">Multiplayer</span><h4>Rooms that survive the host leaving</h4><p>The biggest complaint about the closest competitor is that friends can't join and rooms die when the host quits. Photon Fusion's shared mode fixes this. <span class="tag t-rec">RECOMMENDED</span></p></div>
+      <div class="card"><span class="k">Art</span><h4>AI helps, people finish</h4><p>AI 3D tools give rough starting models, not game-ready ones. Every visible asset gets human cleanup, which protects quality, copyright and player trust.</p></div>
+      <div class="card risk"><span class="k">Biggest risk</span><h4>Scope for a solo developer</h4><p>A one-map playable test (the "vertical slice") is realistic in 6 to 12 months. A full launch likely needs freelancers or more time. <span class="tag t-inf">INFERENCE</span></p></div>
+    </div>
+  </section>
+
+  <!-- MARKET -->
+  <section class="block" id="market">
+    <div class="sec-head">
+      <span class="sec-num">02 · MARKET</span>
+      <h2>What exists today, and what players say about it</h2>
+      <p class="prose muted">Store data was pulled live on 6 October 2026. Complaint themes come from keyword-tagging thousands of recent App Store and Steam reviews, so treat them as signals rather than exact measurements.</p>
+    </div>
+    <div class="grid g2">
+      <div class="chart">
+        <h4>Mobile horror on Google Play</h4>
+        <div class="sub">Download bands (log scale). Solo games dominate the top; online co-op stops around 10M.</div>
+        <div class="bars">
+          <div class="bar"><span>Granny</span><div class="track"><div class="fill dim" style="width:100%"></div></div><span class="v">500M+</span></div>
+          <div class="bar"><span>Eyes</span><div class="track"><div class="fill dim" style="width:81%"></div></div><span class="v">100M+</span></div>
+          <div class="bar"><span>Baby in Yellow</span><div class="track"><div class="fill dim" style="width:81%"></div></div><span class="v">100M+</span></div>
+          <div class="bar"><span>The Ghost</span><div class="track"><div class="fill" style="width:54%"></div></div><span class="v">10M+</span></div>
+          <div class="bar"><span>Mimicry</span><div class="track"><div class="fill" style="width:54%"></div></div><span class="v">10M+</span></div>
+          <div class="bar"><span>Horrorfield</span><div class="track"><div class="fill" style="width:54%"></div></div><span class="v">10M+</span></div>
+          <div class="bar"><span>Poppy Playtime 1</span><div class="track"><div class="fill alt" style="width:27%"></div></div><span class="v">1M+</span></div>
+        </div>
+        <div class="key"><span><i style="background:var(--muted);opacity:.55"></i>Solo, ad-funded</span><span><i style="background:var(--sea)"></i>Online multiplayer</span><span><i style="background:var(--amber)"></i>Paid upfront</span></div>
+      </div>
+      <div class="chart">
+        <h4>PC co-op horror: peak vs now</h4>
+        <div class="sub">Steam concurrent players. Viral spikes fade 90–99% without steady updates.</div>
+        <div class="bars">
+          <div class="bar"><span>R.E.P.O.</span><div class="track"><div class="fill" style="width:100%"></div></div><span class="v">267k</span></div>
+          <div class="bar"><span>&nbsp;&nbsp;now</span><div class="track"><div class="fill dim" style="width:6.3%"></div></div><span class="v">17k</span></div>
+          <div class="bar"><span>Lethal Company</span><div class="track"><div class="fill" style="width:89.6%"></div></div><span class="v">239k</span></div>
+          <div class="bar"><span>&nbsp;&nbsp;now</span><div class="track"><div class="fill dim" style="width:1%"></div></div><span class="v">2.7k</span></div>
+          <div class="bar"><span>Phasmophobia</span><div class="track"><div class="fill" style="width:42%"></div></div><span class="v">112k</span></div>
+          <div class="bar"><span>&nbsp;&nbsp;now</span><div class="track"><div class="fill dim" style="width:3.3%"></div></div><span class="v">8.7k</span></div>
+        </div>
+        <div class="key"><span><i style="background:var(--sea)"></i>All-time peak</span><span><i style="background:var(--muted);opacity:.55"></i>Last 30-day average</span></div>
+      </div>
+    </div>
+
+    <div class="grid g2 lh" style="margin-top:16px">
+      <div class="card love"><span class="k">What players love</span>
+        <ol>
+          <li>Being scared together on voice chat ("friends" is the top word in positive reviews for every co-op title)</li>
+          <li>Funny moments from proximity voice and physics</li>
+          <li>Deep deduction they can master (Phasmophobia)</li>
+          <li>A monster with fair, consistent rules ("Granny doesn't teleport")</li>
+          <li>Atmosphere and sound</li>
+        </ol>
+      </div>
+      <div class="card hate"><span class="k">What makes them quit</span>
+        <ol>
+          <li>Can't join friends; rooms die when the host leaves</li>
+          <li>Ads in the middle of a match</li>
+          <li>Same maps for months; long gaps between updates</li>
+          <li>Unplayable alone; nothing to do after dying</li>
+          <li>Monsters that seem to know where you are</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="callout" style="margin-top:16px"><b>Why not a player-controlled monster?</b> Asymmetric games mostly die young. Dead by Daylight Mobile shut down in March 2025; licensed rivals like Texas Chain Saw Massacre and Evil Dead ended support within 1–3 years. Only Dead by Daylight (PC) and Identity V (NetEase, mostly China and Japan) thrive. <span class="tag t-fact">FACT</span></div>
+  </section>
+
+  <!-- GAME -->
+  <section class="block" id="game">
+    <div class="sec-head">
+      <span class="sec-num">03 · THE GAME</span>
+      <h2>How a match of Hollow Laws plays</h2>
+      <p class="prose muted">Players are Wardens, members of a small forgotten order on the Marrow Coast, a fictional fog-bound coastline of dying towns and drowned churches. Each case is about 15 minutes for 1 to 5 players. Empty slots are filled by clearly labelled AI teammates.</p>
+    </div>
+
+    <div class="flow" aria-label="Core loop">
+      <div class="step"><span class="n">1 · ARRIVE</span><b>Safe start</b><span>Brief, gear up, pick routes</span></div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="step"><span class="n">2 · INVESTIGATE</span><b>Split up</b><span>Clues, recordings, photos. Some clues only appear to a player alone</span></div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="step hot"><span class="n">3 · DEDUCE</span><b>Mark the Laws</b><span>Tick suspected rules in the shared notebook. Wrong marks make it angrier</span></div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="step"><span class="n">4 · PREPARE</span><b>Gather what the Laws need</b><span>Salt, candles, mirror shards, valve routes</span></div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="step hot"><span class="n">5 · BIND</span><b>Use the rules</b><span>A finale under rising pressure. Your deductions are your tools</span></div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="step"><span class="n">6 · ESCAPE</span><b>Or fall</b><span>Downed players can be revived; the dead become echoes who can still help</span></div>
+    </div>
+
+    <h3 style="margin:36px 0 14px">Three example Laws</h3>
+    <div class="grid g3">
+      <article class="law">
+        <header>"It moves only when no one is watching."</header>
+        <dl>
+          <dt>Clue</dt><dd>Footage gaps on the film camera; it's somewhere new each time you look back</dd>
+          <dt>Danger</dt><dd>Everyone looking away at once</dd>
+          <dt>Counter</dt><dd>Take turns watching; route it past mirrors</dd>
+        </dl>
+      </article>
+      <article class="law">
+        <header>"It cannot cross running water."</header>
+        <dl>
+          <dt>Clue</dt><dd>Wet footprints stop dead at the drainage channel</dd>
+          <dt>Danger</dt><dd>Dry corridors become hunting grounds</dd>
+          <dt>Counter</dt><dd>Open the valves to make safe corridors and escape loops</dd>
+        </dl>
+      </article>
+      <article class="law">
+        <header>"It hunts whoever last spoke its name."</header>
+        <dl>
+          <dt>Clue</dt><dd>A patient record gives the name; a tape warns not to say it</dd>
+          <dt>Danger</dt><dd>Saying it on voice chat, even by accident</dd>
+          <dt>Counter</dt><dd>Say it on purpose to lure it away from teammates</dd>
+        </dl>
+      </article>
+    </div>
+    <p class="muted" style="font-size:13.5px;margin-top:10px">With 24 Laws there are 2,024 possible three-Law combinations, few enough to test every one automatically for fairness. <span class="tag t-inf">INFERENCE</span></p>
+
+    <h3 style="margin:36px 0 14px">The 15-minute tension curve</h3>
+    <div class="tl">
+      <svg viewBox="0 0 640 210" role="img" aria-label="Tension rises and falls in waves across a 15 minute match, peaks during the hidden Law reveal around minute 10, then climbs steadily through the binding finale.">
+        <rect x="40" y="20" width="24" height="130" fill="var(--sea-soft)"/>
+        <rect x="64" y="20" width="168" height="130" fill="transparent"/>
+        <rect x="392" y="20" width="200" height="130" fill="var(--amber-soft)"/>
+        <line x1="40" y1="150" x2="600" y2="150" stroke="var(--line)"/>
+        <line x1="40" y1="20" x2="40" y2="150" stroke="var(--line)"/>
+        <path d="M40,145 C52,145 58,142 64,138 C90,128 110,70 128,60 C138,58 142,96 160,118 C180,126 200,124 214,118 C232,100 240,58 254,48 C262,46 268,100 288,112 C310,120 330,114 344,104 C360,70 372,40 384,30 C392,28 396,74 410,80 C440,72 470,56 500,44 C530,34 560,26 586,22 L600,60" fill="none" stroke="var(--sea)" stroke-width="2.5"/>
+        <circle cx="384" cy="30" r="4" fill="var(--risk)"/>
+        <text x="392" y="16" style="fill:var(--risk)">hidden Law revealed</text>
+        <text x="122" y="52">peak</text><text x="248" y="40">peak</text>
+        <text x="150" y="138">calm</text><text x="292" y="132">calm</text>
+        <g>
+          <text x="40" y="168">0</text><text x="141" y="168">3</text><text x="245" y="168">6</text><text x="349" y="168">9</text><text x="453" y="168">12</text><text x="589" y="168">15</text>
+        </g>
+        <text class="ph" x="42" y="192">Arrive</text>
+        <text class="ph" x="110" y="192">Investigate</text>
+        <text class="ph" x="226" y="192">Deduce</text>
+        <text class="ph" x="320" y="192">Prepare</text>
+        <text class="ph" x="440" y="192">Bind (finale)</text>
+        <text class="ph" x="548" y="192">Escape</text>
+        <text x="8" y="26" transform="rotate(-90 8 26)" style="text-anchor:end">fear</text>
+      </svg>
+      <p class="muted" style="font-size:13px;margin-top:8px">Based on Left 4 Dead's "AI Director": build up, peak for a few seconds, fade, then 30–45 seconds of calm. Research shows people enjoy fear most when it rises and falls, not when it stays maxed out. <span class="tag t-fact">FACT</span></p>
+    </div>
+
+    <h3 style="margin:36px 0 14px">Eight horror rules we design by</h3>
+    <div class="grid g4">
+      <div class="pillar"><span class="code">P1</span><b>Dose, don't flood</b><p>Waves of tension, never constant terror</p></div>
+      <div class="pillar"><span class="code">P2</span><b>Dread over jolt</b><p>Warn first, strike rarely, always with consequences</p></div>
+      <div class="pillar"><span class="code">P3</span><b>Apart is necessary</b><p>Objectives reward splitting up; the monster hunts stragglers</p></div>
+      <div class="pillar"><span class="code">P4</span><b>Voices in the dark</b><p>Talking is useful and risky; pings work without a mic</p></div>
+      <div class="pillar"><span class="code">P5</span><b>An honest predator</b><p>It finds you with its own senses. No cheating</p></div>
+      <div class="pillar"><span class="code">P6</span><b>Imagine more, show less</b><p>Fog and silhouettes, readable even in a bright room</p></div>
+      <div class="pillar"><span class="code">P7</span><b>Down, not out</b><p>Revives, rising stakes, and echoes for the dead</p></div>
+      <div class="pillar"><span class="code">P8</span><b>Built for phones</b><p>Every threat shows up as sound, visuals and vibration</p></div>
+    </div>
+
+    <h3 style="margin:36px 0 14px">Why this concept won</h3>
+    <div class="chart">
+      <h4>Six original concepts, weighted score out of 5</h4>
+      <div class="sub">Weights: fear with 4–5 players, replayability, difference from competitors, phone feasibility (15% each), solo play, content cost, risk (10%), story and money fit (5%).</div>
+      <div class="bars">
+        <div class="bar"><span>Hollow Laws</span><div class="track"><div class="fill" style="width:87%"></div></div><span class="v">4.35</span></div>
+        <div class="bar"><span>Night Protocol</span><div class="track"><div class="fill dim" style="width:68%"></div></div><span class="v">3.40</span></div>
+        <div class="bar"><span>The Understair</span><div class="track"><div class="fill dim" style="width:64%"></div></div><span class="v">3.20</span></div>
+        <div class="bar"><span>Ashgrove House</span><div class="track"><div class="fill dim" style="width:63%"></div></div><span class="v">3.15</span></div>
+        <div class="bar"><span>The Hollowed</span><div class="track"><div class="fill dim" style="width:60%"></div></div><span class="v">3.00</span></div>
+        <div class="bar"><span>Dead Frequency</span><div class="track"><div class="fill dim" style="width:50%"></div></div><span class="v">2.50</span></div>
+      </div>
+      <div class="axis"><span>0</span><span>2.5</span><span>5</span></div>
+      <p class="muted" style="font-size:13px;margin-top:12px">The losing concepts' best ideas live on as individual Laws: voice mimicry, spotting anomalies, rooms that rearrange, and a possessed teammate as a future event mode.</p>
+    </div>
+  </section>
+
+  <!-- MONSTER -->
+  <section class="block" id="monster">
+    <div class="sec-head">
+      <span class="sec-num">04 · THE MONSTER</span>
+      <h2>Smart without cheating</h2>
+      <p class="prose muted">The design copies what worked in Alien: Isolation and Left 4 Dead. A hidden director knows everything but only nudges the pacing. The monster itself must see and hear you honestly.</p>
+    </div>
+    <div class="stack">
+      <div class="layer top"><b>Director</b><span>Knows where everyone is. Only gives hints, sets aggression, and sends the monster away when tension peaks</span></div>
+      <div class="down">▼ hints only</div>
+      <div class="layer"><b>Monster brain</b><span>Patrol · Investigate · Stalk · Ambush · Chase · Search · Retreat · Recover, each with a sound or animation you can learn</span></div>
+      <div class="down">▼</div>
+      <div class="layer"><b>Senses</b><span>Sight cones affected by light · hearing affected by walls · memory that can be fooled by a thrown bottle</span></div>
+      <div class="down">▼</div>
+      <div class="layer law"><b>Laws</b><span>Data files that change senses, movement, pathing, targeting, abilities and pacing</span></div>
+      <div class="down">▼</div>
+      <div class="layer"><b>Body</b><span>The model and movement set, reused across many Law combinations</span></div>
+    </div>
+    <div class="grid g3" style="margin-top:20px">
+      <div class="card"><span class="k">Fair targeting</span><p>It never camps downed players. Just-revived players get 20–30 seconds of protection. It won't chase the same person twice in a row if someone else is nearby.</p></div>
+      <div class="card"><span class="k">Always a warning</span><p>Grabs take at least 0.6 seconds to wind up, longer than a bad mobile connection's delay, so dodging feels fair.</p></div>
+      <div class="card"><span class="k">It seems to learn</span><p>New behaviours unlock when you escape the same way twice, like checking that closet. Never because you died.</p></div>
+    </div>
+  </section>
+
+  <!-- MAPS -->
+  <section class="block" id="maps">
+    <div class="sec-head">
+      <span class="sec-num">05 · MAPS</span>
+      <h2>Three first locations on the Marrow Coast</h2>
+      <p class="prose muted">Every map uses the same shape: a semi-safe hub, three wings, hidden routes for the monster, a lair and an escape. Each adds one special system that interacts with certain Laws.</p>
+    </div>
+    <div class="mapd">
+      <svg viewBox="0 0 640 300" role="img" aria-label="Saltmarsh Sanatorium layout: a central rotunda hub connects to the Patient Ward, the Hydrotherapy Annexe and the Records and Chapel wing, with a cross-link loop between wings, dumbwaiter shafts for the monster, lair candidates and an ambulance bay entrance.">
+        <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker></defs>
+        <path d="M150,70 C250,20 390,20 490,70" fill="none" stroke="var(--line)" stroke-width="2" stroke-dasharray="5 4"/>
+        <text class="small" x="282" y="30">cross-link loop</text>
+        <line x1="320" y1="165" x2="150" y2="90" stroke="var(--muted)" stroke-width="1.5"/>
+        <line x1="320" y1="165" x2="490" y2="90" stroke="var(--muted)" stroke-width="1.5"/>
+        <line x1="320" y1="165" x2="320" y2="240" stroke="var(--muted)" stroke-width="1.5"/>
+        <line x1="320" y1="120" x2="320" y2="85" stroke="var(--muted)" stroke-width="1.5"/>
+        <rect x="250" y="135" width="140" height="60" rx="8" fill="var(--sea-soft)" stroke="var(--sea)"/>
+        <text x="270" y="160" style="font-weight:600">Rotunda (hub)</text><text class="small" x="270" y="178">case board · regroup</text>
+        <rect x="60" y="55" width="180" height="56" rx="8" fill="var(--surface-2)" stroke="var(--line)"/>
+        <text x="74" y="78" style="font-weight:600">Patient Ward</text><text class="small" x="74" y="96">2 floors · linen-closet hides</text>
+        <rect x="400" y="55" width="180" height="56" rx="8" fill="var(--surface-2)" stroke="var(--line)"/>
+        <text x="414" y="78" style="font-weight:600">Hydrotherapy Annexe</text><text class="small" x="414" y="96">water valves · tiled sightlines</text>
+        <rect x="250" y="62" width="140" height="44" rx="8" fill="var(--surface-2)" stroke="var(--line)"/>
+        <text x="262" y="82" style="font-weight:600">Records &amp; Chapel</text><text class="small" x="262" y="98">clues · puzzle room</text>
+        <rect x="255" y="240" width="130" height="44" rx="8" fill="var(--amber-soft)" stroke="var(--amber)"/>
+        <text x="268" y="260" style="font-weight:600">Ambulance bay</text><text class="small" x="268" y="276">arrive · escape</text>
+        <circle cx="90" cy="170" r="22" fill="var(--risk-soft)" stroke="var(--risk)"/><text class="small" x="70" y="174">morgue</text>
+        <circle cx="550" cy="170" r="22" fill="var(--risk-soft)" stroke="var(--risk)"/><text class="small" x="537" y="174">boiler</text>
+        <text class="small" x="62" y="210">lair candidates (one chosen per match)</text>
+        <path d="M112,170 C180,210 460,210 528,170" fill="none" stroke="var(--risk)" stroke-width="1.2" stroke-dasharray="2 4"/>
+        <text class="small" x="400" y="222" style="fill:var(--risk)">dumbwaiter shafts (monster only)</text>
+      </svg>
+    </div>
+    <div class="grid g3" style="margin-top:16px">
+      <div class="card"><span class="k">Map 1 · recommended first</span><h4>Saltmarsh Sanatorium</h4><p>Teaching map. Open valves to route running water and reshape where the monster can walk. Indoors only, so it is the cheapest to run on phones.</p></div>
+      <div class="card"><span class="k">Map 2</span><h4>Gullhaven Ferry Terminal</h4><p>A tide clock floods the undercroft over the match and shrinks the map. The fog horn masks voices for a few seconds at a time.</p></div>
+      <div class="card"><span class="k">Map 3</span><h4>Kettle Cove &amp; the Drowned Church</h4><p>Candles create Law-relevant zones. The church bell rings when the monster crosses the causeway, an honest warning for everyone.</p></div>
+    </div>
+  </section>
+
+  <!-- STORY -->
+  <section class="block" id="story">
+    <div class="sec-head">
+      <span class="sec-num">06 · STORY</span>
+      <h2>"The Laws exist because someone wrote them down"</h2>
+      <p class="prose muted">In 1979 a team called the Marrow Survey tried to record every restless dead person on the coast. It worked too well: each one became bound to its written description. When the record broke, they slipped loose with only fragments of their entries. Those fragments are the Laws. Players are silent Wardens; three to five characters tell the story through tapes, radio and letters.</p>
+    </div>
+    <div class="chapters">
+      <div class="ch"><span class="k">Prologue</span><h4>Intake</h4><p>A closed ferry terminal. A figure waits facing the sea.</p><p class="rev">Reveal: the founder's 1979 notes rewrite themselves to describe what players just did.</p></div>
+      <div class="ch"><span class="k">Chapter 1</span><h4>Low Water</h4><p>A sanatorium reachable only at low tide. Something counts the beds.</p><p class="rev">Reveal: the entities are real former patients; each Law is a twisted line from a medical chart.</p></div>
+      <div class="ch"><span class="k">Chapter 2</span><h4>The Drowned Choir</h4><p>A church uncovered by a drained reservoir.</p><p class="rev">Reveal: the founder broke the record on purpose, out of mercy. Players have been rewriting it.</p></div>
+      <div class="ch"><span class="k">Chapter 3</span><h4>Lantern Station</h4><p>A Cold War radio station and lighthouse.</p><p class="rev">Reveal: the founder recorded herself into the record. The community votes on her fate.</p></div>
+    </div>
+    <p class="muted" style="font-size:13.5px;margin-top:12px">Resemblance risks checked against Control, SCP, Alan Wake and The Mandela Catalogue, with changes to stay clearly original. All names are placeholders until a trademark check.</p>
+  </section>
+
+  <!-- TECH -->
+  <section class="block" id="tech">
+    <div class="sec-head">
+      <span class="sec-num">07 · TECHNOLOGY</span>
+      <h2>Engine, multiplayer and phones</h2>
+      <p class="prose muted">The owner works solo with an AI coding assistant (Claude Code) writing most of the code, so "how well can an AI drive this engine" carried the most weight.</p>
+    </div>
+    <div class="grid g2">
+      <div class="chart">
+        <h4>Engine comparison, weighted score out of 10</h4>
+        <div class="sub">11 criteria. AI-assistant friendliness 22%, phone performance 14%, atmosphere 12%, networking 12%, and more.</div>
+        <div class="bars">
+          <div class="bar"><span>Unity 6.3</span><div class="track"><div class="fill" style="width:79.1%"></div></div><span class="v">7.91</span></div>
+          <div class="bar"><span>Godot 4.7</span><div class="track"><div class="fill dim" style="width:66.2%"></div></div><span class="v">6.62</span></div>
+          <div class="bar"><span>Unreal 5.8</span><div class="track"><div class="fill dim" style="width:65%"></div></div><span class="v">6.50</span></div>
+        </div>
+        <div class="axis"><span>0</span><span>5</span><span>10</span></div>
+        <p class="muted" style="font-size:13px;margin-top:12px">Godot is the most AI-friendly but lacks volumetric fog and mature voice chat on phones. Unreal looks best but stores logic in binary files an AI can't read well.</p>
+      </div>
+      <div class="chart">
+        <h4>Phone tiers we would test on</h4>
+        <div class="sub">Phones slow down when hot, so budgets must hold in minutes 10–15 of a match.</div>
+        <div class="tablewrap" style="border:0">
+          <table style="min-width:0">
+            <thead><tr><th>Tier</th><th>Android</th><th>iPhone</th><th>Target</th></tr></thead>
+            <tbody>
+              <tr><td>Low</td><td>Galaxy A16</td><td>SE 3 / 11</td><td class="num">30 fps</td></tr>
+              <tr><td>Mid</td><td>Galaxy A36 / A56</td><td>13 / 14</td><td class="num">30–60</td></tr>
+              <tr><td>High</td><td>Pixel 9a, flagship</td><td>16 / 17</td><td class="num">60+</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <h3 style="margin:36px 0 14px">How players connect</h3>
+    <div class="arch">
+      <div class="node"><b>Players' phones</b><span>1–5 per room · own movement predicted locally · one phone runs the monster</span></div>
+      <div class="lnk">⇄<br>room code<br>EU-K7Q9F</div>
+      <div class="node cloud"><b>Photon cloud room</b><span>Holds the game state. If the host leaves, another player takes over automatically</span></div>
+      <div class="lnk">⇄</div>
+      <div class="node"><b>Backend</b><span>Accounts, cloud save, rewards, settings · only the backend grants rewards</span></div>
+    </div>
+    <div class="grid g3" style="margin-top:16px">
+      <div class="card"><span class="k">Invites that work</span><p>Room codes include the region so friends always land in the same place. Invite links open the game directly.</p></div>
+      <div class="card"><span class="k">Phone calls</span><p>If the app goes to the background, an AI keeps your character safe for 120 seconds while you rejoin.</p></div>
+      <div class="card"><span class="k">Cost</span><p>About $10–20 a month at 1,000 daily players; about $320–420 at 10,000. Voice is ~80% of traffic. <span class="tag t-inf">ESTIMATE</span></p></div>
+    </div>
+  </section>
+
+  <!-- ART -->
+  <section class="block" id="art">
+    <div class="sec-head">
+      <span class="sec-num">08 · ART &amp; AI PIPELINE</span>
+      <h2>How 3D assets get made</h2>
+      <p class="prose muted">Blender has no built-in AI. AI enters through tools like Meshy and Tripo, and through bridges that let Claude control Blender. AI output is dense, messy geometry that always needs cleanup, so the pipeline sends each asset type down the route that suits it.</p>
+    </div>
+    <div class="pipe">
+      <div class="row"><span class="chip start">Art bible + 3–5 hand-made reference assets</span><span class="sep">→</span><span class="chip">Brief</span><span class="sep">→</span><span class="chip">Concept</span><span class="sep">→</span><span class="chip">Pick a route ↓</span></div>
+    </div>
+    <div class="routes" style="margin-block:12px">
+      <div class="route"><span class="k">AI base</span><b>Props &amp; monster sculpt bases</b><p>Generate with a paid AI tool, then rebuild the geometry and bake details in Blender</p></div>
+      <div class="route"><span class="k">By hand</span><b>Building kits &amp; player bodies</b><p>Need exact sizes and clean shapes that bend when animated</p></div>
+      <div class="route"><span class="k">Procedural</span><b>Debris, grime, furniture families</b><p>Scripts written by Claude generate variations</p></div>
+      <div class="route"><span class="k">Buy</span><b>Generic props</b><p>A style-matched marketplace pack, licence checked</p></div>
+    </div>
+    <div class="pipe"><div class="row"><span class="chip">UV &amp; bake</span><span class="sep">→</span><span class="chip">Materials</span><span class="sep">→</span><span class="chip">Rig &amp; animate</span><span class="sep">→</span><span class="chip gate">Automated checks (Claude)</span><span class="sep">→</span><span class="chip gate">Phone performance test</span><span class="sep">→</span><span class="chip start">Owner approves</span><span class="sep">→</span><span class="chip">Logged with its licence</span></div></div>
+
+    <h3 style="margin:36px 0 14px">Three art directions to choose from</h3>
+    <div class="grid g3">
+      <div class="opt">
+        <div class="swatch" aria-hidden="true"><i style="background:#2F3D44"></i><i style="background:#5D6E73"></i><i style="background:#8A9396"></i><i style="background:#C98A3C"></i></div>
+        <div class="body"><span class="k mono muted" style="font-size:11px">OPTION A</span><h4 style="margin:0">Grounded Coastal Gothic</h4><p style="font-size:14px">Believable wet stone, rusted iron and heavy fog.</p>
+          <div class="meter"><span>Fear</span><span class="dots">●●●</span><span>Low-end phones</span><span class="dots">●○○</span><span>Cost for one person</span><span class="dots">●○○</span></div></div>
+      </div>
+      <div class="opt">
+        <div class="swatch" aria-hidden="true"><i style="background:#22313A"></i><i style="background:#3F6B6E"></i><i style="background:#9DB3A8"></i><i style="background:#E0B062"></i></div>
+        <div class="body"><span class="k mono muted" style="font-size:11px">OPTION B</span><h4 style="margin:0">Painterly Dread</h4><p style="font-size:14px">Simplified forms, painted textures, bold silhouettes.</p>
+          <div class="meter"><span>Fear</span><span class="dots">●●○</span><span>Low-end phones</span><span class="dots">●●●</span><span>Cost for one person</span><span class="dots">●●●</span></div></div>
+      </div>
+      <div class="opt pick">
+        <div class="swatch" aria-hidden="true"><i style="background:#1E2B2E"></i><i style="background:#3E7A79"></i><i style="background:#B9A57A"></i><i style="background:#D9893A"></i></div>
+        <div class="body"><span class="k mono" style="font-size:11px;color:var(--rec)">OPTION C · RECOMMENDED</span><h4 style="margin:0">Analog Film Realism</h4><p style="font-size:14px">Realistic scenes seen through 1970s film: faded blacks, grain, warm and cyan tones. Ties to the 1979 story.</p>
+          <div class="meter"><span>Fear</span><span class="dots">●●●</span><span>Low-end phones</span><span class="dots">●●○</span><span>Cost for one person</span><span class="dots">●●○</span></div></div>
+      </div>
+    </div>
+    <p class="muted" style="font-size:13.5px;margin-top:12px">We recommend against photorealistic humans: they're the most expensive and riskiest asset for one person, and research shows "slightly wrong" movement scares more than detail does.</p>
+  </section>
+
+  <!-- BUSINESS -->
+  <section class="block" id="business">
+    <div class="sec-head">
+      <span class="sec-num">09 · BUSINESS</span>
+      <h2>"Free case, full licence"</h2>
+      <p class="prose muted">Charging upfront breaks co-op invites, because every friend has to pay first. Ads during matches are the genre's most-hated feature. Gacha only works at NetEase scale.</p>
+    </div>
+    <div class="grid g4">
+      <div class="card"><span class="k">Free</span><h4>Download and play</h4><p>Tutorial, one map, some Laws. Free players can join any paid host's room and play everything.</p></div>
+      <div class="card"><span class="k">$5.99 once</span><h4>Investigator Licence</h4><p>All maps, all Laws, full hosting and every future free update.</p></div>
+      <div class="card"><span class="k">$0.99–3.99</span><h4>Cosmetics</h4><p>Sold directly, never random, many also earnable. Nothing that affects gameplay.</p></div>
+      <div class="card"><span class="k">Later</span><h4>Case File expansions</h4><p>New maps and Law sets at $2.99–4.99 after launch.</p></div>
+    </div>
+    <div class="chart" style="margin-top:16px">
+      <h4>Year-one net revenue scenarios</h4>
+      <div class="sub">Every input is an assumption until a soft launch. Log scale.</div>
+      <div class="bars">
+        <div class="bar"><span>Low · 50k installs</span><div class="track"><div class="fill dim" style="width:34%"></div></div><span class="v">$5.6k</span></div>
+        <div class="bar"><span>Base · 250k</span><div class="track"><div class="fill" style="width:67%"></div></div><span class="v">$56k</span></div>
+        <div class="bar"><span>High · 1.5M</span><div class="track"><div class="fill alt" style="width:100%"></div></div><span class="v">$500k</span></div>
+      </div>
+      <p class="muted" style="font-size:13px;margin-top:12px">The base case is a solo income, not studio funding. Under Europe's 2026 PEGI rules, paid random items push the age rating to 16/18, so the model avoids them.</p>
+    </div>
+  </section>
+
+  <!-- RISKS -->
+  <section class="block" id="risks">
+    <div class="sec-head">
+      <span class="sec-num">10 · RISKS</span>
+      <h2>The five we watch most closely</h2>
+      <p class="prose muted">From a register of 36 risks, each with an early warning sign, a mitigation and a fallback.</p>
+    </div>
+    <div class="grid" style="gap:10px">
+      <div class="risk"><span class="rn">1</span><div><b>Too much work for one person</b><p>Mitigation: aim for the vertical slice first; Laws are cheap data; buy generic props. Fallback: freelancers or a publisher pitch.</p></div><div class="pi"><span>likely</span><span>severe</span></div></div>
+      <div class="risk"><span class="rn">2</span><div><b>Fear turns into comedy with four friends on voice</b><p>Mitigation: objectives that force separation, a monster that hears noise, radio jamming. Fallback: lean into horror-comedy.</p></div><div class="pi"><span>possible</span><span>severe</span></div></div>
+      <div class="risk"><span class="rn">3</span><div><b>AI-made art looks inconsistent or causes backlash</b><p>Mitigation: art bible, shared materials, colour grade, human finishing, honest disclosure. Identity V faced a boycott over AI art in April 2026.</p></div><div class="pi"><span>likely</span><span>severe</span></div></div>
+      <div class="risk"><span class="rn">4</span><div><b>Friends can't join each other</b><p>Mitigation: region-coded room codes, version checks, clear error messages, invite links.</p></div><div class="pi"><span>possible</span><span>severe</span></div></div>
+      <div class="risk"><span class="rn">5</span><div><b>Cheap phones can't keep up once hot</b><p>Mitigation: quality tiers, faked fog, few shadows, automatic quality reduction. Fallback: raise the minimum phone.</p></div><div class="pi"><span>possible</span><span>high</span></div></div>
+    </div>
+  </section>
+
+  <!-- ROADMAP -->
+  <section class="block" id="roadmap">
+    <div class="sec-head">
+      <span class="sec-num">11 · ROADMAP</span>
+      <h2>From research to a playable test</h2>
+      <p class="prose muted">Durations are estimates for one person working 25–40 hours a week. Each phase ends with an approval gate and can stop with something useful.</p>
+    </div>
+    <div class="road">
+      <div class="ph-row"><span>0 · Research</span><div class="lane"><div class="seg done" style="left:0;width:6%">done</div></div></div>
+      <div class="ph-row"><span>1 · Concept lock</span><div class="lane"><div class="seg" style="left:6%;width:3%"></div></div></div>
+      <div class="ph-row"><span>2 · Paper design + tabletop test</span><div class="lane"><div class="seg" style="left:9%;width:8%">2–4 wks</div></div></div>
+      <div class="ph-row"><span>3 · Technical test build</span><div class="lane"><div class="seg" style="left:17%;width:8%">2–4 wks</div></div></div>
+      <div class="ph-row"><span>4 · Art prototype</span><div class="lane"><div class="seg" style="left:20%;width:12%">3–6 wks</div></div></div>
+      <div class="ph-row"><span>5 · Multiplayer prototype</span><div class="lane"><div class="seg" style="left:25%;width:16%">4–8 wks</div></div></div>
+      <div class="ph-row"><span>6 · Vertical slice</span><div class="lane"><div class="seg" style="left:41%;width:30%">8–16 wks · go / no-go</div></div></div>
+      <div class="ph-row"><span>7–13 · Production → launch</span><div class="lane"><div class="seg later" style="left:71%;width:29%">needs help or more time</div></div></div>
+    </div>
+    <div class="card" style="margin-top:20px"><span class="k">The vertical slice must prove</span>
+      <p>Median fear of 5 out of 7 or higher in groups of four · 70% want another round immediately · no more than 15% say the monster cheated · 30 fps at minute 15 on cheap phones · 98% of friend joins succeed · rooms survive the host leaving every time.</p>
+    </div>
+  </section>
+
+  <!-- QUESTIONS -->
+  <section class="block" id="questions">
+    <div class="sec-head">
+      <span class="sec-num">12 · YOUR VIEWS</span>
+      <h2>Questions for reviewers</h2>
+      <p class="prose muted">We'd like your honest opinion on these. Each question shows example answers to get you started and the evidence behind it. Press "Share your view" to leave a comment pinned to that question. You can also turn on comment mode in the toolbar and click any part of this page.</p>
+    </div>
+    <div class="grid" style="gap:14px" id="qlist">
+
+      <article class="q" data-comment-target>
+        <div class="qh"><span class="qn">1</span><h3>Would you play this with friends? What excites you most, or puts you off?</h3></div>
+        <div class="ex">
+          <div><b>EXAMPLE</b>"Yes, the idea of using the monster's rules against it sounds smarter than other ghost games."</div>
+          <div><b>EXAMPLE</b>"Maybe. I'd need to know it works without voice chat on the bus."</div>
+        </div>
+        <p class="ev"><strong>Evidence:</strong> "Fun with friends" is the number-one praise across every co-op horror game studied. The Ghost has 10M+ downloads despite its flaws.</p>
+        <div class="act"><button class="btn" type="button" data-q>Share your view</button><span class="note" role="status"></span></div>
+      </article>
+
+      <article class="q" data-comment-target>
+        <div class="qh"><span class="qn">2</span><h3>Does working out the Laws sound fun on a phone, or like homework?</h3></div>
+        <div class="ex">
+          <div><b>EXAMPLE</b>"Fun if I can tick boxes quickly in a notebook. Not if I'm reading paragraphs while being chased."</div>
+          <div><b>EXAMPLE</b>"I'd prefer two Laws per match, not three."</div>
+        </div>
+        <p class="ev"><strong>Evidence:</strong> Phasmophobia's deduction keeps players for years (25M+ copies). DEVOUR, which has no deduction, gets "repetitive" in 58 of 300 recent negative reviews.</p>
+        <div class="act"><button class="btn" type="button" data-q>Share your view</button><span class="note" role="status"></span></div>
+      </article>
+
+      <article class="q" data-comment-target>
+        <div class="qh"><span class="qn">3</span><h3>Should players be able to switch to third person during a match?</h3></div>
+        <div class="ex">
+          <div><b>EXAMPLE</b>"No, first person is scarier. Third person in the lobby is enough."</div>
+          <div><b>EXAMPLE</b>"Yes, first person on a small screen makes me feel sick."</div>
+        </div>
+        <p class="ev"><strong>Evidence:</strong> Third person lets you see around corners, which removes ambush tension and breaks hiding. Identity V uses third person for touch readability and is a hit on mobile.</p>
+        <div class="act"><button class="btn" type="button" data-q>Share your view</button><span class="note" role="status"></span></div>
+      </article>
+
+      <article class="q" data-comment-target>
+        <div class="qh"><span class="qn">4</span><h3>Which art direction would make you stop scrolling in the app store: A, B or C?</h3></div>
+        <div class="ex">
+          <div><b>EXAMPLE</b>"C. The film look feels different from every other horror game."</div>
+          <div><b>EXAMPLE</b>"B. Painted styles age better and run on my old phone."</div>
+        </div>
+        <p class="ev"><strong>Evidence:</strong> Option B is cheapest and handles weak phones best. Option C hides small art inconsistencies under grain and ties to the 1979 story. Option A is the most realistic and the most expensive. See section 08.</p>
+        <div class="act"><button class="btn" type="button" data-q>Share your view</button><span class="note" role="status"></span></div>
+      </article>
+
+      <article class="q" data-comment-target>
+        <div class="qh"><span class="qn">5</span><h3>Is "free to try, $5.99 to unlock everything, no ads" fair?</h3></div>
+        <div class="ex">
+          <div><b>EXAMPLE</b>"Yes, especially if my friends can join my room for free."</div>
+          <div><b>EXAMPLE</b>"I'd pay $9.99 for a supporter edition with a cosmetic."</div>
+        </div>
+        <p class="ev"><strong>Evidence:</strong> Ads during matches are the most common complaint across 8+ mobile horror games. Specimen Zero has 50M+ free downloads on Android but only 137 ratings as a $1.99 iOS app.</p>
+        <div class="act"><button class="btn" type="button" data-q>Share your view</button><span class="note" role="status"></span></div>
+      </article>
+
+      <article class="q" data-comment-target>
+        <div class="qh"><span class="qn">6</span><h3>Would you be comfortable if the monster could "hear" your microphone?</h3></div>
+        <div class="ex">
+          <div><b>EXAMPLE</b>"Love it, as long as there's a meter showing how loud I am."</div>
+          <div><b>EXAMPLE</b>"Only if I can turn it off. I play in noisy places."</div>
+        </div>
+        <p class="ev"><strong>Evidence:</strong> Phasmophobia's voice-reactive ghost is one of its most loved features. We propose sending only a loudness level, never audio, and making it optional.</p>
+        <div class="act"><button class="btn" type="button" data-q>Share your view</button><span class="note" role="status"></span></div>
+      </article>
+
+      <article class="q" data-comment-target>
+        <div class="qh"><span class="qn">7</span><h3>Is 15 minutes the right match length for you on mobile?</h3></div>
+        <div class="ex">
+          <div><b>EXAMPLE</b>"Perfect, one match before bed."</div>
+          <div><b>EXAMPLE</b>"Too long for commuting. Offer a 10-minute mode."</div>
+        </div>
+        <p class="ev"><strong>Evidence:</strong> The median multiplayer session on mobile is about 10 minutes, with top games reaching 22–23 minutes (GameAnalytics 2025). DEVOUR sessions run "up to an hour".</p>
+        <div class="act"><button class="btn" type="button" data-q>Share your view</button><span class="note" role="status"></span></div>
+      </article>
+
+      <article class="q" data-comment-target>
+        <div class="qh"><span class="qn">8</span><h3>Would you play solo or in a pair with clearly labelled AI teammates?</h3></div>
+        <div class="ex">
+          <div><b>EXAMPLE</b>"Yes, my friends are rarely online at the same time."</div>
+          <div><b>EXAMPLE</b>"Only if the bots don't solve the mystery for me."</div>
+        </div>
+        <p class="ev"><strong>Evidence:</strong> Every PC co-op horror game studied gets complaints that solo play doesn't work. Horrorfield is criticised for bots disguised as humans. Our bots would collect clues but never mark the notebook.</p>
+        <div class="act"><button class="btn" type="button" data-q>Share your view</button><span class="note" role="status"></span></div>
+      </article>
+
+      <article class="q" data-comment-target>
+        <div class="qh"><span class="qn">9</span><h3>How do you feel about AI being used to help make the game's 3D models?</h3></div>
+        <div class="ex">
+          <div><b>EXAMPLE</b>"Fine if a person finishes everything and they're honest about it."</div>
+          <div><b>EXAMPLE</b>"It would put me off if I could tell."</div>
+        </div>
+        <p class="ev"><strong>Evidence:</strong> 52% of developers in the GDC 2026 survey think generative AI is having a negative impact. Identity V faced an organised player boycott over AI art in April 2026.</p>
+        <div class="act"><button class="btn" type="button" data-q>Share your view</button><span class="note" role="status"></span></div>
+      </article>
+
+      <article class="q" data-comment-target>
+        <div class="qh"><span class="qn">10</span><h3>Does the name "Hollow Laws" work? Any better ideas?</h3></div>
+        <div class="ex">
+          <div><b>EXAMPLE</b>"It's memorable and hints at the rules mechanic."</div>
+          <div><b>EXAMPLE</b>"'Hollow' makes me think of Hollow Knight."</div>
+        </div>
+        <p class="ev"><strong>Evidence:</strong> No US trademark, app or Steam game uses the name, and the domains look free. "Hollow" is a crowded word in games (Hollow Knight, Drake Hollow). EU and UK checks are still to do.</p>
+        <div class="act"><button class="btn" type="button" data-q>Share your view</button><span class="note" role="status"></span></div>
+      </article>
+
+      <article class="q" data-comment-target>
+        <div class="qh"><span class="qn">11</span><h3>What is your biggest concern about this plan?</h3></div>
+        <div class="ex">
+          <div><b>EXAMPLE</b>"Can one person really ship an online multiplayer game?"</div>
+          <div><b>EXAMPLE</b>"The Ghost could fix its problems before this launches."</div>
+        </div>
+        <p class="ev"><strong>Evidence:</strong> The research rates scope as the top risk and recommends proving the idea with a small playable test before committing to full production. See sections 10 and 11.</p>
+        <div class="act"><button class="btn" type="button" data-q>Share your view</button><span class="note" role="status"></span></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- DECISIONS -->
+  <section class="block" id="decisions">
+    <div class="sec-head">
+      <span class="sec-num">13 · DECISIONS</span>
+      <h2>What's decided and what's waiting</h2>
+    </div>
+    <div class="tablewrap dec">
+      <table>
+        <thead><tr><th>Decision</th><th>Recommendation</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>Game concept</td><td>Hollow Laws</td><td>✅ Approved</td></tr>
+          <tr><td>Horror pillars</td><td>The 8 rules above</td><td>✅ Approved</td></tr>
+          <tr><td>Engine</td><td>Unity 6.3 LTS, confirmed by a 2-week test build</td><td><span class="gate-red">AWAITING</span></td></tr>
+          <tr><td>Multiplayer</td><td>Photon Fusion shared mode + Photon Voice</td><td><span class="gate-red">AWAITING</span></td></tr>
+          <tr><td>Art direction</td><td>C: Analog Film Realism, after a one-room look test</td><td><span class="gate-red">AWAITING</span></td></tr>
+          <tr><td>AI 3D pipeline</td><td>Route-based, with automated checks and human finishing</td><td><span class="gate-red">AWAITING</span></td></tr>
+          <tr><td>First map &amp; monster</td><td>Saltmarsh Sanatorium · The Matron</td><td><span class="gate-red">AWAITING</span></td></tr>
+          <tr><td>Monetisation</td><td>Free + $5.99 licence, no ads, no gacha</td><td><span class="gate-red">AWAITING</span></td></tr>
+          <tr><td>Horror intensity</td><td>Dread over gore (teen rating)</td><td><span class="gate-red">AWAITING</span></td></tr>
+          <tr><td>Minimum phone</td><td>6 GB recommended, 4 GB best effort, iPhone 11+</td><td><span class="gate-red">AWAITING</span></td></tr>
+          <tr><td>Camera</td><td>First person in matches, third person in the hub</td><td><span class="gate-yel">REVIEW</span></td></tr>
+          <tr><td>Story framework</td><td>"Written down" spine, silent players, off-screen cast</td><td><span class="gate-yel">REVIEW</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p><b style="color:var(--ink)">Method.</b> 13 research passes in October 2026 covering competitors, horror psychology, engines, phone hardware, performance, AI 3D tools, multiplayer, monsters, levels, story, art, audio, money and law. Every claim in the full documents is labelled as fact, inference or "evidence insufficient", with 834 cited sources.</p>
+  <p><b style="color:var(--ink)">Limits.</b> Some sites blocked automated reading (Reddit, SteamDB and several vendor pricing pages), and revenue figures for mobile games are mostly third-party estimates. Prices and terms change often and must be re-checked before money is spent. Nothing here is legal advice.</p>
+  <p>Hollow Laws is a working title. All characters, places and monsters are original placeholders.</p>
+</footer>
+
+<script>
+(function(){
+  var commentsP = (window.claude && window.claude.use) ? window.claude.use("comments") : Promise.resolve(null);
+  document.querySelectorAll("[data-q]").forEach(function(btn){
+    btn.addEventListener("click", async function(){
+      var card = btn.closest(".q");
+      var note = card.querySelector(".note");
+      var c = null;
+      try { c = await commentsP; } catch(e) { c = null; }
+      if (!c || !c.openComposer) {
+        note.textContent = "Turn on comment mode in the toolbar, then click this question to leave your view.";
+        return;
+      }
+      try {
+        var r = await c.openComposer({element: card});
+        note.textContent = r && r.opened ? "" : "Click inside the page first, then try again, or use comment mode in the toolbar.";
+      } catch(e) {
+        note.textContent = "Comments aren't available here. Use comment mode in the toolbar instead.";
+      }
+    });
+  });
+})();
+</script>
