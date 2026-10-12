@@ -1,46 +1,69 @@
-# How each Law plays on paper. Source for tools/tabletop (with data/laws for names, tells, counters, clues).
-# "In view" = same room, or the next room through a door/opening (stairs and backstage shafts block view).
-# rule:    what the Keeper must do; Laws never lie, so apply it every Keeper phase.
+# How each Law plays on paper (kit v2). Source for tools/tabletop, with data/laws for names, tells, counters, clues.
+# "In view" = same room, or the next room through a door/opening (stairs, shafts and DARK rooms block view from outside).
+# rule:    what the Keeper must do; Laws never lie, so apply it every Keeper phase once she is on the board.
 # say:     what the Keeper says aloud when the Law acts where a Warden can see or hear it (the tell).
-# witness: when to hand out this Law's behaviour card (only once; lone_only cards need the Warden alone in the room).
+# witness: when to hand out this Law's behaviour card (once; lone_only cards need the Warden alone in the room).
+# rite:    the Law's step in the binding, done in the lair (1 action). Public: every Law card shows its rite.
+_map_items:  # public items lying in rooms from the start; they say nothing about which Laws are in play
+  room.rotunda: [glass bottle, glass bottle]
+  room.ward_lower: [tuning fork]
+  room.linen_store: [bell clapper, candle stub]
+  room.annexe_hall: [empty flask]
+  room.hydro_baths: [salt pouch]
+  room.boiler: [lamp oil]
+  room.ward_upper: [pocket watch]
+  room.matron_office: [mirror shard, ward key]
+  room.solarium: [candle stub]
 law.unobserved_motion:
-  rule: It cannot move in a Keeper phase if any Warden used Watch and still has it in view. If nobody is watching, it moves one extra room.
-  say: '"Stone on tile." (each time it moves while in view)'
-  witness: A lone Warden is watching it and it fails to move.
+  rule: She cannot move in a Keeper phase if any Warden is watching her (see Watch). If nobody is watching, she moves one extra room.
+  say: '"Stone on tile." (each time she moves while in view)'
+  witness: A lone Warden is watching her and she fails to move.
+  rite: Hold the mirror shard up to the lair door.
 law.cannot_cross_running_water:
-  rule: It cannot pass a door whose water channel is running. Valves are in the Hydrotherapy baths (1 action to switch; the south channel starts running).
-  say: '"It stops at the water''s edge."'
+  rule: She cannot pass a door whose water channel is running. Valves are in the Hydrotherapy baths (1 action, loud; the south channel starts running). Wardens wade through freely.
+  say: '"She stops at the water''s edge."'
+  rite: Pour a flask of running water across the lair floor (fill the flask at a running channel door, 1 action).
 law.hunts_last_speaker_of_name:
-  rule: The patient record clue gives a name (the Keeper chooses one, e.g. "Agnes Pell", and reads it out when found). Any Warden who says the name at the table becomes its target for the next 3 Keeper phases; it moves one extra room toward them, even from out of view.
+  rule: The patient record clue gives a name (the Keeper chooses one and reads it out when found). Any Warden who says the name at the table becomes her target for the next 3 Keeper phases; she moves one extra room toward them, even from out of view.
   say: '"A whisper answers with the name."'
+  rite: Say her name aloud in the lair. (Yes, she hears it.)
 law.blind_to_candlelight:
-  rule: It cannot see or wind up on a Warden holding a lit candle stub or standing in a room with a lit sconce (1 action to light). Flashlights do not count.
-  say: '"It walks past without turning its head."'
-  witness: A lone Warden in candlelight shares its room and it ignores them.
+  rule: She cannot see, wind up on or strike a Warden holding a lit candle stub or in a room with a lit sconce (1 action to light). Flashlights don't count.
+  say: '"She walks past without turning her head."'
+  witness: A lone Warden in candlelight shares her room and she ignores them.
+  rite: Light a candle stub in the lair.
 law.drawn_to_loudest:
-  rule: Each Keeper phase it moves toward the loudest noise made this round within 3 rooms, even past a Warden it can see. Loudness - sprint < valve or bottle < bell or shout.
-  say: '"Its head snaps toward the sound."'
-  witness: It passes up a Warden in view to go for a noise; give it to that Warden.
+  rule: Each Keeper phase she moves toward the loudest noise made this round within 4 rooms, even past a Warden she can see. Loudness - sprint < valve or bottle < bell, shout or rite.
+  say: '"Her head snaps toward the sound."'
+  witness: She passes up a Warden in view to go for a noise; give it to that Warden.
+  rite: Strike the tuning fork (loud).
 law.cannot_cross_salt:
-  rule: It cannot pass a salt door (marked S) holding a salt line. A pouch lays 3 lines (1 action at the door); lines are permanent.
-  say: '"It stops at the line and hisses."'
+  rule: She cannot pass a salt door (marked S) holding a salt line. The salt pouch lays 3 lines (1 action at the door); lines are permanent.
+  say: '"She stops at the line and hisses."'
+  rite: Pour a ring of salt around the relics (uses one line from the pouch).
 law.rearranges_unobserved_beds:
   rule: Once every 2 rounds, if no Warden is in or has view of a ward (3+ beds), the Keeper may block one of its doors with beds (1 action to shove clear) or move one bed hide. Locking the ward with the ward key (1 action) stops this.
   say: '"Bed wheels scrape in an empty ward."'
+  rite: Lock the lair door with the ward key.
 law.bolder_in_darkness:
-  rule: In a dark room it moves one extra room and sees Wardens one room further. If it is in a dark room when the timer runs out, the Peak lasts one extra Keeper phase.
+  rule: In a dark room she moves one extra room and sees Wardens one room further. If she is in a dark room when the timer runs out, the Peak lasts one extra Keeper phase.
   say: '"The dark seems to lean toward you."'
+  rite: Light the lair with the lamp oil.
 law.flees_bell:
-  rule: When a Warden rings the bell (Rotunda, or anywhere while carrying the clapper; 1 action, loud) it at once retreats 2 rooms from the bell and avoids that room next round. It works once every 2 rounds; ring again sooner and it ignores it.
+  rule: When a Warden rings the bell (Rotunda, or anywhere with the clapper; 1 action, loud), she moves 2 rooms, each step farther from the bell, instead of her move, and her wind-ups are cleared. It works once every 2 rounds; ring again sooner and she ignores it.
   say: '"A shriek, then fast footsteps going away."'
-  witness: It flees the bell while in view; give it to each Warden who saw it.
+  witness: She flees the bell while in view; give it to each Warden who saw it.
+  rite: Ring the bell clapper in the lair (loud).
 law.mimics_last_voice:
-  rule: Once every 3 rounds, after any noise, put the Lure token in a room within 2 of her and say "You hear [a Warden] calling from [room]." The nearest Warden who cannot see that room spends their next action moving toward it, unless this Law is marked.
+  rule: Once every 2 rounds, after any noise, put the Lure token in a room within 2 of her and say "You hear [a Warden] calling from [room]." The nearest Warden who cannot see that room spends their next action moving toward it.
   say: (the call itself)
+  rite: Silence - no Warden says anything at the table during that Wardens' phase.
 law.hides_among_ordinary:
-  rule: If it ends a Keeper phase out of everyone's view and was not chasing, the Keeper may disguise it - remove the figure and put face-down Furniture tokens in its room and 2 others. Disguised, it cannot move. It drops the disguise when a Warden ends an action in its room (wind up on them at once) or after 3 rounds (then 2 rounds before it can disguise again). Photograph (camera, 1 action, room in view) flips that room's Furniture token.
+  rule: If she ends a Keeper phase out of every Warden's view (even mid-chase), you may disguise her - remove the figure; put face-down Furniture tokens in her room and 2 others. Disguised, she cannot move. She drops it when a Warden ends an action in her room (wind up on them at once) or after 3 rounds (then 2 rounds before the next). A photograph (camera, 1 action, room in view) flips that room's token.
   say: '"Something slow is breathing."'
-  witness: A lone Warden shares its room while it is disguised.
+  witness: A lone Warden shares her room while she is disguised.
+  rite: Photograph the lair with the camera.
 law.counts_before_striking:
-  rule: Its wind-up lasts two Keeper phases; count "one... two..." aloud. On "three" it strikes even a Warden who hid in that room; only leaving its view saves them.
+  rule: Her wind-up lasts two Keeper phases; count "one... two..." aloud. On "three" she strikes even a Warden who hid in that room; only leaving her room saves them.
   say: '"One... two..."'
+  rite: Wind the pocket watch and count to three aloud (loud).

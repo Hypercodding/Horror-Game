@@ -40,3 +40,29 @@ def test_backstage_shafts_stay_off_the_public_map():
 def test_committed_kit_is_up_to_date():
     assert (OUT / "results.md").exists()
     assert main(["--check"]) == 0
+
+
+def test_public_cards_do_not_link_items_to_laws():
+    # v1 playtest: "Binds with <component>" on public Law cards let Wardens name Laws without deducing them
+    pages = render_all(Kit())
+    for name in ("law_cards.html", "tokens.html", "map.html", "rules.html"):
+        assert "Binds with" not in pages[name]
+    assert "component — face down" not in pages["tokens.html"]
+
+
+def test_start_clue_marker_is_never_a_witness_card():
+    kit = Kit()
+    sheet = render_all(kit)["keeper_sheet.html"]
+    for lid in kit.law_ids:
+        start = kit.start_clue(lid)
+        assert start["type"] != "behaviour"
+        assert f"{kit.clue_codes[start['id']]} ◆" in sheet
+    assert "(W) ◆" not in sheet
+
+
+def test_every_law_has_a_rite_and_rulings_page_exists():
+    kit = Kit()
+    pages = render_all(kit)
+    for lid in kit.law_ids:
+        assert kit.rules[lid]["rite"] and kit.rules[lid]["rite"].split(" ")[0] in pages["law_cards.html"]
+    assert "Rulings" in pages["rulings.html"]

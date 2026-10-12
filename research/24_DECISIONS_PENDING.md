@@ -139,3 +139,9 @@ On that basis, every decision below is **adopted at its recommended option**, an
 D-03 teen-plus dread · D-05 Unity 6.3 LTS (provisional until the Phase 3 test build) · D-06 Photon Fusion 2.1 Shared · D-07 Photon Voice 2 · D-08 first person in matches / third person in the hub · D-09 balanced minimum spec · D-10 one soft-launch market first · D-11 route-based AI 3D pipeline · D-12 art option C (confirmed after the look test) · D-13 The Matron · D-14 Saltmarsh Sanatorium · D-15 "Free Case, Full Licence" · D-16 story framework · D-17 Warden rank + Bestiary + earned cosmetics · D-19 no asymmetric mode at launch · D-20 start Phases 1–3.
 
 **Still needs the owner (not something Claude can approve):** D-18 budget; any purchase (phones, Apple/Google accounts, AI 3D tool subscriptions, Auto-Rig Pro); signing in to Unity, Photon, Firebase and the Apple developer account; installing Unity Hub/Xcode with an account; trademark/legal spend.
+
+## ✅ 2026-10-12: Binding uses generic relics plus one rite per Law (owner: "fix and run on v2")
+**Why:** the AI tabletop playtest of kit v1 (`reports/playtest_ai_v1/REPORT.md`) found that themed binding components named their Law, so 8 of 9 Law marks needed no deduction. The same flaw would exist in the video game.
+**Decision:** binding items are generic relics that say nothing about the Laws. Each Law adds its own rite to the binding (e.g. ring the bell in the lair, say her name aloud). The binding is loud and draws the Matron; the escape is a timed collapse.
+**Status:** done in the paper kit v2. The sim and data (`binding_components` in data/laws) still use themed components; change them when the game's binding is built (Phase 3+), and re-run the balance sweep then.
+**Owner direction (same day):** the game must be very horror and tense; v2 adds the horror script, darkness and limited light, and a monster that can actually land hits.
