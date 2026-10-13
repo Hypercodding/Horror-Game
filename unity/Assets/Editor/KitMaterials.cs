@@ -1,0 +1,83 @@
+using System;
+using System.IO;
+using System.Linq;
+using UnityEditor;
+using UnityEngine;
+
+namespace HollowLaws.EditorTools
+{
+    /// <summary>
+    /// URP Lit materials for the Blender kit (blender/scripts/kit): one per baked texture set in
+    /// Assets/Art/Environment/Textures (T_&lt;Name&gt;_A / _N / _MS), named M_&lt;Name&gt; like the Blender slots, then every FBX
+    /// under Assets/Art is remapped onto them by name. Editor-script only (CLAUDE.md rule 1).
+    /// </summary>
+    public static class KitMaterials
+    {
+        public const string TextureFolder = "Assets/Art/Environment/Textures";
+        public const string MaterialFolder = "Assets/Art/Materials";
+
+        public static void Ensure()
+        {
+            Directory.CreateDirectory(MaterialFolder);
+            var lit = Shader.Find("Universal Render Pipeline/Lit") ?? throw new Exception("URP Lit shader not found");
+            foreach (var albedoPath in AssetDatabase.FindAssets("t:Texture2D", new[] { TextureFolder })
+                         .Select(AssetDatabase.GUIDToAssetPath).Where(p => p.EndsWith("_A.png", StringComparison.Ordinal)))
+            {
+                string name = Path.GetFileNameWithoutExtension(albedoPath);           // T_TileWall_A
+                string set = name.Substring(2, name.Length - 4);                       // TileWall
+                var mat = LoadOrCreate($"M_{set}", lit);
+                mat.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(albedoPath));
+                mat.SetColor("_BaseColor", Color.white);
+                var normal = AssetDatabase.LoadAssetAtPath<Texture2D>($"{TextureFolder}/T_{set}_N.png");
+                if (normal != null) { mat.SetTexture("_BumpMap", normal); mat.SetFloat("_BumpScale", 1f); mat.EnableKeyword("_NORMALMAP"); }
+                var ms = AssetDatabase.LoadAssetAtPath<Texture2D>($"{TextureFolder}/T_{set}_MS.png");
+                if (ms != null)
+                {
+                    mat.SetTexture("_MetallicGlossMap", ms);
+                    mat.SetFloat("_Smoothness", 1f);          // smoothness comes from the map's alpha
+                    mat.EnableKeyword("_METALLICSPECGLOSSMAP");
+                }
+                mat.SetFloat("_EnvironmentReflections", 1f);
+                mat.enableInstancing = true;
+                EditorUtility.SetDirty(mat);
+            }
+            // the entity stand-in has no textures: plain materials matching its Blender colours
+            Plain("M_Skin", lit, new Color(0.55f, 0.57f, 0.55f), 0.55f);
+            Plain("M_Shroud", lit, new Color(0.14f, 0.15f, 0.145f), 0.05f);
+            AssetDatabase.SaveAssets();
+        }
+
+        private static Material LoadOrCreate(string name, Shader shader)
+        {
+            string path = $"{MaterialFolder}/{name}.mat";
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (mat == null)
+            {
+                mat = new Material(shader) { name = name };
+                AssetDatabase.CreateAsset(mat, path);
+            }
+            mat.shader = shader;
+            return mat;
+        }
+
+        private static void Plain(string name, Shader lit, Color color, float smoothness)
+        {
+            var m = LoadOrCreate(name, lit);
+            m.SetColor("_BaseColor", color);
+            m.SetFloat("_Smoothness", smoothness);
+            m.SetFloat("_Metallic", 0f);
+            EditorUtility.SetDirty(m);
+        }
+
+        /// <summary>Points every model's material slots at the authored materials with the same name.</summary>
+        public static void RemapModels()
+        {
+            foreach (var path in AssetDatabase.FindAssets("t:Model", new[] { "Assets/Art" }).Select(AssetDatabase.GUIDToAssetPath))
+            {
+                var importer = (ModelImporter)AssetImporter.GetAtPath(path);
+                importer.SearchAndRemapMaterials(ModelImporterMaterialName.BasedOnMaterialName, ModelImporterMaterialSearch.Everywhere);
+                importer.SaveAndReimport();
+            }
+        }
+    }
+}

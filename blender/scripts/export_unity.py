@@ -48,7 +48,7 @@ def main():
         primary_bone_axis="Y",
         secondary_bone_axis="X",
         bake_anim=False,
-        path_mode="COPY",
+        path_mode="STRIP",                     # materials are authored in Unity; never copy textures
         embed_textures=False,
     )
     lods = sorted(o.name for o in keep if o.type == "MESH" and hl.lod_of(o.name)[1] >= 0 and "_LOD" in o.name)

@@ -33,7 +33,7 @@ report="$out/report.md"
 echo "1. cold launch from a clean install state (saved settings cleared, so runs are independent)"
 "$ADB" shell pm clear "$APP_ID" >/dev/null
 "$ADB" logcat -c
-launch=$("$ADB" shell am start -W -n "$APP_ID/com.unity3d.player.UnityPlayerGameActivity" -e unity -selftest | awk -F': ' '/TotalTime/{print $2}' | tr -d '\r')
+launch=$("$ADB" shell "am start -W -n $APP_ID/com.unity3d.player.UnityPlayerGameActivity -e unity '-selftest -sandbox'" | awk -F': ' '/TotalTime/{print $2}' | tr -d '\r')
 sleep 6; shot 01_start
 echo "- Cold launch to first activity frame: ${launch} ms" >> "$report"
 
@@ -63,7 +63,7 @@ tap 2328 70; sleep 1; shot 08_settings_before
 swipe 620 538 800 538 300; sleep 0.5            # drag the FOV slider handle right
 tap 2230 990; sleep 0.5                           # DONE
 "$ADB" shell am force-stop "$APP_ID"
-"$ADB" shell am start -W -n "$APP_ID/com.unity3d.player.UnityPlayerGameActivity" -e unity -selftest >/dev/null
+"$ADB" shell "am start -W -n $APP_ID/com.unity3d.player.UnityPlayerGameActivity -e unity '-selftest -sandbox'" >/dev/null
 sleep 6
 tap 2328 70; sleep 1; shot 09_settings_after_restart
 tap 2230 990; sleep 0.5

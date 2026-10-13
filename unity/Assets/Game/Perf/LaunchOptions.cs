@@ -11,6 +11,7 @@ namespace HollowLaws.Game.Perf
     ///   -overlay     show the perf/governor overlay (it updates text, so leave it off when measuring allocations)
     ///   -benchmark   open the DarkCorridor benchmark (looping flythrough) instead of the playable map (Maps/Boot.cs)
     ///   -tier N      force quality level N (0 Low, 1 Mid, 2 High) and keep the governor off
+    ///   -sandbox     open the grey-box touch corridor instead of the playable map
     ///   -selftest    per-second player state in logcat (WardenInput)
     ///   -nogovernor  keep quality fixed (the governor runs in normal play)
     ///   -stress N    add N ms of CPU work every frame (to prove the governor steps down)

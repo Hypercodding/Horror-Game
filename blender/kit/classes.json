@@ -1,0 +1,16 @@
+{
+  "SM_WallStraight2m": "env_module",
+  "SM_WallStraight4m": "env_module",
+  "SM_WallDoor2m": "env_module",
+  "SM_WallWindow2m": "env_module",
+  "SM_DoorFrame": "env_module",
+  "SM_DoorLeaf": "kit_prop",
+  "SM_WindowBars": "kit_prop",
+  "SM_Floor2m": "env_module",
+  "SM_Ceiling2m": "env_module",
+  "SM_Pipe2m": "kit_prop",
+  "SM_LampPendant": "kit_prop",
+  "SM_Radiator": "kit_prop",
+  "SM_Gurney": "kit_prop",
+  "SM_EntityStandIn": "standin"
+}

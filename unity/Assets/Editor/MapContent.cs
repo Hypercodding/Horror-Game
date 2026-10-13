@@ -31,7 +31,8 @@ namespace HollowLaws.EditorTools
 
         public static readonly Map[] Maps =
         {
-            new Map { ScenePath = "Assets/Sandbox/TouchCorridor.unity", Key = MapKeys.Playable, Group = "Map_TouchCorridor" },
+            new Map { ScenePath = "Assets/Maps/Saltmarsh/LookTest_Corridor.unity", Key = MapKeys.Playable, Group = "Map_LookTestCorridor" },
+            new Map { ScenePath = "Assets/Sandbox/TouchCorridor.unity", Key = MapKeys.Sandbox, Group = "Map_TouchCorridor" },
             new Map { ScenePath = "Assets/Benchmarks/DarkCorridor/DarkCorridor.unity", Key = MapKeys.Benchmark, Group = "Map_DarkCorridor" },
         };
 

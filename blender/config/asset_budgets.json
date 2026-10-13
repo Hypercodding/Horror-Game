@@ -1,5 +1,5 @@
 {
-  "_doc": "Per-class asset budgets: the one shared config read by blender/scripts/validate_asset.py, make_lods.py and the art bible (docs/art-bible.md). Starting hypotheses from research/07 and research/10; re-baseline after the look test. Triangles: lod[i] is the max for LODi (LOD0 = High tier, LOD1 ~ Mid, LOD2 ~ Low). Texel density in pixels per metre at the class's atlas size. atlas_px: texture size used for texel density when the material has no image yet. unity_folder: Assets/Art/<folder> (sets the ASTC preset class).",
+  "_doc": "Per-class asset budgets: the one shared config read by blender/scripts/validate_asset.py, make_lods.py and the art bible (docs/art-bible.md). Starting hypotheses from research/07 and research/10; re-baseline after the look test. Triangles: lod[i] is the max for LODi (LOD0 = High tier, LOD1 ~ Mid, LOD2 ~ Low). Texel density in pixels per metre at the class's atlas size. atlas_px: texture size used for texel density when the material has no image yet. unity_folder: Assets/Art/<folder> (sets the ASTC preset class). lod_min_tris: meshes whose LOD0 is under this many triangles ship with LOD0 only (extra LODs would only cost memory).",
   "version": 1,
   "naming": {
     "_doc": "Object names: <PREFIX>_<Name>[_LODn]; PascalCase name, e.g. SM_WallStraight_LOD0, SK_Matron_LOD1.",
@@ -16,8 +16,8 @@
       ],
       "materials": 2,
       "texel_density": [
-        200,
-        400
+        256,
+        600
       ],
       "skinned": false,
       "atlas_px": 1024,
@@ -141,11 +141,46 @@
       "max_influences": 4,
       "atlas_px": 2048,
       "unity_folder": "Monsters"
+    },
+    "standin": {
+      "desc": "temporary stand-ins (static silhouettes for look tests; replaced by the real rigged asset)",
+      "lod": [
+        20000,
+        10000,
+        5000
+      ],
+      "materials": 2,
+      "texel_density": [
+        1,
+        100000
+      ],
+      "skinned": false,
+      "atlas_px": 512,
+      "unity_folder": "Monsters",
+      "unique_uvs": false
+    },
+    "kit_prop": {
+      "desc": "kit props on shared tiling materials (rust, wood, plaster): UVs may overlap by design",
+      "lod": [
+        3000,
+        1500,
+        750
+      ],
+      "materials": 2,
+      "texel_density": [
+        300,
+        600
+      ],
+      "skinned": false,
+      "atlas_px": 512,
+      "unity_folder": "Environment",
+      "unique_uvs": false
     }
   },
   "lod_ratio": 0.5,
   "max_ngon_sides_deforming": 4,
   "scale_tolerance": 0.0001,
   "pivot": "the object origin must sit on the lowest point of the bounding box (floor contact), within 1 cm, centred in X/Y within 25% of the footprint",
-  "provenance_property": "hl_provenance"
+  "provenance_property": "hl_provenance",
+  "lod_min_tris": 300
 }

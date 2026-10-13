@@ -249,7 +249,7 @@ namespace HollowLaws.EditorTools
             return (go, light);
         }
 
-        private static (GameObject, Light) BuildPlayer()
+        internal static (GameObject, Light) BuildPlayer()
         {
             var warden = new GameObject("Warden");
             warden.transform.position = new Vector3(0f, 0.05f, 1.5f);
@@ -300,7 +300,7 @@ namespace HollowLaws.EditorTools
             EditorApplication.Exit(code);
         }
 
-        private static Light Flashlight(string name, Vector3 pos, Vector3 target)
+        internal static Light Flashlight(string name, Vector3 pos, Vector3 target)
         {
             var go = new GameObject(name);
             go.transform.position = pos;
@@ -323,7 +323,7 @@ namespace HollowLaws.EditorTools
             return l;
         }
 
-        private static GameObject Beam(Light light)
+        internal static GameObject Beam(Light light)
         {
             string meshPath = Folder + "/BeamCone48.asset";
             var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(meshPath);

@@ -162,8 +162,9 @@ def check(cls_name: str, allow_missing_lods: bool) -> Result:
             r.error("lods", f"LOD{lod} present but class {cls_name} has only {len(budgets)} LOD(s)")
         elif tris > budgets[lod]:
             r.error("triangles", f"LOD{lod}: {tris} triangles > budget {budgets[lod]}")
+    small = by_lod.get(0, 0) < cfg.get("lod_min_tris", 0)
     for lod in range(len(budgets)):
-        if lod not in by_lod:
+        if lod not in by_lod and not small:
             (r.warn if allow_missing_lods else r.error)("lods", f"LOD{lod} missing (run make_lods.py)")
     for lod in range(1, len(budgets)):
         if lod in by_lod and lod - 1 in by_lod and by_lod[lod] > by_lod[lod - 1] * (cfg["lod_ratio"] + 0.15):

@@ -1,0 +1,408 @@
+using System.Collections.Generic;
+using System.IO;
+using HollowLaws.Game.Presentation;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+
+namespace HollowLaws.EditorTools
+{
+    /// <summary>
+    /// Look test 02: the first playable scene built from the Blender kit (blender/scripts/kit), graded per D-12
+    /// (realism with a light film touch). A 24 m ward corridor, a lit ward behind an ajar door, an end window with cold
+    /// moonlight, and the entity stand-in at the far end. Presentation only: no game rules here.
+    ///   Unity -batchmode -projectPath unity -executeMethod HollowLaws.EditorTools.SanatoriumBuilder.BuildFromCommandLine
+    /// Kit facts (reports/kit_import.md): modules arrive rotated 180 deg about Y from Blender, so a wall's corridor face
+    /// is its local -Z and a door leaf extends along local -X from its hinge. Walls are 3.5 m, floor slabs 0.1 m thick.
+    /// </summary>
+    public static class SanatoriumBuilder
+    {
+        public const string Folder = "Assets/Maps/Saltmarsh";
+        public const string ScenePath = Folder + "/LookTest_Corridor.unity";
+        private const string Art = "Assets/Art/Environment/";
+        private const float Length = 24f, HalfWidth = 1.6f, Height = 3.5f;
+
+        private static readonly List<GameObject> Static = new List<GameObject>();
+        private static Transform _root;
+
+        [MenuItem("Hollow Laws/Maps/Build Look Test Corridor")]
+        public static void Build()
+        {
+            KitMaterials.Ensure();
+            Static.Clear();
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            _root = new GameObject("Saltmarsh_Corridor").transform;
+
+            Corridor();
+            Ward(9f);
+            Dressing();
+            var entity = Entity(new Vector3(0.35f, 0f, 20.6f));
+            Lighting();
+            var fogCards = FogCards();
+            Atmosphere();
+
+            var (warden, playerLight) = DarkCorridorBuilder.BuildPlayer();
+            warden.transform.position = new Vector3(-0.3f, 0.05f, 1.6f);
+            // the hero light: brighter and longer than the benchmark's, with the sharpest shadow tier (no stair-stepped edges)
+            playerLight.intensity = 20f;
+            playerLight.range = 24f;
+            playerLight.spotAngle = 52f;
+            playerLight.innerSpotAngle = 24f;
+            var lightData = playerLight.GetUniversalAdditionalLightData();
+            var so = new SerializedObject(lightData);
+            so.FindProperty("m_AdditionalLightsShadowResolutionTier").intValue = UniversalAdditionalLightData.AdditionalLightsShadowResolutionTierHigh;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            playerLight.shadowNearPlane = 0.1f;
+            var budget = new GameObject("TierLightBudget").AddComponent<TierLightBudget>();
+            budget.flashlights = new[] { playerLight };
+            budget.fogCards = fogCards;
+            budget.beams = new GameObject[0];
+            budget.Apply(TierBudget.CurrentTier);
+
+            foreach (var go in Static)
+            {
+                GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.ContributeGI | StaticEditorFlags.BatchingStatic |
+                    StaticEditorFlags.OccluderStatic | StaticEditorFlags.OccludeeStatic | StaticEditorFlags.ReflectionProbeStatic);
+                foreach (var r in go.GetComponentsInChildren<MeshRenderer>()) r.receiveGI = ReceiveGI.Lightmaps;
+            }
+
+            Directory.CreateDirectory(Folder);
+            EditorSceneManager.SaveScene(scene, ScenePath);
+            Debug.Log($"[Sanatorium] built {ScenePath}: {Static.Count} static pieces, entity at {entity.transform.position}");
+        }
+
+        // ---------------------------------------------------------------- geometry
+
+        private static GameObject Place(string model, Vector3 pos, float yaw, Transform parent = null, bool isStatic = true, bool collider = true)
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(Art + model + ".fbx") ?? AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/Monsters/" + model + ".fbx");
+            if (prefab == null) throw new FileNotFoundException("kit model missing (run scripts/kit_pipeline.sh): " + model);
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, parent ?? _root);
+            go.transform.SetPositionAndRotation(pos, Quaternion.Euler(0, yaw, 0));
+            if (collider)
+                foreach (var mf in go.GetComponentsInChildren<MeshFilter>())
+                    if (mf.name.EndsWith("_LOD0") || !mf.name.Contains("_LOD"))
+                        mf.gameObject.AddComponent<MeshCollider>().sharedMesh = mf.sharedMesh;
+            if (isStatic) Static.Add(go);
+            return go;
+        }
+
+        /// <summary>Wall run along Z at x, corridor face towards the centre line; modules picks the piece per 2 m slot.</summary>
+        private static void WallRunZ(float x, float z0, int slots, System.Func<int, string> module, bool faceNegX)
+        {
+            float yaw = faceNegX ? 90f : -90f;
+            for (int i = 0; i < slots; i++) Place(module(i), new Vector3(x, 0, z0 + 1f + 2f * i), yaw);
+        }
+
+        private static void Corridor()
+        {
+            // floor and ceiling: 2 x 2 m slabs, two across (covers the wall footprint too)
+            for (int i = 0; i < 12; i++)
+                foreach (float x in new[] { -1f, 1f })
+                {
+                    Place("SM_Floor2m", new Vector3(x, -0.1f, 1f + 2f * i), 0f);
+                    Place("SM_Ceiling2m", new Vector3(x, Height, 1f + 2f * i), 0f, collider: false);
+                }
+            // left wall: doors at slots 2 and 7 (closed); right wall: the ward door at slot 4, a closed door at slot 9
+            WallRunZ(-HalfWidth, 0, 12, i => i == 2 || i == 7 ? "SM_WallDoor2m" : "SM_WallStraight2m", faceNegX: false);
+            WallRunZ(HalfWidth, 0, 12, i => i == 4 || i == 9 ? "SM_WallDoor2m" : "SM_WallStraight2m", faceNegX: true);
+            foreach (var (x, z, open) in new[] { (-HalfWidth, 5f, 0f), (-HalfWidth, 15f, 0f), (HalfWidth, 9f, 32f), (HalfWidth, 19f, 0f) })
+                Door(x, z, open);
+            // end wall: the tall window, bars, a radiator under it; the start wall behind the player
+            Place("SM_WallWindow2m", new Vector3(0, 0, Length), 0f);
+            Place("SM_WindowBars", new Vector3(0, 0, Length), 0f, collider: false);
+            foreach (float x in new[] { -2f, 2f }) Place("SM_WallStraight2m", new Vector3(x, 0, Length), 0f);
+            foreach (float x in new[] { -2f, 0f, 2f }) Place("SM_WallStraight2m", new Vector3(x, 0, 0f), 180f);
+            Place("SM_Radiator", new Vector3(0, 0, Length - 0.25f), 0f);
+            // pipes along the ceiling, two runs
+            for (int i = 0; i < 12; i++)
+            {
+                Place("SM_Pipe2m", new Vector3(-1.2f, Height - 0.25f, 1f + 2f * i), 90f, collider: false);
+                Place("SM_Pipe2m", new Vector3(-0.95f, Height - 0.35f, 1f + 2f * i), 90f, collider: false);
+            }
+            foreach (float z in new[] { 6f, 12f, 18f }) Place("SM_LampPendant", new Vector3(0, Height - 0.95f, z), 0f, collider: false);
+        }
+
+        private static void Door(float x, float z, float openDeg)
+        {
+            float yaw = x > 0 ? 90f : -90f;
+            var frame = Place("SM_DoorFrame", new Vector3(x, 0, z), yaw, collider: false);
+            // hinge on the module's local +X edge of the 1.0 m opening; positive yaw swings it into the room (local +Z)
+            var hinge = new GameObject("Hinge").transform;
+            hinge.SetParent(frame.transform, false);
+            hinge.localPosition = new Vector3(0.49f, 0, 0.0f);
+            hinge.localRotation = Quaternion.Euler(0, openDeg, 0);
+            var leaf = Place("SM_DoorLeaf", Vector3.zero, 0f, hinge, isStatic: true);
+            leaf.transform.localPosition = Vector3.zero;
+            leaf.transform.localRotation = Quaternion.identity;
+        }
+
+        /// <summary>A 4 x 4 m ward behind the ajar door at z: warm lamp, a bed, a radiator under a dark window.</summary>
+        private static void Ward(float z)
+        {
+            float x0 = HalfWidth, x1 = HalfWidth + 4.2f, cx = (x0 + x1) / 2f;
+            for (int i = 0; i < 2; i++)
+                for (int j = 0; j < 2; j++)
+                {
+                    Place("SM_Floor2m", new Vector3(x0 + 1.1f + 2f * i, -0.1f, z - 1f + 2f * j), 0f);
+                    Place("SM_Ceiling2m", new Vector3(x0 + 1.1f + 2f * i, Height, z - 1f + 2f * j), 0f, collider: false);
+                }
+            Place("SM_WallStraight4m", new Vector3(cx, 0, z - 2.1f), 180f);     // faces +Z into the ward
+            Place("SM_WallStraight4m", new Vector3(cx, 0, z + 2.1f), 0f);       // faces -Z
+            Place("SM_WallWindow2m", new Vector3(x1, 0, z), 90f);               // faces -X
+            foreach (float dz in new[] { -2f, 2f }) Place("SM_WallStraight2m", new Vector3(x1, 0, z + dz), 90f);
+            Place("SM_Gurney", new Vector3(cx + 0.6f, 0, z + 1.2f), 90f);
+            Place("SM_Radiator", new Vector3(x1 - 0.25f, 0, z), 90f);
+            Place("SM_LampPendant", new Vector3(cx, Height - 0.95f, z), 0f, collider: false);
+            var warm = Light("WardLamp", new Vector3(cx, Height - 0.85f, z), LightType.Point, new Color(0.91f, 0.64f, 0.24f), 2.2f, 7f);
+            warm.lightmapBakeType = LightmapBakeType.Baked;
+            Bulb(new Vector3(cx, Height - 0.82f, z), new Color(1f, 0.7f, 0.3f), 6f);
+        }
+
+        private static void Dressing()
+        {
+            Place("SM_Gurney", new Vector3(-0.95f, 0, 13.2f), 4f);
+        }
+
+        private static GameObject Entity(Vector3 pos)
+        {
+            // dynamic (it will move in the game): lit by probes, casts the flashlight shadow
+            var e = Place("SM_EntityStandIn", pos, 180f, isStatic: false, collider: false);
+            e.name = "Entity_StandIn";
+            foreach (var r in e.GetComponentsInChildren<MeshRenderer>())
+            {
+                r.shadowCastingMode = ShadowCastingMode.On;
+                r.lightProbeUsage = LightProbeUsage.BlendProbes;
+            }
+            return e;
+        }
+
+        // ---------------------------------------------------------------- light and air
+
+        private static Light Light(string name, Vector3 pos, LightType type, Color color, float intensity, float range)
+        {
+            var l = new GameObject(name).AddComponent<Light>();
+            l.transform.SetParent(_root, false);
+            l.transform.position = pos;
+            l.type = type;
+            l.color = color;
+            l.intensity = intensity;
+            l.range = range;
+            l.shadows = LightShadows.Soft;
+            return l;
+        }
+
+        private static void Bulb(Vector3 pos, Color color, float strength)
+        {
+            var bulb = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            Object.DestroyImmediate(bulb.GetComponent<Collider>());
+            bulb.name = "Bulb";
+            bulb.transform.SetParent(_root, false);
+            bulb.transform.position = pos;
+            bulb.transform.localScale = Vector3.one * 0.09f;
+            var mat = Emissive("M_Bulb_" + ColorUtility.ToHtmlStringRGB(color), color, strength);
+            bulb.GetComponent<MeshRenderer>().sharedMaterial = mat;
+            Static.Add(bulb);
+        }
+
+        private static Material Emissive(string name, Color color, float strength)
+        {
+            string path = KitMaterials.MaterialFolder + "/" + name + ".mat";
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (mat == null) { mat = new Material(Shader.Find("Universal Render Pipeline/Lit")); AssetDatabase.CreateAsset(mat, path); }
+            mat.SetColor("_BaseColor", Color.black);
+            mat.EnableKeyword("_EMISSION");
+            mat.SetColor("_EmissionColor", color * strength);
+            mat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.BakedEmissive;
+            EditorUtility.SetDirty(mat);
+            return mat;
+        }
+
+        private static void Lighting()
+        {
+            // cold moonlight through the end window: a baked area light outside, plus the bright night beyond the glass
+            var moon = Light("Moonlight", new Vector3(0, 1.75f, Length + 0.6f), LightType.Rectangle, new Color(0.5f, 0.72f, 0.69f), 9f, 30f);
+            moon.transform.rotation = Quaternion.Euler(0, 180f, 0);
+            moon.areaSize = new Vector2(1.0f, 1.7f);
+            moon.lightmapBakeType = LightmapBakeType.Baked;
+            var night = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            Object.DestroyImmediate(night.GetComponent<Collider>());
+            night.name = "NightBeyondWindow";
+            night.transform.SetParent(_root, false);
+            night.transform.SetPositionAndRotation(new Vector3(0, 1.75f, Length + 0.9f), Quaternion.identity);
+            night.transform.localScale = new Vector3(2.2f, 2.4f, 1f);
+            night.GetComponent<MeshRenderer>().sharedMaterial = Emissive("M_NightSky", new Color(0.3f, 0.55f, 0.53f), 1.4f);
+            Static.Add(night);
+            // the one working lamp: dim sodium, mid-corridor
+            var sodium = Light("SodiumLamp", new Vector3(0, Height - 0.85f, 12f), LightType.Point, new Color(0.79f, 0.5f, 0.17f), 1.4f, 6f);
+            sodium.lightmapBakeType = LightmapBakeType.Baked;
+            Bulb(new Vector3(0, Height - 0.82f, 12f), new Color(0.79f, 0.5f, 0.17f), 5f);
+
+            // probes: a grid down the corridor and in the ward, two heights
+            var probes = new GameObject("LightProbes").AddComponent<LightProbeGroup>();
+            probes.transform.SetParent(_root, false);
+            var pts = new List<Vector3>();
+            for (float z = 0.5f; z <= Length - 0.5f; z += 2f)
+                foreach (float x in new[] { -1.1f, 1.1f })
+                    foreach (float y in new[] { 0.4f, 1.8f, 3.0f }) pts.Add(new Vector3(x, y, z));
+            for (float x = 2.4f; x <= 5.2f; x += 1.4f)
+                for (float z = 7.4f; z <= 10.6f; z += 1.6f)
+                    foreach (float y in new[] { 0.4f, 1.8f, 3.0f }) pts.Add(new Vector3(x, y, z));
+            probes.probePositions = pts.ToArray();
+
+            // a baked box-projected reflection probe: the wet floor reflects the window and the lamps
+            var rp = new GameObject("ReflectionProbe").AddComponent<ReflectionProbe>();
+            rp.transform.SetParent(_root, false);
+            rp.transform.position = new Vector3(0, 1.6f, Length / 2f);
+            rp.mode = ReflectionProbeMode.Baked;
+            rp.boxProjection = true;
+            rp.size = new Vector3(3.2f, Height, Length);
+            rp.resolution = 128;
+            rp.hdr = true;
+        }
+
+        private static GameObject[] FogCards()
+        {
+            string fogPath = KitMaterials.MaterialFolder + "/M_FogCard.mat";
+            var fogMat = AssetDatabase.LoadAssetAtPath<Material>(fogPath);
+            if (fogMat == null) { fogMat = new Material(Shader.Find("HollowLaws/FogCard")); AssetDatabase.CreateAsset(fogMat, fogPath); }
+            fogMat.SetColor("_BaseColor", new Color(0.42f, 0.5f, 0.52f, 0.1f));
+            if (fogMat.HasProperty("_Color")) fogMat.SetColor("_Color", new Color(0.42f, 0.5f, 0.52f, 0.1f));
+            var root = new GameObject("FogCards").transform;
+            root.SetParent(_root, false);
+            var cards = new List<GameObject>();
+            var spots = new[] { (new Vector3(0, 0.5f, 8f), new Vector2(3.2f, 1.0f)), (new Vector3(0, 0.6f, 15f), new Vector2(3.2f, 1.2f)),
+                                (new Vector3(0, 1.0f, 21.5f), new Vector2(3.2f, 2.0f)), (new Vector3(0, 0.5f, 18f), new Vector2(3.2f, 1.0f)),
+                                (new Vector3(3.6f, 0.6f, 9f), new Vector2(4f, 1.2f)), (new Vector3(0, 1.4f, 23.2f), new Vector2(3.2f, 2.6f)) };
+            for (int i = 0; i < spots.Length; i++)
+            {
+                var q = GameObject.CreatePrimitive(PrimitiveType.Quad);
+                Object.DestroyImmediate(q.GetComponent<Collider>());
+                q.name = "FogCard_" + i;
+                q.transform.SetParent(root, false);
+                q.transform.position = spots[i].Item1;
+                q.transform.localScale = new Vector3(spots[i].Item2.x, spots[i].Item2.y, 1);
+                var r = q.GetComponent<MeshRenderer>();
+                r.sharedMaterial = fogMat;
+                r.shadowCastingMode = ShadowCastingMode.Off;
+                r.receiveShadows = false;
+                cards.Add(q);
+            }
+            return cards.ToArray();
+        }
+
+        /// <summary>D-12 grade: realism with a light film touch (docs/art-bible.md section 7, reports/lookdev/corridor_AC_chosen.png).</summary>
+        private static void Atmosphere()
+        {
+            RenderSettings.ambientMode = AmbientMode.Flat;
+            RenderSettings.ambientLight = new Color(0.02f, 0.024f, 0.026f);
+            RenderSettings.skybox = null;
+            RenderSettings.fog = true;
+            RenderSettings.fogMode = FogMode.ExponentialSquared;
+            RenderSettings.fogColor = new Color(0.035f, 0.045f, 0.047f);
+            RenderSettings.fogDensity = 0.045f;
+            RenderSettings.defaultReflectionMode = DefaultReflectionMode.Custom;
+
+            string profilePath = Folder + "/LookTestVolume.asset";
+            Directory.CreateDirectory(Folder);
+            AssetDatabase.DeleteAsset(profilePath);
+            var profile = ScriptableObject.CreateInstance<VolumeProfile>();
+            AssetDatabase.CreateAsset(profile, profilePath);
+            var tone = profile.Add<Tonemapping>(true); tone.mode.Override(TonemappingMode.ACES);
+            var adj = profile.Add<ColorAdjustments>(true); adj.postExposure.Override(1.3f); adj.saturation.Override(-10f); adj.contrast.Override(8f);
+            var split = profile.Add<SplitToning>(true);
+            split.shadows.Override(new Color(0.42f, 0.62f, 0.6f));   // sea-glass into the shadows
+            split.highlights.Override(new Color(0.9f, 0.68f, 0.42f)); // amber into the highlights
+            split.balance.Override(-15f);
+            var lgg = profile.Add<LiftGammaGain>(true); lgg.lift.Override(new Vector4(1f, 1f, 1f, 0.02f)); // a small black lift
+            var grain = profile.Add<FilmGrain>(true); grain.type.Override(FilmGrainLookup.Thin1); grain.intensity.Override(0.18f); grain.response.Override(0.8f);
+            var vig = profile.Add<Vignette>(true); vig.intensity.Override(0.28f); vig.smoothness.Override(0.45f);
+            var bloom = profile.Add<Bloom>(true); bloom.threshold.Override(0.9f); bloom.intensity.Override(0.35f); bloom.scatter.Override(0.6f); bloom.highQualityFiltering.Override(false);
+            foreach (var c in profile.components) AssetDatabase.AddObjectToAsset(c, profile);
+            EditorUtility.SetDirty(profile);
+            var volume = new GameObject("PostVolume").AddComponent<Volume>();
+            volume.isGlobal = true;
+            volume.sharedProfile = profile;
+        }
+
+        private static void Bake()
+        {
+            var settings = new LightingSettings
+            {
+                lightmapper = LightingSettings.Lightmapper.ProgressiveCPU,
+                bakedGI = true,
+                realtimeGI = false,
+                lightmapResolution = 20f,
+                lightmapMaxSize = 1024,
+                directionalityMode = LightmapsMode.NonDirectional,
+                maxBounces = 3,
+                directSampleCount = 32,
+                indirectSampleCount = 256,
+                filteringMode = LightingSettings.FilterMode.Auto,
+            };
+            string path = Folder + "/LookTestLighting.lighting";
+            AssetDatabase.DeleteAsset(path);
+            AssetDatabase.CreateAsset(settings, path);
+            Lightmapping.lightingSettings = settings;
+            if (!Lightmapping.Bake()) throw new System.InvalidOperationException("lightmap bake failed");
+            EditorSceneManager.SaveScene(EditorSceneManager.GetActiveScene());
+            Debug.Log("[Sanatorium] lighting baked");
+        }
+
+        /// <summary>Player's-eye screenshots at three spots for each tier to reports/screens/looktest_*.png (needs a GPU).</summary>
+        public static void CaptureFromCommandLine()
+        {
+            int code = 0;
+            try
+            {
+                EditorSceneManager.OpenScene(ScenePath);
+                var cam = Camera.main;
+                var warden = GameObject.Find("Warden").transform;
+                var budget = Object.FindAnyObjectByType<TierLightBudget>();
+                string dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "reports", "screens"));
+                Directory.CreateDirectory(dir);
+                var shots = new[] { (new Vector3(-0.3f, 0.05f, 1.6f), 2f, 2f), (new Vector3(0.4f, 0.05f, 7.2f), 38f, 4f), (new Vector3(0.1f, 0.05f, 14.5f), 2f, 0f) };
+                for (int tier = 0; tier < 3; tier++)
+                {
+                    QualitySettings.SetQualityLevel(tier, true);
+                    budget.Apply(tier);
+                    for (int i = 0; i < shots.Length; i++)
+                    {
+                        warden.SetPositionAndRotation(shots[i].Item1, Quaternion.Euler(0, shots[i].Item2, 0));
+                        cam.transform.localRotation = Quaternion.Euler(shots[i].Item3, 0, 0);
+                        var rt = new RenderTexture(1280, 720, 24);
+                        cam.targetTexture = rt;
+                        cam.Render();
+                        RenderTexture.active = rt;
+                        var tex = new Texture2D(1280, 720, TextureFormat.RGB24, false);
+                        tex.ReadPixels(new Rect(0, 0, 1280, 720), 0, 0);
+                        tex.Apply();
+                        File.WriteAllBytes(Path.Combine(dir, $"looktest_{QualitySettings.names[tier].ToLower()}_{i + 1}.png"), tex.EncodeToPNG());
+                        cam.targetTexture = null;
+                        RenderTexture.active = null;
+                        Object.DestroyImmediate(rt);
+                        Object.DestroyImmediate(tex);
+                    }
+                }
+                Debug.Log("[Sanatorium] captured to " + dir);
+            }
+            catch (System.Exception e) { Debug.LogException(e); code = 1; }
+            EditorApplication.Exit(code);
+        }
+
+        public static void BuildFromCommandLine()
+        {
+            int code = 0;
+            try
+            {
+                Build();
+                Bake();
+                MapContent.Register();
+            }
+            catch (System.Exception e) { Debug.LogException(e); code = 1; }
+            EditorApplication.Exit(code);
+        }
+    }
+}

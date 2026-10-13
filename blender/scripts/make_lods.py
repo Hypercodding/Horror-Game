@@ -19,7 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import hl_common as hl  # noqa: E402
 
 
-def seam_group(obj) -> str:
+def seam_group(obj, uv_borders: bool = True) -> str:
     """Vertex group weighting seam / UV-border vertices 0 (protected) and everything else 1."""
     import bmesh
     bm = bmesh.new()
@@ -29,7 +29,7 @@ def seam_group(obj) -> str:
     for e in bm.edges:
         if e.seam or e.is_boundary:
             protect.update(v.index for v in e.verts)
-        elif uv is not None and len(e.link_loops) == 2:
+        elif uv_borders and uv is not None and len(e.link_loops) == 2:
             l1, l2 = e.link_loops
             # the two faces map this edge to different UV positions: an island border
             a1, b1 = l1[uv].uv, l1.link_loop_next[uv].uv
@@ -44,14 +44,14 @@ def seam_group(obj) -> str:
     return g.name
 
 
-def make_lod(src, name: str, ratio: float):
+def make_lod(src, name: str, ratio: float, uv_borders: bool = True):
     dup = src.copy()
     dup.data = src.data.copy()
     dup.name = name
     dup.data.name = name
     for c in src.users_collection:
         c.objects.link(dup)
-    group = seam_group(dup)
+    group = seam_group(dup, uv_borders)
     mod = dup.modifiers.new("hl_decimate", "DECIMATE")
     mod.decimate_type = "COLLAPSE"
     mod.ratio = ratio
@@ -100,11 +100,16 @@ def main():
         base, lod = hl.lod_of(o.name)
         by_base.setdefault(base, {})[lod] = o
     for base, lods in sorted(by_base.items()):
+        if 0 in lods and hl.triangles(lods[0]) < cfg.get("lod_min_tris", 0):
+            print(f"[make_lods] {base}: {hl.triangles(lods[0])} triangles, below lod_min_tris: LOD0 only")
+            lod_root(base, lods.values())
+            continue
         for n in range(1, len(cls["lod"])):
             if n in lods:
                 continue
             prev = lods[n - 1]
-            lods[n] = make_lod(prev, f"{base}_LOD{n}", ratio)
+            # tiling-material classes (box-projected UVs) need no UV-border protection
+            lods[n] = make_lod(prev, f"{base}_LOD{n}", ratio, uv_borders=cls.get("unique_uvs", True))
             print(f"[make_lods] {lods[n].name}: {hl.triangles(prev)} -> {hl.triangles(lods[n])} triangles")
         lod_root(base, lods.values())
     if a.save:

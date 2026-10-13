@@ -25,7 +25,8 @@ namespace HollowLaws.EditorTools
             m.importCameras = false;
             m.importLights = false;
             m.importBlendShapes = assetPath.Contains("/Characters/") || assetPath.Contains("/Monsters/");
-            m.materialImportMode = ModelImporterMaterialImportMode.None; // materials are authored in Unity on the master shaders
+            // slots keep their Blender names (M_TileWall...) so SanatoriumBuilder can remap them onto the authored URP materials
+            m.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
             m.meshCompression = ModelImporterMeshCompression.Medium;
             m.isReadable = false;
             bool skinned = assetPath.Contains("/Characters/") || assetPath.Contains("/Monsters/");

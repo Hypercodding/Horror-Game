@@ -18,7 +18,7 @@ namespace HollowLaws.EditorTools
     ///   Art/Props/**                     props: 6x6, max 512
     ///   Art/VFX/**                       VFX and fog: 8x8, max 512 (soft gradients hide blocks)
     ///   *_N / *_Normal                   normal maps: one step finer than the class (6x6 becomes 5x5)
-    ///   *_ORM / *_Mask                   packed masks: linear (not sRGB)
+    ///   *_ORM / *_Mask / *_MS            packed masks: linear (not sRGB); _MS is URP's metallic (R) / smoothness (A)
     /// </summary>
     public static class TextureImportRules
     {
@@ -44,7 +44,7 @@ namespace HollowLaws.EditorTools
             string folder = rel.Contains("/") ? rel.Substring(0, rel.IndexOf('/')) : "";
             string name = System.IO.Path.GetFileNameWithoutExtension(assetPath);
             var kind = HasSuffix(name, "_N") || HasSuffix(name, "_Normal") ? Kind.Normal
-                : HasSuffix(name, "_ORM") || HasSuffix(name, "_Mask") ? Kind.Mask
+                : HasSuffix(name, "_ORM") || HasSuffix(name, "_Mask") || HasSuffix(name, "_MS") ? Kind.Mask
                 : Kind.Color;
 
             Rule r;

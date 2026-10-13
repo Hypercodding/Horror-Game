@@ -73,7 +73,7 @@ All densities are in pixels per metre. Each asset class has one target band, and
 
 | Class | Band (px/m) | Typical atlas | ASTC block |
 |---|---|---|---|
-| Environment modules (`env_module`) | 200–400 | Trim sheets 1K, tiling 1K | 6×6 |
+| Environment modules (`env_module`) | 256–600 (first-person walls are seen up close) | Tiling 1K over 1.6–2.4 m | 6×6 |
 | Props (`prop`) | 300–600 | 512 | 6×6 |
 | Hero props (`hero_prop`, held or inspected) | 500–1000 | 1K | 6×6 |
 | Wardens (`warden`) | 400–800 | 1K body + 1K outfit | 6×6, face 4×4 |
