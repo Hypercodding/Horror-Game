@@ -33,6 +33,24 @@ namespace HollowLaws.Tests
         }
 
         [Test]
+        public void NoTwoFloorSlabsOverlap()
+        {
+            // two floors in one plane flicker on phones (owner saw it in the doorways)
+            EditorSceneManager.OpenScene(SanatoriumBuilder.ScenePath);
+            var slabs = Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None)
+                .Where(r => r.transform.root.name.StartsWith("SM_Floor2m") || r.transform.parent != null && r.transform.parent.name.StartsWith("SM_Floor2m"))
+                .Select(r => r.bounds).ToList();
+            Assert.Greater(slabs.Count, 10);
+            for (int i = 0; i < slabs.Count; i++)
+                for (int j = i + 1; j < slabs.Count; j++)
+                {
+                    float ox = Mathf.Min(slabs[i].max.x, slabs[j].max.x) - Mathf.Max(slabs[i].min.x, slabs[j].min.x);
+                    float oz = Mathf.Min(slabs[i].max.z, slabs[j].max.z) - Mathf.Max(slabs[i].min.z, slabs[j].min.z);
+                    Assert.IsFalse(ox > 0.01f && oz > 0.01f, $"floor slabs overlap at {slabs[i].center} / {slabs[j].center}");
+                }
+        }
+
+        [Test]
         public void NoBakeBlockersLeftBehind()
         {
             EditorSceneManager.OpenScene(SanatoriumBuilder.ScenePath);

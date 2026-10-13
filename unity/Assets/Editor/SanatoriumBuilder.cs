@@ -66,6 +66,20 @@ namespace HollowLaws.EditorTools
             caught.player = feed;
             caught.input = Object.FindAnyObjectByType<HollowLaws.Game.Player.WardenInput>();
             caught.shake = warden.GetComponentInChildren<Camera>().transform;
+            // what to do + the map (owner: "add map and list of what to do in the game like most games do")
+            var objectives = new GameObject("Objectives").AddComponent<HollowLaws.Game.Player.LookTestObjectives>();
+            objectives.runner = runner;
+            objectives.player = warden.transform;
+            caught.objectives = objectives;
+            caught.matron = entity.transform;
+            caught.playerCamera = warden.GetComponentInChildren<Camera>();
+            var panels = new GameObject("HudPanels").AddComponent<HollowLaws.Game.Player.HudPanels>();
+            panels.hud = Object.FindAnyObjectByType<HollowLaws.Game.Player.WardenHud>();
+            panels.runner = runner;
+            panels.player = warden.transform;
+            panels.objectivesSource = objectives;
+            Sprite Icon(string n) => AssetDatabase.LoadAssetAtPath<Sprite>($"Assets/Art/UI/Icons/ic_{n}.png");
+            panels.icMap = Icon("map"); panels.icPlayer = Icon("player"); panels.icCheck = Icon("check"); panels.icClose = Icon("close");
             warden.transform.position = new Vector3(-0.3f, 0.05f, 1.6f);
             // the hero light: brighter and longer than the benchmark's, with the sharpest shadow tier (no stair-stepped edges)
             playerLight.intensity = 20f;
@@ -193,7 +207,9 @@ namespace HollowLaws.EditorTools
             for (int i = 0; i < 2; i++)
                 for (int j = 0; j < 2; j++)
                 {
-                    var p = new Vector3(x0 + side * (1.1f + 2f * i), 0, z - 1f + 2f * j);
+                    // the corridor's slabs already reach the wall centre +-0.4 m: room slabs start beyond them so no
+                    // two floors share a plane in the doorway (that flickered on phones)
+                    var p = new Vector3(side * (HalfWidth + 0.4f + 1f + 2f * i), 0, z - 1f + 2f * j);
                     Place("SM_Floor2m", p + Vector3.down * 0.1f, 0f);
                     Place("SM_Ceiling2m", p + Vector3.up * Height, 0f, collider: false);
                 }

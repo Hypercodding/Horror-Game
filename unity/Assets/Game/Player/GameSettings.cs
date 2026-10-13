@@ -8,7 +8,7 @@ namespace HollowLaws.Game.Player
     public sealed class GameSettings
     {
         public const string Key = "hl.settings.v1";
-        public const int CurrentVersion = 2;
+        public const int CurrentVersion = 3;
 
         [Tooltip("Settings layout version (2: faster look, PUBG-style sprint). 0 = saved before versions existed.")]
         public int version;
@@ -21,8 +21,10 @@ namespace HollowLaws.Game.Player
         public float joystickSize = 0.13f;
         [Tooltip("Fraction of the radius ignored around the centre.")]
         public float deadZone = 0.12f;
-        [Tooltip("Drag up this many stick radii to sprint (1.3 = 30 % past the ring).")]
-        public float sprintPull = 1.3f;
+        [Tooltip("Drag up this many stick radii to sprint (1.65 = a clear gap above the ring).")]
+        public float sprintPull = 1.65f;
+        [Tooltip("Opacity of the on-screen controls (joystick, buttons).")]
+        public float controlsOpacity = 0.55f;
         public float fieldOfView = 68f;
         [Tooltip("Brightness offset in exposure stops, set with the calibration screen.")]
         public float brightness;
@@ -36,9 +38,14 @@ namespace HollowLaws.Game.Player
             {
                 // v1 turned only 180 degrees per screen width and sprinted when the stick was pushed to the rim any way
                 if (s.lookSensitivity <= 180f) s.lookSensitivity = 360f;
-                s.sprintPull = 1.3f;
-                s.version = CurrentVersion;
             }
+            if (s.version < 3)
+            {
+                // v3: the sprint marker sits further above the stick (owner: "should have more gap"); opacity is new
+                s.sprintPull = 1.65f;
+                if (s.controlsOpacity <= 0f) s.controlsOpacity = 0.55f;
+            }
+            s.version = CurrentVersion;
             s.Clamp();
             return s;
         }
@@ -57,7 +64,8 @@ namespace HollowLaws.Game.Player
             gyroSensitivity = Mathf.Clamp(gyroSensitivity, 0.2f, 3f);
             joystickSize = Mathf.Clamp(joystickSize, 0.07f, 0.25f);
             deadZone = Mathf.Clamp(deadZone, 0f, 0.4f);
-            sprintPull = Mathf.Clamp(sprintPull, 1.1f, 1.8f);
+            sprintPull = Mathf.Clamp(sprintPull, 1.3f, 2.2f);
+            controlsOpacity = Mathf.Clamp(controlsOpacity, 0.15f, 1f);
             fieldOfView = Mathf.Clamp(fieldOfView, 55f, 90f);
             brightness = Mathf.Clamp(brightness, -1f, 1.5f);
         }

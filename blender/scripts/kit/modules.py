@@ -100,7 +100,8 @@ class Builder:
 
     def finish(self, bevel=0.0):
         bmesh.ops.remove_doubles(self.bm, verts=self.bm.verts, dist=1e-5)
-        bmesh.ops.recalc_face_normals(self.bm, faces=self.bm.faces)
+        # no recalc_face_normals: box() winds every face outward already, and recalculating open shells (walls are
+        # tubes, reveals are single faces) can flip them inside out (owner saw the wall above a door "set inward")
         uv = self.bm.loops.layers.uv.new("UVMap")
         for f in self.bm.faces:
             su, sv = TEX_SIZE[self.mats[f.material_index]]
@@ -185,9 +186,10 @@ def wall_window():
 def door_frame():
     b = Builder("SM_DoorFrame")
     d0, d1 = -T / 2 - 0.03, T / 2 + 0.03
-    b.box((-0.6, d0, 0), (-0.5, d1, 2.3), "PaintedWood")
-    b.box((0.5, d0, 0), (0.6, d1, 2.3), "PaintedWood")
-    b.box((-0.6, d0, 2.2), (0.6, d1, 2.3), "PaintedWood")
+    # the frame lines the opening 6 mm proud of the wall's reveals: never coplanar with them (that flickered on phones)
+    b.box((-0.6, d0, 0), (-0.494, d1, 2.3), "PaintedWood")
+    b.box((0.494, d0, 0), (0.6, d1, 2.3), "PaintedWood")
+    b.box((-0.6, d0, 2.194), (0.6, d1, 2.3), "PaintedWood")
     return b.finish(bevel=0.006)
 
 

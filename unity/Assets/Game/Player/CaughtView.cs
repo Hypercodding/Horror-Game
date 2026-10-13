@@ -16,6 +16,10 @@ namespace HollowLaws.Game.Player
         public LocalPlayerFeed player;
         public WardenInput input;
         public Transform shake;
+        public LookTestObjectives objectives;
+        [Tooltip("The Matron's view (her head is where the camera snaps when she takes you).")]
+        public Transform matron;
+        public Camera playerCamera;
         public Vector3 spawn = new Vector3(-0.3f, 0.05f, 1.6f);
         public float blackSeconds = 2.5f;
 
@@ -51,17 +55,36 @@ namespace HollowLaws.Game.Player
         {
             _busy = true;
             if (input != null) input.enabled = false;
+            var controller = player != null ? player.GetComponent<WardenController>() : null;
+            if (controller != null) controller.enabled = false;           // nothing fights the camera during the scare
             Vector3 home = shake != null ? shake.localPosition : Vector3.zero;
-            for (float t = 0; t < 0.6f; t += Time.deltaTime)
+            Transform head = null;
+            if (matron != null)
+                foreach (var t in matron.GetComponentsInChildren<Transform>())
+                    if (t.name == "head") { head = t; break; }
+            float fov0 = playerCamera != null ? playerCamera.fieldOfView : 60f;
+            Quaternion from = shake != null ? shake.rotation : Quaternion.identity;
+            // 1. the snap: the view is wrenched to her face and pulled in (0.18 s), held while she strikes, shaking
+            for (float t = 0; t < 0.9f; t += Time.deltaTime)
             {
-                if (shake != null) shake.localPosition = home + Random.insideUnitSphere * 0.05f * (1 - t / 0.6f);
-                _black.color = new Color(0, 0, 0, Mathf.Clamp01(t / 0.5f));
+                if (shake != null && head != null)
+                {
+                    var target = Quaternion.LookRotation((head.position + Vector3.down * 0.05f) - shake.position, Vector3.up);
+                    shake.rotation = Quaternion.Slerp(from, target, Mathf.SmoothStep(0f, 1f, t / 0.18f));
+                    shake.localPosition = home + Random.insideUnitSphere * 0.035f * Mathf.Clamp01(1.2f - t);
+                }
+                if (playerCamera != null) playerCamera.fieldOfView = Mathf.Lerp(fov0, 38f, Mathf.SmoothStep(0f, 1f, t / 0.25f));
+                _black.color = new Color(0, 0, 0, t < 0.55f ? 0f : Mathf.Clamp01((t - 0.55f) / 0.3f));
                 yield return null;
             }
+            if (playerCamera != null) playerCamera.fieldOfView = fov0;
+            if (shake != null) shake.localRotation = Quaternion.identity;
+            if (controller != null) controller.enabled = true;
             if (shake != null) shake.localPosition = home;
             _black.color = Color.black;
             yield return new WaitForSeconds(blackSeconds);
             runner.Restart(++_seed);
+            if (objectives != null) objectives.ResetSurvival();
             if (player != null) player.Respawn(spawn, 0f);
             if (input != null) input.enabled = true;
             for (float t = 0; t < 1.2f; t += Time.deltaTime)

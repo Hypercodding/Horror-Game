@@ -15,9 +15,9 @@ swipe() { "$ADB" shell input swipe "$(sx "$1")" "$(sy "$2")" "$(sx "$3")" "$(sy 
 sleep 7; shot door_0_start
 echo "walk 3.4 m to the first left door, turn left to face it"
 stick 0 -70 2.6; sleep 0.5
-swipe 2300 500 1300 500 500; sleep 0.8; shot door_1_facing
-echo "press the action button (OPEN)"
-"$ADB" shell input tap "$(sx 2210)" "$(sy 850)"; sleep 1.8; shot door_2_opened
+swipe 2000 500 1500 500 500; sleep 0.8; shot door_1_facing   # ~90 degrees at the default look speed (360 per screen width)
+echo "tap the door icon (it floats on the door, near the middle of the screen when you face it)"
+"$ADB" shell input tap "$(sx 886)" "$(sy 756)"; sleep 1.8; shot door_2_opened   # where the icon sits on this door
 echo "walk in"
 stick 0 -70 2.2; sleep 0.5; shot door_3_inside
 "$ADB" logcat -d -v time Unity:V '*:S' | grep -a "\[Selftest\]" | tail -3 | sed 's/.*\[Selftest\] /  /'

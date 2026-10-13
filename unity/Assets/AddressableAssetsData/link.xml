@@ -1,7 +1,9 @@
 <linker>
   <assembly fullname="HollowLaws.Game, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null">
     <type fullname="HollowLaws.Game.Player.CaughtView" preserve="all" />
+    <type fullname="HollowLaws.Game.Player.HudPanels" preserve="all" />
     <type fullname="HollowLaws.Game.Player.Interactor" preserve="all" />
+    <type fullname="HollowLaws.Game.Player.LookTestObjectives" preserve="all" />
     <type fullname="HollowLaws.Game.Player.WardenController" preserve="all" />
     <type fullname="HollowLaws.Game.Player.WardenHud" preserve="all" />
     <type fullname="HollowLaws.Game.Player.WardenInput" preserve="all" />
@@ -77,6 +79,7 @@
     <type fullname="UnityEngine.RenderSettings" preserve="all" />
     <type fullname="UnityEngine.Shader" preserve="all" />
     <type fullname="UnityEngine.SkinnedMeshRenderer" preserve="all" />
+    <type fullname="UnityEngine.Sprite" preserve="all" />
     <type fullname="UnityEngine.Texture2D" preserve="all" />
     <type fullname="UnityEngine.Transform" preserve="all" />
     <type fullname="UnityEngine.RenderingLayerMask" preserve="nothing" serialized="true" />
@@ -85,5 +88,8 @@
     <type fullname="UnityEngine.BoxCollider" preserve="all" />
     <type fullname="UnityEngine.CharacterController" preserve="all" />
     <type fullname="UnityEngine.MeshCollider" preserve="all" />
+  </assembly>
+  <assembly fullname="UnityEngine.TextRenderingModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null">
+    <type fullname="UnityEngine.Font" preserve="all" />
   </assembly>
 </linker>

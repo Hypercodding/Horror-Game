@@ -49,7 +49,8 @@ namespace HollowLaws.Tests
                 PlayerPrefs.SetString(GameSettings.Key, "{\"lookSensitivity\":180,\"sprintThreshold\":0.92,\"fieldOfView\":70}");
                 var s = GameSettings.Load();
                 Assert.AreEqual(360f, s.lookSensitivity);
-                Assert.AreEqual(1.3f, s.sprintPull, 1e-5f);
+                Assert.AreEqual(1.65f, s.sprintPull, 1e-5f);
+                Assert.AreEqual(0.55f, s.controlsOpacity, 1e-5f);
                 Assert.AreEqual(70f, s.fieldOfView, "other settings are kept");
                 Assert.AreEqual(GameSettings.CurrentVersion, s.version);
             }

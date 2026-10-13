@@ -1,0 +1,128 @@
+using System;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace HollowLaws.Game.Player
+{
+    /// <summary>
+    /// The settings screen: a dark card with two columns (Controls, Display), thin sliders with an amber fill,
+    /// pill switches, and a brightness calibration patch. Built in code.
+    /// </summary>
+    public static class SettingsPanel
+    {
+        public static GameObject Build(WardenHud hud, RectTransform canvas, GameSettings s)
+        {
+            var font = hud.font;
+            var shade = Ui.Img("Settings", canvas, null, new Color(0f, 0f, 0f, 0.72f), stretch: true);
+            shade.GetComponent<Image>().raycastTarget = true;
+            var card = Ui.Img("Card", shade, hud.RoundedSprite, new Color(0.07f, 0.08f, 0.09f, 0.97f), sliced: true);
+            Ui.Anchor(card, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1560, 900));
+            var title = Ui.Label("Title", card, font, "Settings", 52, TextAnchor.MiddleLeft, Color.white);
+            Ui.Anchor((RectTransform)title.transform, new Vector2(0, 1), new Vector2(330, -70), new Vector2(520, 70));
+
+            float yl = -170, yr = -170;
+            void Section(string text, float x, ref float y)
+            {
+                var l = Ui.Label(text, card, font, text.ToUpperInvariant(), 22, TextAnchor.MiddleLeft, WardenHud.Amber);
+                Ui.Anchor((RectTransform)l.transform, new Vector2(0, 1), new Vector2(x + 330, y), new Vector2(660, 30));
+                y -= 54;
+            }
+            void Row(float x, ref float y, string label, float min, float max, float value, Action<float> set, string fmt)
+            {
+                Slider(hud, card, label, new Vector2(x, y), min, max, value, set, fmt);
+                y -= 86;
+            }
+            void Switch(float x, ref float y, string label, bool value, Action<bool> set)
+            {
+                Toggle(hud, card, label, new Vector2(x, y), value, set);
+                y -= 76;
+            }
+
+            Section("Controls", 70, ref yl);
+            Row(70, ref yl, "Look sensitivity", 60, 900, s.lookSensitivity, v => s.lookSensitivity = v, "0");
+            Row(70, ref yl, "Controls opacity", 0.15f, 1f, s.controlsOpacity, v => { s.controlsOpacity = v; hud.ApplyVisualSettings(s); }, "0%");
+            Row(70, ref yl, "Joystick size", 0.07f, 0.25f, s.joystickSize, v => s.joystickSize = v, "0.00");
+            Row(70, ref yl, "Sprint distance", 1.3f, 2.2f, s.sprintPull, v => s.sprintPull = v, "0.00");
+            Switch(70, ref yl, "Invert look", s.invertY, v => s.invertY = v);
+            Switch(70, ref yl, "Vibration", s.haptics, v => s.haptics = v);
+
+            Section("Display", 820, ref yr);
+            Row(820, ref yr, "Field of view", 55, 90, s.fieldOfView, v => { s.fieldOfView = v; hud.ApplyVisualSettings(s); }, "0");
+            Row(820, ref yr, "Brightness", -1f, 1.5f, s.brightness, v => { s.brightness = v; hud.ApplyVisualSettings(s); }, "+0.00;-0.00");
+            var calib = Ui.Img("Calibration", card, hud.RoundedSprite, Color.black, sliced: true);
+            Ui.Anchor(calib, new Vector2(0, 1), new Vector2(820 + 160, yr - 60), new Vector2(300, 150));
+            var mark = Ui.Img("Mark", calib, hud.DiscSprite, new Color(0.035f, 0.035f, 0.035f, 1f));
+            mark.sizeDelta = new Vector2(90, 90);
+            var hint = Ui.Label("Hint", card, font, "Raise brightness until the circle is barely visible.", 22, TextAnchor.MiddleLeft, new Color(1, 1, 1, 0.65f));
+            Ui.Anchor((RectTransform)hint.transform, new Vector2(0, 1), new Vector2(820 + 520, yr - 60), new Vector2(380, 120));
+            hint.horizontalOverflow = HorizontalWrapMode.Wrap;
+            yr -= 170;
+            Switch(820, ref yr, "Gyro look", s.gyroEnabled, v => s.gyroEnabled = v);
+            Row(820, ref yr, "Gyro sensitivity", 0.2f, 3f, s.gyroSensitivity, v => s.gyroSensitivity = v, "0.0");
+
+            var done = Ui.Img("Done", card, hud.RoundedSprite, WardenHud.Amber, sliced: true);
+            Ui.Anchor(done, new Vector2(1, 0), new Vector2(-170, 80), new Vector2(240, 84));
+            var dl = Ui.Label("Label", done, font, "Done", 34, TextAnchor.MiddleCenter, new Color(0.08f, 0.06f, 0.03f));
+            Ui.Stretch((RectTransform)dl.transform);
+            Ui.AddButton(done, () => hud.CloseSettings(s));
+            return shade.gameObject;
+        }
+
+        private static void Slider(WardenHud hud, RectTransform parent, string label, Vector2 pos, float min, float max, float value, Action<float> set, string fmt)
+        {
+            var row = new GameObject(label, typeof(RectTransform)).GetComponent<RectTransform>();
+            row.SetParent(parent, false);
+            Ui.Anchor(row, new Vector2(0, 1), new Vector2(pos.x + 330, pos.y), new Vector2(660, 70));
+            var name = Ui.Label("Name", row, hud.font, label, 30, TextAnchor.MiddleLeft, new Color(1, 1, 1, 0.9f));
+            Ui.Anchor((RectTransform)name.transform, new Vector2(0, 0.5f), new Vector2(130, 0), new Vector2(260, 60));
+            string Show(float v) => fmt == "0%" ? Mathf.RoundToInt(v * 100) + "%" : v.ToString(fmt);
+            var valueText = Ui.Label("Value", row, hud.font, Show(value), 28, TextAnchor.MiddleRight, new Color(1, 1, 1, 0.55f));
+            Ui.Anchor((RectTransform)valueText.transform, new Vector2(1, 0.5f), new Vector2(-40, 0), new Vector2(90, 60));
+
+            var track = Ui.Img("Track", row, hud.RoundedSprite, new Color(1, 1, 1, 0.14f), sliced: true);
+            Ui.Anchor(track, new Vector2(0.5f, 0.5f), new Vector2(95, 0), new Vector2(280, 8));
+            var fillArea = new GameObject("Fill Area", typeof(RectTransform)).GetComponent<RectTransform>();
+            fillArea.SetParent(track, false);
+            Ui.Stretch(fillArea);
+            var fill = Ui.Img("Fill", fillArea, hud.RoundedSprite, WardenHud.Amber, sliced: true);
+            fill.anchorMin = Vector2.zero; fill.anchorMax = new Vector2(0, 1); fill.offsetMin = fill.offsetMax = Vector2.zero;
+            var handleArea = new GameObject("Handle Slide Area", typeof(RectTransform)).GetComponent<RectTransform>();
+            handleArea.SetParent(track, false);
+            Ui.Stretch(handleArea);
+            var handle = Ui.Img("Handle", handleArea, hud.DiscSprite, Color.white);
+            handle.sizeDelta = new Vector2(40, 40);
+            handle.GetComponent<Image>().raycastTarget = true;
+            var slider = track.gameObject.AddComponent<UnityEngine.UI.Slider>();
+            track.GetComponent<Image>().raycastTarget = true;
+            slider.fillRect = fill; slider.handleRect = handle; slider.targetGraphic = handle.GetComponent<Image>();
+            slider.minValue = min; slider.maxValue = max; slider.value = value;
+            slider.onValueChanged.AddListener(v => { set(v); valueText.text = Show(v); });
+        }
+
+        private static void Toggle(WardenHud hud, RectTransform parent, string label, Vector2 pos, bool value, Action<bool> set)
+        {
+            var row = new GameObject(label, typeof(RectTransform)).GetComponent<RectTransform>();
+            row.SetParent(parent, false);
+            Ui.Anchor(row, new Vector2(0, 1), new Vector2(pos.x + 330, pos.y), new Vector2(660, 64));
+            var name = Ui.Label("Name", row, hud.font, label, 30, TextAnchor.MiddleLeft, new Color(1, 1, 1, 0.9f));
+            Ui.Anchor((RectTransform)name.transform, new Vector2(0, 0.5f), new Vector2(130, 0), new Vector2(260, 60));
+            var pill = Ui.Img("Pill", row, hud.RoundedSprite, new Color(1, 1, 1, 0.16f), sliced: true);
+            Ui.Anchor(pill, new Vector2(1, 0.5f), new Vector2(-80, 0), new Vector2(96, 48));
+            var pillImg = pill.GetComponent<Image>();
+            pillImg.raycastTarget = true;
+            var knob = Ui.Img("Knob", pill, hud.DiscSprite, Color.white);
+            knob.sizeDelta = new Vector2(38, 38);
+            void Show(bool on)
+            {
+                knob.anchorMin = knob.anchorMax = new Vector2(on ? 0.74f : 0.26f, 0.5f);
+                knob.anchoredPosition = Vector2.zero;
+                pillImg.color = on ? WardenHud.Amber : new Color(1, 1, 1, 0.16f);
+            }
+            Show(value);
+            var t = pill.gameObject.AddComponent<UnityEngine.UI.Toggle>();
+            t.targetGraphic = pillImg;
+            t.isOn = value;
+            t.onValueChanged.AddListener(v => { set(v); Show(v); });
+        }
+    }
+}

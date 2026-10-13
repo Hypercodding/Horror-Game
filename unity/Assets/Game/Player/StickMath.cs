@@ -26,6 +26,14 @@ namespace HollowLaws.Game.Player
             return offsetPx / offsetPx.magnitude * scaled;
         }
 
+        /// <summary>The joystick's resting place (screen pixels, origin bottom-left): bottom-left, clear of the screen edge.</summary>
+        public static Vector2 Home(float screenHeight, float radiusPx) =>
+            new Vector2(radiusPx + 0.11f * screenHeight, radiusPx + 0.10f * screenHeight);
+
+        /// <summary>A touch this close to the resting stick grabs it where it is; anywhere else on the left half,
+        /// the stick jumps to the thumb (fixed when you aim for it, floating when you don't).</summary>
+        public const float GrabRadii = 1.25f;
+
         /// <summary>Where the knob is drawn: the finger, but never past the rim (unless sprinting: then it rides up to the marker).</summary>
         public static Vector2 KnobOffset(Vector2 offsetPx, float radiusPx, float maxRadii = 1f) =>
             offsetPx.magnitude > radiusPx * maxRadii ? offsetPx.normalized * radiusPx * maxRadii : offsetPx;

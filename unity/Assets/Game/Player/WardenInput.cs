@@ -20,7 +20,10 @@ namespace HollowLaws.Game.Player
 
         private int _stickFinger = -1, _lookFinger = -1;
         private Vector2 _stickOrigin, _lookPending;
-        private bool _sprintZone;
+        private bool _sprintZone, _sprintLock;
+
+        /// <summary>Sprint locked on (released inside the SPRINT marker, PUBG-style): runs forward until the stick is touched.</summary>
+        public bool SprintLocked => _sprintLock;
         private const float GamepadLookDegPerS = 160f;
 
         private void OnEnable()
@@ -50,6 +53,7 @@ namespace HollowLaws.Game.Player
             Vector2 touchLook = Vector2.zero;
             ReadTouch(ref move, ref touchLook, ref sprint);
             _sprintZone = sprint;
+            if (_sprintLock && _stickFinger < 0) { move = Vector2.up; sprint = true; }
             look += StickMath.SmoothLook(ref _lookPending, touchLook, dt);
 
             var pad = Gamepad.current;
@@ -85,7 +89,14 @@ namespace HollowLaws.Game.Player
             if (Settings.invertY) look.y = -look.y;
             warden.SetIntent(move, look, sprint);
             if (StateLogging) LogState(move, sprint);
-            if (hud != null) hud.ShowStick(_stickFinger >= 0, _stickOrigin, CurrentStickFinger(), _sprintZone);
+            if (hud != null)
+            {
+                float r = Settings.joystickSize * Screen.height;
+                var home = StickMath.Home(Screen.height, r);
+                bool touching = _stickFinger >= 0;
+                hud.ShowStick(touching ? _stickOrigin : home, touching ? CurrentStickFinger() : home + (_sprintLock ? Vector2.up * r * Settings.sprintPull : Vector2.zero),
+                    touching, _sprintZone || _sprintLock, _sprintLock);
+            }
         }
 
         private Vector2 _stickNow;
@@ -122,14 +133,28 @@ namespace HollowLaws.Game.Player
                 if (t.phase == UnityEngine.InputSystem.TouchPhase.Began)
                 {
                     if (hud != null && hud.IsOverButton(t.screenPosition)) continue;
-                    // plant at the touch's START position: down and first move can arrive in the same frame
-                    if (t.startScreenPosition.x < Screen.width * 0.5f && _stickFinger < 0) { _stickFinger = id; _stickOrigin = t.startScreenPosition; }
+                    // the left half moves: grab the resting stick if the thumb lands on it, otherwise the stick jumps to
+                    // the thumb (use the START position: down and first move can arrive in the same frame)
+                    if (t.startScreenPosition.x < Screen.width * 0.5f && _stickFinger < 0)
+                    {
+                        _stickFinger = id;
+                        _sprintLock = false;
+                        var home = StickMath.Home(Screen.height, radius);
+                        _stickOrigin = (t.startScreenPosition - home).magnitude <= StickMath.GrabRadii * radius ? home : t.startScreenPosition;
+                    }
                     else if (_lookFinger < 0) _lookFinger = id;
                 }
                 bool ended = t.phase == UnityEngine.InputSystem.TouchPhase.Ended || t.phase == UnityEngine.InputSystem.TouchPhase.Canceled;
                 if (id == _stickFinger)
                 {
-                    if (ended) { _stickFinger = -1; continue; }
+                    if (ended)
+                    {
+                        // let go inside the SPRINT marker: sprint stays locked on (PUBG)
+                        StickMath.Move(t.screenPosition - _stickOrigin, radius, Settings.deadZone, Settings.sprintPull, out bool lockIt);
+                        _sprintLock = lockIt;
+                        _stickFinger = -1;
+                        continue;
+                    }
                     stickSeen = true;
                     _stickNow = t.screenPosition;
                     move = StickMath.Move(t.screenPosition - _stickOrigin, radius, Settings.deadZone, Settings.sprintPull, out bool s);

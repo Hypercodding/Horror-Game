@@ -290,6 +290,12 @@ namespace HollowLaws.EditorTools
             hud.input = input;
             hud.playerCamera = cam;
             hud.interactor = eye.AddComponent<HollowLaws.Game.Player.Interactor>();
+            // the modern HUD's look: Barlow (OFL) and the drawn icons (tools/hl/icons.py)
+            hud.font = AssetDatabase.LoadAssetAtPath<Font>("Assets/Art/UI/Fonts/BarlowSemiCondensed-SemiBold.ttf");
+            Sprite Icon(string n) => AssetDatabase.LoadAssetAtPath<Sprite>($"Assets/Art/UI/Icons/ic_{n}.png");
+            hud.icDoorOpen = Icon("door_open"); hud.icDoorClosed = Icon("door_closed");
+            hud.icCrouch = Icon("crouch"); hud.icStand = Icon("stand");
+            hud.icSprint = Icon("sprint"); hud.icLock = Icon("lock"); hud.icSettings = Icon("settings");
             return (warden, light);
         }
 
