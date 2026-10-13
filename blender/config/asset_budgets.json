@@ -1,0 +1,151 @@
+{
+  "_doc": "Per-class asset budgets: the one shared config read by blender/scripts/validate_asset.py, make_lods.py and the art bible (docs/art-bible.md). Starting hypotheses from research/07 and research/10; re-baseline after the look test. Triangles: lod[i] is the max for LODi (LOD0 = High tier, LOD1 ~ Mid, LOD2 ~ Low). Texel density in pixels per metre at the class's atlas size. atlas_px: texture size used for texel density when the material has no image yet. unity_folder: Assets/Art/<folder> (sets the ASTC preset class).",
+  "version": 1,
+  "naming": {
+    "_doc": "Object names: <PREFIX>_<Name>[_LODn]; PascalCase name, e.g. SM_WallStraight_LOD0, SK_Matron_LOD1.",
+    "pattern": "^(SM|SK|COL)_[A-Z][A-Za-z0-9]*(_LOD[0-3])?$",
+    "collision_prefix": "COL_"
+  },
+  "classes": {
+    "env_module": {
+      "desc": "wall/floor/door kit pieces on the 2 m grid",
+      "lod": [
+        1500,
+        750,
+        400
+      ],
+      "materials": 2,
+      "texel_density": [
+        200,
+        400
+      ],
+      "skinned": false,
+      "atlas_px": 1024,
+      "unity_folder": "Environment"
+    },
+    "prop": {
+      "desc": "furniture and set dressing",
+      "lod": [
+        3000,
+        1500,
+        750
+      ],
+      "materials": 2,
+      "texel_density": [
+        300,
+        600
+      ],
+      "skinned": false,
+      "atlas_px": 512,
+      "unity_folder": "Props"
+    },
+    "hero_prop": {
+      "desc": "interactable items held or inspected up close",
+      "lod": [
+        8000,
+        4000,
+        2000
+      ],
+      "materials": 2,
+      "texel_density": [
+        500,
+        1000
+      ],
+      "skinned": false,
+      "atlas_px": 1024,
+      "unity_folder": "Props"
+    },
+    "warden": {
+      "desc": "player character, body + outfit",
+      "lod": [
+        35000,
+        20000,
+        12000
+      ],
+      "materials": 2,
+      "texel_density": [
+        400,
+        800
+      ],
+      "skinned": true,
+      "max_bones": 100,
+      "max_influences": 4,
+      "atlas_px": 1024,
+      "unity_folder": "Characters"
+    },
+    "fp_arms": {
+      "desc": "first-person arms",
+      "lod": [
+        6000
+      ],
+      "materials": 1,
+      "texel_density": [
+        800,
+        1600
+      ],
+      "skinned": true,
+      "max_bones": 60,
+      "max_influences": 4,
+      "atlas_px": 1024,
+      "unity_folder": "Characters"
+    },
+    "npc": {
+      "desc": "named NPCs (hub, tapes)",
+      "lod": [
+        15000,
+        7500,
+        4000
+      ],
+      "materials": 2,
+      "texel_density": [
+        400,
+        800
+      ],
+      "skinned": true,
+      "max_bones": 100,
+      "max_influences": 4,
+      "atlas_px": 1024,
+      "unity_folder": "Characters"
+    },
+    "background": {
+      "desc": "remnants and silhouettes in fog",
+      "lod": [
+        5000,
+        2500
+      ],
+      "materials": 1,
+      "texel_density": [
+        100,
+        300
+      ],
+      "skinned": true,
+      "max_bones": 50,
+      "max_influences": 4,
+      "atlas_px": 512,
+      "unity_folder": "Characters"
+    },
+    "monster": {
+      "desc": "entity bodies (one per archetype)",
+      "lod": [
+        50000,
+        30000,
+        15000
+      ],
+      "materials": 2,
+      "texel_density": [
+        400,
+        800
+      ],
+      "skinned": true,
+      "max_bones": 100,
+      "max_influences": 4,
+      "atlas_px": 2048,
+      "unity_folder": "Monsters"
+    }
+  },
+  "lod_ratio": 0.5,
+  "max_ngon_sides_deforming": 4,
+  "scale_tolerance": 0.0001,
+  "pivot": "the object origin must sit on the lowest point of the bounding box (floor contact), within 1 cm, centred in X/Y within 25% of the footprint",
+  "provenance_property": "hl_provenance"
+}
