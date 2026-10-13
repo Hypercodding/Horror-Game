@@ -80,10 +80,31 @@ namespace HollowLaws.Game.Player
 
             if (Settings.invertY) look.y = -look.y;
             warden.SetIntent(move, look, sprint);
+            if (StateLogging) LogState(move, sprint);
             if (hud != null) hud.ShowStick(_stickFinger >= 0, _stickOrigin, CurrentStickFinger());
         }
 
         private Vector2 _stickNow;
+        private float _nextLog;
+
+        /// <summary>
+        /// State logging for scripts/selftest_android.sh: development builds, or any build launched with "-selftest"
+        /// (adb shell am start ... -e unity -selftest). Release builds can be self-tested this way, which matters because the
+        /// emulator's Vulkan driver crashes on the debug object names development builds attach.
+        /// </summary>
+        public static readonly bool StateLogging = Debug.isDebugBuild || System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-selftest") >= 0;
+
+        /// <summary>Development builds only: one line a second for scripts/selftest_android.sh to read from logcat.</summary>
+        private void LogState(Vector2 move, bool sprint)
+        {
+            if (Time.unscaledTime < _nextLog) return;
+            _nextLog = Time.unscaledTime + 1f;
+            var p = warden.transform.position;
+            string gait = warden.IsSprinting ? "sprint" : warden.IsCrouching ? "crouch" : "walk";
+            Debug.Log($"[Selftest] t={Time.time:0.0} pos={p.x:0.00},{p.z:0.00} yaw={warden.transform.eulerAngles.y:0} gait={gait} " +
+                      $"stamina={warden.Stamina01:0.00} exhausted={warden.Exhausted} move={move.x:0.00},{move.y:0.00} wantSprint={sprint} " +
+                      $"touches={Touch.activeTouches.Count} fps={1f / Mathf.Max(Time.unscaledDeltaTime, 1e-4f):0}");
+        }
         private Vector2 CurrentStickFinger() => _stickNow;
 
         private void ReadTouch(ref Vector2 move, ref Vector2 look, ref bool sprint)
@@ -96,7 +117,8 @@ namespace HollowLaws.Game.Player
                 if (t.phase == UnityEngine.InputSystem.TouchPhase.Began)
                 {
                     if (hud != null && hud.IsOverButton(t.screenPosition)) continue;
-                    if (t.screenPosition.x < Screen.width * 0.5f && _stickFinger < 0) { _stickFinger = id; _stickOrigin = t.screenPosition; }
+                    // plant at the touch's START position: down and first move can arrive in the same frame
+                    if (t.startScreenPosition.x < Screen.width * 0.5f && _stickFinger < 0) { _stickFinger = id; _stickOrigin = t.startScreenPosition; }
                     else if (_lookFinger < 0) _lookFinger = id;
                 }
                 bool ended = t.phase == UnityEngine.InputSystem.TouchPhase.Ended || t.phase == UnityEngine.InputSystem.TouchPhase.Canceled;

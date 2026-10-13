@@ -1,0 +1,227 @@
+--------- beginning of main
+10-13 08:29:41.670 V/Unity   ( 7855): Context Type: GameActivity
+10-13 08:29:41.674 I/Unity   ( 7855): UnityApplication::CreateInstance
+10-13 08:29:41.674 I/Unity   ( 7855): GameActivity Package Version '4.4.0'
+10-13 08:29:41.674 I/Unity   ( 7855): Starting Game Loop
+10-13 08:29:41.676 I/Unity   ( 7855): Handle cmd APP_CMD_START(11)
+10-13 08:29:41.683 I/Unity   ( 7855): Handle cmd APP_CMD_RESUME(12)
+10-13 08:29:41.697 I/Unity   ( 7855): Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+10-13 08:29:41.699 I/Unity   ( 7855): Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+10-13 08:29:41.699 I/Unity   ( 7855): Handle cmd APP_CMD_CONTENT_RECT_CHANGED(5)
+10-13 08:29:41.699 I/Unity   ( 7855): Handle cmd APP_CMD_INIT_WINDOW(1)
+10-13 08:29:41.705 I/Unity   ( 7855): MemoryManager: Using 'Dynamic Heap' Allocator.
+10-13 08:29:41.719 I/Unity   ( 7855): SystemInfo CPU = ARM64 FP ASIMD AES, Cores = 4, Memory = 3920mb
+10-13 08:29:41.719 I/Unity   ( 7855): SystemInfo ARM big.LITTLE configuration: 4 big (mask: 0xf), 0 little (mask: 0x0)
+10-13 08:29:41.719 I/Unity   ( 7855): ApplicationInfo 'com.hollowlaws.game', Version '1.0', Min API Level '30', Target API Level '36'
+10-13 08:29:41.719 I/Unity   ( 7855): Built from '6000.3/staging' branch, Version '6000.3.26f1 (de8167e7440c)', Build type 'Release', Scripting Backend 'il2cpp', CPU 'arm64-v8a', Stripping 'Enabled'
+10-13 08:29:41.719 I/Unity   ( 7855): Device Model 'Google sdk_gphone64_arm64', OS 'Android OS 16 (API 36)'
+10-13 08:29:41.812 I/Unity   ( 7855): Company Name: Hollow Laws
+10-13 08:29:41.813 I/Unity   ( 7855): Product Name: Hollow Laws
+10-13 08:29:42.044 I/Unity   ( 7855):     HasWindow = 1, HasFocus = 0
+10-13 08:29:42.044 I/Unity   ( 7855): Handle cmd APP_CMD_WINDOW_RESIZED(3)
+10-13 08:29:42.044 I/Unity   ( 7855): Handle cmd APP_CMD_WINDOW_REDRAW_NEEDED(4)
+10-13 08:29:42.044 I/Unity   ( 7855): Handle cmd APP_CMD_GAINED_FOCUS(7)
+10-13 08:29:42.044 I/Unity   ( 7855): Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+10-13 08:29:44.294 I/Unity   ( 7855): [Selftest] t=0.0 pos=0.00,1.50 yaw=0 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=0
+10-13 08:29:44.294 I/Unity   ( 7855): UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-13 08:29:44.294 I/Unity   ( 7855): HollowLaws.Game.Player.WardenInput:LogState(Vector2, Boolean)
+10-13 08:29:44.294 I/Unity   ( 7855): HollowLaws.Game.Player.WardenInput:Update()
+10-13 08:29:44.294 I/Unity   ( 7855): 
+10-13 08:29:45.268 I/Unity   ( 7855): [Selftest] t=0.9 pos=0.00,1.50 yaw=0 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=30
+10-13 08:29:45.268 I/Unity   ( 7855): UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-13 08:29:45.268 I/Unity   ( 7855): HollowLaws.Game.Player.WardenInput:LogState(Vector2, Boolean)
+10-13 08:29:45.268 I/Unity   ( 7855): HollowLaws.Game.Player.WardenInput:Update()
+10-13 08:29:45.268 I/Unity   ( 7855): 
+10-13 08:29:46.269 I/Unity   ( 7855): [Selftest] t=1.9 pos=0.00,1.50 yaw=0 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=30
+10-13 08:29:46.269 I/Unity   ( 7855): UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-13 08:29:46.269 I/Unity   ( 7855): HollowLaws.Game.Player.WardenInput:LogState(Vector2, Boolean)
+10-13 08:29:46.269 I/Unity   ( 7855): HollowLaws.Game.Player.WardenInput:Update()
+10-13 08:29:46.269 I/Unity   ( 7855): 
+10-13 08:29:47.269 I/Unity   ( 7855): [Selftest] t=2.9 pos=0.00,1.50 yaw=0 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=30
+10-13 08:29:47.269 I/Unity   ( 7855): UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-13 08:29:47.269 I/Unity   ( 7855): HollowLaws.Game.Player.WardenInput:LogState(Vector2, Boolean)
+10-13 08:29:47.269 I/Unity   ( 7855): HollowLaws.Game.Player.WardenInput:Update()
+10-13 08:29:47.269 I/Unity   ( 7855): 
+10-13 08:29:48.267 I/Unity   ( 7855): [Selftest] t=3.9 pos=0.00,1.72 yaw=0 gait=walk stamina=1.00 exhausted=False move=0.00,0.43 wantSprint=False touches=1 fps=30
+10-13 08:29:48.267 I/Unity   ( 7855): UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-13 08:29:48.267 I/Unity   ( 7855): HollowLaws.Game.Player.WardenInput:LogState(Vector2, Boolean)
+10-13 08:29:48.267 I/Unity   ( 7855): HollowLaws.Game.Player.WardenInput:Update()
+10-13 08:29:48.267 I/Unity   ( 7855): 
+10-13 08:29:49.299 I/Unity   ( 7855): [Selftest] t=5.0 pos=0.00,3.05 yaw=0 gait=walk stamina=1.00 exhausted=False move=0.00,0.43 wantSprint=False touches=1 fps=30
+10-13 08:29:49.299 I/Unity   ( 7855): UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-13 08:29:49.299 I/Unity   ( 7855): HollowLaws.Game.Player.WardenInput:LogState(Vector2, Boolean)
+10-13 08:29:49.299 I/Unity   ( 7855): HollowLaws.Game.Player.WardenInput:Update()
+10-13 08:29:49.299 I/Unity   ( 7855): 
+10-13 08:29:50.299 I/Unity   ( 7855): [Selftest] t=6.0 pos=0.00,4.34 yaw=0 gait=walk stamina=1.00 exhausted=False move=0.00,0.43 wantSprint=False touches=1 fps=30
+10-13 08:29:50.299 I/Unity   ( 7855): UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-13 08:29:50.299 I/Unity   ( 7855): HollowLaws.Game.Player.WardenInput:LogState(Vector2, Boolean)
+10-13 08:29:50.299 I/Unity   ( 7855): HollowLaws.Game.Player.WardenInput:Update()
+10-13 08:29:50.299 I/Unity   ( 7855): 
+10-13 08:29:51.299 I/Unity   ( 7855): [Selftest] t=7.0 pos=0.00,5.63 yaw=0 gait=walk stamina=1.00 exhausted=False move=0.00,0.43 wantSprint=False touches=1 fps=30
+10-13 08:29:51.299 I/Unity   ( 7855): UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-13 08:29:51.299 I/Unity   ( 7855): HollowLaws.Game.Player.WardenInput:LogState(Vector2, Boolean)
+10-13 08:29:51.299 I/Unity   ( 7855): HollowLaws.Game.Player.WardenInput:Update()
+10-13 08:29:51.299 I/Unity   ( 7855): 
+10-13 08:29:52.299 I/Unity   ( 7855): [Selftest] t=8.0 pos=0.00,6.71 yaw=0 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=30
+10-13 08:29:52.299 I/Unity   ( 7855): UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-13 08:29:52.299 I/Unity   ( 7855): HollowLaws.Game.Player.WardenInput:LogState(Vector2, Boolean)
+10-13 08:29:52.299 I/Unity   ( 7855): HollowLaws.Game.Player.WardenInput:Update()
+10-13 08:29:52.299 I/Unity   ( 7855): 
+10-13 08:29:53.299 I/Unity   ( 7855): [Selftest] t=9.0 pos=0.00,7.80 yaw=0 gait=sprint stamina=0.93 exhausted=False move=0.00,1.00 wantSprint=True touches=1 fps=30
+10-13 08:29:53.299 I/Unity   ( 7855): UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-13 08:29:53.299 I/Unity   ( 7855): HollowLaws.Game.Player.WardenInput:LogState(Vector2, Boolean)
+10-13 08:29:53.299 I/Unity   ( 7855): HollowLaws.Game.Player.WardenInput:Update()
+10-13 08:29:53.299 I/Unity   ( 7855): 
+10-13 08:29:54.301 I/Unity   ( 7855): [Selftest] t=10.0 pos=0.00,11.80 yaw=0 gait=sprint stamina=0.77 exhausted=False move=0.00,1.00 wantSprint=True touches=1 fps=30
+10-13 08:29:54.301 I/Unity   ( 7855): UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-13 08:29:54.301 I/Unity   ( 7855): HollowLaws.Game.Player.WardenInput:LogState(Vector2, Boolean)
+10-13 08:29:54.301 I/Unity   ( 7855): HollowLaws.Game.Player.WardenInput:Update()
+10-13 08:29:54.301 I/Unity   ( 7855): 
+10-13 08:29:55.337 I/Unity   ( 7855): [Selftest] t=11.0 pos=0.00,15.93 yaw=0 gait=sprint stamina=0.59 exhausted=False move=0.00,1.00 wantSprint=True touches=1 fps=30
+10-13 08:29:55.337 I/Unity   ( 7855): UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-13 08:29:55.337 I/Unity   ( 7855): HollowLaws.Game.Player.WardenInput:LogState(Vector2, Boolean)
+10-13 08:29:55.337 I/Unity   ( 7855): HollowLaws.Game.Player.WardenInput:Update()
+10-13 08:29:55.337 I/Unity   ( 7855): 
+10-13 08:29:56.335 I/Unity   ( 7855): [Selftest] t=12.0 pos=0.00,19.93 yaw=0 gait=sprint stamina=0.43 exhausted=False move=0.00,1.00 wantSprint=True touches=1 fps=30
+10-13 08:29:56.335 I/Unity   ( 7855): UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-13 08:29:56.335 I/Unity   ( 7855): HollowLaws.Game.Player.WardenInput:LogState(Vector2, Boolean)
+10-13 08:29:56.335 I/Unity   ( 7855): HollowLaws.Game.Player.WardenInput:Update()
+10-13 08:29:56.335 I/Unity   ( 7855): 
+10-13 08:29:57.335 I/Unity   ( 7855): [Selftest] t=13.0 pos=0.00,23.93 yaw=0 gait=sprint stamina=0.26 exhausted=False move=0.00,1.00 wantSprint=True touches=1 fps=30
+10-13 08:29:57.335 I/Unity   ( 7855): UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-13 08:29:57.335 I/Unity   ( 7855): HollowLaws.Game.Player.WardenInput:LogState(Vector2, Boolean)
+10-13 08:29:57.335 I/Unity   ( 7855): HollowLaws.Game.Player.WardenInput:Update()
+10-13 08:29:57.335 I/Unity   ( 7855): 
+10-13 08:29:58.368 I/Unity   ( 7855): [Selftest] t=14.0 pos=0.00,28.07 yaw=0 gait=sprint stamina=0.09 exhausted=False move=0.00,1.00 wantSprint=True touches=1 fps=30
+10-13 08:29:58.368 I/Unity   ( 7855): UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-13 08:29:58.368 I/Unity   ( 7855): HollowLaws.Game.Player.WardenInput:LogState(Vector2, Boolean)
+10-13 08:29:58.368 I/Unity   ( 7855): HollowLaws.Game.Player.WardenInput:Update()
+10-13 08:29:58.368 I/Unity   ( 7855): 
+10-13 08:29:59.368 I/Unity   ( 7855): [Selftest] t=15.0 pos=0.00,31.65 yaw=0 gait=walk stamina=0.04 exhausted=True move=0.00,1.00 wantSprint=True touches=1 fps=30
+10-13 08:29:59.368 I/Unity   ( 7855): UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-13 08:29:59.368 I/Unity   ( 7855): HollowLaws.Game.Player.WardenInput:LogState(Vector2, Boolean)
+10-13 08:29:59.368 I/Unity   ( 7855): HollowLaws.Game.Player.WardenInput:Update()
+10-13 08:29:59.368 I/Unity   ( 7855): 
+10-13 08:30:00.368 I/Unity   ( 7855): [Selftest] t=16.0 pos=0.00,33.63 yaw=0 gait=crouch stamina=0.12 exhausted=True move=0.00,0.00 wantSprint=False touches=0 fps=30
+10-13 08:30:00.368 I/Unity   ( 7855): UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-13 08:30:00.368 I/Unity   ( 7855): HollowLaws.Game.Player.WardenInput:LogState(Vector2, Boolean)
+10-13 08:30:00.368 I/Unity   ( 7855): HollowLaws.Game.Player.WardenInput:Update()
+10-13 08:30:00.368 I/Unity   ( 7855): 
+10-13 08:30:01.367 I/Unity   ( 7855): [Selftest] t=17.0 pos=0.00,34.11 yaw=0 gait=crouch stamina=0.20 exhausted=True move=0.00,0.59 wantSprint=False touches=1 fps=30
+10-13 08:30:01.367 I/Unity   ( 7855): UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-13 08:30:01.367 I/Unity   ( 7855): HollowLaws.Game.Player.WardenInput:LogState(Vector2, Boolean)
+10-13 08:30:01.367 I/Unity   ( 7855): HollowLaws.Game.Player.WardenInput:Update()
+10-13 08:30:01.367 I/Unity   ( 7855): 
+10-13 08:30:02.368 I/Unity   ( 7855): [Selftest] t=18.0 pos=0.00,35.00 yaw=0 gait=crouch stamina=0.29 exhausted=False move=0.00,0.59 wantSprint=False touches=1 fps=30
+10-13 08:30:02.368 I/Unity   ( 7855): UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-13 08:30:02.368 I/Unity   ( 7855): HollowLaws.Game.Player.WardenInput:LogState(Vector2, Boolean)
+10-13 08:30:02.368 I/Unity   ( 7855): HollowLaws.Game.Player.WardenInput:Update()
+10-13 08:30:02.368 I/Unity   ( 7855): 
+10-13 08:30:03.368 I/Unity   ( 7855): [Selftest] t=19.0 pos=0.00,35.43 yaw=0 gait=walk stamina=0.37 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=30
+10-13 08:30:03.368 I/Unity   ( 7855): UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-13 08:30:03.368 I/Unity   ( 7855): HollowLaws.Game.Player.WardenInput:LogState(Vector2, Boolean)
+10-13 08:30:03.368 I/Unity   ( 7855): HollowLaws.Game.Player.WardenInput:Update()
+10-13 08:30:03.368 I/Unity   ( 7855): 
+10-13 08:30:04.369 I/Unity   ( 7855): [Selftest] t=20.0 pos=0.00,35.43 yaw=40 gait=walk stamina=0.45 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=30
+10-13 08:30:04.369 I/Unity   ( 7855): UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-13 08:30:04.369 I/Unity   ( 7855): HollowLaws.Game.Player.WardenInput:LogState(Vector2, Boolean)
+10-13 08:30:04.369 I/Unity   ( 7855): HollowLaws.Game.Player.WardenInput:Update()
+10-13 08:30:04.369 I/Unity   ( 7855): 
+10-13 08:30:05.368 I/Unity   ( 7855): [Selftest] t=21.0 pos=0.70,36.28 yaw=40 gait=walk stamina=0.54 exhausted=False move=0.00,0.59 wantSprint=False touches=1 fps=30
+10-13 08:30:05.368 I/Unity   ( 7855): UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-13 08:30:05.368 I/Unity   ( 7855): HollowLaws.Game.Player.WardenInput:LogState(Vector2, Boolean)
+10-13 08:30:05.368 I/Unity   ( 7855): HollowLaws.Game.Player.WardenInput:Update()
+10-13 08:30:05.368 I/Unity   ( 7855): 
+10-13 08:30:06.369 I/Unity   ( 7855): [Selftest] t=22.0 pos=1.83,37.49 yaw=40 gait=walk stamina=0.62 exhausted=False move=0.00,0.59 wantSprint=False touches=1 fps=30
+10-13 08:30:06.369 I/Unity   ( 7855): UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-13 08:30:06.369 I/Unity   ( 7855): HollowLaws.Game.Player.WardenInput:LogState(Vector2, Boolean)
+10-13 08:30:06.369 I/Unity   ( 7855): HollowLaws.Game.Player.WardenInput:Update()
+10-13 08:30:06.369 I/Unity   ( 7855): 
+10-13 08:30:07.365 I/Unity   ( 7855): [Selftest] t=23.0 pos=2.97,37.49 yaw=40 gait=walk stamina=0.70 exhausted=False move=0.00,0.59 wantSprint=False touches=1 fps=30
+10-13 08:30:07.365 I/Unity   ( 7855): UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-13 08:30:07.365 I/Unity   ( 7855): HollowLaws.Game.Player.WardenInput:LogState(Vector2, Boolean)
+10-13 08:30:07.365 I/Unity   ( 7855): HollowLaws.Game.Player.WardenInput:Update()
+10-13 08:30:07.365 I/Unity   ( 7855): 
+10-13 08:30:08.367 I/Unity   ( 7855): [Selftest] t=24.0 pos=3.43,37.49 yaw=40 gait=walk stamina=0.79 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=30
+10-13 08:30:08.367 I/Unity   ( 7855): UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-13 08:30:08.367 I/Unity   ( 7855): HollowLaws.Game.Player.WardenInput:LogState(Vector2, Boolean)
+10-13 08:30:08.367 I/Unity   ( 7855): HollowLaws.Game.Player.WardenInput:Update()
+10-13 08:30:08.367 I/Unity   ( 7855): 
+10-13 08:30:09.399 I/Unity   ( 7855): [Selftest] t=25.1 pos=3.47,37.49 yaw=40 gait=walk stamina=0.87 exhausted=False move=0.00,0.59 wantSprint=False touches=1 fps=30
+10-13 08:30:09.399 I/Unity   ( 7855): UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-13 08:30:09.399 I/Unity   ( 7855): HollowLaws.Game.Player.WardenInput:LogState(Vector2, Boolean)
+10-13 08:30:09.399 I/Unity   ( 7855): HollowLaws.Game.Player.WardenInput:Update()
+10-13 08:30:09.399 I/Unity   ( 7855): 
+10-13 08:30:10.400 I/Unity   ( 7855): [Selftest] t=26.1 pos=3.47,37.49 yaw=40 gait=walk stamina=0.96 exhausted=False move=0.00,0.59 wantSprint=False touches=1 fps=30
+10-13 08:30:10.400 I/Unity   ( 7855): UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-13 08:30:10.400 I/Unity   ( 7855): HollowLaws.Game.Player.WardenInput:LogState(Vector2, Boolean)
+10-13 08:30:10.400 I/Unity   ( 7855): HollowLaws.Game.Player.WardenInput:Update()
+10-13 08:30:10.400 I/Unity   ( 7855): 
+10-13 08:30:11.401 I/Unity   ( 7855): [Selftest] t=27.1 pos=3.47,37.49 yaw=40 gait=walk stamina=1.00 exhausted=False move=0.00,0.59 wantSprint=False touches=1 fps=30
+10-13 08:30:11.401 I/Unity   ( 7855): UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-13 08:30:11.401 I/Unity   ( 7855): HollowLaws.Game.Player.WardenInput:LogState(Vector2, Boolean)
+10-13 08:30:11.401 I/Unity   ( 7855): HollowLaws.Game.Player.WardenInput:Update()
+10-13 08:30:11.401 I/Unity   ( 7855): 
+10-13 08:30:12.398 I/Unity   ( 7855): [Selftest] t=28.1 pos=3.47,37.49 yaw=58 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=1 fps=30
+10-13 08:30:12.398 I/Unity   ( 7855): UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-13 08:30:12.398 I/Unity   ( 7855): HollowLaws.Game.Player.WardenInput:LogState(Vector2, Boolean)
+10-13 08:30:12.398 I/Unity   ( 7855): HollowLaws.Game.Player.WardenInput:Update()
+10-13 08:30:12.398 I/Unity   ( 7855): 
+10-13 08:30:13.402 I/Unity   ( 7855): [Selftest] t=29.1 pos=3.47,37.49 yaw=164 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=30
+10-13 08:30:13.402 I/Unity   ( 7855): UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-13 08:30:13.402 I/Unity   ( 7855): HollowLaws.Game.Player.WardenInput:LogState(Vector2, Boolean)
+10-13 08:30:13.402 I/Unity   ( 7855): HollowLaws.Game.Player.WardenInput:Update()
+10-13 08:30:13.402 I/Unity   ( 7855): 
+10-13 08:30:15.799 I/Unity   ( 7855): [Selftest] t=31.5 pos=3.47,37.49 yaw=164 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=1 fps=30
+10-13 08:30:15.799 I/Unity   ( 7855): UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-13 08:30:15.799 I/Unity   ( 7855): HollowLaws.Game.Player.WardenInput:LogState(Vector2, Boolean)
+10-13 08:30:15.799 I/Unity   ( 7855): HollowLaws.Game.Player.WardenInput:Update()
+10-13 08:30:15.799 I/Unity   ( 7855): 
+10-13 08:30:16.474 V/Unity   ( 8081): Context Type: GameActivity
+10-13 08:30:16.478 I/Unity   ( 8081): UnityApplication::CreateInstance
+10-13 08:30:16.478 I/Unity   ( 8081): GameActivity Package Version '4.4.0'
+10-13 08:30:16.478 I/Unity   ( 8081): Starting Game Loop
+10-13 08:30:16.485 I/Unity   ( 8081): Handle cmd APP_CMD_START(11)
+10-13 08:30:16.489 I/Unity   ( 8081): Handle cmd APP_CMD_RESUME(12)
+10-13 08:30:16.497 I/Unity   ( 8081): Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+10-13 08:30:16.502 I/Unity   ( 8081): Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+10-13 08:30:16.502 I/Unity   ( 8081): Handle cmd APP_CMD_CONTENT_RECT_CHANGED(5)
+10-13 08:30:16.505 I/Unity   ( 8081): Handle cmd APP_CMD_INIT_WINDOW(1)
+10-13 08:30:16.508 I/Unity   ( 8081): MemoryManager: Using 'Dynamic Heap' Allocator.
+10-13 08:30:16.520 I/Unity   ( 8081): SystemInfo CPU = ARM64 FP ASIMD AES, Cores = 4, Memory = 3920mb
+10-13 08:30:16.520 I/Unity   ( 8081): SystemInfo ARM big.LITTLE configuration: 4 big (mask: 0xf), 0 little (mask: 0x0)
+10-13 08:30:16.520 I/Unity   ( 8081): ApplicationInfo 'com.hollowlaws.game', Version '1.0', Min API Level '30', Target API Level '36'
+10-13 08:30:16.520 I/Unity   ( 8081): Built from '6000.3/staging' branch, Version '6000.3.26f1 (de8167e7440c)', Build type 'Release', Scripting Backend 'il2cpp', CPU 'arm64-v8a', Stripping 'Enabled'
+10-13 08:30:16.520 I/Unity   ( 8081): Device Model 'Google sdk_gphone64_arm64', OS 'Android OS 16 (API 36)'
+10-13 08:30:16.592 I/Unity   ( 8081): Company Name: Hollow Laws
+10-13 08:30:16.592 I/Unity   ( 8081): Product Name: Hollow Laws
+10-13 08:30:16.847 I/Unity   ( 8081):     HasWindow = 1, HasFocus = 0
+10-13 08:30:16.847 I/Unity   ( 8081): Handle cmd APP_CMD_WINDOW_RESIZED(3)
+10-13 08:30:16.847 I/Unity   ( 8081): Handle cmd APP_CMD_WINDOW_REDRAW_NEEDED(4)
+10-13 08:30:16.847 I/Unity   ( 8081): Handle cmd APP_CMD_GAINED_FOCUS(7)
+10-13 08:30:16.847 I/Unity   ( 8081): Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+10-13 08:30:19.092 I/Unity   ( 8081): [Selftest] t=0.0 pos=0.00,1.50 yaw=0 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=0
+10-13 08:30:19.092 I/Unity   ( 8081): UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-13 08:30:19.092 I/Unity   ( 8081): HollowLaws.Game.Player.WardenInput:LogState(Vector2, Boolean)
+10-13 08:30:19.092 I/Unity   ( 8081): HollowLaws.Game.Player.WardenInput:Update()
+10-13 08:30:19.092 I/Unity   ( 8081): 
+10-13 08:30:20.070 I/Unity   ( 8081): [Selftest] t=0.9 pos=0.00,1.50 yaw=0 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=30
+10-13 08:30:20.070 I/Unity   ( 8081): UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-13 08:30:20.070 I/Unity   ( 8081): HollowLaws.Game.Player.WardenInput:LogState(Vector2, Boolean)
+10-13 08:30:20.070 I/Unity   ( 8081): HollowLaws.Game.Player.WardenInput:Update()
+10-13 08:30:20.070 I/Unity   ( 8081): 
+10-13 08:30:21.069 I/Unity   ( 8081): [Selftest] t=1.9 pos=0.00,1.50 yaw=0 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=30
+10-13 08:30:21.069 I/Unity   ( 8081): UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-13 08:30:21.069 I/Unity   ( 8081): HollowLaws.Game.Player.WardenInput:LogState(Vector2, Boolean)
+10-13 08:30:21.069 I/Unity   ( 8081): HollowLaws.Game.Player.WardenInput:Update()
+10-13 08:30:21.069 I/Unity   ( 8081): 
+10-13 08:30:22.071 I/Unity   ( 8081): [Selftest] t=2.9 pos=0.00,1.50 yaw=0 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=30
+10-13 08:30:22.071 I/Unity   ( 8081): UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-13 08:30:22.071 I/Unity   ( 8081): HollowLaws.Game.Player.WardenInput:LogState(Vector2, Boolean)
+10-13 08:30:22.071 I/Unity   ( 8081): HollowLaws.Game.Player.WardenInput:Update()
+10-13 08:30:22.071 I/Unity   ( 8081): 
+10-13 08:30:23.799 I/Unity   ( 8081): [Selftest] t=4.7 pos=0.00,1.50 yaw=0 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=1 fps=30
+10-13 08:30:23.799 I/Unity   ( 8081): UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-13 08:30:23.799 I/Unity   ( 8081): HollowLaws.Game.Player.WardenInput:LogState(Vector2, Boolean)
+10-13 08:30:23.799 I/Unity   ( 8081): HollowLaws.Game.Player.WardenInput:Update()
+10-13 08:30:23.799 I/Unity   ( 8081): 
