@@ -167,6 +167,12 @@ namespace HollowLaws.EditorTools
             PlayerSettings.companyName = "Hollow Laws";
             PlayerSettings.productName = "Hollow Laws";
             PlayerSettings.colorSpace = ColorSpace.Linear;
+            // first-person horror plays in landscape only (either way up)
+            PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation;
+            PlayerSettings.allowedAutorotateToPortrait = false;
+            PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
+            PlayerSettings.allowedAutorotateToLandscapeLeft = true;
+            PlayerSettings.allowedAutorotateToLandscapeRight = true;
 
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, AppId);
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
@@ -224,6 +230,8 @@ namespace HollowLaws.EditorTools
             Check("ios backend", PlayerSettings.GetScriptingBackend(NamedBuildTarget.iOS).ToString(), "IL2CPP");
             Check("ios graphics", string.Join(",", PlayerSettings.GetGraphicsAPIs(BuildTarget.iOS)), "Metal");
             Check("app id", PlayerSettings.GetApplicationIdentifier(NamedBuildTarget.Android), AppId);
+            Check("orientation: landscape only", PlayerSettings.allowedAutorotateToLandscapeLeft && PlayerSettings.allowedAutorotateToLandscapeRight
+                && !PlayerSettings.allowedAutorotateToPortrait && !PlayerSettings.allowedAutorotateToPortraitUpsideDown, true);
 
             reportJson = "{\n  \"unity\": \"" + Application.unityVersion + "\",\n  \"checks\": [\n" + string.Join(",\n", lines) + "\n  ]\n}\n";
             return problems;

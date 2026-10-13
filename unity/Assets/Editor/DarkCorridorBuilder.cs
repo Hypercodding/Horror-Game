@@ -230,7 +230,7 @@ namespace HollowLaws.EditorTools
             go.tag = "MainCamera";
             var mover = go.AddComponent<WaypointMover>();
             mover.speed = 1.2f;
-            mover.loop = false;
+            mover.loop = true; // the benchmark flythrough repeats for as long as the capture runs
             mover.faceAlongPath = false;
             mover.points = new[] { new Vector3(0, 1.6f, 1f), new Vector3(0.3f, 1.6f, 9f), new Vector3(0, 1.6f, 15f), new Vector3(-0.3f, 1.6f, 22f), new Vector3(0, 1.6f, 29f), new Vector3(0.5f, 1.6f, 34f) };
             mover.lookTargets = new[] { new Vector3(0, 1.4f, 20f), new Vector3(6f, 1.2f, 12f), new Vector3(0, 1.2f, 30f), new Vector3(-6f, 1.2f, 22f), new Vector3(0, 1.3f, 38f), new Vector3(-3f, 1f, 37f) };
