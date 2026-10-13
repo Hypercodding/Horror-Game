@@ -16,6 +16,9 @@ namespace HollowLaws.Game.Presentation
         public float startAngle;
         public float seconds = 1.2f;
         public bool locked;
+        [Header("Sound (optional)")]
+        public AudioSource audioSource;
+        public AudioClip creakOpen, creakClose, shut, rattle;
 
         /// <summary>Every active door, for the interactor's reach test (no per-frame searches or allocations).</summary>
         public static readonly System.Collections.Generic.List<DoorView> All = new System.Collections.Generic.List<DoorView>();
@@ -29,6 +32,14 @@ namespace HollowLaws.Game.Presentation
         public bool Moving => _t < 1f || _rattle > 0f;
 
         private float _angle, _from, _to, _t = 1f, _rattle;
+        private bool _shutPending;
+
+        private void Play(AudioClip clip)
+        {
+            if (audioSource == null || clip == null) return;
+            audioSource.pitch = Random.Range(0.93f, 1.07f);
+            audioSource.PlayOneShot(clip);
+        }
 
         private void OnEnable() => All.Add(this);
         private void OnDisable() => All.Remove(this);
@@ -43,8 +54,10 @@ namespace HollowLaws.Game.Presentation
         /// <summary>Opens or shuts the door. Returns false (and rattles it) when locked.</summary>
         public bool Use()
         {
-            if (locked) { _rattle = 0.45f; return false; }
+            if (locked) { _rattle = 0.45f; Play(rattle); return false; }
             IsOpen = !IsOpen;
+            Play(IsOpen ? creakOpen : creakClose);
+            _shutPending = !IsOpen;
             _from = _angle;
             _to = IsOpen ? openAngle : 0f;
             _t = 0f;
@@ -67,6 +80,7 @@ namespace HollowLaws.Game.Presentation
                 float e = _t * _t * (3f - 2f * _t);
                 e = e * e * (2f - e);
                 _angle = Mathf.LerpUnclamped(_from, _to, e);
+                if (_t >= 1f && _shutPending) { _shutPending = false; Play(shut); }   // the leaf meets the frame
             }
             Apply(wobble);
         }

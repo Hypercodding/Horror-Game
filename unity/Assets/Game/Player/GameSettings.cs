@@ -29,6 +29,8 @@ namespace HollowLaws.Game.Player
         [Tooltip("Brightness offset in exposure stops, set with the calibration screen.")]
         public float brightness;
         public bool haptics = true;
+        [Tooltip("Master volume 0..1.")]
+        public float volume = 1f;
 
         public static GameSettings Load()
         {
@@ -39,6 +41,7 @@ namespace HollowLaws.Game.Player
                 // v1 turned only 180 degrees per screen width and sprinted when the stick was pushed to the rim any way
                 if (s.lookSensitivity <= 180f) s.lookSensitivity = 360f;
             }
+            if (s.version < 3 && s.volume <= 0f) s.volume = 1f;     // saved before volume existed
             if (s.version < 3)
             {
                 // v3: the sprint marker sits further above the stick (owner: "should have more gap"); opacity is new
@@ -66,6 +69,7 @@ namespace HollowLaws.Game.Player
             deadZone = Mathf.Clamp(deadZone, 0f, 0.4f);
             sprintPull = Mathf.Clamp(sprintPull, 1.3f, 2.2f);
             controlsOpacity = Mathf.Clamp(controlsOpacity, 0.15f, 1f);
+            volume = Mathf.Clamp01(volume);
             fieldOfView = Mathf.Clamp(fieldOfView, 55f, 90f);
             brightness = Mathf.Clamp(brightness, -1f, 1.5f);
         }

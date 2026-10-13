@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 ART = ROOT / "unity/Assets/Art"
 LOG = ROOT / "provenance/assets.jsonl"
-SHIPPED = {".fbx", ".png", ".tga", ".jpg", ".psd", ".wav", ".ogg"}
+SHIPPED = {".fbx", ".png", ".tga", ".jpg", ".psd", ".wav", ".ogg", ".ttf"}
 
 
 def entries():

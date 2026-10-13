@@ -51,6 +51,25 @@ namespace HollowLaws.Tests
         }
 
         [Test]
+        public void TheWardHasSound()
+        {
+            EditorSceneManager.OpenScene(SanatoriumBuilder.ScenePath);
+            Assert.AreEqual(1, Object.FindObjectsByType<AudioListener>(FindObjectsSortMode.None).Length, "one listener (the player's ears)");
+            var loops = Object.FindObjectsByType<AudioSource>(FindObjectsSortMode.None).Where(a => a.loop && a.clip != null && a.playOnAwake).ToList();
+            Assert.GreaterOrEqual(loops.Count, 8, "drone, drips, lamp, wind");
+            foreach (var d in Object.FindObjectsByType<DoorView>(FindObjectsSortMode.None))
+                Assert.IsTrue(d.audioSource != null && d.creakOpen != null && d.shut != null, "every door creaks and shuts");
+            var matron = Object.FindAnyObjectByType<HollowLaws.Game.Audio.MatronAudio>();
+            Assert.IsNotNull(matron);
+            Assert.AreEqual(4, matron.heels.Length);
+            Assert.IsNotNull(matron.windup);
+            Assert.IsNotNull(matron.spotted);
+            Assert.IsNotNull(Object.FindAnyObjectByType<HollowLaws.Game.Audio.FootstepAudio>());
+            Assert.IsNotNull(Object.FindAnyObjectByType<HollowLaws.Game.Audio.HeartbeatAudio>());
+            Assert.GreaterOrEqual(Object.FindObjectsByType<AudioReverbZone>(FindObjectsSortMode.None).Length, 5);
+        }
+
+        [Test]
         public void NoBakeBlockersLeftBehind()
         {
             EditorSceneManager.OpenScene(SanatoriumBuilder.ScenePath);

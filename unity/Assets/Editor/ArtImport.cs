@@ -34,6 +34,23 @@ namespace HollowLaws.EditorTools
             m.importAnimation = skinned;
         }
 
+        /// <summary>Audio under Assets/Art/Audio: ambience loops stream as Vorbis; short effects decompress on load.</summary>
+        private void OnPreprocessAudio()
+        {
+            if (!assetPath.StartsWith("Assets/Art/Audio/", StringComparison.Ordinal)) return;
+            var a = (AudioImporter)assetImporter;
+            a.forceToMono = true;
+            a.loadInBackground = true;
+            bool ambience = System.IO.Path.GetFileName(assetPath).StartsWith("amb_", StringComparison.Ordinal);
+            var s = a.defaultSampleSettings;
+            s.loadType = ambience ? AudioClipLoadType.Streaming : AudioClipLoadType.DecompressOnLoad;
+            s.compressionFormat = ambience ? AudioCompressionFormat.Vorbis : AudioCompressionFormat.ADPCM;
+            s.quality = 0.6f;
+            s.sampleRateSetting = AudioSampleRateSetting.OverrideSampleRate;
+            s.sampleRateOverride = ambience ? 32000u : 44100u;
+            a.defaultSampleSettings = s;
+        }
+
         public static void ImportFromCommandLine()
         {
             int code = 1;

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.IO;
 using HollowLaws.Game.Presentation;
 using UnityEditor;
@@ -80,6 +81,7 @@ namespace HollowLaws.EditorTools
             panels.objectivesSource = objectives;
             Sprite Icon(string n) => AssetDatabase.LoadAssetAtPath<Sprite>($"Assets/Art/UI/Icons/ic_{n}.png");
             panels.icMap = Icon("map"); panels.icPlayer = Icon("player"); panels.icCheck = Icon("check"); panels.icClose = Icon("close");
+            Sound(warden, entity, runner);
             warden.transform.position = new Vector3(-0.3f, 0.05f, 1.6f);
             // the hero light: brighter and longer than the benchmark's, with the sharpest shadow tier (no stair-stepped edges)
             playerLight.intensity = 20f;
@@ -284,6 +286,89 @@ namespace HollowLaws.EditorTools
             m.GetComponent<MatronView>().runner = runner;
             foreach (var r in m.GetComponentsInChildren<Renderer>()) r.lightProbeUsage = LightProbeUsage.BlendProbes;
             return m;
+        }
+
+        // ---------------------------------------------------------------- sound (tools/hl/sfx.py, all synthesised)
+
+        private static AudioClip Clip(string name) => AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Art/Audio/" + name + ".wav");
+        private static AudioClip[] Clips(string prefix, int n) => Enumerable.Range(0, n).Select(i => Clip(prefix + i)).Where(c => c != null).ToArray();
+
+        private static AudioSource Loop(string name, Vector3 pos, AudioClip clip, float volume, float min, float max, bool spatial = true)
+        {
+            var go = new GameObject("Sound_" + name);
+            go.transform.SetParent(_root, false);
+            go.transform.position = pos;
+            var s = go.AddComponent<AudioSource>();
+            s.clip = clip; s.loop = true; s.volume = volume; s.playOnAwake = true;
+            if (spatial) HollowLaws.Game.Audio.MatronAudio.Spatial(s, min, max); else s.spatialBlend = 0f;
+            s.playOnAwake = true;
+            return s;
+        }
+
+        private static void Sound(GameObject warden, GameObject matron, HollowLaws.Game.Sim.SimRunner runner)
+        {
+            // the player: footsteps and heartbeat
+            var feet = warden.AddComponent<HollowLaws.Game.Audio.FootstepAudio>();
+            feet.warden = warden.GetComponent<HollowLaws.Game.Player.WardenController>();
+            feet.steps = Clips("sfx_step_tile_", 6);
+            var heart = new GameObject("Heartbeat");
+            heart.transform.SetParent(warden.transform, false);
+            heart.AddComponent<AudioSource>().clip = Clip("sfx_heartbeat");
+            heart.AddComponent<HollowLaws.Game.Audio.HeartbeatAudio>().matron = matron.transform;
+
+            // her
+            AudioSource Src(string n, bool spatial)
+            {
+                var go = new GameObject(n);
+                go.transform.SetParent(matron.transform, false);
+                go.transform.localPosition = Vector3.up * 1.6f;
+                var s = go.AddComponent<AudioSource>();
+                if (spatial) HollowLaws.Game.Audio.MatronAudio.Spatial(s, 1.2f, 30f); else { s.spatialBlend = 0f; s.playOnAwake = false; }
+                return s;
+            }
+            var ma = matron.AddComponent<HollowLaws.Game.Audio.MatronAudio>();
+            ma.runner = runner;
+            ma.voice = Src("Voice", true);
+            ma.steps = Src("Heels", true);
+            ma.steps.transform.localPosition = Vector3.zero;
+            ma.loops = Src("Breath", true);
+            ma.sting = Src("Sting", false);
+            ma.heels = Clips("sfx_matron_heel_", 4);
+            ma.whispers = Clips("sfx_matron_whisper_", 3);
+            ma.rustle = Clip("sfx_matron_rustle"); ma.breath = Clip("sfx_matron_breath"); ma.gurney = Clip("sfx_matron_gurney");
+            ma.spotted = Clip("sfx_sting_spotted"); ma.windup = Clip("sfx_matron_windup"); ma.hit = Clip("sfx_matron_hit");
+
+            // doors
+            foreach (var door in Object.FindObjectsByType<DoorView>(FindObjectsSortMode.None))
+            {
+                var s = door.gameObject.AddComponent<AudioSource>();
+                HollowLaws.Game.Audio.MatronAudio.Spatial(s, 1f, 18f);
+                door.audioSource = s;
+                door.creakOpen = Clip("sfx_door_creak_open"); door.creakClose = Clip("sfx_door_creak_close");
+                door.shut = Clip("sfx_door_shut"); door.rattle = Clip("sfx_door_locked_rattle");
+            }
+
+            // the building: drone everywhere, drips along the pipes, the lamp's buzz, wind at the windows
+            Loop("Drone", Vector3.zero, Clip("amb_building_drone"), 0.55f, 0, 0, spatial: false);
+            foreach (float z in new[] { 4f, 13f, 21f }) Loop("Drips", new Vector3(-1.1f, Height - 0.3f, z), Clip("amb_pipe_drips"), 0.6f, 1.5f, 14f);
+            Loop("Lamp", new Vector3(0, Height - 0.8f, 12f), Clip("amb_sodium_buzz"), 0.5f, 0.8f, 8f);
+            foreach (var w in new[] { new Vector3(0, 1.75f, Length - 0.2f), new Vector3(5.6f, 1.75f, 9f), new Vector3(5.6f, 1.75f, 19f), new Vector3(-5.6f, 1.75f, 5f), new Vector3(-5.6f, 1.75f, 15f) })
+                Loop("Wind", w, Clip("amb_window_wind"), 0.45f, 1f, 9f);
+
+            // the tiled corridor rings; the rooms are smaller
+            var hall = new GameObject("Reverb_Corridor").AddComponent<AudioReverbZone>();
+            hall.transform.SetParent(_root, false);
+            hall.transform.position = new Vector3(0, 1.7f, Length / 2f);
+            hall.reverbPreset = AudioReverbPreset.Hallway;
+            hall.minDistance = 10f; hall.maxDistance = 14f;
+            foreach (var c in new[] { new Vector3(3.7f, 1.7f, 9f), new Vector3(3.7f, 1.7f, 19f), new Vector3(-3.7f, 1.7f, 5f), new Vector3(-3.7f, 1.7f, 15f) })
+            {
+                var room = new GameObject("Reverb_Room").AddComponent<AudioReverbZone>();
+                room.transform.SetParent(_root, false);
+                room.transform.position = c;
+                room.reverbPreset = AudioReverbPreset.Room;
+                room.minDistance = 1.8f; room.maxDistance = 2.6f;
+            }
         }
 
         // ---------------------------------------------------------------- light and air

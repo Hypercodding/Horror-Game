@@ -57,11 +57,12 @@ namespace HollowLaws.Game.Player
             Ui.Anchor((RectTransform)hint.transform, new Vector2(0, 1), new Vector2(820 + 520, yr - 60), new Vector2(380, 120));
             hint.horizontalOverflow = HorizontalWrapMode.Wrap;
             yr -= 170;
+            Row(820, ref yr, "Volume", 0f, 1f, s.volume, v => { s.volume = v; hud.ApplyVisualSettings(s); }, "0%");
             Switch(820, ref yr, "Gyro look", s.gyroEnabled, v => s.gyroEnabled = v);
             Row(820, ref yr, "Gyro sensitivity", 0.2f, 3f, s.gyroSensitivity, v => s.gyroSensitivity = v, "0.0");
 
             var done = Ui.Img("Done", card, hud.RoundedSprite, WardenHud.Amber, sliced: true);
-            Ui.Anchor(done, new Vector2(1, 0), new Vector2(-170, 80), new Vector2(240, 84));
+            Ui.Anchor(done, new Vector2(1, 1), new Vector2(-170, -70), new Vector2(240, 84));   // top right: never under a row
             var dl = Ui.Label("Label", done, font, "Done", 34, TextAnchor.MiddleCenter, new Color(0.08f, 0.06f, 0.03f));
             Ui.Stretch((RectTransform)dl.transform);
             Ui.AddButton(done, () => hud.CloseSettings(s));

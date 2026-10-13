@@ -272,6 +272,7 @@ namespace HollowLaws.EditorTools
             camData.renderPostProcessing = true;
             camData.dithering = true;
             eye.tag = "MainCamera";
+            eye.AddComponent<AudioListener>();
 
             var controller = warden.AddComponent<HollowLaws.Game.Player.WardenController>();
             controller.cameraPivot = eye.transform;

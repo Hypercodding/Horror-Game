@@ -2,3 +2,4 @@ pyyaml
 jsonschema
 pytest
 matplotlib
+scipy

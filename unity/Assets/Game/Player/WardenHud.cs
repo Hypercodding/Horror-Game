@@ -268,6 +268,7 @@ namespace HollowLaws.Game.Player
             if (playerCamera != null) playerCamera.fieldOfView = s.fieldOfView;
             if (_grade != null) _grade.postExposure.value = _baseExposure + s.brightness;
             if (_controls != null) _controls.alpha = s.controlsOpacity;
+            AudioListener.volume = s.volume;
         }
 
         /// <summary>A round glass button with an icon (registered so touches on it never move or look).</summary>
