@@ -3,8 +3,11 @@
 The rules every Hollow Laws asset must follow.
 
 - Sources: `research/16_ART_DIRECTION.md` for the look, `research/10_CHARACTER_PIPELINE.md` and `research/07_MOBILE_PERFORMANCE.md` for budgets, and `research/03_HORROR_DESIGN.md` for the pillars.
-- **Direction: option C, "Analog Film Realism"** (D-12). It is built on option A's asset rules, with option B's silhouette and value discipline.
-- The direction is approved for prototyping only. It becomes final after the one-room look test on a low-tier phone in a bright room (Days 55–60). Fallback: option B, Painterly Dread.
+- **Direction: a mix of A and C** (D-12, the owner's pick after look test 01 in `reports/lookdev/`).
+  - Grounded realism (option A's assets and lighting).
+  - A *light* film touch from option C: subtle grain, a gentle split tone, slight halation and a small black lift.
+  - Option B's silhouette and value discipline still apply.
+- The reference image is `reports/lookdev/corridor_AC_chosen.png`, made with `tools/lookdev grade_ac`.
 - **Numbers are enforced, not suggested:**
   - Budgets live in one file, `blender/config/asset_budgets.json`. `blender/scripts/validate_asset.py` fails any asset that breaks them.
   - Texture compression is applied automatically by `TextureImportRules.cs` (see `docs/delivery.md`).
@@ -13,7 +16,7 @@ The rules every Hollow Laws asset must follow.
 
 ## 1. The look in one paragraph
 
-The game should look like a believable 1979 coastal sanatorium photographed on cheap film:
+The game should look like a believable 1979 coastal sanatorium, seen as if on good film stock (realism first, film second):
 
 - **Materials:** physically plausible tile, slate, rusted iron and salt crust.
 - **Fog:** heavy fog that eats the far half of every room.
@@ -122,9 +125,9 @@ There is one merged final pass on every tier: tonemap, LUT, vignette and grain. 
 | Element | Setting (starting point) | Tier |
 |---|---|---|
 | Tonemapping | ACES or Neutral, exposure locked per room (no auto-exposure "pumping") | All |
-| LUT | `LUT_Film1979`: blacks lifted to about sRGB 12, highlights warmed (+amber), shadows cooled (+cyan), saturation −20 % | All |
-| Grain | Fine, animated at 24 fps, intensity 0.25. Hides banding and upscaling | All |
-| Vignette | 0.30 base. Pulses up to 0.45 with threat (the "danger now" signal) | All |
+| LUT | `LUT_Film1979`: blacks lifted slightly (about sRGB 5), highlights warmed a little (+amber), shadows cooled a little (+cyan), saturation −10 % | All |
+| Grain | Fine, animated at 24 fps, low intensity (about 0.1 in URP). It should be felt more than seen; enough to hide banding and upscaling | All |
+| Vignette | 0.28 base. Pulses up to 0.45 with threat (the "danger now" signal) | All |
 | Bloom | Low-res, threshold high. Only flames and lamps bloom | Mid, High |
 | Chromatic aberration | 0.05, edges only | Mid, High |
 | Never | Motion blur, screen-space reflections, depth of field in gameplay, lens dirt | — |

@@ -4,6 +4,7 @@ Takes a neutral Blender render and writes three candidate looks next to it:
   _A  Grounded Coastal Gothic Realism: neutral, natural contrast, a light vignette
   _B  Painterly Dread: Kuwahara paint filter, value discipline, limited palette
   _C  Analog Film Realism (1979): lifted blacks, warm highlights / cyan shadows, grain, halation, vignette
+  _AC the owner's pick: A's realism with a light touch of C (subtle grain, split tone, halation)
 These are post-process approximations of each direction; the real difference also lives in how assets are made.
 
     tools/lookdev reports/lookdev/corridor_base.png
@@ -118,6 +119,19 @@ def grade_c(a, seed=1979):
     return vignette(out, 0.32)
 
 
+def grade_ac(a, seed=1979):
+    """The owner's pick (2026-10-13): A's realism with a light touch of C's film."""
+    rng = np.random.default_rng(seed)
+    out = saturate(a, 0.9)
+    l = luma(out)[..., None]
+    out = out + np.clip(1 - l * 2.2, 0, 1) * (SEA_GLASS - 0.5) * 0.05 + np.clip((l - 0.35) * 1.6, 0, 1) * (AMBER - 0.5) * 0.06
+    hi = np.clip(l - 0.6, 0, 1) * np.array([1.0, 0.5, 0.25])
+    out = out + box_mean(box_mean(hi, 7), 7) * 0.4
+    out = 0.02 + out * (0.97 - 0.02)
+    out = out + rng.normal(0, 1, out.shape[:2])[..., None] * 0.015
+    return vignette(out, 0.28)
+
+
 def main(argv=None) -> int:
     argv = argv if argv is not None else sys.argv[1:]
     if not argv:
@@ -126,7 +140,7 @@ def main(argv=None) -> int:
     for p in map(Path, argv):
         base = load(p)
         stem = p.stem.removesuffix("_base")
-        for tag, fn in (("A_realism", grade_a), ("B_painterly", grade_b), ("C_film", grade_c)):
+        for tag, fn in (("A_realism", grade_a), ("B_painterly", grade_b), ("C_film", grade_c), ("AC_chosen", grade_ac)):
             out = p.with_name(f"{stem}_{tag}.png")
             save(fn(base), out)
             print(f"lookdev: {out}")

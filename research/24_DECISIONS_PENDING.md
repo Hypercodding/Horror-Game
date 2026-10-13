@@ -77,7 +77,7 @@ Fill in the "MY DECISION" line for each.
 - **B:** Painterly Dread.
 - **C:** Analog Film Realism.
 
-**Recommendation:** C on A's asset rules, with B's silhouette discipline. Fallback B. **Decide finally after the one-room look test** on a low-tier phone in a bright room. **MY DECISION (direction to prototype):** ______
+**Recommendation:** C on A's asset rules, with B's silhouette discipline. Fallback B. **Decide finally after the one-room look test** on a low-tier phone in a bright room. **MY DECISION (direction to prototype):** **Mix of A and C** (owner, 2026-10-13, after look test 01 `reports/lookdev/`): A's grounded realism with only a light touch of C's film (subtle grain, gentle split tone, slight halation, small black lift).
 
 ## 🔴 D-13 — First monster
 - **A:** *The Matron* (sanatorium; tall, slow, sudden lunge; gurney tell).
