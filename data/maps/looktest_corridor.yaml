@@ -1,0 +1,56 @@
+# Look test 02 (unity/Assets/Maps/Saltmarsh/LookTest_Corridor.unity, built by SanatoriumBuilder.cs): the playable
+# corridor the owner tests with real visuals. Same metres as the scene: sim X = Unity x, sim Y = Unity z.
+# A 3 m x 24 m ward corridor (two halves; rects run to the wall centre lines so doors sit on shared edges) and four rooms behind doors at z 5/15 (west) and 9/19 (east).
+id: map.looktest_corridor
+name: Ward corridor (look test)
+description: The first map built from the Blender kit. Small on purpose; the Matron hunts one player here.
+entry_room: room.corridor_south
+hub_room: room.corridor_north
+escape_room: room.corridor_south
+rooms:
+  - {id: room.corridor_south, name: Corridor (south), floor: 0, rect: [-1.6, 0, 3.2, 12], kind: entry, light: dim, clue_sockets: 1}
+  - {id: room.corridor_north, name: Corridor (north), floor: 0, rect: [-1.6, 12, 3.2, 12], kind: hub, light: dim, clue_sockets: 1, component_sockets: 1}
+  - id: room.ward
+    name: Ward
+    floor: 0
+    rect: [1.6, 6.9, 4.2, 4.2]
+    kind: room
+    light: lit
+    features: {bed: 1}
+    hides:
+      - {id: hide.ward_bed, type: bed, pos: [4.3, 10.2]}
+    clue_sockets: 1
+    component_sockets: 1
+  - id: room.storage
+    name: Storage
+    floor: 0
+    rect: [1.6, 16.9, 4.2, 4.2]
+    kind: room
+    light: dark
+    lair_candidate: true
+    features: {bed: 2}
+    clue_sockets: 1
+  - id: room.dark_room
+    name: Dark room
+    floor: 0
+    rect: [-5.8, 2.9, 4.2, 4.2]
+    kind: room
+    light: dark
+    lair_candidate: true
+    features: {bed: 1}
+    clue_sockets: 1
+    component_sockets: 1
+  - id: room.wrong_room
+    name: The cold room
+    floor: 0
+    rect: [-5.8, 12.9, 4.2, 4.2]
+    kind: room
+    light: dim
+    lair_candidate: true
+    clue_sockets: 1
+doors:
+  - {id: door.corridor_mid, a: room.corridor_south, b: room.corridor_north, pos: [0, 12], kind: opening}
+  - {id: door.ward, a: room.corridor_south, b: room.ward, pos: [1.6, 9]}
+  - {id: door.storage, a: room.corridor_north, b: room.storage, pos: [1.6, 19]}
+  - {id: door.dark_room, a: room.corridor_south, b: room.dark_room, pos: [-1.6, 5]}
+  - {id: door.wrong_room, a: room.corridor_north, b: room.wrong_room, pos: [-1.6, 15]}

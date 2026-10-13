@@ -15,6 +15,12 @@ namespace HollowLaws.Game.Sim
         [SerializeField] private ulong seed = 1;
         [SerializeField] private int humans = 1;
         [SerializeField] private int bots = 3;
+        [Tooltip("Map id from data/maps (empty: the default map).")]
+        [SerializeField] private string mapId = "";
+        [Tooltip("Laws for this match (empty: drawn from the body's pool by the seed).")]
+        [SerializeField] private string[] laws = new string[0];
+        [Tooltip("Director config id from data/director (empty: director.default).")]
+        [SerializeField] private string directorId = "";
         [Tooltip("Catch-up limit; a longer hitch drops sim time rather than freezing the frame.")]
         [SerializeField] private int maxStepsPerFrame = 4;
 
@@ -36,7 +42,11 @@ namespace HollowLaws.Game.Sim
 
         public void Begin(ulong matchSeed, int humanCount = 1, int botCount = 3)
         {
-            Match = new Match(SimContent.Load(), new MatchOptions { Seed = matchSeed, Humans = humanCount, Bots = botCount });
+            var options = new MatchOptions { Seed = matchSeed, Humans = humanCount, Bots = botCount };
+            if (!string.IsNullOrEmpty(mapId)) options.MapId = mapId;
+            if (laws != null && laws.Length > 0) options.Laws = new System.Collections.Generic.List<string>(laws);
+            if (!string.IsNullOrEmpty(directorId)) options.DirectorId = directorId;
+            Match = new Match(SimContent.Load(), options);
             _accumulator = 0f;
             _eventCursor = 0;
             _hasInput = false;
@@ -50,6 +60,23 @@ namespace HollowLaws.Game.Sim
         }
 
         private void Update() => Advance(Time.deltaTime);
+
+        /// <summary>How far real time is between the last sim step and the next (0..1): presentation interpolates with it.</summary>
+        public float Alpha => Mathf.Clamp01(_accumulator / SimTime.Dt);
+
+        /// <summary>Configure before Awake runs Begin (scene builders and tests).</summary>
+        public void Configure(string map, string[] lawIds, int humanCount, int botCount, ulong matchSeed, string director = "")
+        {
+            directorId = director;
+            mapId = map;
+            laws = lawIds;
+            humans = humanCount;
+            bots = botCount;
+            seed = matchSeed;
+        }
+
+        /// <summary>Restart the same match setup with a new seed (after the player is taken).</summary>
+        public void Restart(ulong matchSeed) => Begin(matchSeed, humans, bots);
 
         /// <summary>Advance by real time; returns the number of sim steps taken.</summary>
         public int Advance(float deltaSeconds)

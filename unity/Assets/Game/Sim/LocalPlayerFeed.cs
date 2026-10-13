@@ -1,0 +1,41 @@
+using HollowLaws.Game.Player;
+using HollowLaws.Sim.Model;
+using UnityEngine;
+
+namespace HollowLaws.Game.Sim
+{
+    /// <summary>
+    /// Sends the local player's position, facing and gait to the sim every frame (the sim clamps it to human speed).
+    /// Runs before SimRunner so each step sees this frame's position. Voice stays 0 until the mic level is wired
+    /// (only a level ever reaches the sim: CLAUDE.md rule 5).
+    /// </summary>
+    [DefaultExecutionOrder(-50)]
+    public sealed class LocalPlayerFeed : MonoBehaviour
+    {
+        public SimRunner runner;
+        public WardenController warden;
+        public Transform view;
+
+        private void Update()
+        {
+            if (runner == null || runner.Match == null) return;
+            runner.SubmitInput(new PlayerInput
+            {
+                Pos = SimSpace.ToSim(transform.position),
+                Facing = SimSpace.YawToFacing(view != null ? view.eulerAngles.y : transform.eulerAngles.y),
+                Sprinting = warden != null && warden.IsSprinting,
+                Crouching = warden != null && warden.IsCrouching,
+                VoiceLevel = 0f,
+            });
+        }
+
+        /// <summary>Puts the player back at a spawn point (after being taken).</summary>
+        public void Respawn(Vector3 position, float yaw)
+        {
+            var cc = GetComponent<CharacterController>();
+            if (cc != null) cc.enabled = false;
+            transform.SetPositionAndRotation(position, Quaternion.Euler(0, yaw, 0));
+            if (cc != null) cc.enabled = true;
+        }
+    }
+}

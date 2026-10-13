@@ -16,3 +16,4 @@
 | 2026-10-13 12:56 | Android (ARM64, IL2CPP) | release | 6000.3.26f1 | 88s | 66.7 MB | 36.7 MB | 30.0 MB | 43657b9 |
 | 2026-10-13 13:00 | Android (ARM64, IL2CPP) | release | 6000.3.26f1 | 65s | 66.7 MB | 36.7 MB | 30.0 MB | 43657b9 |
 | 2026-10-13 14:09 | Android (ARM64, IL2CPP) | release | 6000.3.26f1 | 85s | 66.7 MB | 36.7 MB | 30.0 MB | a2854bc |
+| 2026-10-13 16:48 | Android (ARM64, IL2CPP) | release | 6000.3.26f1 | 1715s | 88.3 MB | 36.9 MB | 51.4 MB | 3b6f208 |

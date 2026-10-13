@@ -1,12 +1,16 @@
 <linker>
   <assembly fullname="HollowLaws.Game, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null">
+    <type fullname="HollowLaws.Game.Player.CaughtView" preserve="all" />
     <type fullname="HollowLaws.Game.Player.Interactor" preserve="all" />
     <type fullname="HollowLaws.Game.Player.WardenController" preserve="all" />
     <type fullname="HollowLaws.Game.Player.WardenHud" preserve="all" />
     <type fullname="HollowLaws.Game.Player.WardenInput" preserve="all" />
     <type fullname="HollowLaws.Game.Presentation.DoorView" preserve="all" />
+    <type fullname="HollowLaws.Game.Presentation.MatronView" preserve="all" />
     <type fullname="HollowLaws.Game.Presentation.TierLightBudget" preserve="all" />
     <type fullname="HollowLaws.Game.Presentation.WaypointMover" preserve="all" />
+    <type fullname="HollowLaws.Game.Sim.LocalPlayerFeed" preserve="all" />
+    <type fullname="HollowLaws.Game.Sim.SimRunner" preserve="all" />
   </assembly>
   <assembly fullname="Unity.Addressables, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null" preserve="all">
     <type fullname="UnityEngine.AddressableAssets.Addressables" preserve="all" />
@@ -49,6 +53,11 @@
     <type fullname="UnityEngine.ResourceManagement.ResourceProviders.InstanceProvider" preserve="all" />
     <type fullname="UnityEngine.ResourceManagement.ResourceProviders.SceneProvider" preserve="all" />
   </assembly>
+  <assembly fullname="UnityEngine.AnimationModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null">
+    <type fullname="UnityEngine.AnimationClip" preserve="all" />
+    <type fullname="UnityEngine.Animator" preserve="all" />
+    <type fullname="UnityEngine.RuntimeAnimatorController" preserve="all" />
+  </assembly>
   <assembly fullname="UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null">
     <type fullname="UnityEngine.Camera" preserve="all" />
     <type fullname="UnityEngine.Cubemap" preserve="all" />
@@ -67,6 +76,7 @@
     <type fullname="UnityEngine.ReflectionProbe" preserve="all" />
     <type fullname="UnityEngine.RenderSettings" preserve="all" />
     <type fullname="UnityEngine.Shader" preserve="all" />
+    <type fullname="UnityEngine.SkinnedMeshRenderer" preserve="all" />
     <type fullname="UnityEngine.Texture2D" preserve="all" />
     <type fullname="UnityEngine.Transform" preserve="all" />
     <type fullname="UnityEngine.RenderingLayerMask" preserve="nothing" serialized="true" />

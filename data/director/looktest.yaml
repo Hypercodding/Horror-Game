@@ -1,0 +1,41 @@
+# Look-test director: identical to director.default except a short arrival grace, so testing the corridor
+# does not start with 45 quiet seconds. Used only by the look-test scene (SanatoriumBuilder.cs).
+id: director.looktest
+match_length_s: 900
+pacing:
+  peak_threshold: 0.7
+  sustain_peak_s: [3, 5]
+  relax_min_s: 30
+  relax_max_s: 45
+  intensity_decay_per_s: 0.04
+menace:
+  cap: 10
+  gain_near_per_s: 0.6
+  gain_los_per_s: 0.9
+  decay_per_s: 0.25
+  near_distance_m: 12
+event_deck: [lights_fail, false_ping, radio_jam, door_slam, distant_omen, nothing]
+# Sudden incidents (research/29_SCARE_DIRECTOR.md). Each one changes the world: she may hear it, a light dies,
+# or a Warden's own radio gives them away. Rooms are picked near a random Warden, never by looking at where she is.
+incidents:
+  max_per_match: 6
+  first_after_s: 120
+  min_gap_s: 75
+  quiet_after_windup_s: 8
+  deck:
+    - {id: incident.gurney_crash, consequence: draws_her, loudness: 0.9, presentation: scare.gurney_crash}
+    - {id: incident.door_slam, consequence: draws_her, loudness: 0.8, presentation: scare.door_slam}
+    - {id: incident.drawer_bursts, consequence: draws_her, loudness: 0.7, presentation: scare.drawer_bursts}
+    - {id: incident.pa_shriek, consequence: draws_her, loudness: 1.0, needs_feature: pa_speaker, presentation: scare.pa_shriek}
+    - {id: incident.bulb_burst, consequence: light_off, presentation: scare.bulb_burst}
+    - {id: incident.fuse_blows, consequence: light_off, presentation: scare.fuse_blows}
+    - {id: incident.radio_static, consequence: radio_burst, loudness: 0.6, presentation: scare.radio_static}
+unlocks:
+  - {behaviour: check_hides, after: "hide_escapes>=2"}
+  - {behaviour: ambush, after: "components>=1"}
+  - {behaviour: tight_search, after: "escapes>=3"}
+timeline:
+  safe_until_s: 15      # look test: she wakes after 15 s (real matches: 45 s, director.default)
+  hidden_law_reveal_s: 600
+  finale_from_s: 660
+  overtime_from_s: 900

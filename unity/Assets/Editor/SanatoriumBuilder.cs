@@ -47,12 +47,25 @@ namespace HollowLaws.EditorTools
             Room(-1, 5f, RoomKind.Dark);
             Room(-1, 15f, RoomKind.Wrong);
             Dressing();
-            var entity = Entity(new Vector3(0.35f, 0f, 20.6f));
+            var runner = new GameObject("Sim").AddComponent<HollowLaws.Game.Sim.SimRunner>();
+            // the corridor as the sim sees it (data/maps/looktest_corridor.yaml); one human, no bots; a fair Law set
+            runner.Configure("map.looktest_corridor",
+                new[] { "law.drawn_to_loudest", "law.bolder_in_darkness", "law.counts_before_striking" }, 1, 0, 1UL, "director.looktest");
+            var entity = Matron(runner);
             Lighting();
             var fogCards = FogCards();
             Atmosphere();
 
             var (warden, playerLight) = DarkCorridorBuilder.BuildPlayer();
+            var feed = warden.AddComponent<HollowLaws.Game.Sim.LocalPlayerFeed>();
+            feed.runner = runner;
+            feed.warden = warden.GetComponent<HollowLaws.Game.Player.WardenController>();
+            feed.view = warden.GetComponentInChildren<Camera>().transform;
+            var caught = new GameObject("Caught").AddComponent<HollowLaws.Game.Player.CaughtView>();
+            caught.runner = runner;
+            caught.player = feed;
+            caught.input = Object.FindAnyObjectByType<HollowLaws.Game.Player.WardenInput>();
+            caught.shake = warden.GetComponentInChildren<Camera>().transform;
             warden.transform.position = new Vector3(-0.3f, 0.05f, 1.6f);
             // the hero light: brighter and longer than the benchmark's, with the sharpest shadow tier (no stair-stepped edges)
             playerLight.intensity = 20f;
@@ -245,17 +258,16 @@ namespace HollowLaws.EditorTools
             Place("SM_Gurney", new Vector3(-0.95f, 0, 13.2f), 4f);
         }
 
-        private static GameObject Entity(Vector3 pos)
+        /// <summary>The Matron (MatronSetup prefab), driven by the sim through MatronView: she has no logic of her own.</summary>
+        private static GameObject Matron(HollowLaws.Game.Sim.SimRunner runner)
         {
-            // dynamic (it will move in the game): lit by probes, casts the flashlight shadow
-            var e = Place("SM_EntityStandIn", pos, 180f, isStatic: false, collider: false);
-            e.name = "Entity_StandIn";
-            foreach (var r in e.GetComponentsInChildren<MeshRenderer>())
-            {
-                r.shadowCastingMode = ShadowCastingMode.On;
-                r.lightProbeUsage = LightProbeUsage.BlendProbes;
-            }
-            return e;
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(MatronSetup.PrefabPath);
+            if (prefab == null) { MatronSetup.Run(); prefab = AssetDatabase.LoadAssetAtPath<GameObject>(MatronSetup.PrefabPath); }
+            var m = (GameObject)PrefabUtility.InstantiatePrefab(prefab, _root);
+            m.transform.position = new Vector3(0.35f, 0f, 20.6f);
+            m.GetComponent<MatronView>().runner = runner;
+            foreach (var r in m.GetComponentsInChildren<Renderer>()) r.lightProbeUsage = LightProbeUsage.BlendProbes;
+            return m;
         }
 
         // ---------------------------------------------------------------- light and air
