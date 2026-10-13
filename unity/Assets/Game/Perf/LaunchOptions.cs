@@ -9,6 +9,7 @@ namespace HollowLaws.Game.Perf
     /// <summary>
     /// Launch arguments for test runs (Android: adb shell am start ... -e unity "-perf -benchmark -tier 1"):
     ///   -perf        record performance (PerfRecorder)
+    ///   -overlay     show the perf/governor overlay (it updates text, so leave it off when measuring allocations)
     ///   -benchmark   open the DarkCorridor benchmark (looping flythrough) instead of the playable scene
     ///   -tier N      force quality level N (0 Low, 1 Mid, 2 High) and keep the governor off
     ///   -selftest    per-second player state in logcat (WardenInput)
@@ -31,7 +32,8 @@ namespace HollowLaws.Game.Perf
         {
             var tier = Int("-tier");
             if (tier.HasValue) QualitySettings.SetQualityLevel(Mathf.Clamp(tier.Value, 0, QualitySettings.names.Length - 1), true);
-            if (Has("-perf")) { PerfRecorder.Start("launch argument -perf"); PerfOverlay.Show(); }
+            if (Has("-perf")) PerfRecorder.Start("launch argument -perf");
+            if (Has("-overlay")) PerfOverlay.Show();
             if (!tier.HasValue && !Has("-nogovernor")) QualityGovernor.Start();
             var stress = Int("-stress");
             if (stress.HasValue && stress.Value > 0)

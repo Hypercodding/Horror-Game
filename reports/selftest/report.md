@@ -1,9 +1,9 @@
-# Self-playtest — 2026-10-13 08:29
+# Self-playtest — 2026-10-13 10:07
 
 Device: sdk_gphone64_arm64, Android 16, screen 2400x1080
 
-- Cold launch to first activity frame: 151 ms
-- Memory (PSS) after the run: 199 MB (LOW budget: 1.2 GB total app memory)
+- Cold launch to first activity frame: 199 ms
+- Memory (PSS) after the run: 201 MB (LOW budget: 1.2 GB total app memory)
 - Logcat lines mentioning exception/error/crash: 0
 - Player state, one line a second (-selftest launch argument): 36 lines in state.txt
 

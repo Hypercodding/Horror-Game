@@ -36,6 +36,7 @@ namespace HollowLaws.Game.Perf
         private long _gcMax, _gcSum;
         private int _gcSamples;
         private bool _skipAllocSample;
+        private int _skipFrames;
         private long _lastTotalMemory;
         private float _windowStart, _nextSensor, _t0;
         private float _headroom = -1f, _battery = -1f;
@@ -98,6 +99,7 @@ namespace HollowLaws.Game.Perf
 
         private void Update()
         {
+            if (_skipFrames > 0) { _skipFrames--; return; }
             if (_frames < MaxFrames)
             {
                 _frameMs[_frames] = Time.unscaledDeltaTime * 1000f;
@@ -199,7 +201,14 @@ namespace HollowLaws.Game.Perf
 
         private void OnApplicationPause(bool paused)
         {
-            if (paused) { AddEvent("pause", ""); Flush(); }
+            if (paused) { AddEvent("pause", ""); Flush(); return; }
+            // resumed: the paused time would count as one giant frame, so drop the interrupted window and start afresh
+            AddEvent("resume", "");
+            _frames = _timed = 0;
+            _gcMax = _gcSum = 0;
+            _gcSamples = 0;
+            _skipFrames = 2;
+            _windowStart = Now;
         }
 
         private void OnApplicationQuit() => Flush();

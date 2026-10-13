@@ -70,7 +70,10 @@ namespace HollowLaws.Game.Perf
         private string Pressure(Window w)
         {
             if (w.P95Ms > w.BudgetMs * PressureRatio) return $"p95 {w.P95Ms:0.0} ms > budget {w.BudgetMs:0.0} ms";
-            if (w.ThermalHeadroom >= HeadroomPressure) return $"thermal headroom {w.ThermalHeadroom:0.00}";
+            // headroom alone is not trusted: the emulator (and some phones) report a constant value with no throttling.
+            // It counts when the OS also reports at least light throttling, or when status is unavailable.
+            if (w.ThermalHeadroom >= HeadroomPressure && (w.ThermalStatus >= 1 || w.ThermalStatus < 0))
+                return $"thermal headroom {w.ThermalHeadroom:0.00}, status {w.ThermalStatus}";
             if (w.ThermalStatus >= 2) return $"thermal status {w.ThermalStatus}";
             if (w.PowerSave && Level < 3) return "power-save mode";
             return null;

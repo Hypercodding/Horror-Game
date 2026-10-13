@@ -55,6 +55,9 @@ namespace HollowLaws.Tests
         {
             var hot = new GovernorLogic();
             Assert.IsNotNull(hot.Decide(new GovernorLogic.Window { P95Ms = 20, BudgetMs = 33.3f, ThermalHeadroom = 0.95f, ThermalStatus = 1 }));
+            // the emulator reports headroom 0.90 forever with status "none": that alone is not pressure
+            var emulator = new GovernorLogic();
+            for (int i = 0; i < 20; i++) Assert.IsNull(emulator.Decide(new GovernorLogic.Window { P95Ms = 20, BudgetMs = 33.3f, ThermalHeadroom = 0.90f, ThermalStatus = 0 }));
             var throttled = new GovernorLogic();
             Assert.IsNotNull(throttled.Decide(new GovernorLogic.Window { P95Ms = 20, BudgetMs = 33.3f, ThermalHeadroom = -1, ThermalStatus = 2 }));
             var saver = new GovernorLogic();
