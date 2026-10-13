@@ -177,3 +177,13 @@ authority-based (Fusion Shared Mode, the master client runs the monster), never 
 - **Blender-only for now:** the look-test room, props and a stand-in monster are built procedurally in Blender (own work, no licence risk). The owner decides on a paid Meshy/Tripo plan after seeing those visuals.
 - **Stay on Blender 4.2 LTS** for now; move to 5.2 later and re-run `tools/tests/test_blender_pipeline.py`.
 - **Reference images:** the owner asked Claude to make them (Blender renders, own work) and offer options to choose from, instead of collecting photos.
+
+## ✅ 2026-10-13: Front end, modes and launch maps (owner)
+- **Home screen: a 3D Warden's office.** The menu is a dark room. The case board is Play, the archive drawers are Cases, and the desk lamp is Settings. The camera moves between them. A splash comes before it.
+- **Modes at launch:**
+  - Solo with AI Wardens
+  - Play with friends (room code, 2–5 players, voice)
+  - Quick match
+  - Tutorial / practice case
+- **Maps: one great map first.** The full Saltmarsh Sanatorium (about 12 rooms, 2 floors, lair candidates) is built to a high standard. More maps come after launch.
+- Also from the owner's phone test: a modern PUBG-like HUD (always-visible joystick, opacity setting, door icon on the door), a map, an objectives list, no visible glitches, and a scarier capture. All are done in cc3f0f5.
