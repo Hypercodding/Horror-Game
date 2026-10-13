@@ -167,6 +167,7 @@ namespace HollowLaws.EditorTools
             PlayerSettings.companyName = "Hollow Laws";
             PlayerSettings.productName = "Hollow Laws";
             PlayerSettings.colorSpace = ColorSpace.Linear;
+            PlayerSettings.enableFrameTimingStats = true; // CPU/GPU frame times for the perf recorder
             // Input System package only (touch, gamepad, gyro); the old Input Manager is off
             var player = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset")[0]);
             Prop(player, "activeInputHandler").intValue = 1;
@@ -224,6 +225,7 @@ namespace HollowLaws.EditorTools
             }
             Check("default pipeline", GraphicsSettings.defaultRenderPipeline != null ? GraphicsSettings.defaultRenderPipeline.name : "none", "URP_Mid");
             Check("color space", PlayerSettings.colorSpace.ToString(), "Linear");
+            Check("frame timing stats", PlayerSettings.enableFrameTimingStats, true);
             Check("serialization", EditorSettings.serializationMode.ToString(), "ForceText");
             Check("android backend", PlayerSettings.GetScriptingBackend(NamedBuildTarget.Android).ToString(), "IL2CPP");
             Check("android architectures", PlayerSettings.Android.targetArchitectures.ToString(), "ARM64");

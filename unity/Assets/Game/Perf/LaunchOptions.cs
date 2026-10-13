@@ -1,0 +1,47 @@
+using System;
+using System.Globalization;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using Object = UnityEngine.Object;
+
+namespace HollowLaws.Game.Perf
+{
+    /// <summary>
+    /// Launch arguments for test runs (Android: adb shell am start ... -e unity "-perf -benchmark -tier 1"):
+    ///   -perf        record performance (PerfRecorder)
+    ///   -benchmark   open the DarkCorridor benchmark (looping flythrough) instead of the playable scene
+    ///   -tier N      force quality level N (0 Low, 1 Mid, 2 High) and keep the governor off
+    ///   -selftest    per-second player state in logcat (WardenInput)
+    ///   -nogovernor  keep quality fixed (the governor runs in normal play)
+    ///   -stress N    add N ms of CPU work every frame (to prove the governor steps down)
+    /// </summary>
+    public static class LaunchOptions
+    {
+        public static bool Has(string flag) => Array.IndexOf(Environment.GetCommandLineArgs(), flag) >= 0;
+
+        public static int? Int(string flag)
+        {
+            var args = Environment.GetCommandLineArgs();
+            int i = Array.IndexOf(args, flag);
+            return i >= 0 && i + 1 < args.Length && int.TryParse(args[i + 1], NumberStyles.Integer, CultureInfo.InvariantCulture, out var v) ? v : (int?)null;
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        private static void Apply()
+        {
+            var tier = Int("-tier");
+            if (tier.HasValue) QualitySettings.SetQualityLevel(Mathf.Clamp(tier.Value, 0, QualitySettings.names.Length - 1), true);
+            if (Has("-perf")) { PerfRecorder.Start("launch argument -perf"); PerfOverlay.Show(); }
+            if (!tier.HasValue && !Has("-nogovernor")) QualityGovernor.Start();
+            var stress = Int("-stress");
+            if (stress.HasValue && stress.Value > 0)
+            {
+                var go = new GameObject("StressLoad");
+                Object.DontDestroyOnLoad(go);
+                go.AddComponent<StressLoad>().milliseconds = stress.Value;
+                if (PerfRecorder.Instance != null) PerfRecorder.Instance.AddEvent("stress", stress.Value + " ms per frame");
+            }
+            if (Has("-benchmark") && SceneManager.GetActiveScene().name != "DarkCorridor") SceneManager.LoadScene("DarkCorridor");
+        }
+    }
+}

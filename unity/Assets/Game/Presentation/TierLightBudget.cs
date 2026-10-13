@@ -15,6 +15,16 @@ namespace HollowLaws.Game.Presentation
 
         private int _appliedTier = -1;
 
+        /// <summary>Quality governor overrides (Day 27): fraction of fog cards kept, and whether teammates' lights may cast
+        /// shadows. The player's flashlight (index 0) keeps its shadow whenever the tier allows one: it shows the monster.</summary>
+        public static float GovernorFogCardFraction = 1f;
+        public static bool GovernorTeammateShadows = true;
+
+        public static void ReapplyAll()
+        {
+            foreach (var b in FindObjectsByType<TierLightBudget>(FindObjectsSortMode.None)) b.Apply(TierBudget.CurrentTier);
+        }
+
         private void OnEnable() => Apply(TierBudget.CurrentTier);
 
         private void Update()
@@ -27,8 +37,9 @@ namespace HollowLaws.Game.Presentation
             _appliedTier = tier;
             int shadowed = TierBudget.ShadowedLights(tier);
             for (int i = 0; i < flashlights.Length; i++)
-                if (flashlights[i] != null) flashlights[i].shadows = i < shadowed ? LightShadows.Soft : LightShadows.None;
-            int cards = TierBudget.FogCards(tier);
+                if (flashlights[i] != null)
+                    flashlights[i].shadows = i < shadowed && (i == 0 || GovernorTeammateShadows) ? LightShadows.Soft : LightShadows.None;
+            int cards = Mathf.Max(1, Mathf.FloorToInt(TierBudget.FogCards(tier) * GovernorFogCardFraction));
             for (int i = 0; i < fogCards.Length; i++)
                 if (fogCards[i] != null) fogCards[i].SetActive(i < cards);
             bool showBeams = TierBudget.Beams(tier);

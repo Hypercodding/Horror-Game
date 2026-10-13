@@ -32,6 +32,10 @@ namespace HollowLaws.Game.Player
         private ColorAdjustments _grade;
         private float _baseExposure;
         private float _fps = 30f;
+        private float _nextStatus;
+        private int _shownTier = -1, _shownFps = -1, _shownGait = -1;
+        private static readonly string[] GaitNames = { "walk", "crouch", "sprint" };
+        private readonly System.Collections.Generic.Dictionary<int, string> _statusCache = new System.Collections.Generic.Dictionary<int, string>();
 
         private void Start()
         {
@@ -53,9 +57,19 @@ namespace HollowLaws.Game.Player
             {
                 _staminaFill.anchorMax = new Vector2(Mathf.Clamp01(warden.Stamina01), 1f);
                 _staminaFill.GetComponent<Image>().color = warden.Exhausted ? new Color(0.8f, 0.3f, 0.25f, 0.8f) : new Color(0.85f, 0.85f, 0.8f, 0.6f);
-                string gait = warden.IsSprinting ? "sprint" : warden.IsCrouching ? "crouch" : "walk";
-                _status.text = $"{QualitySettings.names[TierBudget.CurrentTier]}  {_fps:0} fps  {gait}";
-                _crouchLabel.text = warden.IsCrouching ? "STAND" : "CROUCH";
+                // text only when something changed, at most twice a second: no per-frame string allocations
+                int gait = warden.IsSprinting ? 2 : warden.IsCrouching ? 1 : 0;
+                int fps = Mathf.RoundToInt(_fps), tier = TierBudget.CurrentTier;
+                if (Time.unscaledTime >= _nextStatus && (gait != _shownGait || fps != _shownFps || tier != _shownTier))
+                {
+                    _nextStatus = Time.unscaledTime + 0.5f;
+                    _shownGait = gait; _shownFps = fps; _shownTier = tier;
+                    int key = (tier * 1000 + Mathf.Clamp(fps, 0, 999)) * 3 + gait;
+                    if (!_statusCache.TryGetValue(key, out var line))
+                        _statusCache[key] = line = QualitySettings.names[tier] + "  " + fps + " fps  " + GaitNames[gait];
+                    _status.text = line;
+                    _crouchLabel.text = gait == 1 ? "STAND" : "CROUCH";
+                }
             }
         }
 

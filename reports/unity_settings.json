@@ -25,6 +25,7 @@
     {"setting": "High: rendering path", "value": "ForwardPlus", "expected": "ForwardPlus", "ok": true},
     {"setting": "default pipeline", "value": "URP_Mid", "expected": "URP_Mid", "ok": true},
     {"setting": "color space", "value": "Linear", "expected": "Linear", "ok": true},
+    {"setting": "frame timing stats", "value": "True", "expected": "True", "ok": true},
     {"setting": "serialization", "value": "ForceText", "expected": "ForceText", "ok": true},
     {"setting": "android backend", "value": "IL2CPP", "expected": "IL2CPP", "ok": true},
     {"setting": "android architectures", "value": "ARM64", "expected": "ARM64", "ok": true},
