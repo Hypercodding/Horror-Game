@@ -86,6 +86,17 @@ def face_void(v: Vector) -> float:
     return max(e, m)
 
 
+def fingertip(v: Vector) -> float:
+    """0..1 along the last few centimetres of the fingers (the shader blackens them)."""
+    if abs(v.x) < 0.3 or v.z > 0.8:
+        return 0.0
+    side = 1.0 if v.x >= 0 else -1.0
+    s = Vector((SHOULDER.x * side, SHOULDER.y, SHOULDER.z))
+    h = Vector((HAND.x * side, HAND.y, HAND.z))
+    t = (v - s).dot((h - s).normalized())
+    return smoothstep((h - s).length + 0.02, (h - s).length + 0.075, t)
+
+
 def deform(v: Vector) -> Vector:
     p = v.copy()
     # the face: sockets sink in, the mouth is dragged open and wide
@@ -315,6 +326,9 @@ def main():
     attr = body.data.attributes.new("hl_orig", "FLOAT_VECTOR", "POINT")
     for a, o in zip(attr.data, ORIGINAL):
         a.vector = o
+    tips = body.data.attributes.new("hl_tips", "FLOAT", "POINT")
+    for a, o in zip(tips.data, ORIGINAL):
+        a.value = fingertip(o)
     void = body.data.attributes.new("hl_void", "FLOAT", "POINT")
     for a, o in zip(void.data, ORIGINAL):
         a.value = face_void(o)

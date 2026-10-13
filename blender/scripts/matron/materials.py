@@ -67,51 +67,61 @@ class M:
 
 
 def skin():
+    """Dead skin: blue-grey, purple livor pooled low, thin branching veins, wet patches, black fingertips."""
     s = M("M_MatronSkin")
-    base = s.ramp(s.noise(3.0, 6), [(0.3, srgb("#6F776F")), (0.55, srgb("#848B82")), (0.75, srgb("#616860"))])
-    # veins: thin dark lines from a distorted voronoi edge pattern
-    vor = s.nt.nodes.new("ShaderNodeTexVoronoi")
-    vor.feature = "DISTANCE_TO_EDGE"
-    vor.inputs["Scale"].default_value = 9
-    warp = s.nt.nodes.new("ShaderNodeVectorMath")
-    warp.operation = "ADD"
-    s.L(s.co, warp.inputs[0])
-    nz = s.nt.nodes.new("ShaderNodeTexNoise")
-    nz.inputs["Scale"].default_value = 4
-    s.L(s.co, nz.inputs["Vector"])
-    sc = s.nt.nodes.new("ShaderNodeVectorMath")
-    sc.operation = "SCALE"
-    sc.inputs["Scale"].default_value = 0.15
-    s.L(nz.outputs["Color"], sc.inputs[0])
-    s.L(sc.outputs[0], warp.inputs[1])
-    s.L(warp.outputs[0], vor.inputs["Vector"])
-    veins = s.ramp(vor.outputs["Distance"], [(0.0, srgb("#3E4A55")), (0.03, (1, 1, 1))])
-    col = s.mix("MULTIPLY", base, veins, 0.55)
-    # mottled bruising, darker low on the body (blood pooled where she stood for decades)
+    base = s.ramp(s.noise(3.0, 6), [(0.3, srgb("#535A5C")), (0.55, srgb("#687072")), (0.75, srgb("#4C5254"))])
+    # livor mortis: purple blotches
+    livor = s.ramp(s.noise(1.6, 5, 0.55), [(0.45, (1, 1, 1)), (0.62, srgb("#6B4E62"))])
+    col = s.mix("MULTIPLY", base, livor, 0.85)
+    # veins: thin filaments where a distorted noise crosses 0.5 (branching, not a web)
+    vn = s.nt.nodes.new("ShaderNodeTexNoise")
+    vn.inputs["Scale"].default_value = 7
+    vn.inputs["Detail"].default_value = 10
+    vn.inputs["Distortion"].default_value = 1.2
+    s.L(s.co, vn.inputs["Vector"])
+    centred = s.nt.nodes.new("ShaderNodeMath")
+    centred.operation = "SUBTRACT"
+    s.L(vn.outputs["Fac"], centred.inputs[0])
+    centred.inputs[1].default_value = 0.5
+    absn = s.nt.nodes.new("ShaderNodeMath")
+    absn.operation = "ABSOLUTE"
+    s.L(centred.outputs[0], absn.inputs[0])
+    veins = s.ramp(absn.outputs[0], [(0.0, srgb("#26303E")), (0.018, srgb("#3A4656")), (0.035, (1, 1, 1))])
+    col = s.mix("MULTIPLY", col, veins, 0.8)
+    # pooled darkness low on the body and in the fingertips
     sep = s.nt.nodes.new("ShaderNodeSeparateXYZ")
     s.L(s.co, sep.inputs[0])
-    low = s.ramp(sep.outputs["Z"], [(0.2, srgb("#5E4E55")), (1.0, (1, 1, 1))])
-    col = s.mix("MULTIPLY", col, low, 0.7)
+    low = s.ramp(sep.outputs["Z"], [(0.3, srgb("#3D2F38")), (1.1, (1, 1, 1))])
+    col = s.mix("MULTIPLY", col, low, 0.8)
+    tips = s.nt.nodes.new("ShaderNodeAttribute")
+    tips.attribute_name = "hl_tips"
+    col = s.mix("MULTIPLY", col, s.ramp(tips.outputs["Fac"], [(0.0, (1, 1, 1)), (1.0, srgb("#120E10"))]), 1.0)
     attr = s.nt.nodes.new("ShaderNodeAttribute")
     attr.attribute_name = "hl_void"
-    void = s.ramp(attr.outputs["Fac"], [(0.0, (1, 1, 1)), (0.6, (0.01, 0.01, 0.01))])
-    col = s.mix("MULTIPLY", col, void, 1.0)
+    # the voids fade from a raw red-brown rim into black
+    col = s.mix("MULTIPLY", col, s.ramp(attr.outputs["Fac"], [(0.0, (1, 1, 1)), (0.25, srgb("#5A2E2A")), (0.6, (0.004, 0.003, 0.003))]), 1.0)
     s.L(col, s.b.inputs["Base Color"])
-    rough = s.ramp(s.noise(20, 4), [(0.3, (0.32,) * 3), (0.7, (0.5,) * 3)])
-    wet = s.ramp(attr.outputs["Fac"], [(0.0, (1, 1, 1)), (0.5, (0.25, 0.25, 0.25))])
-    s.L(s.mix("MULTIPLY", rough, wet, 1.0), s.b.inputs["Roughness"])
-    (s.b.inputs.get("Subsurface Weight") or s.b.inputs["Subsurface"]).default_value = 0.25
+    # wet patches: tight highlights where the skin is damp (and always in the voids)
+    wet = s.ramp(s.noise(2.2, 4), [(0.45, (0.62,) * 3), (0.6, (0.32,) * 3)])
+    # the voids: deep and damp, not glossy plastic
+    s.L(s.mix("LIGHTEN", wet, s.ramp(attr.outputs["Fac"], [(0.0, (0, 0, 0)), (0.5, (0.55,) * 3)]), 1.0), s.b.inputs["Roughness"])
+    (s.b.inputs.get("Subsurface Weight") or s.b.inputs["Subsurface"]).default_value = 0.1
     if "Subsurface Radius" in s.b.inputs:
-        s.b.inputs["Subsurface Radius"].default_value = (0.6, 0.3, 0.25)
+        s.b.inputs["Subsurface Radius"].default_value = (0.3, 0.35, 0.4)
     if "Subsurface Scale" in s.b.inputs:
-        s.b.inputs["Subsurface Scale"].default_value = 0.02
-    s.bump(s.noise(60, 4), 0.15, 0.002)
+        s.b.inputs["Subsurface Scale"].default_value = 0.01
+    # dry, cracked skin texture
+    cr = s.nt.nodes.new("ShaderNodeTexVoronoi")
+    cr.feature = "DISTANCE_TO_EDGE"
+    cr.inputs["Scale"].default_value = 140
+    s.L(s.co, cr.inputs["Vector"])
+    s.bump(cr.outputs["Distance"], 0.12, 0.0015)
     return s.m
 
 
 def gown():
     s = M("M_MatronGown")
-    base = s.ramp(s.noise(2.5, 6), [(0.35, srgb("#4C483F")), (0.65, srgb("#5E594E"))])
+    base = s.ramp(s.noise(2.5, 6), [(0.35, srgb("#45423A")), (0.65, srgb("#57534A"))])
     sep = s.nt.nodes.new("ShaderNodeSeparateXYZ")
     s.L(s.co, sep.inputs[0])
     add = s.nt.nodes.new("ShaderNodeMath")
@@ -124,7 +134,7 @@ def gown():
     col = s.mix("MULTIPLY", col, stains, 0.8)
     s.L(col, s.b.inputs["Base Color"])
     s.b.inputs["Roughness"].default_value = 0.85
-    (s.b.inputs.get("Sheen Weight") or s.b.inputs["Sheen"]).default_value = 0.35
+    (s.b.inputs.get("Sheen Weight") or s.b.inputs["Sheen"]).default_value = 0.12
     weave = s.nt.nodes.new("ShaderNodeTexWave")
     weave.inputs["Scale"].default_value = 400
     s.L(s.co, weave.inputs["Vector"])
@@ -134,7 +144,7 @@ def gown():
 
 def veil():
     s = M("M_MatronVeil")
-    s.L(s.ramp(s.noise(3, 4), [(0.4, srgb("#7C786C")), (0.7, srgb("#5A564D"))]), s.b.inputs["Base Color"])
+    s.L(s.ramp(s.noise(3, 4), [(0.4, srgb("#4E4B44")), (0.7, srgb("#38362F"))]), s.b.inputs["Base Color"])
     s.b.inputs["Roughness"].default_value = 0.9
     # gauze: light passes through; a fine weave of holes lets the face show faintly
     grid = s.nt.nodes.new("ShaderNodeTexBrick")

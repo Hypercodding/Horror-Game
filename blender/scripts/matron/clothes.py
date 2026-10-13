@@ -107,13 +107,12 @@ def bodice(orig):
     bm.to_mesh(shell.data)
     bm.free()
     # starched cotton does not follow anatomy: smooth the base shape hard before subdividing
-    lap = shell.modifiers.new("Starch", "LAPLACIANSMOOTH")
-    lap.lambda_factor = 1.5
-    lap.iterations = 25
-    lap.use_volume_preserve = True
+    sm = shell.modifiers.new("Starch", "SMOOTH")     # stable (a strong Laplacian smooth broke the normals)
+    sm.factor = 0.8
+    sm.iterations = 30
     shell.modifiers.new("Sub", "SUBSURF").levels = 2
     d = shell.modifiers.new("Off", "DISPLACE")
-    d.strength = 0.028
+    d.strength = 0.036
     d.mid_level = 0.0
 
     sol = shell.modifiers.new("Thick", "SOLIDIFY")
@@ -176,15 +175,31 @@ def veil():
     head_c = m @ Vector((0, hb.length * 0.5, 0))
     top = max((body.matrix_world @ v.co).z for v in body.evaluated_get(deps).data.vertices
               if ((body.matrix_world @ v.co) - head_c).length < 0.22)
-    # centred over the face side of the head so it falls down across the face
-    bpy.ops.mesh.primitive_grid_add(x_subdivisions=36, y_subdivisions=44, size=1.0, location=(head_c.x, head_c.y - 0.06, top + 0.03))
+    # a round, torn piece of gauze centred over the crown: soft enough to hug the skull, edge ragged, no straight cuts
+    bpy.ops.mesh.primitive_circle_add(vertices=64, radius=0.36, fill_type="NGON", location=(head_c.x, head_c.y - 0.03, top + 0.03))
     v = bpy.context.active_object
     v.name = "GEO-Matron_veil"
-    v.scale = (0.62, 0.78, 1)
-    bpy.ops.object.transform_apply(scale=True)
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.mesh.poke()
+    bpy.ops.mesh.subdivide(number_cuts=5)
+    bpy.ops.object.mode_set(mode="OBJECT")
+    random.seed(7)
+    bm = bmesh.new()
+    bm.from_mesh(v.data)
+    for vert in bm.verts:     # ragged edge: the rim is pulled in and out
+        r = Vector((vert.co.x, vert.co.y, 0)).length       # distance from the centre in the cloth plane
+        if r > 0.27:
+            k = 1.0 + random.uniform(-0.16, 0.08) * (r - 0.27) / 0.09
+            vert.co.x *= k
+            vert.co.y *= k
+    torn = [f for f in bm.faces if Vector((f.calc_center_median().x, f.calc_center_median().y, 0)).length > 0.25 and random.random() < 0.12]
+    bmesh.ops.delete(bm, geom=torn, context="FACES")
+    bm.to_mesh(v.data)
+    bm.free()
     for p in v.data.polygons:
         p.use_smooth = True
-    m_ = cloth(v, "", FRAMES, mass=0.06, bending=0.3)
+    m_ = cloth(v, "", FRAMES, mass=0.05, bending=0.04, shrink=0.06)
     m_.settings.use_pressure = False
     m_.collision_settings.distance_min = 0.004
     return v
