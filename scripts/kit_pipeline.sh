@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Rebuilds the whole sanatorium kit from scripts: textures -> modules -> validate/LODs/export -> Unity import.
 #   scripts/kit_pipeline.sh            # everything
-#   scripts/kit_pipeline.sh --no-bake  # skip the (slow) texture bake
+#   Surfaces are CC0 photoscans now (tools/hl/scans.py); the procedural bake only runs with --procedural-bake.
 set -euo pipefail
 here="$(cd "$(dirname "$0")/.." && pwd)"
 BLENDER="${BLENDER:-/Applications/Blender.app/Contents/MacOS/Blender}"
 tex="$here/unity/Assets/Art/Environment/Textures"
-if [ "${1:-}" != "--no-bake" ]; then
+if [ "${1:-}" = "--procedural-bake" ]; then
   "$BLENDER" -b --factory-startup -P "$here/blender/scripts/kit/bake_materials.py" -- --out "$tex" --size 1024 --only TileWall Plaster FloorTerrazzo | grep "^\[bake"
   "$BLENDER" -b --factory-startup -P "$here/blender/scripts/kit/bake_materials.py" -- --out "$tex" --size 512 --only Rust PaintedWood | grep "^\[bake"
 fi

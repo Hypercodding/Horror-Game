@@ -1,0 +1,4 @@
+ambientCG licence (retrieved 2026-10-13 from https://docs.ambientcg.com/license/)
+
+"All ambientCG assets are provided under the Creative Commons CC0 1.0 Universal License ... even for commercial purposes ... you don't need to give credit."
+Full CC0 text: https://creativecommons.org/publicdomain/zero/1.0/legalcode

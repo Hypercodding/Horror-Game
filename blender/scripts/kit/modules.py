@@ -34,8 +34,9 @@ H = 3.5          # storey height
 TILE_TOP = 1.5   # glazed tiles up to here
 T = 0.2          # wall thickness
 # metres covered by one repeat of each texture (u, v); must match bake_materials.py
-TEX_SIZE = {"TileWall": (2.4, 1.6), "Plaster": (2.0, 2.0), "FloorTerrazzo": (2.4, 2.4), "Rust": (1.0, 1.0),
-            "PaintedWood": (1.0, 2.0), "Skin": (1.0, 1.0), "Shroud": (1.0, 1.0)}
+# real-world size (metres) of each photoscan set (tools/hl/scans.py prints them); tiles are ~15 cm, so 1 m of scan
+TEX_SIZE = {"TileWall": (1.0, 1.0), "Plaster": (1.8, 1.8), "FloorTerrazzo": (3.0, 3.0), "Ceiling": (2.0, 2.0),
+            "Rust": (1.0, 1.0), "PaintedWood": (0.76, 0.76), "Skin": (1.0, 1.0), "Shroud": (1.0, 1.0)}
 PROVENANCE = json.dumps({"tool": f"Blender {bpy.app.version_string} (procedural, scripted by Claude: blender/scripts/kit)",
                          "plan": "n/a", "licence": "own work", "prompt": "none (no AI generation)", "human_edits": "none yet"})
 
@@ -223,7 +224,7 @@ def floor2m():
 
 def ceiling2m():
     b = Builder("SM_Ceiling2m")
-    b.box((-1, -1, 0), (1, 1, 0.1), "Plaster", skip=("-x", "+x", "-y", "+y"))
+    b.box((-1, -1, 0), (1, 1, 0.1), "Ceiling", skip=("-x", "+x", "-y", "+y"))
     return b.finish()
 
 

@@ -1,99 +1,395 @@
 using System.Collections;
+using HollowLaws.Game.Audio;
 using HollowLaws.Game.Sim;
 using HollowLaws.Sim.Model;
 using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.UI;
 
 namespace HollowLaws.Game.Player
 {
     /// <summary>
-    /// When the sim reports the Matron's hit on the local player: the view jolts, the screen goes black, and the hunt
-    /// restarts from the start of the corridor with a new seed. Presentation only (the sim decides the hit).
+    /// The Matron's attack as the player lives it (research/30_CAPTURE_SPEC.md). Owner: the old one was "boring, odd".
+    /// Presentation only: the sim decides windup, hit and miss; everything here follows those events.
+    ///   windup (aimed at you): the world goes quiet, her wet inhale, your torch stutters, a soft double pulse
+    ///   miss:  she slams the wall where you were and hisses; the world comes back
+    ///   hit:   a flash, her hand, you are yanked into her; a stare at her hair, breath on your face; the hair gives a
+    ///          glimpse of her face, lit by a torch stutter; the scream; a hard cut to black mid-scream; silence and an
+    ///          ear ring; a ledger line; the hunt restarts
+    /// Variety: stare length is random; four screams, never the last two again; about 1 in 14 is the silent one.
     /// </summary>
     public sealed class CaughtView : MonoBehaviour
     {
         public SimRunner runner;
         public LocalPlayerFeed player;
         public WardenInput input;
+        [Tooltip("The player's camera transform (the capture moves it in world space, then puts it back).")]
         public Transform shake;
         public LookTestObjectives objectives;
-        [Tooltip("The Matron's view (her head is where the camera snaps when she takes you).")]
         public Transform matron;
         public Camera playerCamera;
+        public Light torch;
+        public Font font;
         public Vector3 spawn = new Vector3(-0.3f, 0.05f, 1.6f);
-        public float blackSeconds = 2.5f;
+        [Header("Sound (tools/hl/sfx_pick.py)")]
+        public AudioClip inhale, grab, breath, quiet, hiss, slam, tinnitus;
+        public AudioClip[] screams = new AudioClip[0];
 
-        private Image _black;
-        private bool _busy;
+        /// <summary>True from contact until the restart: her view holds still and keeps her distance rule off.</summary>
+        public static bool Holding { get; private set; }
+        // arm's length, not a kiss: up close her hair cards and veil break down; in the dark at 0.6-0.75 m she reads as a
+        // figure, and the strobe hides the rest (FNAF/Outlast practice: never hold a long, lit look at the monster)
+        private const float StareDistance = 0.75f, GlimpseDistance = 0.58f;
+        /// <summary>0..1: how far her chin lifts at the glimpse (MatronView applies it).</summary>
+        public static float HeadLift { get; private set; }
+
+        private static readonly string[] Ledger =
+        {
+            "Ward ledger, 2:14 a.m.  Night warden did not finish the round.",
+            "Ward ledger, 2:31 a.m.  East corridor lamp out. Warden not found.",
+            "Ward ledger, 3:02 a.m.  Matron seen on the ward. No further entries.",
+            "Ward ledger, 2:47 a.m.  Someone answered the bell. It was not the warden.",
+        };
+
+        private Image _black, _flash;
+        private Text _caption;
+        private AudioSource _her, _near;
+        private bool _busy, _windup;
         private ulong _seed = 1;
+        private int _last1 = -1, _last2 = -1;
+        private float _torchBase, _vignetteBase, _grainBase, _nearClipBase = 0.05f;
+        private Vignette _vignette;
+        private ChromaticAberration _chroma;
+        private FilmGrain _grain;
+        private Coroutine _windupRoutine;
 
         private void Start()
         {
-            var go = new GameObject("CaughtOverlay", typeof(Canvas), typeof(Image));
+            var go = new GameObject("CaughtOverlay", typeof(Canvas), typeof(CanvasScaler));
             go.transform.SetParent(transform, false);
             var canvas = go.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = 100;
-            _black = go.GetComponent<Image>();
-            _black.color = new Color(0, 0, 0, 0);
-            _black.raycastTarget = false;
+            var scaler = go.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920, 1080);
+            scaler.matchWidthOrHeight = 1f;
+            _black = Layer(go.transform, "Black", new Color(0, 0, 0, 0));
+            _flash = Layer(go.transform, "Flash", new Color(0.92f, 0.9f, 0.86f, 0));
+            var cap = new GameObject("Caption", typeof(RectTransform), typeof(Text));
+            cap.transform.SetParent(go.transform, false);
+            var cr = (RectTransform)cap.transform;
+            cr.anchorMin = cr.anchorMax = new Vector2(0.5f, 0.5f);
+            cr.sizeDelta = new Vector2(1600, 80);
+            _caption = cap.GetComponent<Text>();
+            _caption.font = font != null ? font : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            _caption.fontSize = 34;
+            _caption.alignment = TextAnchor.MiddleCenter;
+            _caption.color = new Color(0.78f, 0.74f, 0.66f, 0f);
+            _caption.raycastTarget = false;
+
+            // her voice up close (3D, at her head) and the capture's own sounds (2D, right in your ears)
+            _her = new GameObject("HerVoice").AddComponent<AudioSource>();
+            HollowLaws.Game.Audio.MatronAudio.Spatial(_her, 1.5f, 25f);
+            _near = gameObject.AddComponent<AudioSource>();
+            _near.spatialBlend = 0f;
+            _near.playOnAwake = false;
+
+            if (torch != null) _torchBase = torch.intensity;
+            if (playerCamera != null) _nearClipBase = playerCamera.nearClipPlane;
+            var volume = FindAnyObjectByType<Volume>();
+            if (volume != null)
+            {
+                var p = volume.profile;
+                if (p.TryGet(out _vignette)) _vignetteBase = _vignette.intensity.value;
+                if (!p.TryGet(out _chroma)) _chroma = p.Add<ChromaticAberration>(true);
+                _chroma.intensity.Override(0f);
+                if (p.TryGet(out _grain)) _grainBase = _grain.intensity.value;
+            }
+            if (input != null) Haptics.Enabled = input.Settings.haptics;
+            AudioDuck.Reset();
             if (runner != null) runner.EventRaised += OnSimEvent;
+            if (HollowLaws.Game.Perf.LaunchOptions.Has("-capturetest")) StartCoroutine(StageForTest());
+        }
+
+        /// <summary>Test only (-capturetest): every 14 s, stand the player 1.4 m in front of her and play the windup and
+        /// the capture, so the sequence can be filmed and judged without waiting for a real catch. The sim is untouched.</summary>
+        private IEnumerator StageForTest()
+        {
+            while (true)
+            {
+                yield return new WaitForSeconds(8f);
+                if (_busy || matron == null || player == null) continue;
+                var m = matron.position;
+                var away = new Vector3(0f, 0f, -1f);                 // towards the corridor's start
+                var spot = m + away * 1.4f;
+                player.Respawn(spot, 0f);
+                yield return new WaitForSeconds(0.6f);
+                _windupRoutine = StartCoroutine(Windup());
+                yield return new WaitForSeconds(0.9f);
+                yield return Taken();
+                yield return new WaitForSeconds(6f);
+            }
+        }
+
+
+        private static Image Layer(Transform parent, string name, Color c)
+        {
+            var go = new GameObject(name, typeof(RectTransform), typeof(Image));
+            go.transform.SetParent(parent, false);
+            var r = (RectTransform)go.transform;
+            r.anchorMin = Vector2.zero; r.anchorMax = Vector2.one; r.offsetMin = r.offsetMax = Vector2.zero;
+            var img = go.GetComponent<Image>();
+            img.color = c;
+            img.raycastTarget = false;
+            return img;
         }
 
         private void OnDestroy()
         {
             if (runner != null) runner.EventRaised -= OnSimEvent;
+            Holding = false;
+            AudioDuck.Reset();
         }
+
+        private bool IsMe(SimEvent e) => e.Detail != null && runner != null && e.Detail.EndsWith(" " + runner.LocalPlayerId);
 
         private void OnSimEvent(SimEvent e)
         {
-            if (_busy || e.Kind != "attack_hit" || e.Detail == null || !e.Detail.EndsWith(" " + runner.LocalPlayerId)) return;
-            StartCoroutine(Taken());
+            if (_busy || e.Actor != "entity") return;
+            if (e.Kind == "attack_windup" && IsMe(e))
+            {
+                if (_windupRoutine != null) StopCoroutine(_windupRoutine);
+                _windupRoutine = StartCoroutine(Windup());
+            }
+            else if (e.Kind == "attack_miss" && _windup) StartCoroutine(Missed());
+            else if (e.Kind == "attack_hit" && IsMe(e)) StartCoroutine(Taken());
         }
+
+        private Transform Head()
+        {
+            if (matron == null) return null;
+            foreach (var t in matron.GetComponentsInChildren<Transform>()) if (t.name == "head") return t;
+            return matron;
+        }
+
+        // ---------------------------------------------------------------- windup and miss
+
+        private IEnumerator Windup()
+        {
+            _windup = true;
+            Debug.Log("[Caught] windup");
+            AudioDuck.To(0.12f, 0.35f);                    // the world holds its breath
+            var head = Head();
+            if (head != null) _her.transform.position = head.position;
+            if (inhale != null) _her.PlayOneShot(inhale, 1f);
+            Haptics.DoublePulse();
+            // the torch stutters once, then stays weak
+            float[] pattern = { 0.15f, 1f, 0.05f, 0.8f, 0.2f, 0.6f };
+            foreach (float k in pattern)
+            {
+                if (torch != null) torch.intensity = _torchBase * k;
+                yield return new WaitForSeconds(0.045f);
+            }
+            for (float t = 0; t < 0.4f && _windup; t += Time.deltaTime)
+            {
+                if (_vignette != null) _vignette.intensity.value = Mathf.Lerp(_vignetteBase, _vignetteBase + 0.22f, t / 0.4f);
+                yield return null;
+            }
+        }
+
+        private IEnumerator Missed()
+        {
+            _windup = false;
+            if (_windupRoutine != null) StopCoroutine(_windupRoutine);
+            var head = Head();
+            if (head != null) _her.transform.position = head.position;
+            if (slam != null) _her.PlayOneShot(slam, 1f);
+            if (hiss != null) _her.PlayOneShot(hiss, 0.9f);
+            Haptics.Tap();
+            AudioDuck.To(1f, 0.6f);
+            if (torch != null) torch.intensity = _torchBase;
+            // a 2-degree flinch away from the impact
+            if (shake != null)
+            {
+                var rest = shake.localRotation;
+                for (float t = 0; t < 0.25f; t += Time.deltaTime)
+                {
+                    shake.localRotation = rest * Quaternion.Euler(0, 0, Mathf.Sin(t / 0.25f * Mathf.PI) * 2f);
+                    yield return null;
+                }
+                shake.localRotation = rest;
+            }
+            for (float t = 0; t < 0.6f; t += Time.deltaTime)
+            {
+                if (_vignette != null) _vignette.intensity.value = Mathf.Lerp(_vignette.intensity.value, _vignetteBase, t / 0.6f);
+                yield return null;
+            }
+        }
+
+        // ---------------------------------------------------------------- the capture
 
         private IEnumerator Taken()
         {
             _busy = true;
+            Debug.Log("[Caught] taken");
+            _windup = false;
+            if (_windupRoutine != null) StopCoroutine(_windupRoutine);
+            Holding = true;
             if (input != null) input.enabled = false;
             var controller = player != null ? player.GetComponent<WardenController>() : null;
-            if (controller != null) controller.enabled = false;           // nothing fights the camera during the scare
-            Vector3 home = shake != null ? shake.localPosition : Vector3.zero;
-            Transform head = null;
-            if (matron != null)
-                foreach (var t in matron.GetComponentsInChildren<Transform>())
-                    if (t.name == "head") { head = t; break; }
+            if (controller != null) controller.enabled = false;
+            var head = Head();
+            Vector3 camHomeLocal = shake != null ? shake.localPosition : Vector3.zero;
+            Quaternion camHomeRot = shake != null ? shake.localRotation : Quaternion.identity;
             float fov0 = playerCamera != null ? playerCamera.fieldOfView : 60f;
-            Quaternion from = shake != null ? shake.rotation : Quaternion.identity;
-            // 1. the snap: the view is wrenched to her face and pulled in (0.18 s), held while she strikes, shaking
-            for (float t = 0; t < 0.9f; t += Time.deltaTime)
+            if (playerCamera != null) playerCamera.nearClipPlane = 0.02f;
+            bool silent = Random.value < 0.07f;
+            var hud = FindAnyObjectByType<WardenHud>();
+            if (hud != null && hud.Canvas != null) hud.Canvas.gameObject.SetActive(false);   // nothing between you and her
+
+            // 0.00 contact: one flash frame, everything cut, her hand closes on you
+            AudioDuck.To(0f, 0f);
+            _flash.color = new Color(0.92f, 0.9f, 0.86f, 0.85f);
+            if (grab != null) _near.PlayOneShot(grab, 1f);
+            Haptics.Heavy();
+            yield return null;
+            _flash.color = new Color(0.92f, 0.9f, 0.86f, 0f);
+
+            // where the stare happens: 40 cm in front of her face, a little below her eyes
+            // the head bone sits at the base of the skull: her eyes are about 10 cm above it
+            Vector3 face = head != null ? head.position + Vector3.up * 0.1f : shake.position + shake.forward;
+            Vector3 toMe = shake != null ? shake.position - face : Vector3.back;
+            toMe.y = 0f;
+            if (toMe.sqrMagnitude < 1e-4f) toMe = matron != null ? matron.forward : Vector3.back;
+            Vector3 starePos = face + toMe.normalized * StareDistance;
+            Vector3 fromPos = shake != null ? shake.position : starePos;
+            Quaternion fromRot = shake != null ? shake.rotation : Quaternion.identity;
+            float roll = Random.value < 0.5f ? 8f : -8f;
+
+            // 0.00-0.35 the yank: pulled into her, not cut; the view forced onto her face with a small overshoot
+            for (float t = 0; t < 0.35f; t += Time.deltaTime)
             {
-                if (shake != null && head != null)
+                float k = EaseOutBack(Mathf.Clamp01(t / 0.35f));
+                if (shake != null)
                 {
-                    var target = Quaternion.LookRotation((head.position + Vector3.down * 0.05f) - shake.position, Vector3.up);
-                    shake.rotation = Quaternion.Slerp(from, target, Mathf.SmoothStep(0f, 1f, t / 0.18f));
-                    shake.localPosition = home + Random.insideUnitSphere * 0.035f * Mathf.Clamp01(1.2f - t);
+                    shake.position = Vector3.LerpUnclamped(fromPos, starePos, k);
+                    var look = Quaternion.LookRotation(face - shake.position, Vector3.up) * Quaternion.Euler(0, 0, roll * Mathf.Clamp01(t / 0.2f));
+                    shake.rotation = Quaternion.SlerpUnclamped(fromRot, look, k);
                 }
-                if (playerCamera != null) playerCamera.fieldOfView = Mathf.Lerp(fov0, 38f, Mathf.SmoothStep(0f, 1f, t / 0.25f));
-                _black.color = new Color(0, 0, 0, t < 0.55f ? 0f : Mathf.Clamp01((t - 0.55f) / 0.3f));
+                if (playerCamera != null) playerCamera.fieldOfView = Mathf.Lerp(fov0, 38f, Mathf.Clamp01(t / 0.3f));
+                if (torch != null) torch.intensity = _torchBase * (0.5f + 0.5f * Random.value);
                 yield return null;
             }
-            if (playerCamera != null) playerCamera.fieldOfView = fov0;
-            if (shake != null) shake.localRotation = Quaternion.identity;
-            if (controller != null) controller.enabled = true;
-            if (shake != null) shake.localPosition = home;
+
+            // the stare: her hair a hand's width away, her breath, nothing else
+            Vector3 Face() => head != null ? head.position + Vector3.up * 0.1f : face;
+            float stare = silent ? 1.6f : Random.Range(0.5f, 1.1f);
+            if (breath != null) _near.PlayOneShot(breath, 0.8f);
+            float nextPulse = 0f;
+            for (float t = 0; t < stare; t += Time.deltaTime)
+            {
+                float k = t / stare;
+                if (shake != null)
+                {
+                    var jitter = new Vector3(Mathf.PerlinNoise(t * 7f, 0f) - 0.5f, Mathf.PerlinNoise(0f, t * 7f) - 0.5f, 0f) * 0.008f;
+                    face = Vector3.Lerp(face, Face(), Time.deltaTime * 8f);
+                    starePos = face + toMe.normalized * StareDistance;
+                    shake.position = starePos + shake.rotation * jitter;
+                    shake.rotation = Quaternion.LookRotation(face - shake.position, Vector3.up) * Quaternion.Euler(0, 0, roll + Mathf.Sin(t * 1.3f) * 3f * k);
+                }
+                if (_chroma != null) _chroma.intensity.value = 0.6f * k;
+                if (_grain != null) _grain.intensity.value = Mathf.Lerp(_grainBase, 0.65f, k);
+                if (_vignette != null) _vignette.intensity.value = Mathf.Lerp(_vignetteBase + 0.22f, 0.55f, k);
+                // the torch is dying: she is a shape in the dark, lit only by its gasps
+                if (torch != null) torch.intensity = _torchBase * (Mathf.PerlinNoise(t * 9f, 3f) > 0.62f ? 0.5f : 0.06f);
+                if (t >= nextPulse) { nextPulse = t + 0.7f; Haptics.Pulse(); }
+                yield return null;
+            }
+
+            // the glimpse: the view drops under the hair and tips up; the torch flares on her face; the scream
+            AudioClip scream = silent ? quiet : PickScream();
+            if (scream != null) _near.PlayOneShot(scream, 1f);
+            Haptics.Buzz(0.45f);
+            // the glimpse: pushed in closer, level with her eyes, while the torch flares through the gaps in her hair
+            Vector3 under = face + toMe.normalized * GlimpseDistance;
+            for (float t = 0; t < 0.36f; t += Time.deltaTime)
+            {
+                if (shake != null)
+                {
+                    face = Vector3.Lerp(face, Face(), Time.deltaTime * 8f);
+                    under = face + toMe.normalized * GlimpseDistance;
+                    shake.position = Vector3.Lerp(starePos, under, Mathf.Clamp01(t / 0.08f)) + Random.insideUnitSphere * 0.012f;
+                    shake.rotation = Quaternion.LookRotation(face - shake.position, Vector3.up) * Quaternion.Euler(0, 0, roll);
+                }
+                // stutter frames: the torch flares and dies, twice
+                HeadLift = Mathf.Clamp01(t / 0.07f);   // her head snaps up
+                // strobe: her face exists only in three single flashes of the torch, black in between
+                bool flare = (t > 0.05f && t < 0.09f) || (t > 0.16f && t < 0.2f) || (t > 0.27f && t < 0.31f);
+                if (torch != null) torch.intensity = _torchBase * (flare ? 2.6f : 0f);
+                _black.color = new Color(0, 0, 0, flare ? 0f : 0.55f);
+                if (playerCamera != null) playerCamera.fieldOfView = 38f - 6f * (t / 0.36f);
+                if (_chroma != null) _chroma.intensity.value = 1f;
+                yield return null;
+            }
+
+            // the cut: black mid-scream, then real silence
             _black.color = Color.black;
-            yield return new WaitForSeconds(blackSeconds);
+            HeadLift = 0f;
+            _near.Stop();
+            _her.Stop();
+            AudioDuck.To(0f, 0f);
+            if (torch != null) torch.intensity = _torchBase;
+            yield return new WaitForSeconds(0.4f);
+            if (tinnitus != null) _near.PlayOneShot(tinnitus, 0.6f);
+            yield return new WaitForSeconds(0.4f);
+
+            // aftermath: a ledger line, cold
+            _caption.text = Ledger[Random.Range(0, Ledger.Length)];
+            for (float t = 0; t < 0.6f; t += Time.deltaTime) { _caption.color = new Color(0.78f, 0.74f, 0.66f, t / 0.6f); yield return null; }
+            yield return new WaitForSeconds(1.6f);
+
+            // put the world back and start the hunt again
+            if (shake != null) { shake.localPosition = camHomeLocal; shake.localRotation = camHomeRot; }
+            if (playerCamera != null) { playerCamera.fieldOfView = fov0; playerCamera.nearClipPlane = _nearClipBase; }
+            if (_chroma != null) _chroma.intensity.value = 0f;
+            if (_grain != null) _grain.intensity.value = _grainBase;
+            if (_vignette != null) _vignette.intensity.value = _vignetteBase;
             runner.Restart(++_seed);
             if (objectives != null) objectives.ResetSurvival();
             if (player != null) player.Respawn(spawn, 0f);
+            if (controller != null) controller.enabled = true;
             if (input != null) input.enabled = true;
+            Holding = false;
+            if (hud != null && hud.Canvas != null) hud.Canvas.gameObject.SetActive(true);
+            AudioDuck.To(1f, 1.5f);
             for (float t = 0; t < 1.2f; t += Time.deltaTime)
             {
+                _caption.color = new Color(0.78f, 0.74f, 0.66f, 1f - t / 0.6f);
                 _black.color = new Color(0, 0, 0, 1 - t / 1.2f);
                 yield return null;
             }
+            _caption.text = "";
             _black.color = new Color(0, 0, 0, 0);
             _busy = false;
+        }
+
+        private AudioClip PickScream()
+        {
+            if (screams.Length == 0) return null;
+            int i, guard = 0;
+            do i = Random.Range(0, screams.Length);
+            while ((i == _last1 || i == _last2) && screams.Length > 2 && ++guard < 20);
+            _last2 = _last1;
+            _last1 = i;
+            return screams[i];
+        }
+
+        private static float EaseOutBack(float x)
+        {
+            const float c1 = 1.4f, c3 = c1 + 1f;
+            return 1f + c3 * Mathf.Pow(x - 1f, 3f) + c1 * Mathf.Pow(x - 1f, 2f);
         }
     }
 }

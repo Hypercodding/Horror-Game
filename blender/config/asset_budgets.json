@@ -17,7 +17,7 @@
       "materials": 2,
       "texel_density": [
         256,
-        600
+        1400
       ],
       "skinned": false,
       "atlas_px": 1024,
@@ -169,7 +169,7 @@
       "materials": 2,
       "texel_density": [
         300,
-        600
+        1400
       ],
       "skinned": false,
       "atlas_px": 512,
@@ -182,5 +182,6 @@
   "scale_tolerance": 0.0001,
   "pivot": "the object origin must sit on the lowest point of the bounding box (floor contact), within 1 cm, centred in X/Y within 25% of the footprint",
   "provenance_property": "hl_provenance",
-  "lod_min_tris": 300
+  "lod_min_tris": 300,
+  "_texel_note": "2026-10-13: env_module and kit_prop ceilings raised for CC0 photoscans (owner: 'ultra realistic'); memory is held by ASTC and texture max size, not by these limits."
 }

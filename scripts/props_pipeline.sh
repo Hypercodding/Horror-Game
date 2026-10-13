@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+# Poly Haven CC0 props for the sanatorium (owner 2026-10-13: "ultra realistic, every object real").
+#   scripts/props_pipeline.sh                 # every prop
+#   scripts/props_pipeline.sh SM_OfficeDesk   # one prop
+# Needs the downloads in vendor_downloads/polyhaven/<id>/ (git-ignored; fetched from https://api.polyhaven.com/files/<id>,
+# gltf 2k, plus _files.json and _info.json). Per prop: blender/scripts/props/import_polyhaven.py -> blender/props/<Name>.blend
+# -> scripts/asset_pipeline.sh --no-unity (validate, LODs, FBX) -> sha256 on the FBX provenance line.
+set -euo pipefail
+here="$(cd "$(dirname "$0")/.." && pwd)"
+BLENDER="${BLENDER:-/Applications/Blender.app/Contents/MacOS/Blender}"
+py="$here/tools/.venv/bin/python"
+mkdir -p "$here/logs"
+
+# name | poly haven id | class | max texture px | object filter (regex, - = all) | placement | description
+PROPS=$(cat <<'EOF'
+SM_OfficeDesk|metal_office_desk|prop|2048|-|floor|Heavy grey steel double-pedestal office desk, six drawers; drawer side faces -Z
+SM_BedFrame|old_bed_frame|hero_prop|2048|-|floor|Old iron hospital/sanatorium bed frame with head and foot boards, no mattress
+SM_Wheelchair|wheelchair_01|prop|1024|-|floor|Worn vintage steel-and-leather wheelchair
+SM_TrashCan|metal_trash_can|prop|1024|^metal_trash_can(?!_rust)|floor|Galvanised metal dustbin with its lid leaning against it
+SM_TrashCanRusty|metal_trash_can|prop|1024|rust|floor|Rusted galvanised dustbin with its lid leaning against it
+SM_WallClock|wall_clock|prop|1024|-|wall|Round institutional wall clock with glass cover; back at +Z, face toward -Z
+SM_Clipboard|clipboard|prop|1024|-|surface|Hardboard clipboard with metal clip and a sheet of paper
+SM_OfficePapers|office_notepads|prop|1024|-|surface|Flat scatter of loose A4 sheets, a yellow legal pad, notes and sticky notes (about 1.1 x 0.65 m)
+SM_MedicalBox|medical_box|prop|1024|-|surface|Metal first-aid / medical case with latches and handle
+SM_SchoolChair|SchoolChair_01|prop|1024|-|floor|Old tubular steel chair with wooden seat and back
+SM_FluorescentTwin|mounted_fluorescent_lights|prop|1024|_d$|ceiling|Surface-mounted twin-tube fluorescent batten; mounting face is the top (y max), tubes face down
+SM_MetalStool|metal_stool_01|prop|1024|-|floor|Round steel lab/clinic stool
+SM_Suitcase01|vintage_suitcase|hero_prop|1024|vintage_suitcase_01|floor|Vintage leather suitcase standing upright (variant 1)
+SM_Suitcase02|vintage_suitcase|hero_prop|1024|vintage_suitcase_02|floor|Vintage leather suitcase standing upright (variant 2)
+SM_PaintedCabinet|painted_wooden_cabinet|prop|2048|-|floor|Low painted wooden cabinet, two doors and two drawers, worn paint
+SM_BinderOpen|binder_notebook|prop|1024|^binder_notebook$|surface|Open ring-binder notebook lying flat
+SM_BinderClosed|binder_notebook|prop|1024|closed|surface|Closed ring-binder notebook lying flat
+EOF
+)
+
+fail=0
+while IFS='|' read -r name id cls tex sel place desc; do
+  [ -z "$name" ] && continue
+  [ $# -gt 0 ] && [[ " $* " != *" $name "* ]] && continue
+  log="$here/logs/props_$name.log"
+  args=(--id "$id" --name "$name" --class "$cls" --max-tex "$tex" --placement "$place" --desc "$desc")
+  [ "$sel" != "-" ] && args+=(--select "$sel")
+  # the shared pipeline only appends a provenance line when none exists: drop the old one so it is rewritten
+  "$py" - "$here/provenance/assets.jsonl" "$name" <<'PY'
+import json, sys
+p, name = sys.argv[1], sys.argv[2]
+lines = [l for l in open(p).read().splitlines() if l.strip()]
+open(p, "w").write("".join(l + "\n" for l in lines if json.loads(l).get("asset") != name))
+PY
+  rm -f "$here/reports/assets/${name}"*.json
+  if "$BLENDER" -b --factory-startup -P "$here/blender/scripts/props/import_polyhaven.py" -- "${args[@]}" > "$log" 2>&1 \
+     && "$here/scripts/asset_pipeline.sh" "$here/blender/props/$name.blend" --class "$cls" --no-unity >> "$log" 2>&1; then
+    "$py" - "$here/provenance/assets.jsonl" "$name" "$here/unity/Assets/Art/Props/$name.fbx" <<'PY'
+import hashlib, json, sys
+p, name, fbx = sys.argv[1:]
+lines = [json.loads(l) for l in open(p).read().splitlines() if l.strip()]
+for l in lines:
+    if l.get("asset") == name:
+        l["sha256"] = hashlib.sha256(open(fbx, "rb").read()).hexdigest()
+open(p, "w").write("".join(json.dumps(l) + "\n" for l in lines))
+PY
+    echo "ok   $name ($cls): $(grep -h '^\[import_polyhaven\]' "$log" | sed 's/.*<- //')"
+  else
+    echo "FAIL $name ($cls): see logs/props_$name.log"; grep -E "ERROR|Traceback|Error" "$log" | head -5 || true; fail=1
+  fi
+done <<< "$PROPS"
+exit $fail

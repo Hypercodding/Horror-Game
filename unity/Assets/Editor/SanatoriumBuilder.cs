@@ -82,6 +82,12 @@ namespace HollowLaws.EditorTools
             Sprite Icon(string n) => AssetDatabase.LoadAssetAtPath<Sprite>($"Assets/Art/UI/Icons/ic_{n}.png");
             panels.icMap = Icon("map"); panels.icPlayer = Icon("player"); panels.icCheck = Icon("check"); panels.icClose = Icon("close");
             Sound(warden, entity, runner);
+            caught.torch = playerLight;
+            caught.font = AssetDatabase.LoadAssetAtPath<Font>("Assets/Art/UI/Fonts/BarlowSemiCondensed-Medium.ttf");
+            caught.inhale = Clip("sfx_matron_inhale"); caught.grab = Clip("sfx_capture_grab"); caught.breath = Clip("sfx_capture_breath");
+            caught.quiet = Clip("sfx_capture_quiet"); caught.hiss = Clip("sfx_matron_hiss"); caught.slam = Clip("sfx_matron_slam");
+            caught.tinnitus = Clip("sfx_tinnitus");
+            caught.screams = Clips("sfx_capture_scream_", 4);
             warden.transform.position = new Vector3(-0.3f, 0.05f, 1.6f);
             // the hero light: brighter and longer than the benchmark's, with the sharpest shadow tier (no stair-stepped edges)
             playerLight.intensity = 20f;
@@ -302,6 +308,7 @@ namespace HollowLaws.EditorTools
             s.clip = clip; s.loop = true; s.volume = volume; s.playOnAwake = true;
             if (spatial) HollowLaws.Game.Audio.MatronAudio.Spatial(s, min, max); else s.spatialBlend = 0f;
             s.playOnAwake = true;
+            go.AddComponent<HollowLaws.Game.Audio.DuckedAudio>();
             return s;
         }
 
@@ -311,6 +318,7 @@ namespace HollowLaws.EditorTools
             var feet = warden.AddComponent<HollowLaws.Game.Audio.FootstepAudio>();
             feet.warden = warden.GetComponent<HollowLaws.Game.Player.WardenController>();
             feet.steps = Clips("sfx_step_tile_", 6);
+            warden.AddComponent<HollowLaws.Game.Audio.DuckedAudio>();
             var heart = new GameObject("Heartbeat");
             heart.transform.SetParent(warden.transform, false);
             heart.AddComponent<AudioSource>().clip = Clip("sfx_heartbeat");
@@ -346,6 +354,7 @@ namespace HollowLaws.EditorTools
                 var s = door.gameObject.AddComponent<AudioSource>();
                 HollowLaws.Game.Audio.MatronAudio.Spatial(s, 2f, 24f);
                 door.audioSource = s;
+                door.gameObject.AddComponent<HollowLaws.Game.Audio.DuckedAudio>();
                 door.creakOpen = Clip("sfx_door_creak_open"); door.creakClose = Clip("sfx_door_creak_close");
                 door.shut = Clip("sfx_door_shut"); door.rattle = Clip("sfx_door_locked_rattle");
             }
@@ -436,6 +445,25 @@ namespace HollowLaws.EditorTools
             var sodium = Light("SodiumLamp", new Vector3(0, Height - 0.85f, 12f), LightType.Point, new Color(0.79f, 0.5f, 0.17f), 1.4f, 6f);
             sodium.lightmapBakeType = LightmapBakeType.Baked;
             Bulb(new Vector3(0, Height - 0.82f, 12f), new Color(0.79f, 0.5f, 0.17f), 5f);
+            // the far pendant still works, badly: a realtime, unshadowed lamp that stutters and sometimes dies (cheap on
+            // every tier). It lights the ceiling and walls around it, so the corridor has real pools of light, not one tone.
+            var failing = Light("FailingLamp", new Vector3(0, Height - 1.05f, 18f), LightType.Point, new Color(1f, 0.82f, 0.6f), 1.6f, 7f);
+            failing.shadows = LightShadows.None;
+            failing.lightmapBakeType = LightmapBakeType.Realtime;
+            Bulb(new Vector3(0, Height - 1.02f, 18f), new Color(1f, 0.85f, 0.65f), 6f);
+            var flicker = failing.gameObject.AddComponent<FlickerLight>();
+            flicker.lamp = failing;
+            flicker.bulb = _root.GetComponentsInChildren<MeshRenderer>().Last(r => r.name == "Bulb");
+            flicker.buzz = failing.gameObject.AddComponent<AudioSource>();
+            HollowLaws.Game.Audio.MatronAudio.Spatial(flicker.buzz, 1f, 10f);
+            flicker.buzzClip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Art/Audio/amb_sodium_buzz.wav");
+            // a soft baked fill under the pendants so the ceiling and upper walls read (they were pure black)
+            foreach (float z in new[] { 6f, 18f })
+            {
+                var fill = Light("CeilingBounce", new Vector3(0, Height - 0.3f, z), LightType.Point, new Color(0.55f, 0.62f, 0.66f), 0.35f, 6f);
+                fill.lightmapBakeType = LightmapBakeType.Baked;
+                fill.shadows = LightShadows.Soft;
+            }
 
             // probes: a grid down the corridor and in the ward, two heights
             var probes = new GameObject("LightProbes").AddComponent<LightProbeGroup>();
@@ -529,10 +557,14 @@ namespace HollowLaws.EditorTools
                 lightmapper = LightingSettings.Lightmapper.ProgressiveCPU,
                 bakedGI = true,
                 realtimeGI = false,
-                lightmapResolution = 20f,
-                lightmapMaxSize = 1024,
+                lightmapResolution = 30f,
+                lightmapMaxSize = 2048,
                 directionalityMode = LightmapsMode.NonDirectional,
-                maxBounces = 3,
+                maxBounces = 4,
+                ao = true,                    // contact shadows in every corner and under every bed: realism (owner 2026-10-13)
+                aoMaxDistance = 0.8f,
+                aoExponentIndirect = 1.2f,
+                aoExponentDirect = 0.3f,
                 directSampleCount = 32,
                 indirectSampleCount = 256,
                 filteringMode = LightingSettings.FilterMode.Auto,

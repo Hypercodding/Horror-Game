@@ -69,6 +69,21 @@ namespace HollowLaws.EditorTools
             EditorUtility.SetDirty(m);
         }
 
+        /// <summary>After scripts/kit_pipeline.sh: import the new FBX and textures, build materials, remap slots.</summary>
+        public static void RefreshFromCommandLine()
+        {
+            int code = 0;
+            try
+            {
+                AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+                Ensure();
+                RemapModels();
+                AssetDatabase.SaveAssets();
+            }
+            catch (Exception e) { Debug.LogException(e); code = 1; }
+            EditorApplication.Exit(code);
+        }
+
         /// <summary>Points every model's material slots at the authored materials with the same name.</summary>
         public static void RemapModels()
         {

@@ -3,11 +3,16 @@ guid: 07140b4cc5cfe4ea88fca97c03944ac4
 ModelImporter:
   serializedVersion: 24300
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_PaintedWood
+    second: {fileID: 2100000, guid: e3d7200b9165f40e1a6dbdeb9480f312, type: 2}
   materials:
     materialImportMode: 1
-    materialName: 0
-    materialSearch: 1
+    materialName: 1
+    materialSearch: 2
     materialLocation: 1
     searchTexturesGlobally: 0
   animations:

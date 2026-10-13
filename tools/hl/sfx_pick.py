@@ -34,6 +34,7 @@ OGA = "oga/horror_hit/Horror Hit Soundpack 1/Sound"
 LICENCE = {
     "sonniss": "Sonniss #GameAudioGDC 2023 EULA: royalty-free, commercial, no attribution (provenance/terms/Sonniss_GDC2023_License.pdf)",
     "kenney": "CC0 1.0 (provenance/terms/Kenney_CC0_License.txt)",
+    "own": "own work (synthesised in tools/hl/sfx_pick.py)",
     "oga": "CC0 1.0 (provenance/terms/OGA_HorrorHitSoundpack1_CC0.txt)",
 }
 
@@ -220,6 +221,55 @@ def recipes():
     R["amb_office_music"] = (rms_to(loop(load(music), 3.0), -24), [music], "sonniss", "Federico Soler cinematic mystery bed, looped (home screen)")
     R["sfx_ui_paper"] = (peak_to(fade(trim(load(f"{KEN_R}/bookFlip1.ogg"))), -6), [f"{KEN_R}/bookFlip1.ogg"], "kenney", "Kenney page flip (menu taps)")
     R["sfx_lamp_click"] = (peak_to(fade(trim(load(f"{KEN_R}/metalClick.ogg"))), -6), [f"{KEN_R}/metalClick.ogg"], "kenney", "Kenney metal click (desk lamp)")
+
+    # ---- the capture (research/30_CAPTURE_SPEC.md): her own voice, no weapon sounds
+    VOX = f"{SON}/344 Audio - Screaming"
+    JSE = f"{SON}/Justsoundeffects - Horror Jumpscares"
+    ZS = f"{SON}/344 Audio - Zombie Specimens Vol. 2"
+    fem = f"{VOX}/VOXScrm_Female Scream in Pain, Agony, Wounded 2_344 Audio_Screaming.flac"
+    horr = f"{JSE}/DSGNStngr_Horrifying Scream 04_JSE_HJS.flac"
+    mang = f"{SON}/344 Audio - Jump Scares/Mangled Scream 12.flac"
+    mon = f"{SON}/David Dumais Audio - Monster Sound FX Pack 2/MonsterPack2_Monster06_Attack13.flac"
+    thump = f"{SON}/344 Audio - Flesh, Bones & Gore/Heavy Body Crunch 02.flac"
+
+    def scream(main, extra=None, semis=-3.0):
+        """Four layers (spec): her scream; a -5 semitone copy for weight; a distorted 2-4 kHz band that phone speakers
+        carry; a low thump at the onset. Limited loud, never clipped hard."""
+        m = trim(load(main))[: int(1.8 * SR)]
+        m = pitch(m, 2 ** (semis / 12))
+        low = pitch(m, 2 ** (-5 / 12))
+        band = np.tanh(4 * hp(lp(m, 4000), 2000))
+        th = lp(trim(load(thump))[: int(0.35 * SR)], 180)
+        layers = [(m, 0.0, 0), (low, 0.0, -5), (band, 0.0, -9), (th, 0.0, -2)]
+        if extra:
+            layers.append((pitch(trim(load(extra))[: int(1.6 * SR)], 0.9), 0.04, -4))
+        return loud(fade(mix(*layers), 0.001, 0.25), -0.8, 1.8)
+
+    R["sfx_capture_scream_0"] = (scream(fem, horr, -3), [fem, horr, thump], "sonniss", "capture scream: female scream -3 st + horrifying scream + -5 st copy + 2-4 kHz band + thump")
+    R["sfx_capture_scream_1"] = (scream(horr, None, -2), [horr, thump], "sonniss", "capture scream: horrifying scream, layered (spec)")
+    R["sfx_capture_scream_2"] = (scream(mang, fem, -1), [mang, fem, thump], "sonniss", "capture scream: mangled scream + female scream, layered")
+    R["sfx_capture_scream_3"] = (scream(fem, mon, -4), [fem, mon, thump], "sonniss", "capture scream: female scream -4 st + monster attack, layered")
+
+    inhale = f"{ZS}/CREAHmn_Test Subject 4 05_344 Audio_Zombie Specimens Vol 2.flac"
+    R["sfx_matron_inhale"] = (peak_to(fade(pitch(trim(load(inhale))[: int(0.7 * SR)], 0.85), 0.005, 0.12), -2), [inhale], "sonniss",
+                              "creature gasp cut to a sharp wet inhale (her windup tell)")
+    close = f"{ZS}/CREAHmn_Test Subject 2  12_344 Audio_Zombie Specimens Vol 2.flac"
+    R["sfx_capture_breath"] = (peak_to(fade(lp(pitch(trim(load(close)), 0.7), 5000), 0.05, 0.3), -4), [close], "sonniss",
+                               "creature breath slowed, dry and close: her breath on your face")
+    peel = f"{SON}/344 Audio - Flesh, Bones & Gore/Skin Peel 04.flac"
+    gasp = f"{VOX}/VOXScrm_Male in Shock 4_344 Audio_Screaming.flac"
+    grab = mix((trim(load(peel))[: int(0.5 * SR)], 0, -2), (trim(load(gasp))[: int(0.45 * SR)], 0.03, -6), (trim(load(f"{KEN_R}/cloth3.ogg")), 0, 0))
+    R["sfx_capture_grab"] = (loud(fade(grab, 0.001, 0.1), -1, 1.3), [peel, gasp, f"{KEN_R}/cloth3.ogg"], "sonniss+kenney", "her hand closing on you: cloth, wet grip, a gasp")
+    hiss = f"{ZS}/CREAHmn_Test Subject 6 09_344 Audio_Zombie Specimens Vol 2.flac"
+    R["sfx_matron_hiss"] = (peak_to(fade(hp(pitch(trim(load(hiss))[: int(1.0 * SR)], 1.1), 300), 0.005, 0.2), -3), [hiss], "sonniss", "creature hiss (she missed)")
+    slam = mix((lp(trim(load(f"{KEN_I}/impactWood_heavy_002.ogg")), 2500), 0, 0), (hp(trim(load(f"{KEN_I}/impactPlate_heavy_001.ogg")), 600), 0.0, -10))
+    R["sfx_matron_slam"] = (peak_to(fade(room(slam, 1.0, 0.3)), -1), [f"{KEN_I}/impactWood_heavy_002.ogg", f"{KEN_I}/impactPlate_heavy_001.ogg"], "kenney",
+                            "her hand slamming the wall where you were")
+    quiet = f"{ZS}/CREAHmn_Test Subject 3 10_344 Audio_Zombie Specimens Vol 2.flac"
+    R["sfx_capture_quiet"] = (peak_to(fade(pitch(trim(load(quiet))[::-1], 0.75), 0.2, 0.4), -6), [quiet], "sonniss", "reversed, slowed creature breath: the rare silent capture")
+    t = np.arange(int(2.6 * SR)) / SR
+    tin = (np.sin(2 * np.pi * 6150 * t) + 0.3 * np.sin(2 * np.pi * 6230 * t)) * np.exp(-t / 1.4) * np.minimum(1, t / 0.08)
+    R["sfx_tinnitus"] = (peak_to(tin, -14), [], "own", "synthesised ear ring after the cut (two close sines, slow decay)")
     return R
 
 

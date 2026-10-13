@@ -95,6 +95,20 @@ namespace HollowLaws.EditorTools
             gown.SetFloat("_Smoothness", 0.12f);
             gown.SetFloat("_Cull", 0f);
             Normal(gown, "T_MatronGown_N");
+            // a filthy grey-green uniform that reads as cloth, not skin, under warm torchlight (owner screenshots):
+            // a darker dye plus a scanned weave (ambientCG Fabric019, CC0) as URP detail maps, tiled small
+            gown.SetColor("_BaseColor", new Color(0.36f, 0.38f, 0.35f));
+            var weave = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/Environment/Textures/T_Fabric_A.png");
+            var weaveN = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/Environment/Textures/T_Fabric_N.png");
+            if (weave != null)
+            {
+                gown.SetTexture("_DetailAlbedoMap", weave);
+                gown.SetTexture("_DetailNormalMap", weaveN);
+                gown.SetFloat("_DetailAlbedoMapScale", 1f);
+                gown.SetFloat("_DetailNormalMapScale", 1f);
+                gown.SetTextureScale("_DetailAlbedoMap", new Vector2(14f, 14f));
+                gown.EnableKeyword("_DETAIL_MULX2");
+            }
 
             var veil = Lit("M_MatronVeil");
             veil.SetTexture("_BaseMap", CombineAlpha("T_MatronVeil_A", "T_MatronVeil_Mask", "T_MatronVeil_AM"));

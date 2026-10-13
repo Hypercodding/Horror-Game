@@ -67,6 +67,12 @@ namespace HollowLaws.Game.Audio
             var m = runner != null ? runner.Match : null;
             if (m == null) return;
             var state = m.Entity.State;
+            if (HollowLaws.Game.Player.CaughtView.Holding)
+            {
+                loops.volume = 0f; _rustleSrc.volume = 0f;
+                if (music != null) music.volume = 0f;
+                return;
+            }
             bool chasing = state == EntityState.Chase;
             bool dormant = state == EntityState.Dormant;
 
@@ -111,8 +117,10 @@ namespace HollowLaws.Game.Audio
         private void OnSimEvent(SimEvent e)
         {
             if (e.Actor != "entity") return;
-            if (e.Kind == "attack_windup" && windup != null) voice.PlayOneShot(windup, 1f);
-            else if (e.Kind == "attack_hit" && hit != null) sting.PlayOneShot(hit, 1f);
+            // the windup and the hit on the local player are CaughtView's (research/30: silence and her inhale, not a riser);
+            // these clips are kept for teammates' captures seen from outside (co-op, later)
+            if (e.Kind == "attack_hit" && hit != null && runner != null && e.Detail != null && !e.Detail.EndsWith(" " + runner.LocalPlayerId))
+                sting.PlayOneShot(hit, 0.8f);
         }
     }
 }

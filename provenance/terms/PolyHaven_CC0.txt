@@ -1,0 +1,4 @@
+Poly Haven licence (retrieved 2026-10-13 from https://polyhaven.com/license)
+
+All assets on Poly Haven are licensed CC0 1.0 Universal (public domain dedication): "You can use our assets for any purpose, including commercial work. You do not need to give credit."
+Full CC0 text: https://creativecommons.org/publicdomain/zero/1.0/legalcode

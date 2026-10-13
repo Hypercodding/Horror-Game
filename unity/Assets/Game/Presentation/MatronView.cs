@@ -26,6 +26,7 @@ namespace HollowLaws.Game.Presentation
         private static readonly int WindupRateId = Animator.StringToHash("WindupRate");
         private static readonly int StrikeId = Animator.StringToHash("Strike");
 
+        private const float MinCameraGap = 1.3f;
         private Vector3 _prevPos, _curPos;
         private float _prevYaw, _curYaw;
         private int _lastTick = -1;
@@ -55,14 +56,54 @@ namespace HollowLaws.Game.Presentation
                 if (_lastTick < 0) { _prevPos = _curPos; _prevYaw = _curYaw; }
                 _lastTick = m.Tick;
             }
+            if (HollowLaws.Game.Player.CaughtView.Holding) { HoldPose(); return; }   // she holds you; the capture owns the moment
+            _holdT = -1f;
             float a = runner.Alpha;
-            transform.SetPositionAndRotation(Vector3.Lerp(_prevPos, _curPos, a),
-                Quaternion.Euler(0f, Mathf.LerpAngle(_prevYaw, _curYaw, a) + modelYawOffset, 0f));
+            var pos = Vector3.Lerp(_prevPos, _curPos, a);
+            // never inside the camera (owner's all-black screenshot): her body keeps just under a metre from your eyes (her reach in the windup poses).
+            // Presentation only; the sim's position and reach are untouched.
+            var cam = Camera.main;
+            if (cam != null)
+            {
+                var d = pos - cam.transform.position;
+                d.y = 0f;
+                if (d.sqrMagnitude < MinCameraGap * MinCameraGap && d.sqrMagnitude > 1e-6f)
+                    pos = cam.transform.position + d.normalized * MinCameraGap + Vector3.up * (pos.y - cam.transform.position.y);
+            }
+            transform.SetPositionAndRotation(pos, Quaternion.Euler(0f, Mathf.LerpAngle(_prevYaw, _curYaw, a) + modelYawOffset, 0f));
             if (animator != null)
             {
                 float speed = (_curPos - _prevPos).magnitude / SimTime.Dt;
                 animator.SetFloat(SpeedId, speed, 0.2f, Time.deltaTime);
             }
+        }
+
+        private float _holdT = -1f;
+        private Transform _head;
+
+        /// <summary>The stare (research/30): she stands upright square to you, her head tilting slowly; at the glimpse
+        /// (CaughtView.HeadLift) her chin comes up, so the hair falls back from her face.</summary>
+        private void HoldPose()
+        {
+            var cam = Camera.main;
+            if (cam == null) return;
+            if (_holdT < 0f)
+            {
+                _holdT = 0f;
+                if (animator != null) { animator.SetFloat(SpeedId, 0f); animator.CrossFade("Locomotion", 0.12f); }
+                if (_head == null) foreach (var t in GetComponentsInChildren<Transform>()) if (t.name == "head") { _head = t; break; }
+            }
+            _holdT += Time.deltaTime;
+            var d = cam.transform.position - transform.position;
+            d.y = 0f;
+            if (d.sqrMagnitude > 1e-6f)
+                transform.rotation = Quaternion.Euler(0f, Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg + modelYawOffset, 0f);
+            if (_head == null) return;
+            var toCam = (cam.transform.position - _head.position).normalized;
+            float tilt = 18f * Mathf.SmoothStep(0f, 1f, _holdT / 1.2f);
+            float lift = 22f * HollowLaws.Game.Player.CaughtView.HeadLift;
+            var right = Vector3.Cross(Vector3.up, toCam).normalized;
+            _head.rotation = Quaternion.AngleAxis(-lift, right) * Quaternion.AngleAxis(tilt, toCam) * _head.rotation;
         }
 
         private void OnSimEvent(SimEvent e)

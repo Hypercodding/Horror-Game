@@ -44,25 +44,110 @@ def seam_group(obj, uv_borders: bool = True) -> str:
     return g.name
 
 
-def make_lod(src, name: str, ratio: float, uv_borders: bool = True):
+def make_lod(src, name: str, ratio: float, uv_borders: bool = True, budget: int = 0):
+    """With `budget`, a LOD whose protected decimation stays over it (scanned meshes: nearly every vertex sits on a
+    UV border or an open edge) is redone without the protection, collapsing across borders, until it fits."""
+    dup = _decimated_copy(src, name, ratio, protect=True, uv_borders=uv_borders)
+    if budget and hl.triangles(dup) > budget:
+        bpy.data.objects.remove(dup, do_unlink=True)
+        r = ratio
+        for attempt in range(6):
+            dup = _decimated_copy(src, name, r, protect=False, uv_borders=uv_borders)
+            if hl.triangles(dup) <= budget or attempt == 5:
+                break
+            r *= budget / hl.triangles(dup) * 0.97
+            bpy.data.objects.remove(dup, do_unlink=True)
+        print(f"[make_lods] {name}: UV borders not protected (protected decimation stayed over the {budget} budget)")
+        # still over: many tiny loose parts (wires, springs) that collapse cannot reduce; drop the smallest at distance
+        for frac in (0.25, 0.5, 0.75):
+            if hl.triangles(dup) <= budget:
+                break
+            bpy.data.objects.remove(dup, do_unlink=True)
+            dup = _decimated_copy(src, name, 1.0, protect=False, uv_borders=uv_borders)
+            dropped = _drop_small_parts(dup, frac)
+            r = min(1.0, budget / max(1, hl.triangles(dup)) * 0.97)
+            for _ in range(4):
+                if hl.triangles(dup) <= budget:
+                    break
+                _decimate_in_place(dup, r)
+                r = min(1.0, budget / max(1, hl.triangles(dup)) * 0.97)
+            print(f"[make_lods] {name}: dropped the smallest {dropped} loose parts ({frac:.0%}) to reach the budget")
+    return dup
+
+
+def _loose_parts(obj):
+    import bmesh
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    bm.faces.ensure_lookup_table()
+    seen, parts = set(), []
+    for f in bm.faces:
+        if f.index in seen:
+            continue
+        stack, faces = [f], []
+        seen.add(f.index)
+        while stack:
+            g = stack.pop()
+            faces.append(g.index)
+            for e in g.edges:
+                for h in e.link_faces:
+                    if h.index not in seen:
+                        seen.add(h.index)
+                        stack.append(h)
+        co = [v.co for i in faces for v in bm.faces[i].verts]
+        diag = (max(c.x for c in co) - min(c.x for c in co)) ** 2 + (max(c.y for c in co) - min(c.y for c in co)) ** 2 \
+            + (max(c.z for c in co) - min(c.z for c in co)) ** 2
+        parts.append((diag, faces))
+    bm.free()
+    return parts
+
+
+def _drop_small_parts(obj, frac: float) -> int:
+    import bmesh
+    parts = sorted(_loose_parts(obj), key=lambda p: p[0])
+    drop = {i for _, faces in parts[: int(len(parts) * frac)] for i in faces}
+    if not drop:
+        return 0
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    bm.faces.ensure_lookup_table()
+    bmesh.ops.delete(bm, geom=[bm.faces[i] for i in drop], context="FACES")
+    bm.to_mesh(obj.data)
+    bm.free()
+    return int(len(parts) * frac)
+
+
+def _decimate_in_place(obj, ratio: float):
+    mod = obj.modifiers.new("hl_decimate", "DECIMATE")
+    mod.decimate_type = "COLLAPSE"
+    mod.ratio = ratio
+    mod.use_collapse_triangulate = False
+    with bpy.context.temp_override(object=obj, active_object=obj):
+        bpy.ops.object.modifier_move_to_index(modifier=mod.name, index=0)
+        bpy.ops.object.modifier_apply(modifier=mod.name)
+
+
+def _decimated_copy(src, name: str, ratio: float, protect: bool, uv_borders: bool):
     dup = src.copy()
     dup.data = src.data.copy()
     dup.name = name
     dup.data.name = name
     for c in src.users_collection:
         c.objects.link(dup)
-    group = seam_group(dup, uv_borders)
+    group = seam_group(dup, uv_borders) if protect else None
     mod = dup.modifiers.new("hl_decimate", "DECIMATE")
     mod.decimate_type = "COLLAPSE"
     mod.ratio = ratio
     mod.use_collapse_triangulate = False
-    mod.vertex_group = group
-    mod.vertex_group_factor = 1.0
+    if group:
+        mod.vertex_group = group
+        mod.vertex_group_factor = 1.0
     # decimate first, so it works on the rest pose; armature modifiers stay live
     with bpy.context.temp_override(object=dup, active_object=dup):
         bpy.ops.object.modifier_move_to_index(modifier=mod.name, index=0)
         bpy.ops.object.modifier_apply(modifier=mod.name)
-    dup.vertex_groups.remove(dup.vertex_groups[group])
+    if group:
+        dup.vertex_groups.remove(dup.vertex_groups[group])
     return dup
 
 
@@ -109,7 +194,7 @@ def main():
                 continue
             prev = lods[n - 1]
             # tiling-material classes (box-projected UVs) need no UV-border protection
-            lods[n] = make_lod(prev, f"{base}_LOD{n}", ratio, uv_borders=cls.get("unique_uvs", True))
+            lods[n] = make_lod(prev, f"{base}_LOD{n}", ratio, uv_borders=cls.get("unique_uvs", True), budget=cls["lod"][n])
             print(f"[make_lods] {lods[n].name}: {hl.triangles(prev)} -> {hl.triangles(lods[n])} triangles")
         lod_root(base, lods.values())
     if a.save:
