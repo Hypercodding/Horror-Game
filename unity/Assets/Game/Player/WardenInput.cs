@@ -19,7 +19,8 @@ namespace HollowLaws.Game.Player
         public GameSettings Settings { get; private set; }
 
         private int _stickFinger = -1, _lookFinger = -1;
-        private Vector2 _stickOrigin;
+        private Vector2 _stickOrigin, _lookPending;
+        private bool _sprintZone;
         private const float GamepadLookDegPerS = 160f;
 
         private void OnEnable()
@@ -46,7 +47,10 @@ namespace HollowLaws.Game.Player
             bool sprint = false;
             float dt = Time.deltaTime;
 
-            ReadTouch(ref move, ref look, ref sprint);
+            Vector2 touchLook = Vector2.zero;
+            ReadTouch(ref move, ref touchLook, ref sprint);
+            _sprintZone = sprint;
+            look += StickMath.SmoothLook(ref _lookPending, touchLook, dt);
 
             var pad = Gamepad.current;
             if (pad != null)
@@ -81,7 +85,7 @@ namespace HollowLaws.Game.Player
             if (Settings.invertY) look.y = -look.y;
             warden.SetIntent(move, look, sprint);
             if (StateLogging) LogState(move, sprint);
-            if (hud != null) hud.ShowStick(_stickFinger >= 0, _stickOrigin, CurrentStickFinger());
+            if (hud != null) hud.ShowStick(_stickFinger >= 0, _stickOrigin, CurrentStickFinger(), _sprintZone);
         }
 
         private Vector2 _stickNow;
@@ -128,19 +132,21 @@ namespace HollowLaws.Game.Player
                     if (ended) { _stickFinger = -1; continue; }
                     stickSeen = true;
                     _stickNow = t.screenPosition;
-                    move = StickMath.Move(t.screenPosition - _stickOrigin, radius, Settings.deadZone, Settings.sprintThreshold, out bool s);
+                    move = StickMath.Move(t.screenPosition - _stickOrigin, radius, Settings.deadZone, Settings.sprintPull, out bool s);
                     sprint |= s;
                 }
                 else if (id == _lookFinger)
                 {
                     if (ended) { _lookFinger = -1; continue; }
                     lookSeen = true;
-                    // a swipe across the full screen width turns lookSensitivity degrees
-                    look += t.delta / Screen.width * Settings.lookSensitivity;
+                    // a swipe across the full screen width turns lookSensitivity degrees; fast flicks a little more
+                    var widths = t.delta / Screen.width;
+                    float speed = widths.magnitude / Mathf.Max(Time.unscaledDeltaTime, 1e-3f);
+                    look += widths * Settings.lookSensitivity * StickMath.LookAcceleration(speed);
                 }
             }
             if (!stickSeen) _stickFinger = -1;
-            if (!lookSeen) _lookFinger = -1;
+            if (!lookSeen) { _lookFinger = -1; }
         }
     }
 }

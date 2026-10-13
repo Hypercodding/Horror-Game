@@ -24,7 +24,9 @@ namespace HollowLaws.Game.Player
         public bool SettingsOpen => _settings != null && _settings.activeSelf;
         public int InteractCount { get; private set; }
 
-        private RectTransform _canvas, _stickBase, _stickKnob, _staminaFill;
+        private RectTransform _canvas, _stickBase, _stickKnob, _staminaFill, _sprintMarker;
+        private Text _sprintLabel;
+        private bool _shownSprint = true;
         private RectTransform[] _buttons = new RectTransform[0];
         private GameObject _settings;
         private Text _status, _crouchLabel, _actionLabel;
@@ -87,16 +89,27 @@ namespace HollowLaws.Game.Player
             _actionLabel.text = ActionNames[action];
         }
 
-        public void ShowStick(bool active, Vector2 originScreen, Vector2 fingerScreen)
+        public void ShowStick(bool active, Vector2 originScreen, Vector2 fingerScreen, bool sprinting)
         {
             if (_stickBase == null) return;
             _stickBase.gameObject.SetActive(active);
             if (!active) return;
-            float radius = (input != null ? input.Settings.joystickSize : 0.13f) * Screen.height;
+            var s = input != null ? input.Settings : null;
+            float radius = (s != null ? s.joystickSize : 0.13f) * Screen.height;
+            float pull = s != null ? s.sprintPull : 1.3f;
             _stickBase.position = originScreen;
             _stickBase.sizeDelta = Vector2.one * radius * 2f / _canvas.localScale.x;
-            _stickKnob.position = originScreen + StickMath.KnobOffset(fingerScreen - originScreen, radius);
+            _stickKnob.position = originScreen + StickMath.KnobOffset(fingerScreen - originScreen, radius, sprinting ? pull : 1f);
             _stickKnob.sizeDelta = _stickBase.sizeDelta * 0.42f;
+            // the SPRINT marker sits above the ring where the thumb has to go; it lights while sprinting
+            _sprintMarker.position = originScreen + Vector2.up * radius * pull;
+            _sprintMarker.sizeDelta = _stickKnob.sizeDelta * 1.15f;
+            if (sprinting != _shownSprint)
+            {
+                _shownSprint = sprinting;
+                _sprintMarker.GetComponent<Image>().color = sprinting ? new Color(0.91f, 0.64f, 0.24f, 0.75f) : new Color(1, 1, 1, 0.1f);
+                _sprintLabel.color = sprinting ? new Color(0.1f, 0.08f, 0.05f, 0.95f) : new Color(1, 1, 1, 0.45f);
+            }
         }
 
         public bool IsOverButton(Vector2 screen)
@@ -136,6 +149,10 @@ namespace HollowLaws.Game.Player
 
             _stickBase = Img("StickBase", _canvas, _circle, new Color(1, 1, 1, 0.12f));
             _stickKnob = Img("StickKnob", _stickBase, _circle, new Color(1, 1, 1, 0.35f));
+            _sprintMarker = Img("SprintMarker", _stickBase, _circle, new Color(1, 1, 1, 0.1f));
+            _sprintLabel = Label("SprintLabel", _sprintMarker, "SPRINT", 20, TextAnchor.MiddleCenter, new Color(1, 1, 1, 0.45f));
+            ((RectTransform)_sprintLabel.transform).anchorMin = Vector2.zero; ((RectTransform)_sprintLabel.transform).anchorMax = Vector2.one;
+            ((RectTransform)_sprintLabel.transform).offsetMin = ((RectTransform)_sprintLabel.transform).offsetMax = Vector2.zero;
             _stickBase.gameObject.SetActive(false);
 
             var search = RoundButton("Search", new Vector2(-190, 230), 260, "SEARCH", Interact);
@@ -172,10 +189,10 @@ namespace HollowLaws.Game.Player
                 MakeSlider(panel, label, new Vector2(0, 1), new Vector2(560, y), min, max, value, set, fmt);
                 y -= 92;
             }
-            Row("Look sensitivity", 30, 600, s.lookSensitivity, v => s.lookSensitivity = v, "0");
+            Row("Look sensitivity", 60, 900, s.lookSensitivity, v => s.lookSensitivity = v, "0");
             Row("Joystick size", 0.07f, 0.25f, s.joystickSize, v => s.joystickSize = v, "0.00");
             Row("Joystick dead zone", 0f, 0.4f, s.deadZone, v => s.deadZone = v, "0.00");
-            Row("Sprint at (push)", 0.6f, 1f, s.sprintThreshold, v => s.sprintThreshold = v, "0.00");
+            Row("Sprint: drag up past ring", 1.1f, 1.8f, s.sprintPull, v => s.sprintPull = v, "0.00");
             Row("Field of view", 55, 90, s.fieldOfView, v => { s.fieldOfView = v; ApplyVisualSettings(s); }, "0");
             Row("Gyro sensitivity", 0.2f, 3f, s.gyroSensitivity, v => s.gyroSensitivity = v, "0.0");
             MakeToggle(panel, "Gyro look", new Vector2(220, y), s.gyroEnabled, v => s.gyroEnabled = v);

@@ -8,9 +8,12 @@ namespace HollowLaws.Game.Player
     public sealed class GameSettings
     {
         public const string Key = "hl.settings.v1";
+        public const int CurrentVersion = 2;
 
+        [Tooltip("Settings layout version (2: faster look, PUBG-style sprint). 0 = saved before versions existed.")]
+        public int version;
         [Tooltip("Degrees of turn per screen-width of swipe.")]
-        public float lookSensitivity = 180f;
+        public float lookSensitivity = 360f;
         public bool invertY;
         public bool gyroEnabled;
         public float gyroSensitivity = 1f;
@@ -18,8 +21,8 @@ namespace HollowLaws.Game.Player
         public float joystickSize = 0.13f;
         [Tooltip("Fraction of the radius ignored around the centre.")]
         public float deadZone = 0.12f;
-        [Tooltip("Push past this fraction of the radius to sprint.")]
-        public float sprintThreshold = 0.92f;
+        [Tooltip("Drag up this many stick radii to sprint (1.3 = 30 % past the ring).")]
+        public float sprintPull = 1.3f;
         public float fieldOfView = 68f;
         [Tooltip("Brightness offset in exposure stops, set with the calibration screen.")]
         public float brightness;
@@ -29,12 +32,20 @@ namespace HollowLaws.Game.Player
         {
             var json = PlayerPrefs.GetString(Key, "");
             var s = string.IsNullOrEmpty(json) ? new GameSettings() : JsonUtility.FromJson<GameSettings>(json) ?? new GameSettings();
+            if (s.version < 2)
+            {
+                // v1 turned only 180 degrees per screen width and sprinted when the stick was pushed to the rim any way
+                if (s.lookSensitivity <= 180f) s.lookSensitivity = 360f;
+                s.sprintPull = 1.3f;
+                s.version = CurrentVersion;
+            }
             s.Clamp();
             return s;
         }
 
         public void Save()
         {
+            version = CurrentVersion;
             Clamp();
             PlayerPrefs.SetString(Key, JsonUtility.ToJson(this));
             PlayerPrefs.Save();
@@ -42,11 +53,11 @@ namespace HollowLaws.Game.Player
 
         public void Clamp()
         {
-            lookSensitivity = Mathf.Clamp(lookSensitivity, 30f, 600f);
+            lookSensitivity = Mathf.Clamp(lookSensitivity, 60f, 900f);
             gyroSensitivity = Mathf.Clamp(gyroSensitivity, 0.2f, 3f);
             joystickSize = Mathf.Clamp(joystickSize, 0.07f, 0.25f);
             deadZone = Mathf.Clamp(deadZone, 0f, 0.4f);
-            sprintThreshold = Mathf.Clamp(sprintThreshold, 0.6f, 1f);
+            sprintPull = Mathf.Clamp(sprintPull, 1.1f, 1.8f);
             fieldOfView = Mathf.Clamp(fieldOfView, 55f, 90f);
             brightness = Mathf.Clamp(brightness, -1f, 1.5f);
         }
