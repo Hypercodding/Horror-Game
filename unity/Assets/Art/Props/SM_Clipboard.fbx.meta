@@ -3,11 +3,16 @@ guid: 2e4924cdfc1db4cb3b7348d982091335
 ModelImporter:
   serializedVersion: 24300
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Clipboard
+    second: {fileID: 2100000, guid: baa55909029154c8090fea5b41a48af8, type: 2}
   materials:
     materialImportMode: 1
     materialName: 1
-    materialSearch: 2
+    materialSearch: 0
     materialLocation: 1
     searchTexturesGlobally: 0
   animations:

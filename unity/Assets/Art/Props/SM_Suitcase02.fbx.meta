@@ -3,11 +3,16 @@ guid: cc820e0766fe2431f9a942c8ca1c1ee0
 ModelImporter:
   serializedVersion: 24300
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Suitcase02
+    second: {fileID: 2100000, guid: b357aa0fb15104f6187b7cbf6c409d6a, type: 2}
   materials:
     materialImportMode: 1
     materialName: 1
-    materialSearch: 2
+    materialSearch: 0
     materialLocation: 1
     searchTexturesGlobally: 0
   animations:

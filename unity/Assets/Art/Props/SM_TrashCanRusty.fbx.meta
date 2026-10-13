@@ -3,11 +3,16 @@ guid: d5e6aa7d29ff645448c8e0ead853244e
 ModelImporter:
   serializedVersion: 24300
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_TrashCanRusty
+    second: {fileID: 2100000, guid: 5c342a9407fa548269ab024c171a5b7c, type: 2}
   materials:
     materialImportMode: 1
     materialName: 1
-    materialSearch: 2
+    materialSearch: 0
     materialLocation: 1
     searchTexturesGlobally: 0
   animations:

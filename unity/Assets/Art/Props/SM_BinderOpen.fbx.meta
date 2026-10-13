@@ -3,11 +3,16 @@ guid: 567c3f482db0a4ec88603a903dc48db8
 ModelImporter:
   serializedVersion: 24300
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_BinderOpen
+    second: {fileID: 2100000, guid: 1017bf7c885e641cd89cb97f4d19c0a8, type: 2}
   materials:
     materialImportMode: 1
     materialName: 1
-    materialSearch: 2
+    materialSearch: 0
     materialLocation: 1
     searchTexturesGlobally: 0
   animations:

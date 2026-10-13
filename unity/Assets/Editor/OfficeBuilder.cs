@@ -78,14 +78,19 @@ namespace HollowLaws.EditorTools
             board.gameObject.AddComponent<OfficeHotspot>().kind = OfficeHotspot.Kind.Board;
 
             // the desk, the lamp, a case folder; the cabinet in the corner
-            Place("SM_Desk", new Vector3(0, 0, 2.6f), 180f);
-            var lamp = Place("SM_DeskLamp", new Vector3(-0.58f, 0.76f, 2.82f), 120f, isStatic: false, collider: false);
+            Static.Add(PropKit.Place("SM_OfficeDesk", new Vector3(0, 0, 2.6f), 0f, _root));   // scanned 1970s metal desk (Poly Haven, CC0)
+            var lamp = Place("SM_DeskLamp", new Vector3(-0.62f, 0.79f, 2.85f), 120f, isStatic: false, collider: false);
             var lampHit = lamp.AddComponent<BoxCollider>();
             lampHit.center = new Vector3(0, 0.2f, 0.1f);
             lampHit.size = new Vector3(0.35f, 0.5f, 0.4f);
             lamp.AddComponent<OfficeHotspot>().kind = OfficeHotspot.Kind.Lamp;
-            Folder3D(new Vector3(0.12f, 0.765f, 2.45f), 8f);
-            Folder3D(new Vector3(0.18f, 0.775f, 2.47f), -4f);
+            Folder3D(new Vector3(0.12f, 0.795f, 2.45f), 8f);
+            Folder3D(new Vector3(0.18f, 0.805f, 2.47f), -4f);
+            foreach (var (n, pos, yaw) in new[] {
+                ("SM_Clipboard", new Vector3(-0.25f, 0.79f, 2.5f), -12f), ("SM_BinderClosed", new Vector3(0.62f, 0.79f, 2.82f), 6f),
+                ("SM_SchoolChair", new Vector3(-0.85f, 0f, 3.35f), 15f), ("SM_TrashCanRusty", new Vector3(1.05f, 0f, 1.75f), 30f) })
+                Static.Add(PropKit.Place(n, pos, yaw, _root));
+            Static.Add(PropKit.Place("SM_WallClock", new Vector3(1.25f, 2.3f, wallZ - 0.01f), 0f, _root, collider: false));
             var cabinet = Place("SM_Cabinet", new Vector3(1.66f, 0, 3.45f), -90f);
             cabinet.AddComponent<OfficeHotspot>().kind = OfficeHotspot.Kind.Cabinet;
             var steel = new Material(AssetDatabase.LoadAssetAtPath<Material>(KitMaterials.MaterialFolder + "/M_Rust.mat"));

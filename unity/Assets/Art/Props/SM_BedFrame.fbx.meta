@@ -3,11 +3,16 @@ guid: 342cc8217ee754c5db8b028e120d68fc
 ModelImporter:
   serializedVersion: 24300
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_BedFrame
+    second: {fileID: 2100000, guid: 22a145940d93a443cb3f0ef2a04aac54, type: 2}
   materials:
     materialImportMode: 1
     materialName: 1
-    materialSearch: 2
+    materialSearch: 0
     materialLocation: 1
     searchTexturesGlobally: 0
   animations:

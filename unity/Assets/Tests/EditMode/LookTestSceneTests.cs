@@ -74,6 +74,13 @@ namespace HollowLaws.Tests
         }
 
         [Test]
+        public void ReflectionsCannotBlowOut()
+        {
+            EditorSceneManager.OpenScene(SanatoriumBuilder.ScenePath);
+            foreach (var p in Object.FindObjectsByType<ReflectionProbe>(FindObjectsSortMode.None)) Assert.IsFalse(p.hdr, "HDR probe bakes washed the ward white on phones");
+        }
+
+        [Test]
         public void NoBakeBlockersLeftBehind()
         {
             EditorSceneManager.OpenScene(SanatoriumBuilder.ScenePath);

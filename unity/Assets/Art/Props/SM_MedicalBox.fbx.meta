@@ -3,11 +3,16 @@ guid: ccbc491044e6943e9bc7733720df7db0
 ModelImporter:
   serializedVersion: 24300
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_MedicalBox
+    second: {fileID: 2100000, guid: 4bc3153c5b94f4099891f2ed3e907639, type: 2}
   materials:
     materialImportMode: 1
     materialName: 1
-    materialSearch: 2
+    materialSearch: 0
     materialLocation: 1
     searchTexturesGlobally: 0
   animations:

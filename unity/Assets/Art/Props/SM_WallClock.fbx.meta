@@ -3,11 +3,21 @@ guid: eb441ad6c73624e729e17477e57b203f
 ModelImporter:
   serializedVersion: 24300
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_WallClock
+    second: {fileID: 2100000, guid: 1a19f929d45a2472585695d96bf20be1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_WallClock_Glass
+    second: {fileID: 2100000, guid: aeef04544691d4ab19899bafac71390e, type: 2}
   materials:
     materialImportMode: 1
     materialName: 1
-    materialSearch: 2
+    materialSearch: 0
     materialLocation: 1
     searchTexturesGlobally: 0
   animations:

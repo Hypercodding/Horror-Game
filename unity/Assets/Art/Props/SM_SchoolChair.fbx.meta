@@ -3,11 +3,16 @@ guid: 03a9c7e2ff2224be99bc3d96fe03caaa
 ModelImporter:
   serializedVersion: 24300
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_SchoolChair
+    second: {fileID: 2100000, guid: 745811ab429234fb9899dd4aba65e623, type: 2}
   materials:
     materialImportMode: 1
     materialName: 1
-    materialSearch: 2
+    materialSearch: 0
     materialLocation: 1
     searchTexturesGlobally: 0
   animations:

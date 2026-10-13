@@ -3,11 +3,16 @@ guid: 558c2e3c334854725b8ef33c72f5f24b
 ModelImporter:
   serializedVersion: 24300
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_PaintedCabinet
+    second: {fileID: 2100000, guid: 7f1d1b94703514e5b980fe2d6c0eaf3a, type: 2}
   materials:
     materialImportMode: 1
     materialName: 1
-    materialSearch: 2
+    materialSearch: 0
     materialLocation: 1
     searchTexturesGlobally: 0
   animations:

@@ -3,11 +3,16 @@ guid: 22b614682f20a4d0fa577b2fb9de46f6
 ModelImporter:
   serializedVersion: 24300
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_OfficePapers
+    second: {fileID: 2100000, guid: 73709918c6bde42bcab0d875923bd8ad, type: 2}
   materials:
     materialImportMode: 1
     materialName: 1
-    materialSearch: 2
+    materialSearch: 0
     materialLocation: 1
     searchTexturesGlobally: 0
   animations:

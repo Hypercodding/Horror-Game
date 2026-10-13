@@ -230,20 +230,29 @@ namespace HollowLaws.EditorTools
             Place("SM_LampPendant", new Vector3(cx, Height - 0.95f, z), 0f, collider: false);
             Window(new Vector3(x1 + side * 0.6f, 1.75f, z), side > 0 ? -90f : 90f, kind == RoomKind.Storage ? 6f : 1.5f);
 
+            // scanned props (Poly Haven, CC0): iron bed frames where the gurneys were, and what was left behind
+            GameObject Prop(string n, Vector3 pos, float yaw, bool col = true) { var g = PropKit.Place(n, pos, yaw, _root, col); Static.Add(g); return g; }
             switch (kind)
             {
                 case RoomKind.Ward:
-                    Place("SM_Gurney", new Vector3(cx + side * 0.6f, 0, z + 1.2f), 90f);
+                    Prop("SM_BedFrame", new Vector3(cx + side * 0.9f, 0, z + 0.9f), 90f);
+                    Prop("SM_SchoolChair", new Vector3(cx - side * 0.4f, 0, z + 1.4f), side > 0 ? 200f : 20f);
+                    Prop("SM_MedicalBox", new Vector3(cx + side * 0.2f, 0, z - 1.4f), 33f, col: false);
                     Lamp(new Vector3(cx, Height - 0.85f, z), new Color(0.91f, 0.64f, 0.24f), 2.2f, 6f);
                     break;
                 case RoomKind.Storage:
-                    Place("SM_Gurney", new Vector3(cx - side * 0.3f, 0, z - 1.1f), 90f);
-                    Place("SM_Gurney", new Vector3(cx - side * 0.2f, 0, z + 0.2f), 84f);
+                    Prop("SM_BedFrame", new Vector3(cx - side * 0.3f, 0, z - 1.0f), 90f);
+                    Prop("SM_BedFrame", new Vector3(cx - side * 0.2f, 0, z + 0.05f), 84f);
+                    Prop("SM_Suitcase01", new Vector3(cx + side * 1.3f, 0, z + 1.5f), 75f);
+                    Prop("SM_Suitcase02", new Vector3(cx + side * 1.0f, 0, z + 1.6f), 110f, col: false);
+                    Prop("SM_TrashCan", new Vector3(cx + side * 1.5f, 0, z - 1.6f), 12f);
                     break;
                 case RoomKind.Dark:
-                    Place("SM_Gurney", new Vector3(cx, 0, z + 1.3f), 168f);
+                    Prop("SM_BedFrame", new Vector3(cx, 0, z + 1.1f), 168f);
+                    Prop("SM_Wheelchair", new Vector3(cx + side * 0.6f, 0, z - 0.8f), side > 0 ? -90f : 90f);   // faces the door
                     break;
                 case RoomKind.Wrong:
+                    Prop("SM_SchoolChair", new Vector3(cx, 0, z), side > 0 ? 270f : 90f);                        // alone, facing the wall
                     Lamp(new Vector3(cx, Height - 0.85f, z), new Color(0.5f, 0.72f, 0.69f), 1.6f, 5f);
                     break;
             }
@@ -279,7 +288,16 @@ namespace HollowLaws.EditorTools
 
         private static void Dressing()
         {
-            Place("SM_Gurney", new Vector3(-0.95f, 0, 13.2f), 4f);
+            Place("SM_Gurney", new Vector3(-0.95f, 0, 17.4f), 4f);
+            // left behind in the corridor (scanned props)
+            foreach (var (n, pos, yaw, col) in new[] {
+                ("SM_Wheelchair", new Vector3(-0.85f, 0, 11.6f), 35f, true),
+                ("SM_TrashCanRusty", new Vector3(1.2f, 0, 3.3f), 12f, true),
+                ("SM_OfficePapers", new Vector3(0.25f, 0.003f, 9.6f), 22f, false),
+                ("SM_Clipboard", new Vector3(0.7f, 0.003f, 15.2f), 70f, false),
+                ("SM_MetalStool", new Vector3(1.15f, 0, 21.2f), 40f, true),
+                ("SM_MedicalBox", new Vector3(-1.2f, 0, 6.6f), -15f, false) })
+                Static.Add(PropKit.Place(n, pos, yaw, _root, col));
         }
 
         /// <summary>The Matron (MatronSetup prefab), driven by the sim through MatronView: she has no logic of her own.</summary>
@@ -483,7 +501,7 @@ namespace HollowLaws.EditorTools
             rp.boxProjection = true;
             rp.size = new Vector3(3.2f, Height, Length);
             rp.resolution = 128;
-            rp.hdr = true;
+            rp.hdr = false;   // HDR bakes came out at half-float max and washed the scene white on phones (as in the office)
         }
 
         private static GameObject[] FogCards()
@@ -569,6 +587,7 @@ namespace HollowLaws.EditorTools
                 indirectSampleCount = 256,
                 filteringMode = LightingSettings.FilterMode.Auto,
             };
+            AssetDatabase.DeleteAsset(Folder + "/LookTest_Corridor/ReflectionProbe-0.exr");   // a stale HDR bake must not linger
             string path = Folder + "/LookTestLighting.lighting";
             AssetDatabase.DeleteAsset(path);
             AssetDatabase.CreateAsset(settings, path);

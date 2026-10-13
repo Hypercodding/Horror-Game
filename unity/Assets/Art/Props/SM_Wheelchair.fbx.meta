@@ -3,11 +3,16 @@ guid: f25bcd32df37d45efa0e91840427a9b4
 ModelImporter:
   serializedVersion: 24300
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Wheelchair
+    second: {fileID: 2100000, guid: 6322ba99cfa094b949ddcbac253611ed, type: 2}
   materials:
     materialImportMode: 1
     materialName: 1
-    materialSearch: 2
+    materialSearch: 0
     materialLocation: 1
     searchTexturesGlobally: 0
   animations:

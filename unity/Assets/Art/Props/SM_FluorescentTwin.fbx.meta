@@ -3,11 +3,21 @@ guid: 79626e22d0a714e64a0e32e2b6be297f
 ModelImporter:
   serializedVersion: 24300
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_FluorescentTwin
+    second: {fileID: 2100000, guid: 6734b664aee8742c58fde80edd2a5ded, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_FluorescentTwin_Emissive
+    second: {fileID: 2100000, guid: bea33a5e84ecf434e95fe0b20c1d6085, type: 2}
   materials:
     materialImportMode: 1
     materialName: 1
-    materialSearch: 2
+    materialSearch: 0
     materialLocation: 1
     searchTexturesGlobally: 0
   animations:

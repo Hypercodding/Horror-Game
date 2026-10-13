@@ -3,11 +3,16 @@ guid: ad4bf97b7af5e4f28a2ea9aeed5dd31b
 ModelImporter:
   serializedVersion: 24300
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_OfficeDesk
+    second: {fileID: 2100000, guid: d4ec907c1a9a44efabd5198033a1b75f, type: 2}
   materials:
     materialImportMode: 1
     materialName: 1
-    materialSearch: 2
+    materialSearch: 0
     materialLocation: 1
     searchTexturesGlobally: 0
   animations:
