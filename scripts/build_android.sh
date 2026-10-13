@@ -26,8 +26,14 @@ if [ $build -eq 1 ]; then
   grep -E "\[Build\]|error CS|BuildFailedException|Exception:" "$here/logs/build_android.log" | head -20 || true
   [ $code -eq 0 ] && [ -f "$apk" ] || { echo "build failed (exit $code) - see logs/build_android.log" >&2; exit 1; }
   size_mb=$(awk "BEGIN { printf \"%.1f\", $(stat -f %z "$apk") / 1048576 }")
-  [ -f "$here/reports/builds.md" ] || printf "# Builds\n\n| Date | Target | Type | Unity | Build time | APK size | Commit |\n|---|---|---|---|---|---|---|\n" > "$here/reports/builds.md"
-  echo "| $(date '+%Y-%m-%d %H:%M') | Android (ARM64, IL2CPP) | ${dev:+development}${dev:-release} | $UNITY_VERSION | ${secs}s | ${size_mb} MB | $(git -C "$here" rev-parse --short HEAD) |" >> "$here/reports/builds.md"
+  # map bundles ship inside the APK for now (Addressables local paths); "base" is the APK without them (docs/delivery.md)
+  maps_b=$(unzip -l "$apk" | awk '/assets\/aa\/.*\.bundle$/ { s += $1 } END { print s + 0 }')
+  maps_mb=$(awk "BEGIN { printf \"%.1f\", $maps_b / 1048576 }")
+  base_mb=$(awk "BEGIN { printf \"%.1f\", ($(stat -f %z "$apk") - $maps_b) / 1048576 }")
+  type=$([ -n "$dev" ] && echo development || echo release)
+  [ -f "$here/reports/builds.md" ] || printf "# Builds\n\n| Date | Target | Type | Unity | Build time | APK size | Base without maps | Map bundles (uncompressed) | Commit |\n|---|---|---|---|---|---|---|---|---|\n" > "$here/reports/builds.md"
+  echo "| $(date '+%Y-%m-%d %H:%M') | Android (ARM64, IL2CPP) | $type | $UNITY_VERSION | ${secs}s | ${size_mb} MB | ${base_mb} MB | ${maps_mb} MB | $(git -C "$here" rev-parse --short HEAD) |" >> "$here/reports/builds.md"
+  unzip -l "$apk" | awk '/assets\/aa\/.*\.bundle$/ { printf "  bundle %s %.1f MB\n", $4, $1 / 1048576 }'
   echo "built $apk: ${size_mb} MB in ${secs}s"
 fi
 

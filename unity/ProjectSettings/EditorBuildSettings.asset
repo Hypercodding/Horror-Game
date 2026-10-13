@@ -6,10 +6,8 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Sandbox/TouchCorridor.unity
-    guid: 9af819225c25949338b71cadf002f214
-  - enabled: 1
-    path: Assets/Benchmarks/DarkCorridor/DarkCorridor.unity
-    guid: 3b4f988ce68674cea98d10e92431f209
-  m_configObjects: {}
+    path: Assets/Game/Maps/Boot.unity
+    guid: 008c8e2238c644e508439dea50271b58
+  m_configObjects:
+    com.unity.addressableassets: {fileID: 11400000, guid: abba522df31a14c229fe89e7c3e86092, type: 2}
   m_UseUCBPForAssetBundles: 0

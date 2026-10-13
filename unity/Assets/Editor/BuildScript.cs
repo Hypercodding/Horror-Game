@@ -20,6 +20,7 @@ namespace HollowLaws.EditorTools
             Directory.CreateDirectory(Path.GetDirectoryName(output)!);
             EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Android, BuildTarget.Android);
             EditorUserBuildSettings.buildAppBundle = false; // an APK we can sideload; store builds use AAB later
+            MapContent.BuildContent(); // each map scene as its own bundle (Day 30)
             var options = new BuildPlayerOptions
             {
                 scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray(),

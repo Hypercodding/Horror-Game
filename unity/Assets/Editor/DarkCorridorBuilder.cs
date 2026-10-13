@@ -66,13 +66,8 @@ namespace HollowLaws.EditorTools
             string path = playable ? PlayableScenePath : ScenePath;
             Directory.CreateDirectory(Path.GetDirectoryName(path));
             EditorSceneManager.SaveScene(scene, path);
-            // the playable scene opens first in builds; the benchmark follows
-            var scenes = new[] { PlayableScenePath, ScenePath }
-                .Where(p => File.Exists(p))
-                .Select(p => new EditorBuildSettingsScene(p, true))
-                .Concat(EditorBuildSettings.scenes.Where(e => e.path != PlayableScenePath && e.path != ScenePath))
-                .ToArray();
-            EditorBuildSettings.scenes = scenes;
+            // maps are Addressables in their own bundles; the build itself holds only the Boot scene (Day 30)
+            MapContent.Register();
             Debug.Log("[DarkCorridor] scene built");
         }
 

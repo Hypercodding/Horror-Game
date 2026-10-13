@@ -1,7 +1,6 @@
 using System;
 using System.Globalization;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using Object = UnityEngine.Object;
 
 namespace HollowLaws.Game.Perf
@@ -10,7 +9,7 @@ namespace HollowLaws.Game.Perf
     /// Launch arguments for test runs (Android: adb shell am start ... -e unity "-perf -benchmark -tier 1"):
     ///   -perf        record performance (PerfRecorder)
     ///   -overlay     show the perf/governor overlay (it updates text, so leave it off when measuring allocations)
-    ///   -benchmark   open the DarkCorridor benchmark (looping flythrough) instead of the playable scene
+    ///   -benchmark   open the DarkCorridor benchmark (looping flythrough) instead of the playable map (Maps/Boot.cs)
     ///   -tier N      force quality level N (0 Low, 1 Mid, 2 High) and keep the governor off
     ///   -selftest    per-second player state in logcat (WardenInput)
     ///   -nogovernor  keep quality fixed (the governor runs in normal play)
@@ -43,7 +42,6 @@ namespace HollowLaws.Game.Perf
                 go.AddComponent<StressLoad>().milliseconds = stress.Value;
                 if (PerfRecorder.Instance != null) PerfRecorder.Instance.AddEvent("stress", stress.Value + " ms per frame");
             }
-            if (Has("-benchmark") && SceneManager.GetActiveScene().name != "DarkCorridor") SceneManager.LoadScene("DarkCorridor");
         }
     }
 }

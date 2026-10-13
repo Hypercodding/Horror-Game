@@ -1,0 +1,104 @@
+using System;
+using System.IO;
+using System.Linq;
+using HollowLaws.Game.Maps;
+using UnityEditor;
+using UnityEditor.AddressableAssets;
+using UnityEditor.AddressableAssets.Build;
+using UnityEditor.AddressableAssets.Settings;
+using UnityEditor.AddressableAssets.Settings.GroupSchemas;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+namespace HollowLaws.EditorTools
+{
+    /// <summary>
+    /// Asset delivery layout (research/07 section 3.9, research/27 Day 30, docs/delivery.md):
+    /// the base install holds only the Boot scene; every map scene is an Addressable in its own group, so its own bundle.
+    /// Bundles ship inside the APK for now (local build/load paths). Play Asset Delivery and iOS Background Assets
+    /// move them out of the base install later without changing these groups.
+    /// </summary>
+    public static class MapContent
+    {
+        public const string BootScenePath = "Assets/Game/Maps/Boot.unity";
+
+        public sealed class Map
+        {
+            public string ScenePath = "";
+            public string Key = "";
+            public string Group = "";
+        }
+
+        public static readonly Map[] Maps =
+        {
+            new Map { ScenePath = "Assets/Sandbox/TouchCorridor.unity", Key = MapKeys.Playable, Group = "Map_TouchCorridor" },
+            new Map { ScenePath = "Assets/Benchmarks/DarkCorridor/DarkCorridor.unity", Key = MapKeys.Benchmark, Group = "Map_DarkCorridor" },
+        };
+
+        /// <summary>Idempotent: creates the Addressables settings, one group per map, the Boot scene, and sets the
+        /// build's scene list to Boot only.</summary>
+        [MenuItem("Hollow Laws/Content/Register Map Bundles")]
+        public static void Register()
+        {
+            var settings = AddressableAssetSettingsDefaultObject.GetSettings(true);
+            foreach (var map in Maps)
+            {
+                string guid = AssetDatabase.AssetPathToGUID(map.ScenePath);
+                if (string.IsNullOrEmpty(guid)) { Debug.LogWarning($"[MapContent] missing {map.ScenePath}"); continue; }
+                var group = settings.FindGroup(map.Group) ?? settings.CreateGroup(map.Group, false, false, true, null,
+                    typeof(BundledAssetGroupSchema), typeof(ContentUpdateGroupSchema));
+                var bundled = group.GetSchema<BundledAssetGroupSchema>();
+                bundled.BundleMode = BundledAssetGroupSchema.BundlePackingMode.PackTogether;
+                bundled.Compression = BundledAssetGroupSchema.BundleCompressionMode.LZ4;
+                bundled.BuildPath.SetVariableByName(settings, AddressableAssetSettings.kLocalBuildPath);
+                bundled.LoadPath.SetVariableByName(settings, AddressableAssetSettings.kLocalLoadPath);
+                bundled.IncludeInBuild = true;
+                var entry = settings.CreateOrMoveEntry(guid, group, false, false);
+                entry.address = map.Key;
+                EditorUtility.SetDirty(group);
+            }
+            // empty groups the template creates are noise in the delivery layout
+            foreach (var g in settings.groups.Where(g => g != null && g.Name == "Default Local Group" && g.entries.Count == 0 && !g.Default).ToList())
+                settings.RemoveGroup(g);
+            EditorUtility.SetDirty(settings);
+
+            EnsureBootScene();
+            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(BootScenePath, true) };
+            AssetDatabase.SaveAssets();
+            Debug.Log($"[MapContent] {Maps.Length} map groups registered; build scenes: {BootScenePath}");
+        }
+
+        private static void EnsureBootScene()
+        {
+            if (File.Exists(BootScenePath)) return;
+            var previous = EditorSceneManager.GetActiveScene().path;
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var cam = new GameObject("BootCamera").AddComponent<Camera>();
+            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.backgroundColor = Color.black;
+            new GameObject("Boot").AddComponent<Boot>();
+            Directory.CreateDirectory(Path.GetDirectoryName(BootScenePath)!);
+            EditorSceneManager.SaveScene(scene, BootScenePath);
+            if (!string.IsNullOrEmpty(previous) && File.Exists(previous)) EditorSceneManager.OpenScene(previous);
+        }
+
+        /// <summary>Builds the map bundles; called by BuildScript before every player build.</summary>
+        public static void BuildContent()
+        {
+            Register();
+            AddressableAssetSettings.CleanPlayerContent();
+            AddressableAssetSettings.BuildPlayerContent(out AddressablesPlayerBuildResult result);
+            if (!string.IsNullOrEmpty(result.Error)) throw new Exception("[MapContent] Addressables build failed: " + result.Error);
+            foreach (var b in result.FileRegistry.GetFilePaths().Where(p => p.EndsWith(".bundle", StringComparison.Ordinal)))
+                Debug.Log($"[MapContent] bundle {Path.GetFileName(b)} {new FileInfo(b).Length} bytes");
+        }
+
+        public static void RegisterFromCommandLine()
+        {
+            int code = 1;
+            try { Register(); code = 0; }
+            catch (Exception e) { Debug.LogException(e); }
+            EditorApplication.Exit(code);
+        }
+    }
+}
