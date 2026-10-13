@@ -26,7 +26,7 @@ namespace HollowLaws.Game.Audio
             if (matron == null) return;
             float d = Vector3.Distance(transform.position, matron.position);
             float k = Mathf.InverseLerp(farMetres, nearMetres, d);
-            _src.volume = Mathf.MoveTowards(_src.volume, 0.9f * k * k, Time.deltaTime * 0.8f);
+            _src.volume = Mathf.MoveTowards(_src.volume, 1f * k * k, Time.deltaTime * 0.8f);
             _src.pitch = Mathf.MoveTowards(_src.pitch, Mathf.Lerp(1.0f, 1.9f, k), Time.deltaTime * 0.6f);
         }
     }

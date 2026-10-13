@@ -288,7 +288,7 @@ namespace HollowLaws.EditorTools
             return m;
         }
 
-        // ---------------------------------------------------------------- sound (tools/hl/sfx.py, all synthesised)
+        // ---------------------------------------------------------------- sound (tools/hl/sfx_pick.py: licensed recordings; a few tones still from tools/hl/sfx.py)
 
         private static AudioClip Clip(string name) => AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Art/Audio/" + name + ".wav");
         private static AudioClip[] Clips(string prefix, int n) => Enumerable.Range(0, n).Select(i => Clip(prefix + i)).Where(c => c != null).ToArray();
@@ -323,7 +323,7 @@ namespace HollowLaws.EditorTools
                 go.transform.SetParent(matron.transform, false);
                 go.transform.localPosition = Vector3.up * 1.6f;
                 var s = go.AddComponent<AudioSource>();
-                if (spatial) HollowLaws.Game.Audio.MatronAudio.Spatial(s, 1.2f, 30f); else { s.spatialBlend = 0f; s.playOnAwake = false; }
+                if (spatial) HollowLaws.Game.Audio.MatronAudio.Spatial(s, 2.5f, 40f); else { s.spatialBlend = 0f; s.playOnAwake = false; }
                 return s;
             }
             var ma = matron.AddComponent<HollowLaws.Game.Audio.MatronAudio>();
@@ -333,6 +333,8 @@ namespace HollowLaws.EditorTools
             ma.steps.transform.localPosition = Vector3.zero;
             ma.loops = Src("Breath", true);
             ma.sting = Src("Sting", false);
+            ma.music = Src("ChaseMusic", false);
+            ma.chase = Clip("amb_chase_layer");
             ma.heels = Clips("sfx_matron_heel_", 4);
             ma.whispers = Clips("sfx_matron_whisper_", 3);
             ma.rustle = Clip("sfx_matron_rustle"); ma.breath = Clip("sfx_matron_breath"); ma.gurney = Clip("sfx_matron_gurney");
@@ -342,18 +344,21 @@ namespace HollowLaws.EditorTools
             foreach (var door in Object.FindObjectsByType<DoorView>(FindObjectsSortMode.None))
             {
                 var s = door.gameObject.AddComponent<AudioSource>();
-                HollowLaws.Game.Audio.MatronAudio.Spatial(s, 1f, 18f);
+                HollowLaws.Game.Audio.MatronAudio.Spatial(s, 2f, 24f);
                 door.audioSource = s;
                 door.creakOpen = Clip("sfx_door_creak_open"); door.creakClose = Clip("sfx_door_creak_close");
                 door.shut = Clip("sfx_door_shut"); door.rattle = Clip("sfx_door_locked_rattle");
             }
 
-            // the building: drone everywhere, drips along the pipes, the lamp's buzz, wind at the windows
-            Loop("Drone", Vector3.zero, Clip("amb_building_drone"), 0.55f, 0, 0, spatial: false);
+            // the building: drone and far groans everywhere, drips along the pipes, the lamp's buzz, wind and rain at the windows
+            Loop("Drone", Vector3.zero, Clip("amb_building_drone"), 0.85f, 0, 0, spatial: false);
             foreach (float z in new[] { 4f, 13f, 21f }) Loop("Drips", new Vector3(-1.1f, Height - 0.3f, z), Clip("amb_pipe_drips"), 0.6f, 1.5f, 14f);
             Loop("Lamp", new Vector3(0, Height - 0.8f, 12f), Clip("amb_sodium_buzz"), 0.5f, 0.8f, 8f);
             foreach (var w in new[] { new Vector3(0, 1.75f, Length - 0.2f), new Vector3(5.6f, 1.75f, 9f), new Vector3(5.6f, 1.75f, 19f), new Vector3(-5.6f, 1.75f, 5f), new Vector3(-5.6f, 1.75f, 15f) })
-                Loop("Wind", w, Clip("amb_window_wind"), 0.45f, 1f, 9f);
+                Loop("Wind", w, Clip("amb_window_wind"), 0.75f, 1.5f, 12f);
+            foreach (var w in new[] { new Vector3(5.6f, 1.75f, 9f), new Vector3(-5.6f, 1.75f, 15f) })
+                Loop("Rain", w, Clip("amb_rain_window"), 0.7f, 1.5f, 10f);
+            Loop("Groans", Vector3.zero, Clip("amb_distant_groans"), 0.6f, 0, 0, spatial: false);   // the building itself, far below
 
             // the tiled corridor rings; the rooms are smaller
             var hall = new GameObject("Reverb_Corridor").AddComponent<AudioReverbZone>();

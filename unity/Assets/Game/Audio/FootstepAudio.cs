@@ -38,7 +38,7 @@ namespace HollowLaws.Game.Audio
             if (i == _lastIndex) i = (i + 1) % steps.Length;
             _lastIndex = i;
             _src.pitch = Random.Range(0.92f, 1.08f) * (sprint ? 1.05f : 1f);
-            _src.PlayOneShot(steps[i], sprint ? 0.85f : crouch ? 0.18f : 0.45f);
+            _src.PlayOneShot(steps[i], sprint ? 1f : crouch ? 0.35f : 0.7f);
         }
     }
 }

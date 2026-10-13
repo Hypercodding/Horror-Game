@@ -1,0 +1,246 @@
+"""Builds the game's sounds from licensed recordings (owner 2026-10-13: the synthesised set was "not horror, very low").
+
+Sources (raw files in audio_incoming/, git-ignored; terms in provenance/terms/):
+  - Sonniss #GameAudioGDC 2023 bundle: royalty-free, commercial, no attribution, editing allowed (EULA saved)
+  - Kenney Impact Sounds + RPG Audio: CC0
+  - OpenGameArt "Horror Hit Soundpack 1": CC0
+Each game sound is a small recipe: pick, trim, pitch, layer, filter, then normalise to a set loudness so the mix is
+loud and consistent. Output replaces unity/Assets/Art/Audio/<name>.wav (same names, so the scene wiring stays).
+Sounds without a recipe keep their synthesised version (tools/hl/sfx.py).
+
+    tools/.venv/bin/python -m tools.hl.sfx_pick
+"""
+from __future__ import annotations
+
+import datetime
+import hashlib
+import json
+from fractions import Fraction
+from pathlib import Path
+
+import numpy as np
+import soundfile as sf
+from scipy import signal
+
+ROOT = Path(__file__).resolve().parents[2]
+SRC = ROOT / "audio_incoming"
+OUT = ROOT / "unity/Assets/Art/Audio"
+PROV = ROOT / "provenance/assets.jsonl"
+SR = 48000
+SON = "sonniss_gdc2023"
+KEN_I = "kenney/impact-sounds/Audio"
+KEN_R = "kenney/rpg-audio/Audio"
+OGA = "oga/horror_hit/Horror Hit Soundpack 1/Sound"
+LICENCE = {
+    "sonniss": "Sonniss #GameAudioGDC 2023 EULA: royalty-free, commercial, no attribution (provenance/terms/Sonniss_GDC2023_License.pdf)",
+    "kenney": "CC0 1.0 (provenance/terms/Kenney_CC0_License.txt)",
+    "oga": "CC0 1.0 (provenance/terms/OGA_HorrorHitSoundpack1_CC0.txt)",
+}
+
+
+# ---------------------------------------------------------------- audio helpers
+
+def load(rel: str, start: float = 0.0, end: float | None = None) -> np.ndarray:
+    data, sr = sf.read(str(SRC / rel), always_2d=True, dtype="float32")
+    x = data[:, :2].mean(axis=1) if data.shape[1] <= 2 else data[:, :2].mean(axis=1)   # 5.1: front L/R only
+    if sr != SR:
+        fr = Fraction(SR, sr).limit_denominator(1000)
+        x = signal.resample_poly(x, fr.numerator, fr.denominator)
+    a, b = int(start * SR), (int(end * SR) if end else len(x))
+    return x[a:b].astype(np.float64)
+
+
+def trim(x, db=-50.0):
+    thr = 10 ** (db / 20) * max(np.max(np.abs(x)), 1e-9)
+    idx = np.where(np.abs(x) > thr)[0]
+    return x[idx[0]: idx[-1] + 1] if len(idx) else x
+
+
+def pitch(x, factor):
+    """Resample: factor < 1 is slower and deeper."""
+    fr = Fraction(factor).limit_denominator(200)
+    return signal.resample_poly(x, fr.denominator, fr.numerator)
+
+
+def fade(x, fin=0.005, fout=0.05):
+    y = x.copy()
+    a, b = int(fin * SR), int(fout * SR)
+    if a:
+        y[:a] *= np.linspace(0, 1, a)
+    if b:
+        y[-b:] *= np.linspace(1, 0, b)
+    return y
+
+
+def lp(x, hz):
+    return signal.sosfilt(signal.butter(2, hz, "lowpass", fs=SR, output="sos"), x)
+
+
+def hp(x, hz):
+    return signal.sosfilt(signal.butter(2, hz, "highpass", fs=SR, output="sos"), x)
+
+
+def mix(*layers):
+    """layers: (signal, offset_seconds, gain_db)."""
+    n = max(int(o * SR) + len(s) for s, o, _ in layers)
+    out = np.zeros(n)
+    for s, o, g in layers:
+        i = int(o * SR)
+        out[i:i + len(s)] += s * 10 ** (g / 20)
+    return out
+
+
+def room(x, seconds=0.9, wet=0.18):
+    rng = np.random.default_rng(7)
+    n = int(seconds * SR)
+    tail = lp(rng.standard_normal(n), 5000) * np.exp(-6 * np.arange(n) / n)
+    tail *= wet / np.sqrt(np.sum(tail ** 2))
+    tail[0] += 1.0
+    return signal.fftconvolve(x, tail)[: len(x) + int(n * 0.6)]
+
+
+def loop(x, xfade=2.0):
+    f = int(xfade * SR)
+    y = x[f:].copy()
+    w = np.linspace(0, 1, f)
+    y[-f:] = x[-f:] * (1 - w) + x[:f] * w
+    return y
+
+
+def peak_to(x, db):
+    return x / max(np.max(np.abs(x)), 1e-9) * 10 ** (db / 20)
+
+
+def rms_to(x, db, ceiling=-1.0):
+    y = x / max(np.sqrt(np.mean(x ** 2)), 1e-9) * 10 ** (db / 20)
+    lim = 10 ** (ceiling / 20)
+    return np.where(np.abs(y) > lim * 0.7, np.sign(y) * (lim * 0.7 + (lim * 0.3) * np.tanh((np.abs(y) - lim * 0.7) / (lim * 0.3))), y)
+
+
+def loud(x, db=-1.0, drive=2.0):
+    """Jump-scare loudness: soft-clip saturation, then peak to `db`."""
+    return peak_to(np.tanh(drive * peak_to(x, 0.0)), db)
+
+
+# ---------------------------------------------------------------- recipes
+
+def recipes():
+    R = {}
+    conc = [f"{KEN_I}/footstep_concrete_00{i}.ogg" for i in range(5)]
+    for i in range(6):
+        s = trim(load(conc[i % 5]))
+        if i == 5:
+            s = pitch(s, 0.92)
+        R[f"sfx_step_tile_{i}"] = (peak_to(fade(room(s, 0.5, 0.12)), -3), [conc[i % 5]], "kenney",
+                                   "Kenney concrete footstep + small tiled-room tail")
+    for i in range(4):
+        s = hp(pitch(trim(load(conc[(i + 2) % 5])), 1.35), 500)
+        R[f"sfx_matron_heel_{i}"] = (peak_to(fade(room(s, 1.2, 0.3)), -2), [conc[(i + 2) % 5]], "kenney",
+                                     "Kenney concrete step pitched up into a hard heel click + corridor tail")
+
+    squeal = f"{SON}/Justsoundeffects - Metal Movements/METLFric_Metal Squeal 02_JSE_MM_Stereo.flac"
+    opn = mix((trim(load(f"{KEN_R}/doorOpen_2.ogg")), 0, 0), (pitch(trim(load(f"{KEN_R}/creak2.ogg")), 0.8), 0.12, -3),
+              (lp(pitch(load(squeal, 0.4, 1.8), 0.7), 2500), 0.2, -12))
+    R["sfx_door_creak_open"] = (peak_to(fade(room(opn, 0.9, 0.2), 0.002, 0.2), -2), [f"{KEN_R}/doorOpen_2.ogg", f"{KEN_R}/creak2.ogg", squeal],
+                                "kenney+sonniss", "Kenney door open + creak (slowed) + a low metal squeal")
+    cls = mix((pitch(trim(load(f"{KEN_R}/creak1.ogg")), 0.85), 0, 0), (pitch(trim(load(f"{KEN_R}/creak3.ogg")), 0.75), 0.35, -4))
+    R["sfx_door_creak_close"] = (peak_to(fade(room(cls, 0.8, 0.2)), -3), [f"{KEN_R}/creak1.ogg", f"{KEN_R}/creak3.ogg"], "kenney",
+                                 "Kenney creaks, slowed")
+    shut = mix((trim(load(f"{KEN_R}/doorClose_3.ogg")), 0, 0), (lp(trim(load(f"{KEN_I}/impactWood_heavy_000.ogg")), 900), 0, -2))
+    R["sfx_door_shut"] = (peak_to(fade(room(shut, 1.1, 0.22)), -1), [f"{KEN_R}/doorClose_3.ogg", f"{KEN_I}/impactWood_heavy_000.ogg"],
+                          "kenney", "Kenney door close + heavy wood impact, boomed in the corridor")
+    handle = f"{SON}/Sonic Bat - Videogame Foley Essentials Vol. I/SBvfe1_Door Handle D 002.flac"
+    R["sfx_door_locked_rattle"] = (peak_to(fade(trim(load(handle))), -3), [handle], "sonniss", "Sonic Bat door handle (locked)")
+
+    breath_a = f"{SON}/344 Audio - Zombie Specimens Vol. 2/CREAHmn_Test Subject 2  12_344 Audio_Zombie Specimens Vol 2.flac"
+    breath_b = f"{SON}/344 Audio - Zombie Specimens Vol. 2/CREAHmn_Test Subject 6 09_344 Audio_Zombie Specimens Vol 2.flac"
+    b = np.concatenate([pitch(trim(load(breath_a)), 0.82), np.zeros(int(0.6 * SR)), pitch(trim(load(breath_b)), 0.8), np.zeros(int(0.8 * SR))])
+    R["sfx_matron_breath"] = (rms_to(loop(lp(b, 6000), 0.3), -20), [breath_a, breath_b], "sonniss", "344 Audio creature breaths, slowed and darkened, looped")
+
+    widow = f"{SON}/344 Audio - Screaming/VOXScrm_Weeping Widow, Crying, Heartbreak, Perspective_344 Audio_Screaming_02.flac"
+    subj3 = f"{SON}/344 Audio - Zombie Specimens Vol. 2/CREAHmn_Test Subject 3 10_344 Audio_Zombie Specimens Vol 2.flac"
+    call = f"{SON}/David Dumais Audio - Monster Sound FX Pack 2/MonsterPack2_Monster10_Call09.flac"
+    R["sfx_matron_whisper_0"] = (peak_to(fade(room(pitch(load(widow, 2.0, 9.0), 0.9), 1.6, 0.35), 0.3, 0.8), -4), [widow], "sonniss",
+                                 "344 Audio weeping widow (distant), slowed: she sobs in the dark")
+    R["sfx_matron_whisper_1"] = (peak_to(fade(room(pitch(trim(load(subj3)), 0.78), 1.4, 0.3)), -4), [subj3], "sonniss", "344 Audio creature gasp, deepened")
+    R["sfx_matron_whisper_2"] = (peak_to(fade(room(pitch(trim(load(call)), 0.65), 1.8, 0.35)), -5), [call], "sonniss", "David Dumais monster call, slowed into a low moan")
+
+    gate = f"{SON}/Justsoundeffects - Metal Movements/DOORHdwr_Big Metal Gate Pushbar Squeak 02_JSE_MM_Stereo.flac"
+    R["sfx_matron_gurney"] = (peak_to(fade(room(pitch(load(gate, 0.0, 4.5), 1.15), 2.0, 0.4), 0.05, 0.6), -4), [gate], "sonniss",
+                              "Justsoundeffects metal squeak, pitched up: a dry gurney caster far away")
+
+    stinger = f"{SON}/Marek Klemczak - Horror Stingers From Hell/DSGNStngr_HSFH Stinger 22_MarkTheChef_Horror.flac"
+    R["sfx_sting_spotted"] = (loud(fade(trim(load(stinger)), 0.002, 0.4), -1, 1.4), [stinger], "sonniss", "Marek Klemczak horror stinger")
+
+    riser = f"{SON}/Justsoundeffects - Horror Jumpscares/DSGNRise_String Riser 13_JSE_HJS.flac"
+    gasp = f"{SON}/344 Audio - Zombie Specimens Vol. 2/CREAHmn_Test Subject 4 05_344 Audio_Zombie Specimens Vol 2.flac"
+    r = load(riser)
+    env = np.convolve(np.abs(r), np.ones(2400) / 2400, mode="same")
+    pk = int(np.argmax(env))
+    seg = r[max(0, pk - int(0.85 * SR)): pk]
+    windup = mix((seg, 0, 0), (trim(load(gasp)), 0.0, -3))[: int(0.85 * SR)]
+    R["sfx_matron_windup"] = (loud(fade(windup, 0.01, 0.01), -1, 1.6), [riser, gasp], "sonniss",
+                              "string riser cut to end at its peak (0.85 s = the windup) + a creature gasp")
+
+    scream = f"{SON}/344 Audio - Jump Scares/Mangled Scream 12.flac"
+    slash = f"{SON}/344 Audio - Jump Scares/Slasher Hit  05.flac"
+    crunch = f"{SON}/344 Audio - Flesh, Bones & Gore/Heavy Body Crunch 02.flac"
+    bass = f"{OGA}/Pitches/Very Bassy/Very Bassy 4.wav"
+    hit_layers = [(trim(load(scream)), 0, 0), (trim(load(slash)), 0, -2), (load(crunch, 0, 1.4), 0.05, -8)]
+    srcs = [scream, slash, crunch]
+    if (SRC / bass).exists():
+        hit_layers.append((trim(load(bass)), 0, -3))
+        srcs.append(bass)
+    R["sfx_matron_hit"] = (loud(fade(mix(*hit_layers), 0.001, 0.5), -0.5, 2.5), srcs, "sonniss+oga",
+                           "jump scare: mangled scream + slasher hit + body crunch + sub hit, saturated")
+
+    drone = f"{SON}/Systematic Sound - Tonal Elements Atrox – Horror & Tension Elements/Dark Ambience Drone Sanctuary Of Death.flac"
+    rumble = f"{SON}/344 Audio - Haunting Ambiences Vol. 2/Super Low Rumbles, Apocalypse, Underwater, Groans.flac"
+    bed = mix((load(drone, 20, 86), 0, 0), (load(rumble, 30, 96), 0, -5))
+    R["amb_building_drone"] = (rms_to(loop(bed, 4.0), -22), [drone, rumble], "sonniss", "Systematic Sound dark drone + 344 Audio low rumbles, looped")
+    groans = f"{SON}/344 Audio - Haunting Ambiences Vol. 2/Monster Ambience, Distant Destruction, Huge Groans.flac"
+    R["amb_distant_groans"] = (rms_to(loop(load(groans, 10, 100), 4.0), -26), [groans], "sonniss", "344 Audio distant groans, looped")
+    wind = f"{SON}/toneglowlibraries - Wind and Rain Interior/Wind, Interior, Rooftop, Soft, Whoosh.flac"
+    R["amb_window_wind"] = (rms_to(loop(load(wind, 10, 52), 3.0), -22), [wind], "sonniss", "toneglow interior wind, looped")
+    rain = f"{SON}/toneglowlibraries - Wind and Rain Interior/Rain, Interior, Window, fat raindrops.flac"
+    R["amb_rain_window"] = (rms_to(loop(load(rain, 20, 70), 3.0), -24), [rain], "sonniss", "toneglow rain on a window, looped")
+    clock = f"{SON}/InspectorJ - Essentials 02 Clocks/CLOCKTick_InsJ_Clock-03_Ticking_Multi_LOOP.flac"
+    R["amb_office_clock"] = (rms_to(load(clock), -26), [clock], "sonniss", "InspectorJ wall clock loop")
+    chase = f"{SON}/Federico Soler Fernandez - Complex Cinematic Tension Sounds/CCTS - H - Full Mix.flac"
+    R["amb_chase_layer"] = (rms_to(loop(load(chase), 2.0), -18), [chase], "sonniss", "Federico Soler cinematic tension, looped: the chase layer")
+    return R
+
+
+def save(name, x):
+    import wave
+    OUT.mkdir(parents=True, exist_ok=True)
+    data = (np.clip(x, -1, 1) * 32767).astype(np.int16)
+    path = OUT / f"{name}.wav"
+    with wave.open(str(path), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(SR)
+        w.writeframes(data.tobytes())
+    return path
+
+
+def provenance(name, path, sources, licence, note):
+    lines = [json.loads(l) for l in PROV.read_text().splitlines() if l.strip()] if PROV.exists() else []
+    lines = [l for l in lines if l.get("asset") != name]
+    lic = " + ".join(LICENCE[k] for k in licence.split("+"))
+    lines.append({"asset": name, "path": str(path.relative_to(ROOT / "unity")), "date": datetime.date.today().isoformat(),
+                  "tool": "tools/hl/sfx_pick.py (trim, pitch, layer, filter, normalise)", "plan": "n/a", "licence": lic,
+                  "prompt": "none (no AI generation)", "human_edits": note, "sources": sources,
+                  "sha256": hashlib.sha256(path.read_bytes()).hexdigest()})
+    PROV.write_text("".join(json.dumps(l) + "\n" for l in lines))
+
+
+def main():
+    for name, (x, sources, licence, note) in recipes().items():
+        path = save(name, x)
+        provenance(name, path, sources, licence, note)
+        print(f"{name:26s} {len(x) / SR:5.1f}s  peak {20 * np.log10(np.max(np.abs(x)) + 1e-9):6.1f} dB  rms {20 * np.log10(np.sqrt(np.mean(x ** 2)) + 1e-9):6.1f} dB")
+
+
+if __name__ == "__main__":
+    main()

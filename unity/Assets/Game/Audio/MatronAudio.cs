@@ -8,16 +8,17 @@ namespace HollowLaws.Game.Audio
     /// The Matron's sound, all driven by what the sim says she is doing (data/bodies/matron.yaml tells):
     /// heel clicks per stride, starched rustle with speed, breathing that quickens in a chase, whispers now and then,
     /// a gurney squeak far off (her far tell), a sting the moment she starts chasing, the windup cry timed to the sim's
-    /// windup, and the hit.
+    /// windup, the hit, and a tension music layer that swells while she chases and dies away after.
     /// </summary>
     public sealed class MatronAudio : MonoBehaviour
     {
         public SimRunner runner;
         public AudioSource voice, steps, loops;            // 3D sources on her
         public AudioSource sting;                          // 2D: stings and the hit are for the player
+        public AudioSource music;                          // 2D: the chase layer
         public AudioClip[] heels = new AudioClip[0];
         public AudioClip[] whispers = new AudioClip[0];
-        public AudioClip rustle, breath, gurney, spotted, windup, hit;
+        public AudioClip rustle, breath, gurney, spotted, windup, hit, chase;
 
         private Vector3 _last;
         private float _travelled, _nextWhisper = 10f, _nextGurney = 25f;
@@ -36,6 +37,13 @@ namespace HollowLaws.Game.Audio
             loops.clip = breath;
             loops.loop = true;
             loops.Play();
+            if (music != null && chase != null)
+            {
+                music.clip = chase;
+                music.loop = true;
+                music.volume = 0f;
+                music.Play();
+            }
             if (runner != null) runner.EventRaised += OnSimEvent;
         }
 
@@ -73,10 +81,10 @@ namespace HollowLaws.Game.Audio
             {
                 _travelled = 0f;
                 steps.pitch = Random.Range(0.95f, 1.05f);
-                steps.PlayOneShot(heels[Random.Range(0, heels.Length)], chasing ? 1f : 0.7f);
+                steps.PlayOneShot(heels[Random.Range(0, heels.Length)], chasing ? 1f : 0.85f);
             }
-            _rustleSrc.volume = Mathf.MoveTowards(_rustleSrc.volume, Mathf.Clamp01(speed / 3f) * 0.7f, Time.deltaTime * 2f);
-            loops.volume = Mathf.MoveTowards(loops.volume, dormant ? 0f : chasing ? 0.9f : 0.45f, Time.deltaTime);
+            _rustleSrc.volume = Mathf.MoveTowards(_rustleSrc.volume, Mathf.Clamp01(speed / 3f) * 0.8f, Time.deltaTime * 2f);
+            loops.volume = Mathf.MoveTowards(loops.volume, dormant ? 0f : chasing ? 1f : 0.6f, Time.deltaTime);
             loops.pitch = Mathf.MoveTowards(loops.pitch, chasing ? 1.35f : 1f, Time.deltaTime * 0.5f);
 
             // whispers when she is near but not chasing; the gurney far off, now and then
@@ -84,17 +92,20 @@ namespace HollowLaws.Game.Audio
             if (!dormant && !chasing && now >= _nextWhisper && whispers.Length > 0)
             {
                 _nextWhisper = now + Random.Range(9f, 22f);
-                voice.PlayOneShot(whispers[Random.Range(0, whispers.Length)], 0.8f);
+                voice.PlayOneShot(whispers[Random.Range(0, whispers.Length)], 1f);
             }
             if (!dormant && !chasing && now >= _nextGurney && gurney != null)
             {
                 _nextGurney = now + Random.Range(28f, 50f);
-                voice.PlayOneShot(gurney, 0.9f);
+                voice.PlayOneShot(gurney, 1f);
             }
 
             // the moment she starts chasing
-            if (chasing && _shownState != EntityState.Chase && spotted != null) sting.PlayOneShot(spotted, 0.75f);
+            if (chasing && _shownState != EntityState.Chase && spotted != null) sting.PlayOneShot(spotted, 1f);
             _shownState = state;
+
+            // the chase layer: in fast, out slowly so the silence after feels earned
+            if (music != null) music.volume = Mathf.MoveTowards(music.volume, chasing ? 0.85f : 0f, Time.deltaTime * (chasing ? 1.5f : 0.25f));
         }
 
         private void OnSimEvent(SimEvent e)

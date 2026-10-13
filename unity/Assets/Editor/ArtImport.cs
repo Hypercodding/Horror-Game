@@ -43,7 +43,7 @@ namespace HollowLaws.EditorTools
             a.loadInBackground = true;
             bool ambience = System.IO.Path.GetFileName(assetPath).StartsWith("amb_", StringComparison.Ordinal);
             var s = a.defaultSampleSettings;
-            s.loadType = ambience ? AudioClipLoadType.Streaming : AudioClipLoadType.DecompressOnLoad;
+            s.loadType = ambience ? AudioClipLoadType.CompressedInMemory : AudioClipLoadType.DecompressOnLoad;   // a dozen looping sources: no per-source file streams on phones
             s.compressionFormat = ambience ? AudioCompressionFormat.Vorbis : AudioCompressionFormat.ADPCM;
             s.quality = 0.6f;
             s.sampleRateSetting = AudioSampleRateSetting.OverrideSampleRate;

@@ -64,6 +64,10 @@ namespace HollowLaws.Tests
             Assert.AreEqual(4, matron.heels.Length);
             Assert.IsNotNull(matron.windup);
             Assert.IsNotNull(matron.spotted);
+            Assert.IsTrue(matron.music != null && matron.chase != null, "a chase music layer");
+            Assert.IsNotNull(matron.hit);
+            Assert.IsTrue(loops.Any(l => l.clip.name == "amb_distant_groans"), "distant groans");
+            Assert.IsTrue(loops.Any(l => l.clip.name == "amb_rain_window"), "rain on the windows");
             Assert.IsNotNull(Object.FindAnyObjectByType<HollowLaws.Game.Audio.FootstepAudio>());
             Assert.IsNotNull(Object.FindAnyObjectByType<HollowLaws.Game.Audio.HeartbeatAudio>());
             Assert.GreaterOrEqual(Object.FindObjectsByType<AudioReverbZone>(FindObjectsSortMode.None).Length, 5);

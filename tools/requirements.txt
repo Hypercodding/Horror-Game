@@ -3,3 +3,4 @@ jsonschema
 pytest
 matplotlib
 scipy
+soundfile
