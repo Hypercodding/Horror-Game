@@ -1,0 +1,45 @@
+# Nightly Android build + shader variant gate (research/27 Day 39, docs/ci.md).
+name: nightly
+on:
+  schedule:
+    - cron: "0 1 * * *"
+  workflow_dispatch:
+
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jlumbroso/free-disk-space@v1.3.1
+        with: { tool-cache: false, android: false }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: "8.0.x" }
+      - run: ci/setup_tools.sh && scripts/sync_sim.sh
+      - uses: actions/cache@v4
+        with:
+          path: unity/Library
+          key: unity-library-android-${{ hashFiles('unity/Packages/packages-lock.json', 'unity/ProjectSettings/ProjectVersion.txt') }}
+      - uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: unity
+          targetPlatform: Android
+          buildMethod: HollowLaws.EditorTools.BuildScript.BuildAndroid
+          customParameters: -buildOutput /github/workspace/builds/hollowlaws.apk
+      - name: shader variant gate
+        run: tools/shader_variants
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-nightly
+          path: |
+            builds/hollowlaws.apk
+            reports/shader_variants.json
+            reports/shader_variants.md
+          retention-days: 7

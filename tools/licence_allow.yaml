@@ -1,0 +1,3 @@
+# Signed-off licence exceptions for tools/licences, as "<ecosystem>:<name>: reason".
+# Only the owner signs off. GPL/AGPL are never allowed in anything that ships (CLAUDE.md rule 6).
+{}
