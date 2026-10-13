@@ -36,3 +36,4 @@ logs/
 unity/Assets/Plugins/YamlDotNet.*
 unity/Assets/Resources/HollowLawsData/
 unity/Assets/Resources/HollowLawsData.meta
+builds/

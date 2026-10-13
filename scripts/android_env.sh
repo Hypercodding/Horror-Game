@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Shared Android paths: the SDK, NDK and JDK that Unity Hub installed with the Android module. Source this file.
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+UNITY_VERSION="$(sed -n 's/^m_EditorVersion: //p' "$here/unity/ProjectSettings/ProjectVersion.txt")"
+UNITY_APP="/Applications/Unity/Hub/Editor/$UNITY_VERSION"
+UNITY="$UNITY_APP/Unity.app/Contents/MacOS/Unity"
+ANDROID_PLAYER="$UNITY_APP/PlaybackEngines/AndroidPlayer"
+export ANDROID_HOME="$ANDROID_PLAYER/SDK"
+export ANDROID_SDK_ROOT="$ANDROID_HOME"
+export JAVA_HOME="$ANDROID_PLAYER/OpenJDK"
+ADB="$ANDROID_HOME/platform-tools/adb"
+EMULATOR="$ANDROID_HOME/emulator/emulator"
+SDKMANAGER="$(ls "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | sort -V | tail -1)"
+AVDMANAGER="$(dirname "$SDKMANAGER")/avdmanager"
+APP_ID="com.hollowlaws.game"
+AVD_NAME="hollowlaws_android16"
+AVD_IMAGE="system-images;android-36;google_apis;arm64-v8a"

@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# One command: build the Android APK headless, install it on the connected device or emulator, launch it, stream logs.
+#   scripts/build_android.sh               # build + install + launch + 30 s of filtered logcat
+#   scripts/build_android.sh --no-build    # reinstall the last APK
+#   scripts/build_android.sh --development # development build (profiler, script debugging)
+# Records build time and APK size in reports/builds.md (research/27 Day 22).
+set -euo pipefail
+source "$(dirname "$0")/android_env.sh"
+apk="$here/builds/hollowlaws.apk"
+mkdir -p "$here/builds" "$here/logs" "$here/reports"
+
+build=1; dev=""
+for a in "$@"; do
+  case "$a" in --no-build) build=0 ;; --development) dev="-development" ;; esac
+done
+
+if [ $build -eq 1 ]; then
+  "$here/scripts/sync_sim.sh" >/dev/null
+  start=$(date +%s)
+  set +e
+  "$UNITY" -batchmode -nographics -projectPath "$here/unity" -executeMethod HollowLaws.EditorTools.BuildScript.BuildAndroid \
+    -buildOutput "$apk" $dev -logFile "$here/logs/build_android.log"
+  code=$?
+  set -e
+  secs=$(( $(date +%s) - start ))
+  grep -E "\[Build\]|error CS|BuildFailedException|Exception:" "$here/logs/build_android.log" | head -20 || true
+  [ $code -eq 0 ] && [ -f "$apk" ] || { echo "build failed (exit $code) - see logs/build_android.log" >&2; exit 1; }
+  size_mb=$(awk "BEGIN { printf \"%.1f\", $(stat -f %z "$apk") / 1048576 }")
+  [ -f "$here/reports/builds.md" ] || printf "# Builds\n\n| Date | Target | Type | Unity | Build time | APK size | Commit |\n|---|---|---|---|---|---|---|\n" > "$here/reports/builds.md"
+  echo "| $(date '+%Y-%m-%d %H:%M') | Android (ARM64, IL2CPP) | ${dev:+development}${dev:-release} | $UNITY_VERSION | ${secs}s | ${size_mb} MB | $(git -C "$here" rev-parse --short HEAD) |" >> "$here/reports/builds.md"
+  echo "built $apk: ${size_mb} MB in ${secs}s"
+fi
+
+[ -f "$apk" ] || { echo "no APK at $apk" >&2; exit 1; }
+"$ADB" get-state >/dev/null 2>&1 || { echo "no device: plug in a phone with USB debugging, or run scripts/emulator.sh" >&2; exit 1; }
+echo "installing on $("$ADB" shell getprop ro.product.model | tr -d '\r') ..."
+"$ADB" install -r -g "$apk" >/dev/null
+"$ADB" logcat -c
+"$ADB" shell monkey -p "$APP_ID" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+echo "launched $APP_ID; logs -> logs/device.log (30 s)"
+( sleep 30; pkill -f "adb logcat -v time Unity" ) >/dev/null 2>&1 &
+"$ADB" logcat -v time Unity:V CRASH:E AndroidRuntime:E DEBUG:E '*:S' > "$here/logs/device.log" || true
+grep -iE "error|exception|crash|fatal" "$here/logs/device.log" | head -20 || echo "no errors in the first 30 s"
