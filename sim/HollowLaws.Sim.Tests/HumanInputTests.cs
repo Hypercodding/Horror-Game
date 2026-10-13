@@ -122,5 +122,30 @@ namespace HollowLaws.Sim.Tests
             Assert.True(standing > 0f);
             Assert.Equal(standing * c.Visibility.Crouch, crouching, 3);
         }
+
+        [Fact]
+        public void APlayerReadsAClueOnlyFromInsideItsRoom()
+        {
+            var m = new Match(TestContent.Get(), new MatchOptions { Seed = 3, Humans = 1, Bots = 0 });
+            var p = m.Players[0];
+            int i = m.Clues.FindIndex(c => !c.NeedsWitness && c.AvailableFromStart && !c.Clue.LoneOnly);
+            Assert.True(i >= 0);
+            var clue = m.Clues[i];
+            var room = m.Map.Room(clue.RoomId);
+            var elsewhere = m.Map.Rooms.First(r => r.Id != clue.RoomId);
+            p.Pos = elsewhere.Center;
+            Assert.False(m.Inspect(p.Id, i));                 // not from another room
+            p.Pos = room.Center;
+            Assert.True(m.Inspect(p.Id, i));
+            Assert.True(clue.Found);
+            Assert.Contains(m.Events, e => e.Kind == "clue_found" && e.Actor == p.Id);
+            Assert.False(m.Inspect(p.Id, i));                 // once only
+            int b = m.Clues.FindIndex(c => c.NeedsWitness);
+            if (b >= 0)
+            {
+                p.Pos = m.Map.Room(m.Clues[b].RoomId).Center;
+                Assert.False(m.Inspect(p.Id, b));             // behaviour clues are witnessed, never read
+            }
+        }
     }
 }

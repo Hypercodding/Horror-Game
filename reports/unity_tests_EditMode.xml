@@ -1,177 +1,159 @@
 <?xml version="1.0" encoding="utf-8"?>
-<test-run id="2" testcasecount="39" result="Passed" total="39" passed="39" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-10-13 15:43:24Z" end-time="2026-10-13 15:43:32Z" duration="7.3196018">
-  <test-suite type="TestSuite" id="1000" name="Hollow Laws" fullname="Hollow Laws" runstate="Runnable" testcasecount="39" result="Passed" start-time="2026-10-13 15:43:24Z" end-time="2026-10-13 15:43:32Z" duration="7.319602" total="39" passed="39" failed="0" inconclusive="0" skipped="0" asserts="0">
+<test-run id="2" testcasecount="39" result="Passed" total="39" passed="39" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-10-13 17:05:04Z" end-time="2026-10-13 17:05:12Z" duration="7.8384392">
+  <test-suite type="TestSuite" id="1000" name="Hollow Laws" fullname="Hollow Laws" runstate="Runnable" testcasecount="39" result="Passed" start-time="2026-10-13 17:05:04Z" end-time="2026-10-13 17:05:12Z" duration="7.838439" total="39" passed="39" failed="0" inconclusive="0" skipped="0" asserts="0">
     <properties>
       <property name="platform" value="EditMode" />
     </properties>
-    <test-suite type="Assembly" id="1051" name="HollowLaws.Tests.EditMode.dll" fullname="/Users/latif/Documents/horror-game/unity/Library/ScriptAssemblies/HollowLaws.Tests.EditMode.dll" runstate="Runnable" testcasecount="38" result="Passed" start-time="2026-10-13 15:43:24Z" end-time="2026-10-13 15:43:32Z" duration="7.314552" total="38" passed="38" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <test-suite type="Assembly" id="1051" name="HollowLaws.Tests.EditMode.dll" fullname="/Users/latif/Documents/horror-game/unity/Library/ScriptAssemblies/HollowLaws.Tests.EditMode.dll" runstate="Runnable" testcasecount="38" result="Passed" start-time="2026-10-13 17:05:04Z" end-time="2026-10-13 17:05:12Z" duration="7.832573" total="38" passed="38" failed="0" inconclusive="0" skipped="0" asserts="0">
       <properties>
-        <property name="_PID" value="10381" />
+        <property name="_PID" value="18972" />
         <property name="_APPDOMAIN" value="Unity Child Domain" />
         <property name="platform" value="EditMode" />
         <property name="EditorOnly" value="True" />
       </properties>
-      <test-suite type="TestSuite" id="1052" name="HollowLaws" fullname="HollowLaws" runstate="Runnable" testcasecount="38" result="Passed" start-time="2026-10-13 15:43:24Z" end-time="2026-10-13 15:43:32Z" duration="7.314407" total="38" passed="38" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <test-suite type="TestSuite" id="1052" name="HollowLaws" fullname="HollowLaws" runstate="Runnable" testcasecount="38" result="Passed" start-time="2026-10-13 17:05:04Z" end-time="2026-10-13 17:05:12Z" duration="7.832273" total="38" passed="38" failed="0" inconclusive="0" skipped="0" asserts="0">
         <properties />
-        <test-suite type="TestSuite" id="1053" name="Tests" fullname="HollowLaws.Tests" runstate="Runnable" testcasecount="38" result="Passed" start-time="2026-10-13 15:43:24Z" end-time="2026-10-13 15:43:32Z" duration="7.314288" total="38" passed="38" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <test-suite type="TestSuite" id="1053" name="Tests" fullname="HollowLaws.Tests" runstate="Runnable" testcasecount="38" result="Passed" start-time="2026-10-13 17:05:04Z" end-time="2026-10-13 17:05:12Z" duration="7.832161" total="38" passed="38" failed="0" inconclusive="0" skipped="0" asserts="0">
           <properties />
-          <test-suite type="TestFixture" id="1001" name="ContentDeliveryTests" fullname="HollowLaws.Tests.ContentDeliveryTests" classname="HollowLaws.Tests.ContentDeliveryTests" runstate="Runnable" testcasecount="11" result="Passed" start-time="2026-10-13 15:43:24Z" end-time="2026-10-13 15:43:25Z" duration="0.402123" total="11" passed="11" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <test-suite type="TestFixture" id="1001" name="ContentDeliveryTests" fullname="HollowLaws.Tests.ContentDeliveryTests" classname="HollowLaws.Tests.ContentDeliveryTests" runstate="Runnable" testcasecount="11" result="Passed" start-time="2026-10-13 17:05:04Z" end-time="2026-10-13 17:05:05Z" duration="0.451539" total="11" passed="11" failed="0" inconclusive="0" skipped="0" asserts="0">
             <properties />
-            <test-case id="1012" name="ANewTextureGetsThePresetAutomatically" fullname="HollowLaws.Tests.ContentDeliveryTests.ANewTextureGetsThePresetAutomatically" methodname="ANewTextureGetsThePresetAutomatically" classname="HollowLaws.Tests.ContentDeliveryTests" runstate="Runnable" seed="973970984" result="Passed" start-time="2026-10-13 15:43:24Z" end-time="2026-10-13 15:43:24Z" duration="0.083674" asserts="0">
+            <test-case id="1012" name="ANewTextureGetsThePresetAutomatically" fullname="HollowLaws.Tests.ContentDeliveryTests.ANewTextureGetsThePresetAutomatically" methodname="ANewTextureGetsThePresetAutomatically" classname="HollowLaws.Tests.ContentDeliveryTests" runstate="Runnable" seed="1318816148" result="Passed" start-time="2026-10-13 17:05:04Z" end-time="2026-10-13 17:05:05Z" duration="0.106037" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-suite type="ParameterizedMethod" id="1010" name="ClassesGetTheirBlockSize" fullname="HollowLaws.Tests.ContentDeliveryTests.ClassesGetTheirBlockSize" classname="HollowLaws.Tests.ContentDeliveryTests" runstate="Runnable" testcasecount="8" result="Passed" start-time="2026-10-13 15:43:24Z" end-time="2026-10-13 15:43:24Z" duration="0.002817" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <test-suite type="ParameterizedMethod" id="1010" name="ClassesGetTheirBlockSize" fullname="HollowLaws.Tests.ContentDeliveryTests.ClassesGetTheirBlockSize" classname="HollowLaws.Tests.ContentDeliveryTests" runstate="Runnable" testcasecount="8" result="Passed" start-time="2026-10-13 17:05:05Z" end-time="2026-10-13 17:05:05Z" duration="0.003754" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
               <properties />
-              <test-case id="1002" name="ClassesGetTheirBlockSize(&quot;Assets/Art/UI/hud_icons.png&quot;,&quot;ui&quot;,ASTC_4x4,2048)" fullname="HollowLaws.Tests.ContentDeliveryTests.ClassesGetTheirBlockSize(&quot;Assets/Art/UI/hud_icons.png&quot;,&quot;ui&quot;,ASTC_4x4,2048)" methodname="ClassesGetTheirBlockSize" classname="HollowLaws.Tests.ContentDeliveryTests" runstate="Runnable" seed="789323217" result="Passed" start-time="2026-10-13 15:43:24Z" end-time="2026-10-13 15:43:24Z" duration="0.000274" asserts="0">
+              <test-case id="1002" name="ClassesGetTheirBlockSize(&quot;Assets/Art/UI/hud_icons.png&quot;,&quot;ui&quot;,ASTC_4x4,2048)" fullname="HollowLaws.Tests.ContentDeliveryTests.ClassesGetTheirBlockSize(&quot;Assets/Art/UI/hud_icons.png&quot;,&quot;ui&quot;,ASTC_4x4,2048)" methodname="ClassesGetTheirBlockSize" classname="HollowLaws.Tests.ContentDeliveryTests" runstate="Runnable" seed="1729383080" result="Passed" start-time="2026-10-13 17:05:05Z" end-time="2026-10-13 17:05:05Z" duration="0.000437" asserts="0">
                 <properties>
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1003" name="ClassesGetTheirBlockSize(&quot;Assets/Art/Characters/warden_body.png&quot;,&quot;character&quot;,ASTC_6x6,1024)" fullname="HollowLaws.Tests.ContentDeliveryTests.ClassesGetTheirBlockSize(&quot;Assets/Art/Characters/warden_body.png&quot;,&quot;character&quot;,ASTC_6x6,1024)" methodname="ClassesGetTheirBlockSize" classname="HollowLaws.Tests.ContentDeliveryTests" runstate="Runnable" seed="268132682" result="Passed" start-time="2026-10-13 15:43:24Z" end-time="2026-10-13 15:43:24Z" duration="0.000058" asserts="0">
+              <test-case id="1003" name="ClassesGetTheirBlockSize(&quot;Assets/Art/Characters/warden_body.png&quot;,&quot;character&quot;,ASTC_6x6,1024)" fullname="HollowLaws.Tests.ContentDeliveryTests.ClassesGetTheirBlockSize(&quot;Assets/Art/Characters/warden_body.png&quot;,&quot;character&quot;,ASTC_6x6,1024)" methodname="ClassesGetTheirBlockSize" classname="HollowLaws.Tests.ContentDeliveryTests" runstate="Runnable" seed="152432205" result="Passed" start-time="2026-10-13 17:05:05Z" end-time="2026-10-13 17:05:05Z" duration="0.000092" asserts="0">
                 <properties>
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1004" name="ClassesGetTheirBlockSize(&quot;Assets/Art/Characters/warden_Face_albedo.png&quot;,&quot;face&quot;,ASTC_4x4,1024)" fullname="HollowLaws.Tests.ContentDeliveryTests.ClassesGetTheirBlockSize(&quot;Assets/Art/Characters/warden_Face_albedo.png&quot;,&quot;face&quot;,ASTC_4x4,1024)" methodname="ClassesGetTheirBlockSize" classname="HollowLaws.Tests.ContentDeliveryTests" runstate="Runnable" seed="46071628" result="Passed" start-time="2026-10-13 15:43:24Z" end-time="2026-10-13 15:43:24Z" duration="0.000050" asserts="0">
+              <test-case id="1004" name="ClassesGetTheirBlockSize(&quot;Assets/Art/Characters/warden_Face_albedo.png&quot;,&quot;face&quot;,ASTC_4x4,1024)" fullname="HollowLaws.Tests.ContentDeliveryTests.ClassesGetTheirBlockSize(&quot;Assets/Art/Characters/warden_Face_albedo.png&quot;,&quot;face&quot;,ASTC_4x4,1024)" methodname="ClassesGetTheirBlockSize" classname="HollowLaws.Tests.ContentDeliveryTests" runstate="Runnable" seed="17809275" result="Passed" start-time="2026-10-13 17:05:05Z" end-time="2026-10-13 17:05:05Z" duration="0.000060" asserts="0">
                 <properties>
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1005" name="ClassesGetTheirBlockSize(&quot;Assets/Art/Monsters/matron_albedo.png&quot;,&quot;monster&quot;,ASTC_6x6,2048)" fullname="HollowLaws.Tests.ContentDeliveryTests.ClassesGetTheirBlockSize(&quot;Assets/Art/Monsters/matron_albedo.png&quot;,&quot;monster&quot;,ASTC_6x6,2048)" methodname="ClassesGetTheirBlockSize" classname="HollowLaws.Tests.ContentDeliveryTests" runstate="Runnable" seed="637086786" result="Passed" start-time="2026-10-13 15:43:24Z" end-time="2026-10-13 15:43:24Z" duration="0.000049" asserts="0">
+              <test-case id="1005" name="ClassesGetTheirBlockSize(&quot;Assets/Art/Monsters/matron_albedo.png&quot;,&quot;monster&quot;,ASTC_6x6,2048)" fullname="HollowLaws.Tests.ContentDeliveryTests.ClassesGetTheirBlockSize(&quot;Assets/Art/Monsters/matron_albedo.png&quot;,&quot;monster&quot;,ASTC_6x6,2048)" methodname="ClassesGetTheirBlockSize" classname="HollowLaws.Tests.ContentDeliveryTests" runstate="Runnable" seed="1473355176" result="Passed" start-time="2026-10-13 17:05:05Z" end-time="2026-10-13 17:05:05Z" duration="0.000059" asserts="0">
                 <properties>
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1006" name="ClassesGetTheirBlockSize(&quot;Assets/Art/Monsters/matron_N.png&quot;,&quot;monster&quot;,ASTC_5x5,2048)" fullname="HollowLaws.Tests.ContentDeliveryTests.ClassesGetTheirBlockSize(&quot;Assets/Art/Monsters/matron_N.png&quot;,&quot;monster&quot;,ASTC_5x5,2048)" methodname="ClassesGetTheirBlockSize" classname="HollowLaws.Tests.ContentDeliveryTests" runstate="Runnable" seed="1106534790" result="Passed" start-time="2026-10-13 15:43:24Z" end-time="2026-10-13 15:43:24Z" duration="0.000049" asserts="0">
+              <test-case id="1006" name="ClassesGetTheirBlockSize(&quot;Assets/Art/Monsters/matron_N.png&quot;,&quot;monster&quot;,ASTC_5x5,2048)" fullname="HollowLaws.Tests.ContentDeliveryTests.ClassesGetTheirBlockSize(&quot;Assets/Art/Monsters/matron_N.png&quot;,&quot;monster&quot;,ASTC_5x5,2048)" methodname="ClassesGetTheirBlockSize" classname="HollowLaws.Tests.ContentDeliveryTests" runstate="Runnable" seed="525315406" result="Passed" start-time="2026-10-13 17:05:05Z" end-time="2026-10-13 17:05:05Z" duration="0.000054" asserts="0">
                 <properties>
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1007" name="ClassesGetTheirBlockSize(&quot;Assets/Art/Props/bucket_ORM.tga&quot;,&quot;prop&quot;,ASTC_6x6,2048)" fullname="HollowLaws.Tests.ContentDeliveryTests.ClassesGetTheirBlockSize(&quot;Assets/Art/Props/bucket_ORM.tga&quot;,&quot;prop&quot;,ASTC_6x6,2048)" methodname="ClassesGetTheirBlockSize" classname="HollowLaws.Tests.ContentDeliveryTests" runstate="Runnable" seed="2723288" result="Passed" start-time="2026-10-13 15:43:24Z" end-time="2026-10-13 15:43:24Z" duration="0.000049" asserts="0">
+              <test-case id="1007" name="ClassesGetTheirBlockSize(&quot;Assets/Art/Props/bucket_ORM.tga&quot;,&quot;prop&quot;,ASTC_6x6,2048)" fullname="HollowLaws.Tests.ContentDeliveryTests.ClassesGetTheirBlockSize(&quot;Assets/Art/Props/bucket_ORM.tga&quot;,&quot;prop&quot;,ASTC_6x6,2048)" methodname="ClassesGetTheirBlockSize" classname="HollowLaws.Tests.ContentDeliveryTests" runstate="Runnable" seed="1409551968" result="Passed" start-time="2026-10-13 17:05:05Z" end-time="2026-10-13 17:05:05Z" duration="0.000050" asserts="0">
                 <properties>
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1008" name="ClassesGetTheirBlockSize(&quot;Assets/Art/Environment/Textures/T_TileWall_A.png&quot;,&quot;environment&quot;,ASTC_6x6,2048)" fullname="HollowLaws.Tests.ContentDeliveryTests.ClassesGetTheirBlockSize(&quot;Assets/Art/Environment/Textures/T_TileWall_A.png&quot;,&quot;environment&quot;,ASTC_6x6,2048)" methodname="ClassesGetTheirBlockSize" classname="HollowLaws.Tests.ContentDeliveryTests" runstate="Runnable" seed="1565582448" result="Passed" start-time="2026-10-13 15:43:24Z" end-time="2026-10-13 15:43:24Z" duration="0.000048" asserts="0">
+              <test-case id="1008" name="ClassesGetTheirBlockSize(&quot;Assets/Art/Environment/Textures/T_TileWall_A.png&quot;,&quot;environment&quot;,ASTC_6x6,2048)" fullname="HollowLaws.Tests.ContentDeliveryTests.ClassesGetTheirBlockSize(&quot;Assets/Art/Environment/Textures/T_TileWall_A.png&quot;,&quot;environment&quot;,ASTC_6x6,2048)" methodname="ClassesGetTheirBlockSize" classname="HollowLaws.Tests.ContentDeliveryTests" runstate="Runnable" seed="1384972347" result="Passed" start-time="2026-10-13 17:05:05Z" end-time="2026-10-13 17:05:05Z" duration="0.000048" asserts="0">
                 <properties>
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1009" name="ClassesGetTheirBlockSize(&quot;Assets/Art/VFX/fog_soft.png&quot;,&quot;vfx&quot;,ASTC_8x8,512)" fullname="HollowLaws.Tests.ContentDeliveryTests.ClassesGetTheirBlockSize(&quot;Assets/Art/VFX/fog_soft.png&quot;,&quot;vfx&quot;,ASTC_8x8,512)" methodname="ClassesGetTheirBlockSize" classname="HollowLaws.Tests.ContentDeliveryTests" runstate="Runnable" seed="580011701" result="Passed" start-time="2026-10-13 15:43:24Z" end-time="2026-10-13 15:43:24Z" duration="0.000050" asserts="0">
+              <test-case id="1009" name="ClassesGetTheirBlockSize(&quot;Assets/Art/VFX/fog_soft.png&quot;,&quot;vfx&quot;,ASTC_8x8,512)" fullname="HollowLaws.Tests.ContentDeliveryTests.ClassesGetTheirBlockSize(&quot;Assets/Art/VFX/fog_soft.png&quot;,&quot;vfx&quot;,ASTC_8x8,512)" methodname="ClassesGetTheirBlockSize" classname="HollowLaws.Tests.ContentDeliveryTests" runstate="Runnable" seed="1742947566" result="Passed" start-time="2026-10-13 17:05:05Z" end-time="2026-10-13 17:05:05Z" duration="0.000059" asserts="0">
                 <properties>
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
             </test-suite>
-            <test-case id="1013" name="EachMapIsItsOwnBundleAndTheBuildHoldsOnlyBoot" fullname="HollowLaws.Tests.ContentDeliveryTests.EachMapIsItsOwnBundleAndTheBuildHoldsOnlyBoot" methodname="EachMapIsItsOwnBundleAndTheBuildHoldsOnlyBoot" classname="HollowLaws.Tests.ContentDeliveryTests" runstate="Runnable" seed="2009640721" result="Passed" start-time="2026-10-13 15:43:24Z" end-time="2026-10-13 15:43:25Z" duration="0.308874" asserts="0">
+            <test-case id="1013" name="EachMapIsItsOwnBundleAndTheBuildHoldsOnlyBoot" fullname="HollowLaws.Tests.ContentDeliveryTests.EachMapIsItsOwnBundleAndTheBuildHoldsOnlyBoot" methodname="EachMapIsItsOwnBundleAndTheBuildHoldsOnlyBoot" classname="HollowLaws.Tests.ContentDeliveryTests" runstate="Runnable" seed="418463198" result="Passed" start-time="2026-10-13 17:05:05Z" end-time="2026-10-13 17:05:05Z" duration="0.335083" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
-              <output><![CDATA[[MapContent] 4 map groups registered; build scenes: Assets/Game/Maps/Boot.unity
+              <output><![CDATA[[MapContent] 5 map groups registered; build scenes: Assets/Game/Maps/Boot.unity
 ]]></output>
             </test-case>
-            <test-case id="1011" name="TexturesOutsideArtAreLeftAlone" fullname="HollowLaws.Tests.ContentDeliveryTests.TexturesOutsideArtAreLeftAlone" methodname="TexturesOutsideArtAreLeftAlone" classname="HollowLaws.Tests.ContentDeliveryTests" runstate="Runnable" seed="1257041369" result="Passed" start-time="2026-10-13 15:43:25Z" end-time="2026-10-13 15:43:25Z" duration="0.000116" asserts="0">
+            <test-case id="1011" name="TexturesOutsideArtAreLeftAlone" fullname="HollowLaws.Tests.ContentDeliveryTests.TexturesOutsideArtAreLeftAlone" methodname="TexturesOutsideArtAreLeftAlone" classname="HollowLaws.Tests.ContentDeliveryTests" runstate="Runnable" seed="360441626" result="Passed" start-time="2026-10-13 17:05:05Z" end-time="2026-10-13 17:05:05Z" duration="0.000111" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
           </test-suite>
-          <test-suite type="TestFixture" id="1014" name="ControlsTests" fullname="HollowLaws.Tests.ControlsTests" classname="HollowLaws.Tests.ControlsTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-10-13 15:43:25Z" end-time="2026-10-13 15:43:25Z" duration="0.006498" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <test-suite type="TestFixture" id="1014" name="ControlsTests" fullname="HollowLaws.Tests.ControlsTests" classname="HollowLaws.Tests.ControlsTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-10-13 17:05:05Z" end-time="2026-10-13 17:05:05Z" duration="0.006425" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
             <properties />
-            <test-case id="1017" name="OldSettingsMigrateToFasterLook" fullname="HollowLaws.Tests.ControlsTests.OldSettingsMigrateToFasterLook" methodname="OldSettingsMigrateToFasterLook" classname="HollowLaws.Tests.ControlsTests" runstate="Runnable" seed="32615413" result="Passed" start-time="2026-10-13 15:43:25Z" end-time="2026-10-13 15:43:25Z" duration="0.001034" asserts="0">
+            <test-case id="1017" name="OldSettingsMigrateToFasterLook" fullname="HollowLaws.Tests.ControlsTests.OldSettingsMigrateToFasterLook" methodname="OldSettingsMigrateToFasterLook" classname="HollowLaws.Tests.ControlsTests" runstate="Runnable" seed="1399868150" result="Passed" start-time="2026-10-13 17:05:05Z" end-time="2026-10-13 17:05:05Z" duration="0.001061" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1018" name="SettingsSaveLoadAndClamp" fullname="HollowLaws.Tests.ControlsTests.SettingsSaveLoadAndClamp" methodname="SettingsSaveLoadAndClamp" classname="HollowLaws.Tests.ControlsTests" runstate="Runnable" seed="1465314914" result="Passed" start-time="2026-10-13 15:43:25Z" end-time="2026-10-13 15:43:25Z" duration="0.000692" asserts="0">
+            <test-case id="1018" name="SettingsSaveLoadAndClamp" fullname="HollowLaws.Tests.ControlsTests.SettingsSaveLoadAndClamp" methodname="SettingsSaveLoadAndClamp" classname="HollowLaws.Tests.ControlsTests" runstate="Runnable" seed="1421297667" result="Passed" start-time="2026-10-13 17:05:05Z" end-time="2026-10-13 17:05:05Z" duration="0.000671" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1016" name="SmoothLookPaysOutTheWholeTurnAcrossFrames" fullname="HollowLaws.Tests.ControlsTests.SmoothLookPaysOutTheWholeTurnAcrossFrames" methodname="SmoothLookPaysOutTheWholeTurnAcrossFrames" classname="HollowLaws.Tests.ControlsTests" runstate="Runnable" seed="941576739" result="Passed" start-time="2026-10-13 15:43:25Z" end-time="2026-10-13 15:43:25Z" duration="0.001592" asserts="0">
+            <test-case id="1016" name="SmoothLookPaysOutTheWholeTurnAcrossFrames" fullname="HollowLaws.Tests.ControlsTests.SmoothLookPaysOutTheWholeTurnAcrossFrames" methodname="SmoothLookPaysOutTheWholeTurnAcrossFrames" classname="HollowLaws.Tests.ControlsTests" runstate="Runnable" seed="225743251" result="Passed" start-time="2026-10-13 17:05:05Z" end-time="2026-10-13 17:05:05Z" duration="0.001594" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1015" name="StickHasADeadZoneAndFullRangeOutsideIt" fullname="HollowLaws.Tests.ControlsTests.StickHasADeadZoneAndFullRangeOutsideIt" methodname="StickHasADeadZoneAndFullRangeOutsideIt" classname="HollowLaws.Tests.ControlsTests" runstate="Runnable" seed="1072886593" result="Passed" start-time="2026-10-13 15:43:25Z" end-time="2026-10-13 15:43:25Z" duration="0.000764" asserts="0">
+            <test-case id="1015" name="StickHasADeadZoneAndFullRangeOutsideIt" fullname="HollowLaws.Tests.ControlsTests.StickHasADeadZoneAndFullRangeOutsideIt" methodname="StickHasADeadZoneAndFullRangeOutsideIt" classname="HollowLaws.Tests.ControlsTests" runstate="Runnable" seed="1820035532" result="Passed" start-time="2026-10-13 17:05:05Z" end-time="2026-10-13 17:05:05Z" duration="0.000754" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
           </test-suite>
-          <test-suite type="TestFixture" id="1019" name="DarkCorridorBudgetTests" fullname="HollowLaws.Tests.DarkCorridorBudgetTests" classname="HollowLaws.Tests.DarkCorridorBudgetTests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-10-13 15:43:25Z" end-time="2026-10-13 15:43:26Z" duration="1.123513" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <test-suite type="TestFixture" id="1019" name="DarkCorridorBudgetTests" fullname="HollowLaws.Tests.DarkCorridorBudgetTests" classname="HollowLaws.Tests.DarkCorridorBudgetTests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-10-13 17:05:05Z" end-time="2026-10-13 17:05:06Z" duration="1.148435" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
             <properties />
-            <test-case id="1027" name="LightingIsBakedWithProbes" fullname="HollowLaws.Tests.DarkCorridorBudgetTests.LightingIsBakedWithProbes" methodname="LightingIsBakedWithProbes" classname="HollowLaws.Tests.DarkCorridorBudgetTests" runstate="Runnable" seed="1274028450" result="Passed" start-time="2026-10-13 15:43:25Z" end-time="2026-10-13 15:43:25Z" duration="0.190923" asserts="0">
+            <test-case id="1027" name="LightingIsBakedWithProbes" fullname="HollowLaws.Tests.DarkCorridorBudgetTests.LightingIsBakedWithProbes" methodname="LightingIsBakedWithProbes" classname="HollowLaws.Tests.DarkCorridorBudgetTests" runstate="Runnable" seed="222081913" result="Passed" start-time="2026-10-13 17:05:05Z" end-time="2026-10-13 17:05:05Z" duration="0.194104" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-suite type="ParameterizedMethod" id="1026" name="MonsterCastsAShadowFromThePlayersFlashlight" fullname="HollowLaws.Tests.DarkCorridorBudgetTests.MonsterCastsAShadowFromThePlayersFlashlight" classname="HollowLaws.Tests.DarkCorridorBudgetTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-10-13 15:43:25Z" end-time="2026-10-13 15:43:25Z" duration="0.374731" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <test-suite type="ParameterizedMethod" id="1026" name="MonsterCastsAShadowFromThePlayersFlashlight" fullname="HollowLaws.Tests.DarkCorridorBudgetTests.MonsterCastsAShadowFromThePlayersFlashlight" classname="HollowLaws.Tests.DarkCorridorBudgetTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-10-13 17:05:05Z" end-time="2026-10-13 17:05:06Z" duration="0.383330" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
               <properties />
-              <test-case id="1024" name="MonsterCastsAShadowFromThePlayersFlashlight(1)" fullname="HollowLaws.Tests.DarkCorridorBudgetTests.MonsterCastsAShadowFromThePlayersFlashlight(1)" methodname="MonsterCastsAShadowFromThePlayersFlashlight" classname="HollowLaws.Tests.DarkCorridorBudgetTests" runstate="Runnable" seed="1160070123" result="Passed" start-time="2026-10-13 15:43:25Z" end-time="2026-10-13 15:43:25Z" duration="0.188713" asserts="0">
+              <test-case id="1024" name="MonsterCastsAShadowFromThePlayersFlashlight(1)" fullname="HollowLaws.Tests.DarkCorridorBudgetTests.MonsterCastsAShadowFromThePlayersFlashlight(1)" methodname="MonsterCastsAShadowFromThePlayersFlashlight" classname="HollowLaws.Tests.DarkCorridorBudgetTests" runstate="Runnable" seed="1857459288" result="Passed" start-time="2026-10-13 17:05:05Z" end-time="2026-10-13 17:05:05Z" duration="0.193145" asserts="0">
                 <properties>
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1025" name="MonsterCastsAShadowFromThePlayersFlashlight(2)" fullname="HollowLaws.Tests.DarkCorridorBudgetTests.MonsterCastsAShadowFromThePlayersFlashlight(2)" methodname="MonsterCastsAShadowFromThePlayersFlashlight" classname="HollowLaws.Tests.DarkCorridorBudgetTests" runstate="Runnable" seed="966070164" result="Passed" start-time="2026-10-13 15:43:25Z" end-time="2026-10-13 15:43:25Z" duration="0.184644" asserts="0">
+              <test-case id="1025" name="MonsterCastsAShadowFromThePlayersFlashlight(2)" fullname="HollowLaws.Tests.DarkCorridorBudgetTests.MonsterCastsAShadowFromThePlayersFlashlight(2)" methodname="MonsterCastsAShadowFromThePlayersFlashlight" classname="HollowLaws.Tests.DarkCorridorBudgetTests" runstate="Runnable" seed="1699993131" result="Passed" start-time="2026-10-13 17:05:05Z" end-time="2026-10-13 17:05:06Z" duration="0.189032" asserts="0">
                 <properties>
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
             </test-suite>
-            <test-suite type="ParameterizedMethod" id="1023" name="TierBudgetsHold" fullname="HollowLaws.Tests.DarkCorridorBudgetTests.TierBudgetsHold" classname="HollowLaws.Tests.DarkCorridorBudgetTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-10-13 15:43:25Z" end-time="2026-10-13 15:43:26Z" duration="0.557376" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <test-suite type="ParameterizedMethod" id="1023" name="TierBudgetsHold" fullname="HollowLaws.Tests.DarkCorridorBudgetTests.TierBudgetsHold" classname="HollowLaws.Tests.DarkCorridorBudgetTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-10-13 17:05:06Z" end-time="2026-10-13 17:05:06Z" duration="0.570530" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
               <properties />
-              <test-case id="1020" name="TierBudgetsHold(0,0,3,False)" fullname="HollowLaws.Tests.DarkCorridorBudgetTests.TierBudgetsHold(0,0,3,False)" methodname="TierBudgetsHold" classname="HollowLaws.Tests.DarkCorridorBudgetTests" runstate="Runnable" seed="1604059150" result="Passed" start-time="2026-10-13 15:43:25Z" end-time="2026-10-13 15:43:25Z" duration="0.186426" asserts="0">
+              <test-case id="1020" name="TierBudgetsHold(0,0,3,False)" fullname="HollowLaws.Tests.DarkCorridorBudgetTests.TierBudgetsHold(0,0,3,False)" methodname="TierBudgetsHold" classname="HollowLaws.Tests.DarkCorridorBudgetTests" runstate="Runnable" seed="920195451" result="Passed" start-time="2026-10-13 17:05:06Z" end-time="2026-10-13 17:05:06Z" duration="0.190498" asserts="0">
                 <properties>
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1021" name="TierBudgetsHold(1,1,6,True)" fullname="HollowLaws.Tests.DarkCorridorBudgetTests.TierBudgetsHold(1,1,6,True)" methodname="TierBudgetsHold" classname="HollowLaws.Tests.DarkCorridorBudgetTests" runstate="Runnable" seed="382661137" result="Passed" start-time="2026-10-13 15:43:25Z" end-time="2026-10-13 15:43:26Z" duration="0.183601" asserts="0">
+              <test-case id="1021" name="TierBudgetsHold(1,1,6,True)" fullname="HollowLaws.Tests.DarkCorridorBudgetTests.TierBudgetsHold(1,1,6,True)" methodname="TierBudgetsHold" classname="HollowLaws.Tests.DarkCorridorBudgetTests" runstate="Runnable" seed="1726915754" result="Passed" start-time="2026-10-13 17:05:06Z" end-time="2026-10-13 17:05:06Z" duration="0.190763" asserts="0">
                 <properties>
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1022" name="TierBudgetsHold(2,3,6,True)" fullname="HollowLaws.Tests.DarkCorridorBudgetTests.TierBudgetsHold(2,3,6,True)" methodname="TierBudgetsHold" classname="HollowLaws.Tests.DarkCorridorBudgetTests" runstate="Runnable" seed="1857219338" result="Passed" start-time="2026-10-13 15:43:26Z" end-time="2026-10-13 15:43:26Z" duration="0.186399" asserts="0">
-                <properties>
-                  <property name="retryIteration" value="0" />
-                  <property name="repeatIteration" value="0" />
-                </properties>
-              </test-case>
-            </test-suite>
-          </test-suite>
-          <test-suite type="TestSuite" id="1054" name="EditMode" fullname="HollowLaws.Tests.EditMode" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-10-13 15:43:26Z" end-time="2026-10-13 15:43:26Z" duration="0.395319" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
-            <properties />
-            <test-suite type="TestFixture" id="1048" name="OfficeSceneTests" fullname="HollowLaws.Tests.EditMode.OfficeSceneTests" classname="HollowLaws.Tests.EditMode.OfficeSceneTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-10-13 15:43:26Z" end-time="2026-10-13 15:43:26Z" duration="0.394276" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
-              <properties />
-              <test-case id="1050" name="ReflectionsCannotBlowOut" fullname="HollowLaws.Tests.EditMode.OfficeSceneTests.ReflectionsCannotBlowOut" methodname="ReflectionsCannotBlowOut" classname="HollowLaws.Tests.EditMode.OfficeSceneTests" runstate="Runnable" seed="1737819803" result="Passed" start-time="2026-10-13 15:43:26Z" end-time="2026-10-13 15:43:26Z" duration="0.204330" asserts="0">
-                <properties>
-                  <property name="retryIteration" value="0" />
-                  <property name="repeatIteration" value="0" />
-                </properties>
-              </test-case>
-              <test-case id="1049" name="TheOfficeIsAWorkingMenu" fullname="HollowLaws.Tests.EditMode.OfficeSceneTests.TheOfficeIsAWorkingMenu" methodname="TheOfficeIsAWorkingMenu" classname="HollowLaws.Tests.EditMode.OfficeSceneTests" runstate="Runnable" seed="126141440" result="Passed" start-time="2026-10-13 15:43:26Z" end-time="2026-10-13 15:43:26Z" duration="0.189373" asserts="0">
+              <test-case id="1022" name="TierBudgetsHold(2,3,6,True)" fullname="HollowLaws.Tests.DarkCorridorBudgetTests.TierBudgetsHold(2,3,6,True)" methodname="TierBudgetsHold" classname="HollowLaws.Tests.DarkCorridorBudgetTests" runstate="Runnable" seed="1722881061" result="Passed" start-time="2026-10-13 17:05:06Z" end-time="2026-10-13 17:05:06Z" duration="0.188344" asserts="0">
                 <properties>
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
@@ -179,105 +161,123 @@
               </test-case>
             </test-suite>
           </test-suite>
-          <test-suite type="TestFixture" id="1028" name="GovernorTests" fullname="HollowLaws.Tests.GovernorTests" classname="HollowLaws.Tests.GovernorTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-10-13 15:43:26Z" end-time="2026-10-13 15:43:26Z" duration="0.003635" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <test-suite type="TestSuite" id="1054" name="EditMode" fullname="HollowLaws.Tests.EditMode" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-10-13 17:05:06Z" end-time="2026-10-13 17:05:06Z" duration="0.417600" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
             <properties />
-            <test-case id="1032" name="HeatAndPowerSaveCountAsPressure" fullname="HollowLaws.Tests.GovernorTests.HeatAndPowerSaveCountAsPressure" methodname="HeatAndPowerSaveCountAsPressure" classname="HollowLaws.Tests.GovernorTests" runstate="Runnable" seed="417286857" result="Passed" start-time="2026-10-13 15:43:26Z" end-time="2026-10-13 15:43:26Z" duration="0.000745" asserts="0">
+            <test-suite type="TestFixture" id="1048" name="OfficeSceneTests" fullname="HollowLaws.Tests.EditMode.OfficeSceneTests" classname="HollowLaws.Tests.EditMode.OfficeSceneTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-10-13 17:05:06Z" end-time="2026-10-13 17:05:06Z" duration="0.416811" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1050" name="ReflectionsCannotBlowOut" fullname="HollowLaws.Tests.EditMode.OfficeSceneTests.ReflectionsCannotBlowOut" methodname="ReflectionsCannotBlowOut" classname="HollowLaws.Tests.EditMode.OfficeSceneTests" runstate="Runnable" seed="1799952735" result="Passed" start-time="2026-10-13 17:05:06Z" end-time="2026-10-13 17:05:06Z" duration="0.219847" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1049" name="TheOfficeIsAWorkingMenu" fullname="HollowLaws.Tests.EditMode.OfficeSceneTests.TheOfficeIsAWorkingMenu" methodname="TheOfficeIsAWorkingMenu" classname="HollowLaws.Tests.EditMode.OfficeSceneTests" runstate="Runnable" seed="1237115433" result="Passed" start-time="2026-10-13 17:05:06Z" end-time="2026-10-13 17:05:06Z" duration="0.196507" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+          </test-suite>
+          <test-suite type="TestFixture" id="1028" name="GovernorTests" fullname="HollowLaws.Tests.GovernorTests" classname="HollowLaws.Tests.GovernorTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-10-13 17:05:06Z" end-time="2026-10-13 17:05:07Z" duration="0.003456" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1032" name="HeatAndPowerSaveCountAsPressure" fullname="HollowLaws.Tests.GovernorTests.HeatAndPowerSaveCountAsPressure" methodname="HeatAndPowerSaveCountAsPressure" classname="HollowLaws.Tests.GovernorTests" runstate="Runnable" seed="1303815669" result="Passed" start-time="2026-10-13 17:05:07Z" end-time="2026-10-13 17:05:07Z" duration="0.000677" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1030" name="NeverDropsTheFrameRateBelowThirty" fullname="HollowLaws.Tests.GovernorTests.NeverDropsTheFrameRateBelowThirty" methodname="NeverDropsTheFrameRateBelowThirty" classname="HollowLaws.Tests.GovernorTests" runstate="Runnable" seed="459784511" result="Passed" start-time="2026-10-13 15:43:26Z" end-time="2026-10-13 15:43:26Z" duration="0.001155" asserts="0">
+            <test-case id="1030" name="NeverDropsTheFrameRateBelowThirty" fullname="HollowLaws.Tests.GovernorTests.NeverDropsTheFrameRateBelowThirty" methodname="NeverDropsTheFrameRateBelowThirty" classname="HollowLaws.Tests.GovernorTests" runstate="Runnable" seed="1992341043" result="Passed" start-time="2026-10-13 17:05:07Z" end-time="2026-10-13 17:05:07Z" duration="0.001156" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1031" name="RecoversInReverseAfterThirtyComfortableSeconds" fullname="HollowLaws.Tests.GovernorTests.RecoversInReverseAfterThirtyComfortableSeconds" methodname="RecoversInReverseAfterThirtyComfortableSeconds" classname="HollowLaws.Tests.GovernorTests" runstate="Runnable" seed="168570473" result="Passed" start-time="2026-10-13 15:43:26Z" end-time="2026-10-13 15:43:26Z" duration="0.000276" asserts="0">
+            <test-case id="1031" name="RecoversInReverseAfterThirtyComfortableSeconds" fullname="HollowLaws.Tests.GovernorTests.RecoversInReverseAfterThirtyComfortableSeconds" methodname="RecoversInReverseAfterThirtyComfortableSeconds" classname="HollowLaws.Tests.GovernorTests" runstate="Runnable" seed="1065489403" result="Passed" start-time="2026-10-13 17:05:07Z" end-time="2026-10-13 17:05:07Z" duration="0.000290" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1029" name="SustainedLoadStepsDownInTheResearchOrderWithCooldown" fullname="HollowLaws.Tests.GovernorTests.SustainedLoadStepsDownInTheResearchOrderWithCooldown" methodname="SustainedLoadStepsDownInTheResearchOrderWithCooldown" classname="HollowLaws.Tests.GovernorTests" runstate="Runnable" seed="406046581" result="Passed" start-time="2026-10-13 15:43:26Z" end-time="2026-10-13 15:43:26Z" duration="0.000253" asserts="0">
+            <test-case id="1029" name="SustainedLoadStepsDownInTheResearchOrderWithCooldown" fullname="HollowLaws.Tests.GovernorTests.SustainedLoadStepsDownInTheResearchOrderWithCooldown" methodname="SustainedLoadStepsDownInTheResearchOrderWithCooldown" classname="HollowLaws.Tests.GovernorTests" runstate="Runnable" seed="1562098750" result="Passed" start-time="2026-10-13 17:05:07Z" end-time="2026-10-13 17:05:07Z" duration="0.000260" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
           </test-suite>
-          <test-suite type="TestFixture" id="1033" name="LightBudgetCheckTests" fullname="HollowLaws.Tests.LightBudgetCheckTests" classname="HollowLaws.Tests.LightBudgetCheckTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-10-13 15:43:26Z" end-time="2026-10-13 15:43:28Z" duration="1.988925" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <test-suite type="TestFixture" id="1033" name="LightBudgetCheckTests" fullname="HollowLaws.Tests.LightBudgetCheckTests" classname="HollowLaws.Tests.LightBudgetCheckTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-10-13 17:05:07Z" end-time="2026-10-13 17:05:09Z" duration="2.487287" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
             <properties />
-            <test-case id="1034" name="EverySceneIsWithinTheLightBudgetAtEveryTier" fullname="HollowLaws.Tests.LightBudgetCheckTests.EverySceneIsWithinTheLightBudgetAtEveryTier" methodname="EverySceneIsWithinTheLightBudgetAtEveryTier" classname="HollowLaws.Tests.LightBudgetCheckTests" runstate="Runnable" seed="1056377040" result="Passed" start-time="2026-10-13 15:43:26Z" end-time="2026-10-13 15:43:27Z" duration="1.007847" asserts="0">
+            <test-case id="1034" name="EverySceneIsWithinTheLightBudgetAtEveryTier" fullname="HollowLaws.Tests.LightBudgetCheckTests.EverySceneIsWithinTheLightBudgetAtEveryTier" methodname="EverySceneIsWithinTheLightBudgetAtEveryTier" classname="HollowLaws.Tests.LightBudgetCheckTests" runstate="Runnable" seed="958664940" result="Passed" start-time="2026-10-13 17:05:07Z" end-time="2026-10-13 17:05:08Z" duration="1.263643" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1035" name="TheLowTierRendersNoShadows" fullname="HollowLaws.Tests.LightBudgetCheckTests.TheLowTierRendersNoShadows" methodname="TheLowTierRendersNoShadows" classname="HollowLaws.Tests.LightBudgetCheckTests" runstate="Runnable" seed="1659376517" result="Passed" start-time="2026-10-13 15:43:27Z" end-time="2026-10-13 15:43:28Z" duration="0.980666" asserts="0">
+            <test-case id="1035" name="TheLowTierRendersNoShadows" fullname="HollowLaws.Tests.LightBudgetCheckTests.TheLowTierRendersNoShadows" methodname="TheLowTierRendersNoShadows" classname="HollowLaws.Tests.LightBudgetCheckTests" runstate="Runnable" seed="1156646230" result="Passed" start-time="2026-10-13 17:05:08Z" end-time="2026-10-13 17:05:09Z" duration="1.223201" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
           </test-suite>
-          <test-suite type="TestFixture" id="1036" name="LightRankTests" fullname="HollowLaws.Tests.LightRankTests" classname="HollowLaws.Tests.LightRankTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-10-13 15:43:28Z" end-time="2026-10-13 15:43:28Z" duration="0.003805" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <test-suite type="TestFixture" id="1036" name="LightRankTests" fullname="HollowLaws.Tests.LightRankTests" classname="HollowLaws.Tests.LightRankTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-10-13 17:05:09Z" end-time="2026-10-13 17:05:09Z" duration="0.003830" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
             <properties />
-            <test-case id="1037" name="LowKeepsThePlayerAndTheTwoNearestTeammates" fullname="HollowLaws.Tests.LightRankTests.LowKeepsThePlayerAndTheTwoNearestTeammates" methodname="LowKeepsThePlayerAndTheTwoNearestTeammates" classname="HollowLaws.Tests.LightRankTests" runstate="Runnable" seed="1039091483" result="Passed" start-time="2026-10-13 15:43:28Z" end-time="2026-10-13 15:43:28Z" duration="0.002354" asserts="0">
+            <test-case id="1037" name="LowKeepsThePlayerAndTheTwoNearestTeammates" fullname="HollowLaws.Tests.LightRankTests.LowKeepsThePlayerAndTheTwoNearestTeammates" methodname="LowKeepsThePlayerAndTheTwoNearestTeammates" classname="HollowLaws.Tests.LightRankTests" runstate="Runnable" seed="251142990" result="Passed" start-time="2026-10-13 17:05:09Z" end-time="2026-10-13 17:05:09Z" duration="0.002365" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
           </test-suite>
-          <test-suite type="TestFixture" id="1038" name="LookTestSceneTests" fullname="HollowLaws.Tests.LookTestSceneTests" classname="HollowLaws.Tests.LookTestSceneTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-10-13 15:43:28Z" end-time="2026-10-13 15:43:29Z" duration="1.043006" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <test-suite type="TestFixture" id="1038" name="LookTestSceneTests" fullname="HollowLaws.Tests.LookTestSceneTests" classname="HollowLaws.Tests.LookTestSceneTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-10-13 17:05:09Z" end-time="2026-10-13 17:05:10Z" duration="1.067414" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
             <properties />
-            <test-case id="1039" name="EveryDoorOpensOntoARoom" fullname="HollowLaws.Tests.LookTestSceneTests.EveryDoorOpensOntoARoom" methodname="EveryDoorOpensOntoARoom" classname="HollowLaws.Tests.LookTestSceneTests" runstate="Runnable" seed="1666411975" result="Passed" start-time="2026-10-13 15:43:28Z" end-time="2026-10-13 15:43:28Z" duration="0.236365" asserts="0">
+            <test-case id="1039" name="EveryDoorOpensOntoARoom" fullname="HollowLaws.Tests.LookTestSceneTests.EveryDoorOpensOntoARoom" methodname="EveryDoorOpensOntoARoom" classname="HollowLaws.Tests.LookTestSceneTests" runstate="Runnable" seed="1679637947" result="Passed" start-time="2026-10-13 17:05:09Z" end-time="2026-10-13 17:05:09Z" duration="0.245768" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1043" name="NoBakeBlockersLeftBehind" fullname="HollowLaws.Tests.LookTestSceneTests.NoBakeBlockersLeftBehind" methodname="NoBakeBlockersLeftBehind" classname="HollowLaws.Tests.LookTestSceneTests" runstate="Runnable" seed="1315356724" result="Passed" start-time="2026-10-13 15:43:28Z" end-time="2026-10-13 15:43:29Z" duration="0.199341" asserts="0">
+            <test-case id="1043" name="NoBakeBlockersLeftBehind" fullname="HollowLaws.Tests.LookTestSceneTests.NoBakeBlockersLeftBehind" methodname="NoBakeBlockersLeftBehind" classname="HollowLaws.Tests.LookTestSceneTests" runstate="Runnable" seed="1239887453" result="Passed" start-time="2026-10-13 17:05:09Z" end-time="2026-10-13 17:05:09Z" duration="0.203992" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1040" name="NoTwoFloorSlabsOverlap" fullname="HollowLaws.Tests.LookTestSceneTests.NoTwoFloorSlabsOverlap" methodname="NoTwoFloorSlabsOverlap" classname="HollowLaws.Tests.LookTestSceneTests" runstate="Runnable" seed="1752155575" result="Passed" start-time="2026-10-13 15:43:29Z" end-time="2026-10-13 15:43:29Z" duration="0.204181" asserts="0">
+            <test-case id="1040" name="NoTwoFloorSlabsOverlap" fullname="HollowLaws.Tests.LookTestSceneTests.NoTwoFloorSlabsOverlap" methodname="NoTwoFloorSlabsOverlap" classname="HollowLaws.Tests.LookTestSceneTests" runstate="Runnable" seed="1287907092" result="Passed" start-time="2026-10-13 17:05:09Z" end-time="2026-10-13 17:05:10Z" duration="0.207594" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1042" name="ReflectionsCannotBlowOut" fullname="HollowLaws.Tests.LookTestSceneTests.ReflectionsCannotBlowOut" methodname="ReflectionsCannotBlowOut" classname="HollowLaws.Tests.LookTestSceneTests" runstate="Runnable" seed="296394448" result="Passed" start-time="2026-10-13 15:43:29Z" end-time="2026-10-13 15:43:29Z" duration="0.200108" asserts="0">
+            <test-case id="1042" name="ReflectionsCannotBlowOut" fullname="HollowLaws.Tests.LookTestSceneTests.ReflectionsCannotBlowOut" methodname="ReflectionsCannotBlowOut" classname="HollowLaws.Tests.LookTestSceneTests" runstate="Runnable" seed="396455956" result="Passed" start-time="2026-10-13 17:05:10Z" end-time="2026-10-13 17:05:10Z" duration="0.203889" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1041" name="TheWardHasSound" fullname="HollowLaws.Tests.LookTestSceneTests.TheWardHasSound" methodname="TheWardHasSound" classname="HollowLaws.Tests.LookTestSceneTests" runstate="Runnable" seed="644060070" result="Passed" start-time="2026-10-13 15:43:29Z" end-time="2026-10-13 15:43:29Z" duration="0.202186" asserts="0">
+            <test-case id="1041" name="TheWardHasSound" fullname="HollowLaws.Tests.LookTestSceneTests.TheWardHasSound" methodname="TheWardHasSound" classname="HollowLaws.Tests.LookTestSceneTests" runstate="Runnable" seed="1427580917" result="Passed" start-time="2026-10-13 17:05:10Z" end-time="2026-10-13 17:05:10Z" duration="0.205285" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
           </test-suite>
-          <test-suite type="TestFixture" id="1044" name="SimInUnityTests" fullname="HollowLaws.Tests.SimInUnityTests" classname="HollowLaws.Tests.SimInUnityTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-10-13 15:43:29Z" end-time="2026-10-13 15:43:32Z" duration="2.346646" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <test-suite type="TestFixture" id="1044" name="SimInUnityTests" fullname="HollowLaws.Tests.SimInUnityTests" classname="HollowLaws.Tests.SimInUnityTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-10-13 17:05:10Z" end-time="2026-10-13 17:05:12Z" duration="2.245386" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
             <properties />
-            <test-case id="1045" name="ContentLoadsFromBundledResources" fullname="HollowLaws.Tests.SimInUnityTests.ContentLoadsFromBundledResources" methodname="ContentLoadsFromBundledResources" classname="HollowLaws.Tests.SimInUnityTests" runstate="Runnable" seed="1133243214" result="Passed" start-time="2026-10-13 15:43:29Z" end-time="2026-10-13 15:43:29Z" duration="0.080946" asserts="0">
+            <test-case id="1045" name="ContentLoadsFromBundledResources" fullname="HollowLaws.Tests.SimInUnityTests.ContentLoadsFromBundledResources" methodname="ContentLoadsFromBundledResources" classname="HollowLaws.Tests.SimInUnityTests" runstate="Runnable" seed="1350969803" result="Passed" start-time="2026-10-13 17:05:10Z" end-time="2026-10-13 17:05:10Z" duration="0.080142" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1046" name="MatchFingerprintsMatchDotNet" fullname="HollowLaws.Tests.SimInUnityTests.MatchFingerprintsMatchDotNet" methodname="MatchFingerprintsMatchDotNet" classname="HollowLaws.Tests.SimInUnityTests" runstate="Runnable" seed="560986069" result="Passed" start-time="2026-10-13 15:43:29Z" end-time="2026-10-13 15:43:32Z" duration="2.263556" asserts="0">
+            <test-case id="1046" name="MatchFingerprintsMatchDotNet" fullname="HollowLaws.Tests.SimInUnityTests.MatchFingerprintsMatchDotNet" methodname="MatchFingerprintsMatchDotNet" classname="HollowLaws.Tests.SimInUnityTests" runstate="Runnable" seed="197362262" result="Passed" start-time="2026-10-13 17:05:10Z" end-time="2026-10-13 17:05:12Z" duration="2.163621" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1047" name="SpaceConversionRoundTrips" fullname="HollowLaws.Tests.SimInUnityTests.SpaceConversionRoundTrips" methodname="SpaceConversionRoundTrips" classname="HollowLaws.Tests.SimInUnityTests" runstate="Runnable" seed="1440519540" result="Passed" start-time="2026-10-13 15:43:32Z" end-time="2026-10-13 15:43:32Z" duration="0.000400" asserts="0">
+            <test-case id="1047" name="SpaceConversionRoundTrips" fullname="HollowLaws.Tests.SimInUnityTests.SpaceConversionRoundTrips" methodname="SpaceConversionRoundTrips" classname="HollowLaws.Tests.SimInUnityTests" runstate="Runnable" seed="984546152" result="Passed" start-time="2026-10-13 17:05:12Z" end-time="2026-10-13 17:05:12Z" duration="0.000399" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
@@ -287,20 +287,20 @@
         </test-suite>
       </test-suite>
     </test-suite>
-    <test-suite type="Assembly" id="1057" name="Unity.Addressables.DocExampleCode.Editor.Tests.dll" fullname="/Users/latif/Documents/horror-game/unity/Library/ScriptAssemblies/Unity.Addressables.DocExampleCode.Editor.Tests.dll" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-10-13 15:43:32Z" end-time="2026-10-13 15:43:32Z" duration="0.001356" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <test-suite type="Assembly" id="1057" name="Unity.Addressables.DocExampleCode.Editor.Tests.dll" fullname="/Users/latif/Documents/horror-game/unity/Library/ScriptAssemblies/Unity.Addressables.DocExampleCode.Editor.Tests.dll" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-10-13 17:05:12Z" end-time="2026-10-13 17:05:12Z" duration="0.001156" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
       <properties>
-        <property name="_PID" value="10381" />
+        <property name="_PID" value="18972" />
         <property name="_APPDOMAIN" value="Unity Child Domain" />
         <property name="platform" value="EditMode" />
         <property name="EditorOnly" value="True" />
       </properties>
-      <test-suite type="TestSuite" id="1058" name="AddressableAssets" fullname="AddressableAssets" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-10-13 15:43:32Z" end-time="2026-10-13 15:43:32Z" duration="0.000748" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <test-suite type="TestSuite" id="1058" name="AddressableAssets" fullname="AddressableAssets" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-10-13 17:05:12Z" end-time="2026-10-13 17:05:12Z" duration="0.000594" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
         <properties />
-        <test-suite type="TestSuite" id="1059" name="DocExampleCode" fullname="AddressableAssets.DocExampleCode" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-10-13 15:43:32Z" end-time="2026-10-13 15:43:32Z" duration="0.000652" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <test-suite type="TestSuite" id="1059" name="DocExampleCode" fullname="AddressableAssets.DocExampleCode" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-10-13 17:05:12Z" end-time="2026-10-13 17:05:12Z" duration="0.000506" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
           <properties />
-          <test-suite type="TestFixture" id="1055" name="TestStub" fullname="AddressableAssets.DocExampleCode.TestStub" classname="AddressableAssets.DocExampleCode.TestStub" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-10-13 15:43:32Z" end-time="2026-10-13 15:43:32Z" duration="0.000559" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <test-suite type="TestFixture" id="1055" name="TestStub" fullname="AddressableAssets.DocExampleCode.TestStub" classname="AddressableAssets.DocExampleCode.TestStub" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-10-13 17:05:12Z" end-time="2026-10-13 17:05:12Z" duration="0.000396" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
             <properties />
-            <test-case id="1056" name="RequiredTest" fullname="AddressableAssets.DocExampleCode.TestStub.RequiredTest" methodname="RequiredTest" classname="AddressableAssets.DocExampleCode.TestStub" runstate="Runnable" seed="91712432" result="Passed" start-time="2026-10-13 15:43:32Z" end-time="2026-10-13 15:43:32Z" duration="0.000156" asserts="0">
+            <test-case id="1056" name="RequiredTest" fullname="AddressableAssets.DocExampleCode.TestStub.RequiredTest" methodname="RequiredTest" classname="AddressableAssets.DocExampleCode.TestStub" runstate="Runnable" seed="942518433" result="Passed" start-time="2026-10-13 17:05:12Z" end-time="2026-10-13 17:05:12Z" duration="0.000059" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />

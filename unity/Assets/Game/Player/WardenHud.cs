@@ -143,7 +143,7 @@ namespace HollowLaws.Game.Player
                 if (b != null && b.gameObject.activeInHierarchy && RectTransformUtility.RectangleContainsScreenPoint(b, screen, null))
                     return true;
             if (_promptGroup != null && _promptGroup.blocksRaycasts && RectTransformUtility.RectangleContainsScreenPoint(_prompt, screen, null)) return true;
-            return SettingsOpen || HudPanels.AnyOpen;
+            return SettingsOpen || HudPanels.AnyOpen || HollowLaws.Game.Case.CaseBoard.Open;
         }
 
         /// <summary>Registers a control built by another HUD part so touches on it are left to it.</summary>

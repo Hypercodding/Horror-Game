@@ -590,6 +590,22 @@ namespace HollowLaws.Sim
             }
         }
 
+        /// <summary>
+        /// A player reads a clue they found (the human way to search: walk up to the note and read it; bots search by
+        /// lingering in the room). Only from inside the clue's room, only clues that are out, never behaviour clues
+        /// (those must be witnessed), and lone-only clues only when alone. Returns true when the clue was credited.
+        /// </summary>
+        public bool Inspect(string playerId, int clueIndex)
+        {
+            var p = PlayerById(playerId);
+            if (p == null || !p.Active || clueIndex < 0 || clueIndex >= Clues.Count) return false;
+            var c = Clues[clueIndex];
+            if (c.Found || c.NeedsWitness || !c.AvailableFromStart || RoomOf(p.Pos).Id != c.RoomId) return false;
+            if (c.Clue.LoneOnly && !IsAlone(p)) return false;
+            CreditClue(c, p, c.Decoy ? " (decoy)" : "");
+            return true;
+        }
+
         /// <summary>Team marks a Law on the case board. Wrong marks cost menace and draw a card.</summary>
         public bool MarkLaw(string lawId, string byPlayer)
         {

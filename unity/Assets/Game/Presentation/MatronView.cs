@@ -60,6 +60,12 @@ namespace HollowLaws.Game.Presentation
             _holdT = -1f;
             float a = runner.Alpha;
             var pos = Vector3.Lerp(_prevPos, _curPos, a);
+            // on Saltmarsh's ward stair she climbs it (the sim switches floors at the doorway; the body follows the steps)
+            if (m.Map.Def.Id == "map.saltmarsh_slice" && SaltmarshStairs.OnFlight(pos.x, pos.z) && pos.y < SimSpace.FloorHeight * 1.5f)
+            {
+                pos.x = Mathf.Max(pos.x, SaltmarshStairs.X0 + 0.45f);
+                pos.y = SaltmarshStairs.HeightAt(pos.z);
+            }
             // never inside the camera (owner's all-black screenshot): her body keeps just under a metre from your eyes (her reach in the windup poses).
             // Presentation only; the sim's position and reach are untouched.
             var cam = Camera.main;

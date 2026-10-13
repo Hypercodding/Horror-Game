@@ -23,6 +23,7 @@ namespace HollowLaws.Game.Maps
         public static bool SkipsOffice => LaunchOptions.Has("-benchmark") || LaunchOptions.Has("-sandbox") || LaunchOptions.Has("-selftest") || LaunchOptions.Has("-play");
 
         public static string RequestedMap => LaunchOptions.Has("-benchmark") ? MapKeys.Benchmark : LaunchOptions.Has("-sandbox") ? MapKeys.Sandbox
+            : LaunchOptions.Has("-selftest") && !LaunchOptions.Has("-play") ? MapKeys.LookTest   // the scripted checks know the corridor's layout
             : SkipsOffice ? MapKeys.Playable : MapKeys.Office;
 
         private const float SplashSeconds = 3.2f;

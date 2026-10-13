@@ -48,7 +48,7 @@ class Kit:
     def __init__(self, data_dir: Path = ROOT / "data", rules_path: Path = OUT / "keeper_rules.yaml"):
         self.laws = _load_dir(data_dir / "laws")
         self.items = _load_dir(data_dir / "items")
-        self.director = next(iter(_load_dir(data_dir / "director").values()))
+        self.director = _load_dir(data_dir / "director")["director.default"]   # the real match director (never casetest/looktest)
         self.map = _load_dir(data_dir / "maps")["map.saltmarsh_slice"]
         self.body = _load_dir(data_dir / "bodies")["body.matron"]
         rules = yaml.safe_load(rules_path.read_text())

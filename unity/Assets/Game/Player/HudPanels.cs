@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Collections.Generic;
 using HollowLaws.Game.Sim;
 using UnityEngine;
@@ -26,7 +27,8 @@ namespace HollowLaws.Game.Player
         private int _shownVersion = -1;
         private GameObject _map;
         private RectTransform _mapArea, _arrow;
-        private readonly List<Image> _roomFills = new List<Image>();
+        private readonly List<(Image img, int index)> _roomFills = new List<(Image, int)>();
+        private int _mapFloor = -1;
         private float _scale;
         private Vector2 _origin;
 
@@ -89,6 +91,9 @@ namespace HollowLaws.Game.Player
 
         private void OpenMap()
         {
+            int floor = player != null ? Mathf.RoundToInt(player.position.y / SimSpace.FloorHeight) : 0;
+            if (_map != null && floor != _mapFloor) { Destroy(_map); _map = null; _roomFills.Clear(); }
+            _mapFloor = floor;
             if (_map == null) BuildMap();
             if (_map == null) return;
             _map.SetActive(true);
@@ -109,7 +114,8 @@ namespace HollowLaws.Game.Player
             var shade = Ui.Img("Map", hud.Canvas, null, new Color(0.012f, 0.014f, 0.017f, 0.985f), stretch: true);   // solid: the map is its own screen
             shade.GetComponent<Image>().raycastTarget = true;
             _map = shade.gameObject;
-            var title = Ui.Label("Title", shade, hud.font, m.Map.Def.Name, 44, TextAnchor.MiddleLeft, Color.white);
+            bool floors = m.Map.Rooms.Any(r => r.Floor != 0);
+            var title = Ui.Label("Title", shade, hud.font, m.Map.Def.Name + (floors ? (_mapFloor == 0 ? "  ·  ground floor" : "  ·  first floor") : ""), 44, TextAnchor.MiddleLeft, Color.white);
             Ui.Anchor((RectTransform)title.transform, new Vector2(0, 1), new Vector2(380, -70), new Vector2(640, 60));
             var close = Ui.Img("Close", shade, hud.DiscSprite, WardenHud.Glass);
             Ui.Anchor(close, new Vector2(1, 1), new Vector2(-80, -80), new Vector2(96, 96));
@@ -119,7 +125,7 @@ namespace HollowLaws.Game.Player
 
             // fit the floor plan into the screen, north up (sim Y = Unity Z)
             float minX = float.MaxValue, minY = float.MaxValue, maxX = float.MinValue, maxY = float.MinValue;
-            foreach (var r in m.Map.Rooms)
+            foreach (var r in m.Map.Rooms.Where(r => r.Floor == _mapFloor))
             {
                 var rc = r.Def.Rect;
                 minX = Mathf.Min(minX, rc[0]); minY = Mathf.Min(minY, rc[1]);
@@ -131,7 +137,7 @@ namespace HollowLaws.Game.Player
             _scale = Mathf.Min(1400f / (maxX - minX), 820f / (maxY - minY)) * 0.92f;
             _origin = new Vector2((minX + maxX) / 2f, (minY + maxY) / 2f);
 
-            foreach (var r in m.Map.Rooms)
+            foreach (var r in m.Map.Rooms.Where(r => r.Floor == _mapFloor))
             {
                 var rc = r.Def.Rect;
                 var room = Ui.Img(r.Def.Id, _mapArea, hud.RoundedSprite, new Color(1, 1, 1, 0.07f), sliced: true);
@@ -139,12 +145,12 @@ namespace HollowLaws.Game.Player
                 room.anchoredPosition = ToPlan(rc[0] + rc[2] / 2f, rc[1] + rc[3] / 2f);
                 room.sizeDelta = new Vector2(rc[2] * _scale - 6f, rc[3] * _scale - 6f);
                 room.GetComponent<Image>().pixelsPerUnitMultiplier = 3f;
-                _roomFills.Add(room.GetComponent<Image>());
+                _roomFills.Add((room.GetComponent<Image>(), r.Index));
                 var label = Ui.Label("Name", room, hud.font, r.Def.Name, 22, TextAnchor.MiddleCenter, new Color(1, 1, 1, 0.7f));
                 Ui.Stretch((RectTransform)label.transform);
                 label.horizontalOverflow = HorizontalWrapMode.Wrap;
             }
-            foreach (var d in m.Map.Doors)
+            foreach (var d in m.Map.Doors.Where(d => !d.Backstage && (d.A.Floor == _mapFloor || d.B.Floor == _mapFloor)))
             {
                 var door = Ui.Img(d.Def.Id, _mapArea, hud.RoundedSprite, WardenHud.Amber, sliced: true);
                 door.anchorMin = door.anchorMax = new Vector2(0.5f, 0.5f);
@@ -167,8 +173,8 @@ namespace HollowLaws.Game.Player
             var here = SimSpace.ToSim(player.position);
             _arrow.anchoredPosition = ToPlan(here.X, here.Y);
             _arrow.localRotation = Quaternion.Euler(0, 0, -player.eulerAngles.y);
-            for (int i = 0; i < _roomFills.Count; i++)
-                _roomFills[i].color = _obj != null && _obj.Visited(i) ? new Color(0.91f, 0.84f, 0.7f, 0.22f) : new Color(1, 1, 1, 0.05f);
+            foreach (var (img, index) in _roomFills)
+                img.color = _obj != null && _obj.Visited(index) ? new Color(0.91f, 0.84f, 0.7f, 0.22f) : new Color(1, 1, 1, 0.05f);
         }
     }
 }

@@ -38,6 +38,13 @@ namespace HollowLaws.Game.Player
 
         /// <summary>True from contact until the restart: her view holds still and keeps her distance rule off.</summary>
         public static bool Holding { get; private set; }
+        /// <summary>Raised after the cut and the ledger line when the match does not restart (a real case: CaseEnd shows
+        /// what happened).</summary>
+        public static event System.Action CaptureFinished;
+        [Tooltip("Look test: the hunt restarts after a capture. A real case ends instead (CaseEnd).")]
+        public bool restartAfterCapture = true;
+        [Tooltip("Her swipe (an injury, not a capture).")]
+        public AudioClip swipeHit;
         // arm's length, not a kiss: up close her hair cards and veil break down; in the dark at 0.6-0.75 m she reads as a
         // figure, and the strobe hides the rest (FNAF/Outlast practice: never hold a long, lit look at the monster)
         private const float StareDistance = 0.75f, GlimpseDistance = 0.58f;
@@ -164,7 +171,14 @@ namespace HollowLaws.Game.Player
                 _windupRoutine = StartCoroutine(Windup());
             }
             else if (e.Kind == "attack_miss" && _windup) StartCoroutine(Missed());
-            else if (e.Kind == "attack_hit" && IsMe(e)) StartCoroutine(Taken());
+            else if (e.Kind == "attack_hit" && IsMe(e))
+            {
+                // the capture plays only when the sim actually downed you; any other hit (a swipe, or a grab you were
+                // protected from) is a hit you survive
+                var me = runner.Match.PlayerById(runner.LocalPlayerId);
+                if (me != null && me.Life == LifeState.Downed) StartCoroutine(Taken());
+                else StartCoroutine(Swiped());
+            }
         }
 
         private Transform Head()
@@ -350,6 +364,13 @@ namespace HollowLaws.Game.Player
             for (float t = 0; t < 0.6f; t += Time.deltaTime) { _caption.color = new Color(0.78f, 0.74f, 0.66f, t / 0.6f); yield return null; }
             yield return new WaitForSeconds(1.6f);
 
+            if (!restartAfterCapture)
+            {
+                Holding = false;
+                _caption.text = "";
+                CaptureFinished?.Invoke();
+                yield break;                           // stay in the dark: the case is over
+            }
             // put the world back and start the hunt again
             if (shake != null) { shake.localPosition = camHomeLocal; shake.localRotation = camHomeRot; }
             if (playerCamera != null) { playerCamera.fieldOfView = fov0; playerCamera.nearClipPlane = _nearClipBase; }
@@ -373,6 +394,46 @@ namespace HollowLaws.Game.Player
             _caption.text = "";
             _black.color = new Color(0, 0, 0, 0);
             _busy = false;
+        }
+
+        /// <summary>Her swipe: a red flash, the view knocked aside, her hiss, and the world back at once. You are hurt
+        /// (the sim's Injured state); the edges of your sight stay red until you are healed.</summary>
+        private IEnumerator Swiped()
+        {
+            _windup = false;
+            if (_windupRoutine != null) StopCoroutine(_windupRoutine);
+            if (torch != null) torch.intensity = _torchBase;
+            AudioDuck.To(1f, 0.3f);
+            _flash.color = new Color(0.6f, 0.05f, 0.04f, 0.6f);
+            if (swipeHit != null) _near.PlayOneShot(swipeHit, 0.8f);
+            if (hiss != null) _her.PlayOneShot(hiss, 1f);
+            Haptics.Heavy();
+            if (shake != null)
+            {
+                var rest = shake.localRotation;
+                float dir = Random.value < 0.5f ? -1f : 1f;
+                for (float t = 0; t < 0.35f; t += Time.deltaTime)
+                {
+                    float k = Mathf.Sin(Mathf.Clamp01(t / 0.35f) * Mathf.PI);
+                    shake.localRotation = rest * Quaternion.Euler(-3f * k, 7f * dir * k, 9f * dir * k);
+                    _flash.color = new Color(0.6f, 0.05f, 0.04f, 0.6f * (1f - t / 0.35f));
+                    yield return null;
+                }
+                shake.localRotation = rest;
+            }
+            _flash.color = new Color(0, 0, 0, 0);
+            if (_vignette != null) _vignette.intensity.value = _vignetteBase;
+        }
+
+        private void Update()
+        {
+            // hurt: the edges of your sight go red and pulse, until the sim says you are healthy again
+            if (_vignette == null || _busy || _windup || runner == null || runner.Match == null) return;
+            var me = runner.Match.PlayerById(runner.LocalPlayerId);
+            bool hurt = me != null && me.Life == LifeState.Injured;
+            var target = hurt ? new Color(0.45f, 0.02f, 0.02f) : Color.black;
+            _vignette.color.value = Color.Lerp(_vignette.color.value, target, Time.deltaTime * 3f);
+            _vignette.intensity.value = Mathf.Lerp(_vignette.intensity.value, hurt ? _vignetteBase + 0.12f + 0.05f * Mathf.Sin(Time.time * 4f) : _vignetteBase, Time.deltaTime * 3f);
         }
 
         private AudioClip PickScream()

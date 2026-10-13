@@ -21,12 +21,26 @@ namespace HollowLaws.Game.Sim
             if (runner == null || runner.Match == null) return;
             runner.SubmitInput(new PlayerInput
             {
-                Pos = SimSpace.ToSim(transform.position),
+                Pos = SimPosition(),
                 Facing = SimSpace.YawToFacing(view != null ? view.eulerAngles.y : transform.eulerAngles.y),
                 Sprinting = warden != null && warden.IsSprinting,
                 Crouching = warden != null && warden.IsCrouching,
                 VoiceLevel = 0f,
             });
+        }
+
+        private int _floor;
+
+        /// <summary>Position in sim space. The floor only changes at the top or bottom of a stair (hysteresis): halfway up
+        /// you are still on the floor you left, so the sim never puts you in a room above or below for a moment.</summary>
+        private HollowLaws.Sim.Core.Vec2 SimPosition()
+        {
+            var p = transform.position;
+            float h = SimSpace.FloorHeight;
+            if (p.y >= _floor * h + h - 0.6f) _floor++;
+            else if (p.y <= _floor * h - h + 0.6f) _floor--;
+            _floor = Mathf.Max(0, _floor);
+            return new HollowLaws.Sim.Core.Vec2(p.x, p.z, _floor);
         }
 
         /// <summary>Puts the player back at a spawn point (after being taken).</summary>
@@ -35,6 +49,7 @@ namespace HollowLaws.Game.Sim
             var cc = GetComponent<CharacterController>();
             if (cc != null) cc.enabled = false;
             transform.SetPositionAndRotation(position, Quaternion.Euler(0, yaw, 0));
+            _floor = Mathf.RoundToInt(position.y / SimSpace.FloorHeight);
             if (cc != null) cc.enabled = true;
         }
     }

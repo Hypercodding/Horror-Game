@@ -140,8 +140,37 @@ def back():
     save(im, "back")
 
 
+def board():
+    """The case board: a pinned card with lines of text and a thread."""
+    im, d = canvas()
+    line(d, [(0.14, 0.18), (0.86, 0.18), (0.86, 0.82), (0.14, 0.82), (0.14, 0.18)])
+    for y in (0.36, 0.5, 0.64):
+        line(d, [(0.28, y), (0.6, y)])
+    d.ellipse([p(0.66, 0.3), p(0.78, 0.42)], fill="white")
+    save(im, "board")
+
+
+def read():
+    """Read a clue: an open page."""
+    im, d = canvas()
+    line(d, [(0.5, 0.22), (0.5, 0.8)])
+    line(d, [(0.5, 0.22), (0.14, 0.16), (0.14, 0.74), (0.5, 0.8), (0.86, 0.74), (0.86, 0.16), (0.5, 0.22)])
+    for y in (0.36, 0.5):
+        line(d, [(0.24, y), (0.4, y + 0.02)])
+        line(d, [(0.6, y + 0.02), (0.76, y)])
+    save(im, "read")
+
+
+def hand():
+    """Take an object."""
+    im, d = canvas()
+    line(d, [(0.3, 0.86), (0.24, 0.5), (0.3, 0.44), (0.36, 0.52), (0.36, 0.2), (0.44, 0.16), (0.5, 0.2), (0.5, 0.46),
+             (0.5, 0.16), (0.58, 0.14), (0.64, 0.18), (0.64, 0.46), (0.64, 0.24), (0.72, 0.22), (0.78, 0.28), (0.78, 0.6), (0.7, 0.86)])
+    save(im, "take")
+
+
 def main():
-    headphones(); back()
+    headphones(); back(); board(); read(); hand()
     door_open(); door_closed(); figure(True); figure(False); sprint(); lock(); gear(); map_icon(); arrow(); check(); close()
     print(f"icons -> {OUT}: {sorted(x.name for x in OUT.glob('ic_*.png'))}")
 

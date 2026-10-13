@@ -34,6 +34,7 @@ namespace HollowLaws.Game.Sim
         private int _eventCursor;
         private PlayerInput _input;
         private bool _hasInput;
+        private readonly System.Collections.Generic.Queue<Action<Match>> _commands = new System.Collections.Generic.Queue<Action<Match>>();
 
         private void Awake()
         {
@@ -42,6 +43,7 @@ namespace HollowLaws.Game.Sim
 
         public void Begin(ulong matchSeed, int humanCount = 1, int botCount = 3)
         {
+            if (matchSeed == 0) matchSeed = (ulong)DateTime.UtcNow.Ticks;   // seed 0 in a scene: a new case every match
             var options = new MatchOptions { Seed = matchSeed, Humans = humanCount, Bots = botCount };
             if (!string.IsNullOrEmpty(mapId)) options.MapId = mapId;
             if (laws != null && laws.Length > 0) options.Laws = new System.Collections.Generic.List<string>(laws);
@@ -50,6 +52,7 @@ namespace HollowLaws.Game.Sim
             _accumulator = 0f;
             _eventCursor = 0;
             _hasInput = false;
+            _commands.Clear();
         }
 
         /// <summary>The local player's latest input; the newest value wins each step.</summary>
@@ -78,6 +81,10 @@ namespace HollowLaws.Game.Sim
         /// <summary>Restart the same match setup with a new seed (after the player is taken).</summary>
         public void Restart(ulong matchSeed) => Begin(matchSeed, humans, bots);
 
+        /// <summary>A player action for the sim (read a clue, mark a Law). Applied at the next tick boundary, so the sim
+        /// stays deterministic; in multiplayer this becomes a networked command.</summary>
+        public void Queue(Action<Match> command) => _commands.Enqueue(command);
+
         /// <summary>Advance by real time; returns the number of sim steps taken.</summary>
         public int Advance(float deltaSeconds)
         {
@@ -87,6 +94,7 @@ namespace HollowLaws.Game.Sim
             while (_accumulator >= SimTime.Dt && steps < maxStepsPerFrame)
             {
                 if (_hasInput && humans > 0) Match.SetInput(LocalPlayerId, _input);
+                while (_commands.Count > 0) _commands.Dequeue()(Match);     // player actions land between ticks, in order
                 Match.Step();
                 _accumulator -= SimTime.Dt;
                 steps++;
