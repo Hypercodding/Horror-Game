@@ -171,4 +171,9 @@ authority-based (Fusion Shared Mode, the master client runs the monster), never 
 - Keep **Unity 6.3 LTS**, and confirm it after one real Low-phone soak.
 - Keep **Photon Fusion 2.1 Shared** provisional: joins and host recovery are untested until the owner provides the Photon app IDs.
 
-**Owner decision:** ______
+**Owner decision (2026-10-13):** keep **Unity 6.3 LTS** (D-05 locked). Use **Photon Fusion 2 Shared + Photon Voice 2** (D-06/D-07 locked); the owner created the app IDs, which are stored in `config/photon.secret.json` (git-ignored). The owner will judge performance and fear with real visuals after the Blender work, not with the grey test scenes. GitHub/CI comes after that testing.
+
+## ✅ 2026-10-13: Art tools and Blender version (owner)
+- **Blender-only for now:** the look-test room, props and a stand-in monster are built procedurally in Blender (own work, no licence risk). The owner decides on a paid Meshy/Tripo plan after seeing those visuals.
+- **Stay on Blender 4.2 LTS** for now; move to 5.2 later and re-run `tools/tests/test_blender_pipeline.py`.
+- **Reference images:** the owner asked Claude to make them (Blender renders, own work) and offer options to choose from, instead of collecting photos.
