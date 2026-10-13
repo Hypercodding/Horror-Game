@@ -164,3 +164,11 @@ runtimes, and positions differ only in the last float bits (< 1 mm).
 with floats within tolerance, enforced by `unity/Assets/Tests/EditMode/SimInUnityTests.cs`. Multiplayer stays
 authority-based (Fusion Shared Mode, the master client runs the monster), never lockstep. Rule added to CLAUDE.md.
 **To do on device (Day 22+):** run the same check in an IL2CPP build on the phone.
+
+## ⏳ 2026-10-13: Phase 3 gate (D-05 engine, D-06 networking): waiting for the owner
+**Report:** `reports/phase3_gate.md`.
+**Claude's recommendation:**
+- Keep **Unity 6.3 LTS**, and confirm it after one real Low-phone soak.
+- Keep **Photon Fusion 2.1 Shared** provisional: joins and host recovery are untested until the owner provides the Photon app IDs.
+
+**Owner decision:** ______
