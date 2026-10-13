@@ -22,6 +22,12 @@ ap.add_argument("--out", required=True)
 ap.add_argument("--samples", type=int, default=96)
 ap.add_argument("--res", default="1600x900")
 ap.add_argument("--save-blend")
+ap.add_argument("--matron", help="a Matron .blend (blender/scripts/matron) to place instead of the stand-in")
+ap.add_argument("--matron-at", default="0.3,14.0", help="x,y floor position of the Matron")
+ap.add_argument("--camera", default="", help="x,y,z camera position override")
+ap.add_argument("--torch", type=float, default=650.0, help="flashlight power (W)")
+ap.add_argument("--fog", type=float, default=0.035, help="fog density")
+ap.add_argument("--target", default="", help="x,y,z look-at override")
 a = ap.parse_args(argv)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -399,8 +405,27 @@ def fog(density):
 # ---------------------------------------------------------------- shot
 
 corridor()
-entity((0.3, 15.2, 0))
-fog(0.035)
+def place_matron(path, at):
+    with bpy.data.libraries.load(path, link=False) as (src, dst):
+        dst.objects = [n for n in src.objects if not n.startswith(("COL-", "tmp_"))]
+    rig = None
+    for o in dst.objects:
+        if o is None:
+            continue
+        scene.collection.objects.link(o)
+        if o.type == "ARMATURE":
+            rig = o
+    shift = Vector((at[0], at[1], 0))
+    for o in dst.objects:
+        if o is not None and o.parent is None:
+            o.location += shift
+
+
+if a.matron:
+    place_matron(a.matron, [float(v) for v in a.matron_at.split(",")])
+else:
+    entity((0.3, 15.2, 0))
+fog(a.fog)
 
 # moonlight through the end window: cold sea-glass, the figure is backlit
 bpy.ops.object.light_add(type="AREA", location=(0, L + 1.2, 1.9), rotation=(math.radians(-90), 0, 0))
@@ -417,8 +442,8 @@ cam_data.lens = 24
 cam_data.dof.use_dof = False
 cam = bpy.data.objects.new("Cam", cam_data)
 scene.collection.objects.link(cam)
-cam.location = (-0.45, 0.6, 1.62)
-target = Vector((0.15, 15.0, 1.75))
+cam.location = Vector([float(v) for v in a.camera.split(",")]) if a.camera else Vector((-0.45, 0.6, 1.62))
+target = Vector([float(v) for v in a.target.split(",")]) if a.target else Vector((0.15, 15.0, 1.75))
 cam.rotation_euler = (target - cam.location).to_track_quat("-Z", "Y").to_euler()
 cam.rotation_euler.y += math.radians(1.5)
 scene.camera = cam
@@ -426,12 +451,12 @@ scene.camera = cam
 # the player's flashlight: warm, narrow, slightly off-axis like a hand-held torch
 bpy.ops.object.light_add(type="SPOT", location=cam.location + Vector((0.18, 0.1, -0.22)))
 torch = bpy.context.active_object
-torch.data.energy = 650
+torch.data.energy = a.torch
 torch.data.color = (1.0, 0.86, 0.66)
 torch.data.spot_size = math.radians(32)
 torch.data.spot_blend = 0.55
 torch.data.shadow_soft_size = 0.02
-aim = Vector((0.2, 14.5, 1.3))
+aim = target + Vector((0.05, -0.5, -0.35))
 torch.rotation_euler = (aim - torch.location).to_track_quat("-Z", "Y").to_euler()
 
 # ---------------------------------------------------------------- render
