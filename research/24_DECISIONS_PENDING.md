@@ -187,3 +187,8 @@ authority-based (Fusion Shared Mode, the master client runs the monster), never 
   - Tutorial / practice case
 - **Maps: one great map first.** The full Saltmarsh Sanatorium (about 12 rooms, 2 floors, lair candidates) is built to a high standard. More maps come after launch.
 - Also from the owner's phone test: a modern PUBG-like HUD (always-visible joystick, opacity setting, door icon on the door), a map, an objectives list, no visible glitches, and a scarier capture. All are done in cc3f0f5.
+
+## ✅ 2026-10-13: Realism direction, and how the Matron's model is made (owner)
+- **Owner:** "ultra realistic everything": lighting, textures, every object, and the ghost.
+- **Surfaces and props:** CC0 photoscans and scanned props from Poly Haven and ambientCG (tools/hl/scans.py, blender/scripts/props). No AI output; every file has a provenance line.
+- **The Matron's model stays free:** the owner chose to keep improving the Blender model over buying a base model or hiring an artist. Expect a lower realism ceiling. She is staged in darkness, at arm's length, and in strobe flashes (research/30). Revisit if testers still find her fake.
