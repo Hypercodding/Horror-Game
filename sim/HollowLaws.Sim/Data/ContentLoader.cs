@@ -15,6 +15,7 @@ namespace HollowLaws.Sim.Data
         public Dictionary<string, MapDef> Maps { get; } = new Dictionary<string, MapDef>();
         public Dictionary<string, DirectorDef> Directors { get; } = new Dictionary<string, DirectorDef>();
         public Dictionary<string, PuzzleDef> Puzzles { get; } = new Dictionary<string, PuzzleDef>();
+        public Dictionary<string, ControllerDef> Controllers { get; } = new Dictionary<string, ControllerDef>();
     }
 
     public static class ContentLoader
@@ -37,7 +38,7 @@ namespace HollowLaws.Sim.Data
             throw new DirectoryNotFoundException("Could not find data/laws above " + (start ?? AppContext.BaseDirectory));
         }
 
-        public static readonly string[] Folders = { "laws", "bodies", "items", "maps", "director", "puzzles" };
+        public static readonly string[] Folders = { "laws", "bodies", "items", "maps", "director", "puzzles", "controller" };
 
         /// <summary>Load data/ from disk (tools, tests, editor).</summary>
         public static Content Load(string? dataDir = null)
@@ -74,6 +75,7 @@ namespace HollowLaws.Sim.Data
                     case "maps": Add(c.Maps, f.Value, (MapDef d) => d.Id); break;
                     case "director": Add(c.Directors, f.Value, (DirectorDef d) => d.Id); break;
                     case "puzzles": Add(c.Puzzles, f.Value, (PuzzleDef d) => d.Id); break;
+                    case "controller": Add(c.Controllers, f.Value, (ControllerDef d) => d.Id); break;
                 }
             }
             foreach (var law in c.Laws.Values)

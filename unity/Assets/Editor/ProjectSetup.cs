@@ -167,6 +167,10 @@ namespace HollowLaws.EditorTools
             PlayerSettings.companyName = "Hollow Laws";
             PlayerSettings.productName = "Hollow Laws";
             PlayerSettings.colorSpace = ColorSpace.Linear;
+            // Input System package only (touch, gamepad, gyro); the old Input Manager is off
+            var player = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset")[0]);
+            Prop(player, "activeInputHandler").intValue = 1;
+            player.ApplyModifiedPropertiesWithoutUndo();
             // first-person horror plays in landscape only (either way up)
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation;
             PlayerSettings.allowedAutorotateToPortrait = false;
@@ -230,6 +234,7 @@ namespace HollowLaws.EditorTools
             Check("ios backend", PlayerSettings.GetScriptingBackend(NamedBuildTarget.iOS).ToString(), "IL2CPP");
             Check("ios graphics", string.Join(",", PlayerSettings.GetGraphicsAPIs(BuildTarget.iOS)), "Metal");
             Check("app id", PlayerSettings.GetApplicationIdentifier(NamedBuildTarget.Android), AppId);
+            Check("input handling", new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset")[0]).FindProperty("activeInputHandler").intValue, 1);
             Check("orientation: landscape only", PlayerSettings.allowedAutorotateToLandscapeLeft && PlayerSettings.allowedAutorotateToLandscapeRight
                 && !PlayerSettings.allowedAutorotateToPortrait && !PlayerSettings.allowedAutorotateToPortraitUpsideDown, true);
 

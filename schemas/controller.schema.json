@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "controller.schema.json",
+  "title": "Warden movement",
+  "description": "How fast Wardens move, how loud and how visible each gait is, and stamina. Used by the sim (rules) and the Unity controller (feel).",
+  "type": "object", "additionalProperties": false,
+  "required": ["id", "speeds", "noise", "visibility", "stamina"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^controller\\.[a-z0-9_]+$"},
+    "speeds": {
+      "type": "object", "additionalProperties": false, "required": ["crouch", "walk", "sprint"],
+      "description": "metres per second; sprint must stay below the sim's 5 m/s clamp",
+      "properties": {
+        "crouch": {"type": "number", "exclusiveMinimum": 0, "maximum": 5},
+        "walk": {"type": "number", "exclusiveMinimum": 0, "maximum": 5},
+        "sprint": {"type": "number", "exclusiveMinimum": 0, "maximum": 5}
+      }
+    },
+    "noise": {
+      "type": "object", "additionalProperties": false, "required": ["crouch", "walk", "sprint"],
+      "description": "footstep loudness 0..1 heard by the entity",
+      "properties": {
+        "crouch": {"type": "number", "minimum": 0, "maximum": 1},
+        "walk": {"type": "number", "minimum": 0, "maximum": 1},
+        "sprint": {"type": "number", "minimum": 0, "maximum": 1}
+      }
+    },
+    "visibility": {
+      "type": "object", "additionalProperties": false, "required": ["crouch", "walk", "sprint"],
+      "description": "multiplier on how fast the entity notices a Warden by sight",
+      "properties": {
+        "crouch": {"type": "number", "minimum": 0, "maximum": 2},
+        "walk": {"type": "number", "minimum": 0, "maximum": 2},
+        "sprint": {"type": "number", "minimum": 0, "maximum": 2}
+      }
+    },
+    "stamina": {
+      "type": "object", "additionalProperties": false, "required": ["max_s", "drain_per_s", "regen_per_s", "recover_at_s"],
+      "properties": {
+        "recover_at_s": {"type": "number", "minimum": 0, "description": "after running out, no sprinting until stamina is back to this"},
+        "max_s": {"type": "number", "exclusiveMinimum": 0},
+        "drain_per_s": {"type": "number", "exclusiveMinimum": 0},
+        "regen_per_s": {"type": "number", "exclusiveMinimum": 0}
+      }
+    }
+  }
+}

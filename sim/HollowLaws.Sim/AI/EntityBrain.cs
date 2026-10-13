@@ -115,7 +115,8 @@ namespace HollowLaws.Sim.AI
             float sightMult = 1f, hearMult = 1f;
             foreach (var l in _m.Laws) l.ModifyPerception(_m, p, ref sightMult, ref hearMult);
             if (d <= senses.CloseRadiusM) light = Math.Max(light, 0.6f); // touch-range presence
-            return baseRate * light * motion * sightMult;
+            float gait = _m.Controller.Visibility.For(p.Crouching, p.Sprinting);
+            return baseRate * light * motion * sightMult * gait;
         }
 
         // ---------------- targeting ----------------

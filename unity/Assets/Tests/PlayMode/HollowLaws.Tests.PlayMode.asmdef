@@ -3,7 +3,8 @@
     "rootNamespace": "HollowLaws.Tests",
     "references": [
         "UnityEngine.TestRunner",
-        "HollowLaws.Game"
+        "HollowLaws.Game",
+        "Unity.InputSystem"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

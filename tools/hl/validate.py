@@ -23,6 +23,7 @@ FOLDER_SCHEMA = {
     "maps": "map_meta.schema.json",
     "director": "director_config.schema.json",
     "puzzles": "puzzle_template.schema.json",
+    "controller": "controller.schema.json",
 }
 
 

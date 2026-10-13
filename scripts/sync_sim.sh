@@ -20,7 +20,7 @@ res="$here/unity/Assets/Resources/HollowLawsData"
 rm -rf "$res"
 mkdir -p "$res"
 : > "$res/index.txt"
-for dir in laws bodies items maps director puzzles; do
+for dir in laws bodies items maps director puzzles controller; do
   [ -d "$here/data/$dir" ] || continue
   mkdir -p "$res/$dir"
   for f in "$here/data/$dir"/*.yaml; do

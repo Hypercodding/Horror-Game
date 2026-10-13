@@ -1,0 +1,20 @@
+# How Wardens move (research/27 Day 24). The sim uses noise, visibility and stamina as rules; Unity uses the speeds for feel.
+# Walk/sprint/stamina match the values the balance sweeps were run with; crouch is new.
+id: controller.default
+speeds:
+  crouch: 1.5
+  walk: 3.0
+  sprint: 4.0        # the Matron chases at 2.7-3.5 m/s: escapes depend on routes and stamina, not raw speed
+noise:
+  crouch: 0.05
+  walk: 0.15
+  sprint: 0.45
+visibility:
+  crouch: 0.6
+  walk: 1.0
+  sprint: 1.0
+stamina:
+  max_s: 6
+  drain_per_s: 1.0
+  regen_per_s: 0.5
+  recover_at_s: 1.5   # after running out: 3 s of walking before you can sprint again (no flicker at empty)

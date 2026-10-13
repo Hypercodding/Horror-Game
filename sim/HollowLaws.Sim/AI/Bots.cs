@@ -24,8 +24,6 @@ namespace HollowLaws.Sim.AI
         private readonly Dictionary<string, int> _nextTalkTick = new Dictionary<string, int>();
         private bool _nameSaidByAccident;
 
-        public const float WalkSpeed = 3.0f;
-        public const float SprintSpeed = 4.0f;
         /// <summary>Chance per marking attempt that a bot misreads the board (human error model).</summary>
         public float MisreadChance = 0.08f;
 
@@ -269,13 +267,11 @@ namespace HollowLaws.Sim.AI
 
         public void MoveToward(Player p, Vec2 goal, bool sprint)
         {
-            // stamina: sprinting drains 1/s, walking recovers 0.5/s
-            if (sprint && p.Stamina > 0) p.Stamina = Math.Max(0, p.Stamina - SimTime.Dt);
-            else { sprint = false; p.Stamina = Math.Min(Player.MaxStamina, p.Stamina + 0.5f * SimTime.Dt); }
+            sprint = Rules.Stamina.Step(ref p.Stamina, ref p.Exhausted, sprint, SimTime.Dt, _m.Controller.Stamina);
             p.Sprinting = sprint;
             var path = _m.Map.FindPath(p.Pos, goal, _m.PlayerDoorPassable);
             if (path == null || path.Count == 0) return;
-            float step = (sprint ? SprintSpeed : WalkSpeed) * SimTime.Dt;
+            float step = _m.Controller.Speeds.For(false, sprint) * SimTime.Dt;
             var pos = p.Pos;
             int i = 0;
             while (step > 0 && i < path.Count)

@@ -18,6 +18,7 @@ namespace HollowLaws.Sim.Model
         public Vec2 Pos;
         public float Facing;
         public bool Sprinting;
+        public bool Crouching;
         public float VoiceLevel;
         public bool SaidName;
     }
@@ -40,8 +41,11 @@ namespace HollowLaws.Sim.Model
         public string? HiddenIn;
         public bool IsBot;
         public bool Sprinting;
+        public bool Crouching;
         /// <summary>Seconds of sprint left (players cannot outrun the entity forever).</summary>
         public float Stamina = MaxStamina;
+        /// <summary>Ran out of stamina and has not yet recovered enough to sprint (Rules.Stamina).</summary>
+        public bool Exhausted;
         public const float MaxStamina = 6f;
         public List<string> Inventory { get; } = new List<string>();
         public int BleedOutTicks;

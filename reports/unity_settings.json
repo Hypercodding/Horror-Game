@@ -35,6 +35,7 @@
     {"setting": "ios backend", "value": "IL2CPP", "expected": "IL2CPP", "ok": true},
     {"setting": "ios graphics", "value": "Metal", "expected": "Metal", "ok": true},
     {"setting": "app id", "value": "com.hollowlaws.game", "expected": "com.hollowlaws.game", "ok": true},
+    {"setting": "input handling", "value": "1", "expected": "1", "ok": true},
     {"setting": "orientation: landscape only", "value": "True", "expected": "True", "ok": true}
   ]
 }

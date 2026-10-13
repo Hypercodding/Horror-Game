@@ -264,6 +264,34 @@ namespace HollowLaws.Sim.Data
         public string Presentation { get; set; } = "";
     }
 
+    /// <summary>How Wardens move (data/controller). Noise, visibility and stamina are rules; speeds drive the Unity controller.</summary>
+    public sealed class ControllerDef
+    {
+        public string Id { get; set; } = "controller.default";
+        public GaitValues Speeds { get; set; } = new GaitValues { Crouch = 1.5f, Walk = 3f, Sprint = 4f };
+        public GaitValues Noise { get; set; } = new GaitValues { Crouch = 0.05f, Walk = 0.15f, Sprint = 0.45f };
+        public GaitValues Visibility { get; set; } = new GaitValues { Crouch = 0.6f, Walk = 1f, Sprint = 1f };
+        public StaminaDef Stamina { get; set; } = new StaminaDef();
+    }
+
+    public sealed class GaitValues
+    {
+        public float Crouch { get; set; }
+        public float Walk { get; set; }
+        public float Sprint { get; set; }
+
+        public float For(bool crouching, bool sprinting) => sprinting ? Sprint : crouching ? Crouch : Walk;
+    }
+
+    public sealed class StaminaDef
+    {
+        public float MaxS { get; set; } = 6f;
+        public float DrainPerS { get; set; } = 1f;
+        public float RegenPerS { get; set; } = 0.5f;
+        /// <summary>After running out, sprinting is locked until stamina is back to this many seconds.</summary>
+        public float RecoverAtS { get; set; } = 1.5f;
+    }
+
     public sealed class PuzzleDef
     {
         public string Id { get; set; } = "";

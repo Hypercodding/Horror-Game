@@ -32,6 +32,9 @@ if [ $build -eq 1 ]; then
 fi
 
 [ -f "$apk" ] || { echo "no APK at $apk" >&2; exit 1; }
+# Unity's Android build restarts adb, so give the device a few seconds to reappear
+"$ADB" start-server >/dev/null 2>&1 || true
+for _ in $(seq 1 10); do "$ADB" get-state >/dev/null 2>&1 && break; sleep 1; done
 "$ADB" get-state >/dev/null 2>&1 || { echo "no device: plug in a phone with USB debugging, or run scripts/emulator.sh" >&2; exit 1; }
 echo "installing on $("$ADB" shell getprop ro.product.model | tr -d '\r') ..."
 "$ADB" install -r -g "$apk" >/dev/null

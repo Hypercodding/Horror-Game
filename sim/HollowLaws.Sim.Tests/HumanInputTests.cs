@@ -84,5 +84,43 @@ namespace HollowLaws.Sim.Tests
             }
             Assert.Equal(Log(a), Log(b));
         }
+    
+        [Fact]
+        public void HumansRunOutOfStaminaLikeBots()
+        {
+            var m = HumanMatch();
+            var p = m.Players[0];
+            int sprintTicks = 0;
+            // 8 s of holding sprint: 6 s of stamina, then exhausted (no flicker) until it recovers to 1.5 s at t = 9 s
+            for (int i = 0; i < SimTime.Seconds(8); i++)
+            {
+                m.SetInput(p.Id, new PlayerInput { Pos = new Vec2(p.Pos.X, p.Pos.Y, p.Pos.Floor), Sprinting = true });
+                m.Step();
+                if (p.Sprinting) sprintTicks++;
+            }
+            // 6 s of stamina at 1/s drain: sprinting stops after about 6 s
+            Assert.InRange(sprintTicks, SimTime.Seconds(5.9f), SimTime.Seconds(6.1f));
+        }
+
+        [Fact]
+        public void CrouchingIsQuieterAndHarderToSee()
+        {
+            var c = TestContent.Get().Controllers["controller.default"];
+            Assert.True(c.Noise.Crouch < c.Noise.Walk && c.Noise.Walk < c.Noise.Sprint);
+            Assert.True(c.Visibility.Crouch < c.Visibility.Walk);
+
+            var m = HumanMatch();
+            m.Run(SimTime.Seconds(50));
+            var p = m.Players[0];
+            p.Life = LifeState.Healthy;
+            m.Entity.Pos = new Vec2(p.Pos.X + 3f, p.Pos.Y, p.Pos.Floor);
+            m.Entity.Facing = Vec2.Heading(m.Entity.Pos, p.Pos);
+            p.Crouching = false;
+            float standing = m.Brain.SightRate(p);
+            p.Crouching = true;
+            float crouching = m.Brain.SightRate(p);
+            Assert.True(standing > 0f);
+            Assert.Equal(standing * c.Visibility.Crouch, crouching, 3);
+        }
     }
 }

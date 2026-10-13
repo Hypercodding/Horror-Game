@@ -23,12 +23,16 @@ namespace HollowLaws.EditorTools
     {
         public const string Folder = "Assets/Benchmarks/DarkCorridor";
         public const string ScenePath = Folder + "/DarkCorridor.unity";
+        /// <summary>The same corridor with a playable Warden and touch HUD (research/27 Day 24).</summary>
+        public const string PlayableScenePath = "Assets/Sandbox/TouchCorridor.unity";
 
         private static Material _wall, _floor, _ceiling, _monster, _fog, _beam;
         private static readonly List<GameObject> StaticGeometry = new List<GameObject>();
 
         [MenuItem("Hollow Laws/Benchmarks/Build Dark Corridor")]
-        public static void Build()
+        public static void Build() => Build(playable: false);
+
+        public static void Build(bool playable)
         {
             Directory.CreateDirectory(Folder + "/Materials");
             StaticGeometry.Clear();
@@ -37,7 +41,7 @@ namespace HollowLaws.EditorTools
             BuildGeometry();
             BuildAtmosphere();
             var budget = new GameObject("TierLightBudget").AddComponent<TierLightBudget>();
-            var (cameraGo, playerLight) = BuildCamera();
+            var (cameraGo, playerLight) = playable ? BuildPlayer() : BuildCamera();
             var lights = new List<Light> { playerLight };
             var beams = new List<GameObject>(); // no cone on your own light: you'd be looking at it from inside
             foreach (var (pos, target) in new[]
@@ -59,10 +63,16 @@ namespace HollowLaws.EditorTools
             BuildBakedFillAndProbes();
             budget.Apply(TierBudget.CurrentTier);
 
-            EditorSceneManager.SaveScene(scene, ScenePath);
-            var scenes = EditorBuildSettings.scenes.Where(s => s.path != ScenePath).ToList();
-            scenes.Insert(0, new EditorBuildSettingsScene(ScenePath, true));
-            EditorBuildSettings.scenes = scenes.ToArray();
+            string path = playable ? PlayableScenePath : ScenePath;
+            Directory.CreateDirectory(Path.GetDirectoryName(path));
+            EditorSceneManager.SaveScene(scene, path);
+            // the playable scene opens first in builds; the benchmark follows
+            var scenes = new[] { PlayableScenePath, ScenePath }
+                .Where(p => File.Exists(p))
+                .Select(p => new EditorBuildSettingsScene(p, true))
+                .Concat(EditorBuildSettings.scenes.Where(e => e.path != PlayableScenePath && e.path != ScenePath))
+                .ToArray();
+            EditorBuildSettings.scenes = scenes;
             Debug.Log("[DarkCorridor] scene built");
         }
 
@@ -71,7 +81,9 @@ namespace HollowLaws.EditorTools
             int code = 0;
             try
             {
-                Build();
+                Build(playable: false);
+                Bake();
+                Build(playable: true);
                 Bake();
             }
             catch (System.Exception e) { Debug.LogException(e); code = 1; }
@@ -240,6 +252,57 @@ namespace HollowLaws.EditorTools
             light.transform.localPosition = new Vector3(0.12f, -0.3f, 0.1f);
             light.transform.localRotation = Quaternion.Euler(3f, -3f, 0f);
             return (go, light);
+        }
+
+        private static (GameObject, Light) BuildPlayer()
+        {
+            var warden = new GameObject("Warden");
+            warden.transform.position = new Vector3(0f, 0.05f, 1.5f);
+            var body = warden.AddComponent<CharacterController>();
+            body.radius = 0.35f;
+            body.height = 1.8f;
+            body.center = new Vector3(0f, 0.9f, 0f);
+            body.stepOffset = 0.3f;
+
+            var eye = new GameObject("Eye");
+            eye.transform.SetParent(warden.transform, false);
+            eye.transform.localPosition = new Vector3(0f, 1.6f, 0f);
+            var cam = eye.AddComponent<Camera>();
+            cam.fieldOfView = 68f;
+            cam.nearClipPlane = 0.05f;
+            cam.farClipPlane = 40f;
+            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.backgroundColor = Color.black;
+            var camData = cam.GetUniversalAdditionalCameraData();
+            camData.renderPostProcessing = true;
+            camData.dithering = true;
+            eye.tag = "MainCamera";
+
+            var controller = warden.AddComponent<HollowLaws.Game.Player.WardenController>();
+            controller.cameraPivot = eye.transform;
+
+            var light = Flashlight("Flashlight_player", eye.transform.position, eye.transform.position + Vector3.forward);
+            light.transform.SetParent(eye.transform, false);
+            light.transform.localPosition = new Vector3(0.12f, -0.3f, 0.1f);
+            light.transform.localRotation = Quaternion.Euler(3f, -3f, 0f);
+
+            var controls = new GameObject("Controls");
+            var input = controls.AddComponent<HollowLaws.Game.Player.WardenInput>();
+            var hud = controls.AddComponent<HollowLaws.Game.Player.WardenHud>();
+            input.warden = controller;
+            input.hud = hud;
+            hud.warden = controller;
+            hud.input = input;
+            hud.playerCamera = cam;
+            return (warden, light);
+        }
+
+        public static void BuildPlayableFromCommandLine()
+        {
+            int code = 0;
+            try { Build(playable: true); Bake(); }
+            catch (System.Exception e) { Debug.LogException(e); code = 1; }
+            EditorApplication.Exit(code);
         }
 
         private static Light Flashlight(string name, Vector3 pos, Vector3 target)

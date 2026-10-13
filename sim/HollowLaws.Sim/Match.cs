@@ -16,6 +16,7 @@ namespace HollowLaws.Sim
         public string BodyId = "body.matron";
         public string MapId = "map.saltmarsh_slice";
         public string DirectorId = "director.default";
+        public string ControllerId = "controller.default";
         /// <summary>Force a specific Law set (ids). The last Law becomes the hidden one if it can be hidden.</summary>
         public List<string>? Laws;
         public int Bots = 4;
@@ -61,6 +62,7 @@ namespace HollowLaws.Sim
         public WorldState World { get; }
         public BodyDef Body { get; }
         public DirectorDef DirectorDef { get; }
+        public ControllerDef Controller { get; }
         public Entity Entity { get; }
         public List<Player> Players { get; } = new List<Player>();
         public List<LawModule> Laws { get; } = new List<LawModule>();
@@ -118,6 +120,7 @@ namespace HollowLaws.Sim
             World.Expired = (kind, id) => Emit(kind, "world", id);
             Body = content.Bodies[options.BodyId];
             DirectorDef = content.Directors.TryGetValue(options.DirectorId, out var dd) ? dd : new DirectorDef();
+            Controller = content.Controllers.TryGetValue(options.ControllerId, out var cd) ? cd : new ControllerDef();
             Entity = new Entity(Body);
             Brain = new EntityBrain(this);
             Director = new Director(this);
@@ -405,7 +408,8 @@ namespace HollowLaws.Sim
                 float len = Vec2.Distance(i.Pos, p.Pos);
                 p.Pos = len > max && len > 0 ? p.Pos + step.Normalized() * max : new Vec2(i.Pos.X, i.Pos.Y, p.Pos.Floor == i.Pos.Floor || len <= 2f ? i.Pos.Floor : p.Pos.Floor);
                 p.Facing = i.Facing;
-                p.Sprinting = i.Sprinting;
+                p.Crouching = i.Crouching && !i.Sprinting;
+                p.Sprinting = Rules.Stamina.Step(ref p.Stamina, ref p.Exhausted, i.Sprinting && !i.Crouching, SimTime.Dt, Controller.Stamina);
                 p.VoiceLevel = Math.Max(0f, Math.Min(1f, i.VoiceLevel));
                 if (i.SaidName) p.SaidNameTick = Tick;
             }
@@ -450,7 +454,8 @@ namespace HollowLaws.Sim
                 if (!p.Active) continue;
                 if (p.VoiceLevel > 0.05f && Tick % 5 == 0) MakeNoise(p.Pos, p.VoiceLevel, "voice", p.Id);
                 if (p.SaidNameTick == Tick) MakeNoise(p.Pos, Math.Max(0.5f, p.VoiceLevel), "voice_keyword", p.Id);
-                if (p.Moved && Tick % 4 == 0) MakeNoise(p.Pos, p.Sprinting ? 0.45f : 0.15f, p.Sprinting ? "footstep_run" : "footstep_walk", p.Id);
+                if (p.Moved && Tick % 4 == 0)
+                    MakeNoise(p.Pos, Controller.Noise.For(p.Crouching, p.Sprinting), p.Sprinting ? "footstep_run" : p.Crouching ? "footstep_crouch" : "footstep_walk", p.Id);
             }
         }
 
