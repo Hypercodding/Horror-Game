@@ -1,0 +1,314 @@
+using System;
+using System.Collections.Generic;
+using HollowLaws.Game.Maps;
+using HollowLaws.Game.Player;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.UI;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+using UnityEngine.UI;
+
+namespace HollowLaws.Game.Office
+{
+    /// <summary>
+    /// The home screen (owner decision 2026-10-13: a 3D Warden's office). The office is the menu: tap the case board to
+    /// play, the cabinet for case files, the lamp to switch it. The same choices sit as buttons on the right for anyone
+    /// who doesn't explore. Modes: Solo (playable now), Friends and Quick match (need Photon: shown, marked "coming"),
+    /// Tutorial (coming). Built in code with the HUD's UI kit; presentation and navigation only.
+    /// </summary>
+    public sealed class OfficeMenu : MonoBehaviour, ISettingsHost
+    {
+        public Camera officeCamera;
+        public OfficeCamera views;
+        public OfficeIncidents incidents;
+        public Font font, fontBold;
+        public Sprite icSettings, icBack, icLock, icHeadphones, icClose;
+        public AudioSource ui;
+        public AudioClip paper, click;
+
+        public Font UiFont => font;
+        public Sprite RoundedSprite { get; private set; }
+        public Sprite DiscSprite { get; private set; }
+        public Action Leave => null;
+
+        /// <summary>Which screen is up (tests and the self-check read it).</summary>
+        public string Current { get; private set; } = "home";
+
+        private RectTransform _canvas;
+        private CanvasGroup _home;
+        private GameObject _play, _cases, _settings;
+        private GameSettings _s;
+        private ColorAdjustments _grade;
+        private float _baseExposure;
+        private Vector2 _pressAt;
+        private bool _going;
+        private readonly List<RaycastResult> _hits = new List<RaycastResult>();
+
+        private static readonly Color Paper = new Color(0.89f, 0.86f, 0.78f);
+        private static readonly Color Card = new Color(0.06f, 0.065f, 0.07f, 0.92f);
+
+        private void Awake()
+        {
+            if (font == null) font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            if (fontBold == null) fontBold = font;
+            SceneFlow.Font = fontBold;
+            DiscSprite = HudSprites.Disc(256, 0f);
+            RoundedSprite = HudSprites.RoundedRect(96, 28);
+        }
+
+        private void Start()
+        {
+            _s = GameSettings.Load();
+            var volume = FindAnyObjectByType<Volume>();
+            if (volume != null && volume.profile.TryGet(out _grade)) _baseExposure = _grade.postExposure.value;
+            Build();
+            ApplyVisualSettings(_s);
+        }
+
+        // ---------------------------------------------------------------- taps on the room
+
+        private void Update()
+        {
+            var p = Pointer.current;
+            if (p == null || _going) return;
+            if (p.press.wasPressedThisFrame) _pressAt = p.position.ReadValue();
+            if (!p.press.wasReleasedThisFrame) return;
+            var at = p.position.ReadValue();
+            if ((at - _pressAt).magnitude > 30f || Current != "home" || OverUi(at)) return;
+            if (officeCamera == null || !Physics.Raycast(officeCamera.ScreenPointToRay(at), out var hit, 20f)) return;
+            var spot = hit.collider.GetComponentInParent<OfficeHotspot>();
+            if (spot == null) return;
+            switch (spot.kind)
+            {
+                case OfficeHotspot.Kind.Board: OpenPlay(); break;
+                case OfficeHotspot.Kind.Cabinet: OpenCases(); break;
+                case OfficeHotspot.Kind.Lamp:
+                    if (incidents != null) incidents.Toggle();
+                    Sound(click);
+                    break;
+            }
+        }
+
+        private bool OverUi(Vector2 screen)
+        {
+            var es = EventSystem.current;
+            if (es == null) return false;
+            _hits.Clear();
+            es.RaycastAll(new PointerEventData(es) { position = screen }, _hits);
+            return _hits.Count > 0;
+        }
+
+        // ---------------------------------------------------------------- navigation
+
+        public void OpenPlay() => Show("play", _play, views != null ? views.board : null);
+        public void OpenCases() => Show("cases", _cases, views != null ? views.cabinet : null);
+        public void OpenSettings() => Show("settings", _settings, null);
+
+        public void Back()
+        {
+            Sound(paper);
+            Current = "home";
+            _play.SetActive(false);
+            _cases.SetActive(false);
+            _settings.SetActive(false);
+            _home.alpha = 1f;
+            _home.blocksRaycasts = true;
+            if (views != null) views.Home();
+        }
+
+        private void Show(string name, GameObject panel, Transform view)
+        {
+            Sound(paper);
+            Current = name;
+            _home.alpha = 0f;
+            _home.blocksRaycasts = false;
+            _play.SetActive(false);
+            _cases.SetActive(false);
+            _settings.SetActive(false);
+            panel.SetActive(true);
+            if (view != null && views != null) views.Show(view);
+        }
+
+        /// <summary>Solo: into the ward. (AI teammates come with the full case; for now you go in alone.)</summary>
+        public void GoSolo()
+        {
+            if (_going) return;
+            _going = true;
+            Sound(paper);
+            GameSession.Mode = GameMode.Solo;
+            SceneFlow.Go(MapKeys.Playable, "Saltmarsh Sanatorium  ·  ward wing  ·  2 a.m.");
+        }
+
+        private void Sound(AudioClip c)
+        {
+            if (ui != null && c != null) ui.PlayOneShot(c, 1f);
+        }
+
+        // ---------------------------------------------------------------- settings host
+
+        public void ApplyVisualSettings(GameSettings s)
+        {
+            if (_grade != null) _grade.postExposure.value = _baseExposure + s.brightness;
+            AudioListener.volume = s.volume;
+        }
+
+        public void CloseSettings(GameSettings s)
+        {
+            s.Save();
+            ApplyVisualSettings(s);
+            Back();
+        }
+
+        // ---------------------------------------------------------------- building
+
+        private void Build()
+        {
+            var go = new GameObject("OfficeUI", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+            go.transform.SetParent(transform, false);
+            var canvas = go.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 10;
+            var scaler = go.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920, 1080);
+            scaler.matchWidthOrHeight = 1f;
+            _canvas = (RectTransform)go.transform;
+            if (FindAnyObjectByType<EventSystem>() == null)
+                new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
+
+            BuildHome();
+            _play = BuildPlay();
+            _cases = BuildCases();
+            _settings = SettingsPanel.Build(this, _canvas, _s);
+            _play.SetActive(false);
+            _cases.SetActive(false);
+            _settings.SetActive(false);
+        }
+
+        private void BuildHome()
+        {
+            var root = new GameObject("Home", typeof(RectTransform), typeof(CanvasGroup)).GetComponent<RectTransform>();
+            root.SetParent(_canvas, false);
+            Ui.Stretch(root);
+            _home = root.GetComponent<CanvasGroup>();
+
+                        var title = Ui.Label("Title", root, fontBold, "HOLLOW LAWS", 104, TextAnchor.MiddleLeft, Paper);
+            Ui.Anchor((RectTransform)title.transform, new Vector2(0, 1), new Vector2(470, -110), new Vector2(860, 120));
+            var sub = Ui.Label("Subtitle", root, font, "THE WARDEN'S OFFICE  ·  NIGHT SHIFT", 28, TextAnchor.MiddleLeft, WardenHud.Amber);
+            Ui.Anchor((RectTransform)sub.transform, new Vector2(0, 1), new Vector2(470, -186), new Vector2(860, 40));
+            // a soft drop shadow keeps the title readable over the room without a box behind it
+            foreach (var t in new[] { title, sub }) t.gameObject.AddComponent<Shadow>().effectDistance = new Vector2(3, -3);
+
+            float y = 150;
+            Big(root, "PLAY", true, new Vector2(-300, y), OpenPlay);
+            Big(root, "CASE FILES", false, new Vector2(-300, y - 130), OpenCases);
+            Big(root, "SETTINGS", false, new Vector2(-300, y - 260), OpenSettings);
+
+            var hp = Ui.Img("Headphones", root, icHeadphones, new Color(1, 1, 1, 0.55f));
+            Ui.Anchor(hp, new Vector2(0, 0), new Vector2(80, 70), new Vector2(44, 44));
+            var hint = Ui.Label("Hint", root, font, "Headphones recommended.   Tap the board, the cabinet or the lamp.", 24, TextAnchor.MiddleLeft, new Color(1, 1, 1, 0.5f));
+            Ui.Anchor((RectTransform)hint.transform, new Vector2(0, 0), new Vector2(620, 70), new Vector2(1060, 40));
+        }
+
+        private void Big(RectTransform parent, string text, bool primary, Vector2 pos, Action onClick)
+        {
+            var b = Ui.Img(text, parent, RoundedSprite, primary ? WardenHud.Amber : new Color(0.04f, 0.045f, 0.05f, 0.72f), sliced: true);
+            Ui.Anchor(b, new Vector2(1, 0.5f), pos, new Vector2(460, 104));
+            var l = Ui.Label("Label", b, fontBold, text, 42, TextAnchor.MiddleCenter, primary ? new Color(0.08f, 0.06f, 0.03f) : Paper);
+            Ui.Stretch((RectTransform)l.transform);
+            Ui.AddButton(b, onClick);
+        }
+
+        private RectTransform Panel(string name, string heading, string sub)
+        {
+            var shade = Ui.Img(name, _canvas, null, new Color(0, 0, 0, 0.5f), stretch: true);
+            shade.GetComponent<Image>().raycastTarget = true;
+            var back = Ui.Img("Back", shade, DiscSprite, WardenHud.Glass);
+            Ui.Anchor(back, new Vector2(0, 1), new Vector2(90, -90), new Vector2(96, 96));
+            Ui.Img("Icon", back, icBack, WardenHud.Line, inset: 0.26f);
+            Ui.AddButton(back, Back);
+            var h = Ui.Label("Heading", shade, fontBold, heading, 64, TextAnchor.MiddleLeft, Paper);
+            Ui.Anchor((RectTransform)h.transform, new Vector2(0, 1), new Vector2(620, -90), new Vector2(900, 80));
+            var s = Ui.Label("Sub", shade, font, sub, 28, TextAnchor.MiddleLeft, WardenHud.Amber);
+            Ui.Anchor((RectTransform)s.transform, new Vector2(0, 1), new Vector2(620, -150), new Vector2(900, 40));
+            return shade;
+        }
+
+        private GameObject BuildPlay()
+        {
+            var p = Panel("Play", "How do you go in?", "CASE 01  ·  SALTMARSH SANATORIUM  ·  THE MATRON");
+            ModeCard(p, 0, "SOLO", "You go in alone.\nAI teammates join in a later build.", null, GoSolo);
+            ModeCard(p, 1, "FRIENDS", "Up to five of you,\nwith a room code.", "COMING  ·  NEEDS ONLINE", null);
+            ModeCard(p, 2, "QUICK MATCH", "Join other wardens\nfrom anywhere.", "COMING  ·  NEEDS ONLINE", null);
+            ModeCard(p, 3, "TUTORIAL", "Learn how Laws work,\nsafely.", "COMING", null);
+            return p.gameObject;
+        }
+
+        private void ModeCard(RectTransform parent, int i, string name, string body, string locked, Action go)
+        {
+            const float w = 400, gap = 30;
+            float x = (i - 1.5f) * (w + gap);
+            var c = Ui.Img(name, parent, RoundedSprite, Card, sliced: true);
+            Ui.Anchor(c, new Vector2(0.5f, 0.45f), new Vector2(x, 0), new Vector2(w, 520));
+            var t = Ui.Label("Name", c, fontBold, name, 46, TextAnchor.UpperLeft, locked == null ? Paper : new Color(1, 1, 1, 0.45f));
+            Ui.Anchor((RectTransform)t.transform, new Vector2(0, 1), new Vector2(200, -70), new Vector2(340, 60));
+            var b = Ui.Label("Body", c, font, body, 28, TextAnchor.UpperLeft, new Color(1, 1, 1, locked == null ? 0.8f : 0.4f));
+            Ui.Anchor((RectTransform)b.transform, new Vector2(0, 1), new Vector2(200, -170), new Vector2(340, 120));
+            b.lineSpacing = 1.15f;
+            if (locked == null)
+            {
+                var btn = Ui.Img("Go", c, RoundedSprite, WardenHud.Amber, sliced: true);
+                Ui.Anchor(btn, new Vector2(0.5f, 0), new Vector2(0, 80), new Vector2(w - 60, 96));
+                var l = Ui.Label("Label", btn, fontBold, "GO IN", 40, TextAnchor.MiddleCenter, new Color(0.08f, 0.06f, 0.03f));
+                Ui.Stretch((RectTransform)l.transform);
+                Ui.AddButton(btn, go);
+                Ui.AddButton(c, go);
+            }
+            else
+            {
+                var lk = Ui.Img("Lock", c, icLock, new Color(1, 1, 1, 0.4f));
+                Ui.Anchor(lk, new Vector2(0, 0), new Vector2(58, 80), new Vector2(36, 36));
+                var l = Ui.Label("Locked", c, fontBold, locked, 24, TextAnchor.MiddleLeft, new Color(1, 1, 1, 0.45f));
+                Ui.Anchor((RectTransform)l.transform, new Vector2(0, 0), new Vector2(230, 80), new Vector2(300, 40));
+            }
+        }
+
+        private GameObject BuildCases()
+        {
+            var p = Panel("Cases", "Case files", "EVERY ENTITY OBEYS ITS LAWS. FIND THEM.");
+            CaseRow(p, 0, "CASE 01", "Saltmarsh Sanatorium", "Ward wing, 1979. Night staff stopped answering the phone. Something still does the rounds.", true);
+            CaseRow(p, 1, "CASE 02", "Sealed", "Close case 01 first.", false);
+            CaseRow(p, 2, "CASE 03", "Sealed", "", false);
+            return p.gameObject;
+        }
+
+        private void CaseRow(RectTransform parent, int i, string number, string title, string body, bool open)
+        {
+            var c = Ui.Img(number, parent, RoundedSprite, open ? new Color(0.86f, 0.82f, 0.72f, 0.96f) : Card, sliced: true);
+            Ui.Anchor(c, new Vector2(0.5f, 0.5f), new Vector2(0, 150 - i * 190), new Vector2(1300, 160));
+            var ink = open ? new Color(0.1f, 0.08f, 0.06f) : new Color(1, 1, 1, 0.4f);
+            var n = Ui.Label("Number", c, fontBold, number, 30, TextAnchor.MiddleLeft, open ? new Color(0.62f, 0.12f, 0.1f) : ink);
+            Ui.Anchor((RectTransform)n.transform, new Vector2(0, 1), new Vector2(150, -40), new Vector2(240, 40));
+            var t = Ui.Label("Title", c, fontBold, title, 44, TextAnchor.MiddleLeft, ink);
+            Ui.Anchor((RectTransform)t.transform, new Vector2(0, 1), new Vector2(560, -40), new Vector2(760, 56));
+            var b = Ui.Label("Body", c, font, body, 26, TextAnchor.UpperLeft, ink);
+            Ui.Anchor((RectTransform)b.transform, new Vector2(0, 1), new Vector2(560, -100), new Vector2(760, 60));
+            b.horizontalOverflow = HorizontalWrapMode.Wrap;
+            if (open)
+            {
+                var btn = Ui.Img("Open", c, RoundedSprite, new Color(0.1f, 0.08f, 0.06f), sliced: true);
+                Ui.Anchor(btn, new Vector2(1, 0.5f), new Vector2(-160, 0), new Vector2(240, 90));
+                var l = Ui.Label("Label", btn, fontBold, "OPEN", 36, TextAnchor.MiddleCenter, Paper);
+                Ui.Stretch((RectTransform)l.transform);
+                Ui.AddButton(btn, OpenPlay);
+            }
+            else
+            {
+                var lk = Ui.Img("Lock", c, icLock, new Color(1, 1, 1, 0.4f));
+                Ui.Anchor(lk, new Vector2(1, 0.5f), new Vector2(-100, 0), new Vector2(48, 48));
+            }
+        }
+    }
+}

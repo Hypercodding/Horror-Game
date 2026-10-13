@@ -148,6 +148,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fc3d4c836b8514add994ae53fcb1992f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HollowLaws.Game::HollowLaws.Game.Maps.Boot
+  font: {fileID: 12800000, guid: fbcd520004ae14390a6d7aa1493c9974, type: 3}
+  sting: {fileID: 8300000, guid: fa0aab03322844c1896d1e7d1ab9d82a, type: 3}
 --- !u!4 &363351421
 Transform:
   m_ObjectHideFlags: 0

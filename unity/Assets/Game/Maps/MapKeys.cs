@@ -7,6 +7,8 @@ namespace HollowLaws.Game.Maps
         public const string Playable = "map.looktest_corridor";
         /// <summary>The grey-box touch-controls sandbox (self-tests use it: its layout is what they expect).</summary>
         public const string Sandbox = "map.touch_corridor";
+        /// <summary>The home screen: the Warden's office.</summary>
+        public const string Office = "map.office";
         public const string Benchmark = "map.dark_corridor";
     }
 }

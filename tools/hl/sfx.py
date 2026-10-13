@@ -304,7 +304,19 @@ def stings():
     save("sfx_matron_hit", reverb(boom + crash, 1.5, 0.3), 0.95)
 
 
+def clock():
+    """2 s loop for the office: an old wall clock, tick and a slightly different tock."""
+    x = np.zeros(int(2.0 * SR))
+    for start, f in ((0.0, 2600), (1.0, 2200)):
+        d = t(0.12)
+        tick = resonator(hp(noise(0.12), 1500), f, 18) * env(len(d), 0.0005, 0.03, 7)
+        i = int(start * SR)
+        x[i:i + len(tick)] += tick
+    return save("amb_office_clock", reverb(x, 0.5, 0.15)[: len(x)], 0.5)
+
+
 def main():
+    clock()
     building_drone(); pipe_drips(); sodium_buzz(); window_wind()
     footsteps(); door_sounds(); heartbeat()
     heels(); rustle(); breath(); whispers(); gurney(); stings()

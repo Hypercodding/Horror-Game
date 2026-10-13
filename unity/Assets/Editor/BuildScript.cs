@@ -21,6 +21,7 @@ namespace HollowLaws.EditorTools
             EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Android, BuildTarget.Android);
             EditorUserBuildSettings.buildAppBundle = false; // an APK we can sideload; store builds use AAB later
             MapContent.BuildContent(); // each map scene as its own bundle (Day 30)
+            PlayerSettings.SplashScreen.show = false;   // our own splash (Boot) is the first thing you see; Unity 6 allows this on every plan
             var options = new BuildPlayerOptions
             {
                 scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray(),

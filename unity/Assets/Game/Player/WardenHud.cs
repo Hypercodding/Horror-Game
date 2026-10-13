@@ -19,7 +19,7 @@ namespace HollowLaws.Game.Player
     ///   - no debug text in normal play; stamina shows only when you are tired
     /// Presentation only. The map and the objectives list live in HudPanels (one concept per file).
     /// </summary>
-    public sealed class WardenHud : MonoBehaviour
+    public sealed class WardenHud : MonoBehaviour, ISettingsHost
     {
         public WardenController warden;
         public WardenInput input;
@@ -51,6 +51,10 @@ namespace HollowLaws.Game.Player
         private int _shownAction = -1, _shownCrouch = -1, _shownSprint = -1;
         private bool _showStatus;
 
+        public Font UiFont => font;
+        /// <summary>Leave the match for the office (not in self-tests: they never see the office).</summary>
+        public Action Leave => HollowLaws.Game.Maps.Boot.SkipsOffice ? (Action)null
+            : () => HollowLaws.Game.Maps.SceneFlow.Go(HollowLaws.Game.Maps.MapKeys.Office, "Back to the office");
         public Sprite DiscSprite { get; private set; }
         public Sprite RingSprite { get; private set; }
         public Sprite ThinRingSprite { get; private set; }

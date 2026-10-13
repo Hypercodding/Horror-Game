@@ -126,7 +126,22 @@ def close():
     save(im, "close")
 
 
+def headphones():
+    im, d = canvas()
+    d.arc((*p(0.18, 0.16), *p(0.82, 0.8)), 180, 360, fill="white", width=LINE)
+    for x0 in (0.14, 0.7):
+        d.rounded_rectangle((*p(x0, 0.5), *p(x0 + 0.16, 0.84)), radius=0.05 * W, fill="white")
+    save(im, "headphones")
+
+
+def back():
+    im, d = canvas()
+    line(d, [(0.62, 0.2), (0.32, 0.5), (0.62, 0.8)], width=int(10 * SS))
+    save(im, "back")
+
+
 def main():
+    headphones(); back()
     door_open(); door_closed(); figure(True); figure(False); sprint(); lock(); gear(); map_icon(); arrow(); check(); close()
     print(f"icons -> {OUT}: {sorted(x.name for x in OUT.glob('ic_*.png'))}")
 

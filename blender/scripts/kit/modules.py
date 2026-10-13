@@ -275,14 +275,68 @@ def gurney():
     return b.finish(bevel=0.004)
 
 
+# ------------------------------------------------------------------ the Warden's office (home screen)
+
+def desk():
+    """A heavy 1970s office desk: top, two drawer pedestals with drawer fronts, a kick plate."""
+    b = Builder("SM_Desk")
+    b.box((-0.8, -0.38, 0.72), (0.8, 0.38, 0.76), "PaintedWood")                      # top
+    for x0, x1 in ((-0.78, -0.36), (0.36, 0.78)):
+        b.box((x0, -0.36, 0.0), (x1, 0.36, 0.72), "PaintedWood")                      # pedestals
+        for k, (z0, z1) in enumerate(((0.06, 0.3), (0.32, 0.5), (0.52, 0.7))):
+            b.box((x0 + 0.02, -0.38, z0), (x1 - 0.02, -0.36, z1), "PaintedWood")       # drawer fronts
+            cx = (x0 + x1) / 2
+            b.box((cx - 0.05, -0.395, (z0 + z1) / 2 - 0.008), (cx + 0.05, -0.38, (z0 + z1) / 2 + 0.008), "Rust")   # pulls
+    b.box((-0.36, 0.3, 0.1), (0.36, 0.34, 0.66), "PaintedWood")                       # modesty panel
+    return b.finish(bevel=0.004)
+
+
+def desk_lamp():
+    """A goose-neck desk lamp: weighted base, stem, shade; origin at the base."""
+    b = Builder("SM_DeskLamp")
+    b.cylinder(0.09, 0.025, (0, 0, 0.0125), "z", "Rust", segments=20)
+    b.cylinder(0.008, 0.34, (0, 0, 0.19), "z", "Rust", segments=8)
+    b.cylinder(0.008, 0.2, (0, -0.08, 0.36), "y", "Rust", segments=8)
+    mi = b.mat("Rust")
+    res = bmesh.ops.create_cone(b.bm, cap_ends=False, segments=20, radius1=0.08, radius2=0.03, depth=0.12)
+    from mathutils import Matrix
+    bmesh.ops.rotate(b.bm, verts=res["verts"], cent=(0, 0, 0), matrix=Matrix.Rotation(math.radians(-60), 3, "X"))
+    bmesh.ops.translate(b.bm, verts=res["verts"], vec=Vector((0, -0.2, 0.33)))
+    for f in {f for v in res["verts"] for f in v.link_faces}:
+        f.material_index = mi
+    return b.finish()
+
+
+def cabinet():
+    """A four-drawer steel archive cabinet (the case files)."""
+    b = Builder("SM_Cabinet")
+    b.box((-0.25, -0.3, 0), (0.25, 0.3, 1.32), "Rust")
+    for k in range(4):
+        z0 = 0.04 + k * 0.32
+        b.box((-0.23, -0.32, z0), (0.23, -0.3, z0 + 0.29), "Rust")
+        b.box((-0.06, -0.335, z0 + 0.2), (0.06, -0.32, z0 + 0.22), "Rust")            # handle
+        b.box((-0.05, -0.322, z0 + 0.23), (0.05, -0.32, z0 + 0.27), "Plaster")       # label card
+    return b.finish(bevel=0.004)
+
+
+def case_board_frame():
+    """The case board's wooden frame, 1.6 x 1.0 m (the cork itself is a textured quad in Unity)."""
+    b = Builder("SM_CaseBoardFrame")
+    for (x0, x1, z0, z1) in ((-0.82, 0.82, 0.0, 0.05), (-0.82, 0.82, 0.97, 1.02), (-0.82, -0.77, 0.0, 1.02), (0.77, 0.82, 0.0, 1.02)):
+        b.box((x0, -0.04, z0), (x1, 0.0, z1), "PaintedWood")
+    return b.finish(bevel=0.003)
+
+
 MODULES = {
     "SM_WallStraight2m": lambda: wall_straight(2), "SM_WallStraight4m": lambda: wall_straight(4),
     "SM_WallDoor2m": wall_door, "SM_WallWindow2m": wall_window, "SM_DoorFrame": door_frame, "SM_DoorLeaf": door_leaf,
     "SM_WindowBars": window_bars, "SM_Floor2m": floor2m, "SM_Ceiling2m": ceiling2m,
     "SM_Pipe2m": pipe2m, "SM_LampPendant": lamp, "SM_Radiator": radiator, "SM_Gurney": gurney,
+    "SM_Desk": desk, "SM_DeskLamp": desk_lamp, "SM_Cabinet": cabinet, "SM_CaseBoardFrame": case_board_frame,
 }
 # validation class per module (blender/config/asset_budgets.json)
-CLASSES = {n: "kit_prop" for n in ("SM_Pipe2m", "SM_LampPendant", "SM_Radiator", "SM_Gurney", "SM_DoorLeaf", "SM_WindowBars")}
+CLASSES = {n: "kit_prop" for n in ("SM_Pipe2m", "SM_LampPendant", "SM_Radiator", "SM_Gurney", "SM_DoorLeaf", "SM_WindowBars",
+                                    "SM_Desk", "SM_DeskLamp", "SM_Cabinet", "SM_CaseBoardFrame")}
 CLASSES["SM_EntityStandIn"] = "standin"   # made by entity_standin.py
 
 if __name__ == "__main__":

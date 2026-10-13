@@ -1,5 +1,12 @@
 <linker>
   <assembly fullname="HollowLaws.Game, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null">
+    <type fullname="HollowLaws.Game.Audio.FootstepAudio" preserve="all" />
+    <type fullname="HollowLaws.Game.Audio.HeartbeatAudio" preserve="all" />
+    <type fullname="HollowLaws.Game.Audio.MatronAudio" preserve="all" />
+    <type fullname="HollowLaws.Game.Office.OfficeCamera" preserve="all" />
+    <type fullname="HollowLaws.Game.Office.OfficeHotspot" preserve="all" />
+    <type fullname="HollowLaws.Game.Office.OfficeIncidents" preserve="all" />
+    <type fullname="HollowLaws.Game.Office.OfficeMenu" preserve="all" />
     <type fullname="HollowLaws.Game.Player.CaughtView" preserve="all" />
     <type fullname="HollowLaws.Game.Player.HudPanels" preserve="all" />
     <type fullname="HollowLaws.Game.Player.Interactor" preserve="all" />
@@ -59,6 +66,12 @@
     <type fullname="UnityEngine.AnimationClip" preserve="all" />
     <type fullname="UnityEngine.Animator" preserve="all" />
     <type fullname="UnityEngine.RuntimeAnimatorController" preserve="all" />
+  </assembly>
+  <assembly fullname="UnityEngine.AudioModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null">
+    <type fullname="UnityEngine.AudioClip" preserve="all" />
+    <type fullname="UnityEngine.AudioListener" preserve="all" />
+    <type fullname="UnityEngine.AudioReverbZone" preserve="all" />
+    <type fullname="UnityEngine.AudioSource" preserve="all" />
   </assembly>
   <assembly fullname="UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null">
     <type fullname="UnityEngine.Camera" preserve="all" />

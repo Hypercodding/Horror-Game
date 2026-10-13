@@ -31,6 +31,7 @@ namespace HollowLaws.EditorTools
 
         public static readonly Map[] Maps =
         {
+            new Map { ScenePath = "Assets/Maps/Office/Office.unity", Key = MapKeys.Office, Group = "Map_Office" },
             new Map { ScenePath = "Assets/Maps/Saltmarsh/LookTest_Corridor.unity", Key = MapKeys.Playable, Group = "Map_LookTestCorridor" },
             new Map { ScenePath = "Assets/Sandbox/TouchCorridor.unity", Key = MapKeys.Sandbox, Group = "Map_TouchCorridor" },
             new Map { ScenePath = "Assets/Benchmarks/DarkCorridor/DarkCorridor.unity", Key = MapKeys.Benchmark, Group = "Map_DarkCorridor" },
@@ -69,18 +70,27 @@ namespace HollowLaws.EditorTools
             Debug.Log($"[MapContent] {Maps.Length} map groups registered; build scenes: {BootScenePath}");
         }
 
+        /// <summary>Creates the Boot scene if missing and (re)sets the splash's font and sting.</summary>
         private static void EnsureBootScene()
         {
-            if (File.Exists(BootScenePath)) return;
             var previous = EditorSceneManager.GetActiveScene().path;
-            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            var cam = new GameObject("BootCamera").AddComponent<Camera>();
-            cam.clearFlags = CameraClearFlags.SolidColor;
-            cam.backgroundColor = Color.black;
-            new GameObject("Boot").AddComponent<Boot>();
+            UnityEngine.SceneManagement.Scene scene;
+            if (File.Exists(BootScenePath)) scene = EditorSceneManager.OpenScene(BootScenePath, OpenSceneMode.Single);
+            else
+            {
+                scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+                var cam = new GameObject("BootCamera").AddComponent<Camera>();
+                cam.clearFlags = CameraClearFlags.SolidColor;
+                cam.backgroundColor = Color.black;
+                new GameObject("Boot").AddComponent<Boot>();
+            }
+            var boot = UnityEngine.Object.FindAnyObjectByType<Boot>();
+            boot.font = AssetDatabase.LoadAssetAtPath<Font>("Assets/Art/UI/Fonts/BarlowSemiCondensed-SemiBold.ttf");
+            boot.sting = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Art/Audio/sfx_splash_sting.wav");
+            EditorUtility.SetDirty(boot);
             Directory.CreateDirectory(Path.GetDirectoryName(BootScenePath)!);
             EditorSceneManager.SaveScene(scene, BootScenePath);
-            if (!string.IsNullOrEmpty(previous) && File.Exists(previous)) EditorSceneManager.OpenScene(previous);
+            if (!string.IsNullOrEmpty(previous) && previous != BootScenePath && File.Exists(previous)) EditorSceneManager.OpenScene(previous);
         }
 
         /// <summary>Builds the map bundles; called by BuildScript before every player build.</summary>

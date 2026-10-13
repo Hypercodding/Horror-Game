@@ -208,6 +208,18 @@ def recipes():
     R["amb_office_clock"] = (rms_to(load(clock), -26), [clock], "sonniss", "InspectorJ wall clock loop")
     chase = f"{SON}/Federico Soler Fernandez - Complex Cinematic Tension Sounds/CCTS - H - Full Mix.flac"
     R["amb_chase_layer"] = (rms_to(loop(load(chase), 2.0), -18), [chase], "sonniss", "Federico Soler cinematic tension, looped: the chase layer")
+
+    # the office (home screen) and the splash
+    sting14 = f"{SON}/Marek Klemczak - Horror Stingers From Hell/DSGNStngr_HSFH Stinger 14_MarkTheChef_Horror.flac"
+    R["sfx_splash_sting"] = (peak_to(fade(trim(load(sting14)), 0.002, 0.8), -2), [sting14], "sonniss", "Marek Klemczak horror stinger (the title)")
+    knock = f"{SON}/Justsoundeffects - Doors/DOORKnck-INT_Glass Frontdoor Knock_JSE_DO_Distance Mono.flac"
+    k = trim(load(knock))
+    R["sfx_office_knock"] = (peak_to(fade(room(lp(pitch(k[: int(3.2 * SR)], 0.8), 2500), 1.5, 0.35), 0.002, 0.6), -4), [knock], "sonniss",
+                             "Justsoundeffects distant knock, slowed and darkened: someone at the office door")
+    music = f"{SON}/Federico Soler Fernandez - Complex CInematic Mystery Sounds/CCMS - Scene 002 - Full Mix.flac"
+    R["amb_office_music"] = (rms_to(loop(load(music), 3.0), -24), [music], "sonniss", "Federico Soler cinematic mystery bed, looped (home screen)")
+    R["sfx_ui_paper"] = (peak_to(fade(trim(load(f"{KEN_R}/bookFlip1.ogg"))), -6), [f"{KEN_R}/bookFlip1.ogg"], "kenney", "Kenney page flip (menu taps)")
+    R["sfx_lamp_click"] = (peak_to(fade(trim(load(f"{KEN_R}/metalClick.ogg"))), -6), [f"{KEN_R}/metalClick.ogg"], "kenney", "Kenney metal click (desk lamp)")
     return R
 
 

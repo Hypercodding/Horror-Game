@@ -12,5 +12,9 @@
   "SM_LampPendant": "kit_prop",
   "SM_Radiator": "kit_prop",
   "SM_Gurney": "kit_prop",
+  "SM_Desk": "kit_prop",
+  "SM_DeskLamp": "kit_prop",
+  "SM_Cabinet": "kit_prop",
+  "SM_CaseBoardFrame": "kit_prop",
   "SM_EntityStandIn": "standin"
 }

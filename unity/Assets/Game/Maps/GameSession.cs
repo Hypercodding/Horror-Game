@@ -1,0 +1,13 @@
+namespace HollowLaws.Game.Maps
+{
+    /// <summary>What the player chose in the office (carried into the match scene).</summary>
+    public enum GameMode { Solo, Friends, QuickMatch, Tutorial }
+
+    public static class GameSession
+    {
+        public static GameMode Mode = GameMode.Solo;
+        public static string CaseId = "case.saltmarsh_01";
+        /// <summary>True once the front end has been shown this launch (the splash plays only once).</summary>
+        public static bool SplashShown;
+    }
+}

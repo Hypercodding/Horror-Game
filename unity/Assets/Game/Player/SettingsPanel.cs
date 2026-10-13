@@ -10,9 +10,9 @@ namespace HollowLaws.Game.Player
     /// </summary>
     public static class SettingsPanel
     {
-        public static GameObject Build(WardenHud hud, RectTransform canvas, GameSettings s)
+        public static GameObject Build(ISettingsHost hud, RectTransform canvas, GameSettings s)
         {
-            var font = hud.font;
+            var font = hud.UiFont;
             var shade = Ui.Img("Settings", canvas, null, new Color(0f, 0f, 0f, 0.72f), stretch: true);
             shade.GetComponent<Image>().raycastTarget = true;
             var card = Ui.Img("Card", shade, hud.RoundedSprite, new Color(0.07f, 0.08f, 0.09f, 0.97f), sliced: true);
@@ -66,18 +66,28 @@ namespace HollowLaws.Game.Player
             var dl = Ui.Label("Label", done, font, "Done", 34, TextAnchor.MiddleCenter, new Color(0.08f, 0.06f, 0.03f));
             Ui.Stretch((RectTransform)dl.transform);
             Ui.AddButton(done, () => hud.CloseSettings(s));
+            if (hud.Leave != null)
+            {
+                // back to the Warden's office: a quiet glass button, away from Done so it is never hit by mistake
+                var leave = Ui.Img("Leave", card, hud.RoundedSprite, new Color(1, 1, 1, 0.1f), sliced: true);
+                Ui.Anchor(leave, new Vector2(1, 1), new Vector2(-500, -70), new Vector2(330, 84));
+                var ll = Ui.Label("Label", leave, font, "Leave to office", 30, TextAnchor.MiddleCenter, new Color(1, 1, 1, 0.85f));
+                Ui.Stretch((RectTransform)ll.transform);
+                var leaveAction = hud.Leave;
+                Ui.AddButton(leave, () => { s.Save(); leaveAction(); });
+            }
             return shade.gameObject;
         }
 
-        private static void Slider(WardenHud hud, RectTransform parent, string label, Vector2 pos, float min, float max, float value, Action<float> set, string fmt)
+        private static void Slider(ISettingsHost hud, RectTransform parent, string label, Vector2 pos, float min, float max, float value, Action<float> set, string fmt)
         {
             var row = new GameObject(label, typeof(RectTransform)).GetComponent<RectTransform>();
             row.SetParent(parent, false);
             Ui.Anchor(row, new Vector2(0, 1), new Vector2(pos.x + 330, pos.y), new Vector2(660, 70));
-            var name = Ui.Label("Name", row, hud.font, label, 30, TextAnchor.MiddleLeft, new Color(1, 1, 1, 0.9f));
+            var name = Ui.Label("Name", row, hud.UiFont, label, 30, TextAnchor.MiddleLeft, new Color(1, 1, 1, 0.9f));
             Ui.Anchor((RectTransform)name.transform, new Vector2(0, 0.5f), new Vector2(130, 0), new Vector2(260, 60));
             string Show(float v) => fmt == "0%" ? Mathf.RoundToInt(v * 100) + "%" : v.ToString(fmt);
-            var valueText = Ui.Label("Value", row, hud.font, Show(value), 28, TextAnchor.MiddleRight, new Color(1, 1, 1, 0.55f));
+            var valueText = Ui.Label("Value", row, hud.UiFont, Show(value), 28, TextAnchor.MiddleRight, new Color(1, 1, 1, 0.55f));
             Ui.Anchor((RectTransform)valueText.transform, new Vector2(1, 0.5f), new Vector2(-40, 0), new Vector2(90, 60));
 
             var track = Ui.Img("Track", row, hud.RoundedSprite, new Color(1, 1, 1, 0.14f), sliced: true);
@@ -100,12 +110,12 @@ namespace HollowLaws.Game.Player
             slider.onValueChanged.AddListener(v => { set(v); valueText.text = Show(v); });
         }
 
-        private static void Toggle(WardenHud hud, RectTransform parent, string label, Vector2 pos, bool value, Action<bool> set)
+        private static void Toggle(ISettingsHost hud, RectTransform parent, string label, Vector2 pos, bool value, Action<bool> set)
         {
             var row = new GameObject(label, typeof(RectTransform)).GetComponent<RectTransform>();
             row.SetParent(parent, false);
             Ui.Anchor(row, new Vector2(0, 1), new Vector2(pos.x + 330, pos.y), new Vector2(660, 64));
-            var name = Ui.Label("Name", row, hud.font, label, 30, TextAnchor.MiddleLeft, new Color(1, 1, 1, 0.9f));
+            var name = Ui.Label("Name", row, hud.UiFont, label, 30, TextAnchor.MiddleLeft, new Color(1, 1, 1, 0.9f));
             Ui.Anchor((RectTransform)name.transform, new Vector2(0, 0.5f), new Vector2(130, 0), new Vector2(260, 60));
             var pill = Ui.Img("Pill", row, hud.RoundedSprite, new Color(1, 1, 1, 0.16f), sliced: true);
             Ui.Anchor(pill, new Vector2(1, 0.5f), new Vector2(-80, 0), new Vector2(96, 48));
