@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Shader variant gate. See tools/hl/shader_variants.py.
+here="$(cd "$(dirname "$0")" && pwd)"
+py="$here/.venv/bin/python"
+[ -x "$py" ] || { echo "tools/shader_variants: Python venv missing. Run: python3 -m venv tools/.venv && tools/.venv/bin/pip install -r tools/requirements.txt" >&2; exit 1; }
+cd "$here/.." && exec "$py" -m tools.hl.shader_variants "$@"

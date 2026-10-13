@@ -11,6 +11,10 @@ namespace HollowLaws.Game.Presentation
         /// <summary>Realtime lights allowed to cast shadows: Low 0, Mid 1 (the flashlight on the monster), High 3.</summary>
         public static int ShadowedLights(int tier) => tier <= 0 ? 0 : tier == 1 ? 1 : 3;
 
+        /// <summary>Realtime lights drawn (research/07): Low 3, Mid 5, High 6. With five players, Low lights only the
+        /// player's flashlight and the two nearest teammates'.</summary>
+        public static int RealtimeLights(int tier) => tier <= 0 ? 3 : tier == 1 ? 5 : 6;
+
         /// <summary>Fog cards drawn: Low 3, Mid and High 6.</summary>
         public static int FogCards(int tier) => tier <= 0 ? 3 : 6;
 

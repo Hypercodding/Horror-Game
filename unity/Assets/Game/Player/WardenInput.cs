@@ -92,7 +92,8 @@ namespace HollowLaws.Game.Player
         /// (adb shell am start ... -e unity -selftest). Release builds can be self-tested this way, which matters because the
         /// emulator's Vulkan driver crashes on the debug object names development builds attach.
         /// </summary>
-        public static readonly bool StateLogging = Debug.isDebugBuild || System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-selftest") >= 0;
+        public static bool StateLogging => _stateLogging ??= Debug.isDebugBuild || System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-selftest") >= 0;
+        private static bool? _stateLogging; // lazy: Unity forbids isDebugBuild in static/field initialisers
 
         /// <summary>Development builds only: one line a second for scripts/selftest_android.sh to read from logcat.</summary>
         private void LogState(Vector2 move, bool sprint)
