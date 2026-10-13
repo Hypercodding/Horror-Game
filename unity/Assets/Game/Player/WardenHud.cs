@@ -19,6 +19,7 @@ namespace HollowLaws.Game.Player
         public WardenController warden;
         public WardenInput input;
         public Camera playerCamera;
+        public Interactor interactor;
 
         public bool SettingsOpen => _settings != null && _settings.activeSelf;
         public int InteractCount { get; private set; }
@@ -26,7 +27,9 @@ namespace HollowLaws.Game.Player
         private RectTransform _canvas, _stickBase, _stickKnob, _staminaFill;
         private RectTransform[] _buttons = new RectTransform[0];
         private GameObject _settings;
-        private Text _status, _crouchLabel;
+        private Text _status, _crouchLabel, _actionLabel;
+        private int _shownAction = -1;
+        private static readonly string[] ActionNames = { "SEARCH", "OPEN", "CLOSE", "LOCKED" };
         private Sprite _circle;
         private Font _font;
         private ColorAdjustments _grade;
@@ -53,6 +56,7 @@ namespace HollowLaws.Game.Player
         {
             _fps = Mathf.Lerp(_fps, 1f / Mathf.Max(Time.unscaledDeltaTime, 1e-4f), 0.05f);
             _status.enabled = !SettingsOpen;
+            UpdateActionLabel();
             if (warden != null)
             {
                 _staminaFill.anchorMax = new Vector2(Mathf.Clamp01(warden.Stamina01), 1f);
@@ -71,6 +75,16 @@ namespace HollowLaws.Game.Player
                     _crouchLabel.text = gait == 1 ? "STAND" : "CROUCH";
                 }
             }
+        }
+
+        private void UpdateActionLabel()
+        {
+            if (_actionLabel == null) return;
+            var door = interactor != null ? interactor.Focus : null;
+            int action = door == null ? 0 : door.locked ? 3 : door.IsOpen ? 2 : 1;
+            if (action == _shownAction) return;
+            _shownAction = action;
+            _actionLabel.text = ActionNames[action];
         }
 
         public void ShowStick(bool active, Vector2 originScreen, Vector2 fingerScreen)
@@ -92,10 +106,11 @@ namespace HollowLaws.Game.Player
             return SettingsOpen;
         }
 
-        /// <summary>The context action (search / pick up / use). For now: a pulse of feedback.</summary>
+        /// <summary>The context action: uses what the player looks at (a door), otherwise search (feedback only for now).</summary>
         public void Interact()
         {
             InteractCount++;
+            if (interactor != null) interactor.Use();
 #if UNITY_ANDROID || UNITY_IOS
             if (input == null || input.Settings.haptics) Handheld.Vibrate();
 #endif
@@ -124,6 +139,7 @@ namespace HollowLaws.Game.Player
             _stickBase.gameObject.SetActive(false);
 
             var search = RoundButton("Search", new Vector2(-190, 230), 260, "SEARCH", Interact);
+            _actionLabel = search.GetComponentInChildren<Text>();
             var crouch = RoundButton("Crouch", new Vector2(-430, 130), 150, "CROUCH", () => warden.ToggleCrouch());
             _crouchLabel = crouch.GetComponentInChildren<Text>();
             var gear = CornerButton("SettingsButton", new Vector2(-70, -70), new Vector2(110, 110), "⚙", OpenSettings);

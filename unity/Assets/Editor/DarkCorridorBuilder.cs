@@ -289,6 +289,7 @@ namespace HollowLaws.EditorTools
             hud.warden = controller;
             hud.input = input;
             hud.playerCamera = cam;
+            hud.interactor = eye.AddComponent<HollowLaws.Game.Player.Interactor>();
             return (warden, light);
         }
 

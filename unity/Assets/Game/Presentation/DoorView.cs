@@ -1,0 +1,76 @@
+using UnityEngine;
+
+namespace HollowLaws.Game.Presentation
+{
+    /// <summary>
+    /// A hinged door: swings open or shut when used, slow to start like a heavy old leaf, and rattles when locked.
+    /// Sits on the hinge; the leaf is its child. Presentation only: in the look-test scene no sim runs, so the door keeps
+    /// its own open state. When a map is driven by the sim, the open/locked state comes from WorldState (CLAUDE.md
+    /// rule 2) and this component only animates it.
+    /// </summary>
+    public sealed class DoorView : MonoBehaviour
+    {
+        [Tooltip("Degrees when fully open; positive swings into the room.")]
+        public float openAngle = 100f;
+        [Tooltip("Angle the scene starts at (0 = shut).")]
+        public float startAngle;
+        public float seconds = 1.2f;
+        public bool locked;
+
+        /// <summary>Every active door, for the interactor's reach test (no per-frame searches or allocations).</summary>
+        public static readonly System.Collections.Generic.List<DoorView> All = new System.Collections.Generic.List<DoorView>();
+
+        /// <summary>Centre of the doorway in world space (the leaf hangs along the hinge's local -X).</summary>
+        public Vector3 Centre => transform.parent != null
+            ? transform.parent.TransformPoint(transform.localPosition + new Vector3(-0.49f, 1.1f, 0f))
+            : transform.position + Vector3.up * 1.1f;
+
+        public bool IsOpen { get; private set; }
+        public bool Moving => _t < 1f || _rattle > 0f;
+
+        private float _angle, _from, _to, _t = 1f, _rattle;
+
+        private void OnEnable() => All.Add(this);
+        private void OnDisable() => All.Remove(this);
+
+        private void Awake()
+        {
+            _angle = _to = startAngle;
+            IsOpen = startAngle > 1f;
+            Apply(0f);
+        }
+
+        /// <summary>Opens or shuts the door. Returns false (and rattles it) when locked.</summary>
+        public bool Use()
+        {
+            if (locked) { _rattle = 0.45f; return false; }
+            IsOpen = !IsOpen;
+            _from = _angle;
+            _to = IsOpen ? openAngle : 0f;
+            _t = 0f;
+            return true;
+        }
+
+        private void Update()
+        {
+            if (!Moving) return;
+            float wobble = 0f;
+            if (_rattle > 0f)
+            {
+                _rattle -= Time.deltaTime;
+                wobble = Mathf.Sin(_rattle * 70f) * 1.6f * Mathf.Clamp01(_rattle / 0.45f);
+            }
+            if (_t < 1f)
+            {
+                _t = Mathf.Min(1f, _t + Time.deltaTime / Mathf.Max(0.05f, seconds));
+                // heavy door: slow to start, eases into place
+                float e = _t * _t * (3f - 2f * _t);
+                e = e * e * (2f - e);
+                _angle = Mathf.LerpUnclamped(_from, _to, e);
+            }
+            Apply(wobble);
+        }
+
+        private void Apply(float wobble) => transform.localRotation = Quaternion.Euler(0f, _angle + wobble, 0f);
+    }
+}

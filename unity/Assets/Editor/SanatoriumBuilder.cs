@@ -25,6 +25,10 @@ namespace HollowLaws.EditorTools
         private const float Length = 24f, HalfWidth = 1.6f, Height = 3.5f;
 
         private static readonly List<GameObject> Static = new List<GameObject>();
+        private static readonly List<Vector3> ProbePoints = new List<Vector3>();
+        /// <summary>Doors move, so the baker ignores them: shut doorways get a temporary shadow-only blocker during the
+        /// bake so room light doesn't leak onto the corridor through a closed door. Removed after baking.</summary>
+        private static readonly List<GameObject> BakeBlockers = new List<GameObject>();
         private static Transform _root;
 
         [MenuItem("Hollow Laws/Maps/Build Look Test Corridor")]
@@ -32,11 +36,16 @@ namespace HollowLaws.EditorTools
         {
             KitMaterials.Ensure();
             Static.Clear();
+            BakeBlockers.Clear();
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             _root = new GameObject("Saltmarsh_Corridor").transform;
 
             Corridor();
-            Ward(9f);
+            ProbePoints.Clear();
+            Room(+1, 9f, RoomKind.Ward);
+            Room(+1, 19f, RoomKind.Storage);
+            Room(-1, 5f, RoomKind.Dark);
+            Room(-1, 15f, RoomKind.Wrong);
             Dressing();
             var entity = Entity(new Vector3(0.35f, 0f, 20.6f));
             Lighting();
@@ -128,37 +137,107 @@ namespace HollowLaws.EditorTools
         private static void Door(float x, float z, float openDeg)
         {
             float yaw = x > 0 ? 90f : -90f;
-            var frame = Place("SM_DoorFrame", new Vector3(x, 0, z), yaw, collider: false);
+            var frame = Place("SM_DoorFrame", new Vector3(x, 0, z), yaw, collider: true);
             // hinge on the module's local +X edge of the 1.0 m opening; positive yaw swings it into the room (local +Z)
-            var hinge = new GameObject("Hinge").transform;
+            var hinge = new GameObject("DoorHinge").transform;
             hinge.SetParent(frame.transform, false);
             hinge.localPosition = new Vector3(0.49f, 0, 0.0f);
+            var door = hinge.gameObject.AddComponent<DoorView>();
+            door.startAngle = openDeg;
+            door.openAngle = 100f;
             hinge.localRotation = Quaternion.Euler(0, openDeg, 0);
-            var leaf = Place("SM_DoorLeaf", Vector3.zero, 0f, hinge, isStatic: true);
+            // the leaf moves: dynamic, lit by probes, with a box collider that swings with it
+            var leaf = Place("SM_DoorLeaf", Vector3.zero, 0f, hinge, isStatic: false, collider: false);
             leaf.transform.localPosition = Vector3.zero;
             leaf.transform.localRotation = Quaternion.identity;
+            var box = leaf.AddComponent<BoxCollider>();
+            box.center = new Vector3(-0.49f, 1.09f, 0f);
+            box.size = new Vector3(0.98f, 2.18f, 0.07f);
+            foreach (var r in leaf.GetComponentsInChildren<MeshRenderer>()) r.lightProbeUsage = LightProbeUsage.BlendProbes;
+            if (openDeg < 1f)
+            {
+                var blocker = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                Object.DestroyImmediate(blocker.GetComponent<Collider>());
+                blocker.name = "BakeBlocker";
+                blocker.transform.SetParent(frame.transform, false);
+                blocker.transform.localPosition = new Vector3(0, 1.1f, 0);
+                blocker.transform.localScale = new Vector3(1.0f, 2.2f, 0.05f);
+                blocker.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.ShadowsOnly;
+                GameObjectUtility.SetStaticEditorFlags(blocker, StaticEditorFlags.ContributeGI);
+                BakeBlockers.Add(blocker);
+            }
         }
 
-        /// <summary>A 4 x 4 m ward behind the ajar door at z: warm lamp, a bed, a radiator under a dark window.</summary>
-        private static void Ward(float z)
+        private enum RoomKind { Ward, Storage, Dark, Wrong }
+
+        /// <summary>A 4.2 x 4.2 m room behind the door at z on the given side (+1 right, -1 left).
+        /// Ward: warm lamp, bed, radiator. Storage: moonlight only, two beds pushed together. Dark: nothing but your torch.
+        /// Wrong: an empty room lit sea-glass cyan, the colour of the Hollow (docs/art-bible.md section 2).</summary>
+        private static void Room(int side, float z, RoomKind kind)
         {
-            float x0 = HalfWidth, x1 = HalfWidth + 4.2f, cx = (x0 + x1) / 2f;
+            float x0 = side * HalfWidth, x1 = side * (HalfWidth + 4.2f), cx = (x0 + x1) / 2f;
+            float inward = side > 0 ? 90f : -90f;   // a wall facing back towards the corridor
             for (int i = 0; i < 2; i++)
                 for (int j = 0; j < 2; j++)
                 {
-                    Place("SM_Floor2m", new Vector3(x0 + 1.1f + 2f * i, -0.1f, z - 1f + 2f * j), 0f);
-                    Place("SM_Ceiling2m", new Vector3(x0 + 1.1f + 2f * i, Height, z - 1f + 2f * j), 0f, collider: false);
+                    var p = new Vector3(x0 + side * (1.1f + 2f * i), 0, z - 1f + 2f * j);
+                    Place("SM_Floor2m", p + Vector3.down * 0.1f, 0f);
+                    Place("SM_Ceiling2m", p + Vector3.up * Height, 0f, collider: false);
                 }
-            Place("SM_WallStraight4m", new Vector3(cx, 0, z - 2.1f), 180f);     // faces +Z into the ward
-            Place("SM_WallStraight4m", new Vector3(cx, 0, z + 2.1f), 0f);       // faces -Z
-            Place("SM_WallWindow2m", new Vector3(x1, 0, z), 90f);               // faces -X
-            foreach (float dz in new[] { -2f, 2f }) Place("SM_WallStraight2m", new Vector3(x1, 0, z + dz), 90f);
-            Place("SM_Gurney", new Vector3(cx + 0.6f, 0, z + 1.2f), 90f);
-            Place("SM_Radiator", new Vector3(x1 - 0.25f, 0, z), 90f);
+            Place("SM_WallStraight4m", new Vector3(cx, 0, z - 2.1f), 180f);
+            Place("SM_WallStraight4m", new Vector3(cx, 0, z + 2.1f), 0f);
+            Place("SM_WallWindow2m", new Vector3(x1, 0, z), inward);
+            Place("SM_WindowBars", new Vector3(x1, 0, z), inward, collider: false);
+            foreach (float dz in new[] { -2f, 2f }) Place("SM_WallStraight2m", new Vector3(x1, 0, z + dz), inward);
+            Place("SM_Radiator", new Vector3(x1 - side * 0.25f, 0, z), inward);
             Place("SM_LampPendant", new Vector3(cx, Height - 0.95f, z), 0f, collider: false);
-            var warm = Light("WardLamp", new Vector3(cx, Height - 0.85f, z), LightType.Point, new Color(0.91f, 0.64f, 0.24f), 2.2f, 7f);
-            warm.lightmapBakeType = LightmapBakeType.Baked;
-            Bulb(new Vector3(cx, Height - 0.82f, z), new Color(1f, 0.7f, 0.3f), 6f);
+            Window(new Vector3(x1 + side * 0.6f, 1.75f, z), side > 0 ? -90f : 90f, kind == RoomKind.Storage ? 6f : 1.5f);
+
+            switch (kind)
+            {
+                case RoomKind.Ward:
+                    Place("SM_Gurney", new Vector3(cx + side * 0.6f, 0, z + 1.2f), 90f);
+                    Lamp(new Vector3(cx, Height - 0.85f, z), new Color(0.91f, 0.64f, 0.24f), 2.2f, 6f);
+                    break;
+                case RoomKind.Storage:
+                    Place("SM_Gurney", new Vector3(cx - side * 0.3f, 0, z - 1.1f), 90f);
+                    Place("SM_Gurney", new Vector3(cx - side * 0.2f, 0, z + 0.2f), 84f);
+                    break;
+                case RoomKind.Dark:
+                    Place("SM_Gurney", new Vector3(cx, 0, z + 1.3f), 168f);
+                    break;
+                case RoomKind.Wrong:
+                    Lamp(new Vector3(cx, Height - 0.85f, z), new Color(0.5f, 0.72f, 0.69f), 1.6f, 5f);
+                    break;
+            }
+            // probes for the room
+            for (float dx = 0.8f; dx <= 3.6f; dx += 1.4f)
+                for (float dz = -1.6f; dz <= 1.6f; dz += 1.6f)
+                    foreach (float y in new[] { 0.4f, 1.8f, 3.0f }) ProbePoints.Add(new Vector3(x0 + side * dx, y, z + dz));
+        }
+
+        private static void Lamp(Vector3 pos, Color color, float intensity, float bulbStrength)
+        {
+            var l = Light("Lamp", pos, LightType.Point, color, intensity, 7f);
+            l.lightmapBakeType = LightmapBakeType.Baked;
+            Bulb(pos + Vector3.up * 0.03f, color, bulbStrength);
+        }
+
+        /// <summary>Night beyond a window: a glowing quad outside and a cold baked area light shining in.</summary>
+        private static void Window(Vector3 outside, float yaw, float intensity)
+        {
+            var moon = Light("Moonlight", outside, LightType.Rectangle, new Color(0.5f, 0.72f, 0.69f), intensity, 30f);
+            moon.transform.rotation = Quaternion.Euler(0, yaw, 0);
+            moon.areaSize = new Vector2(1.0f, 1.7f);
+            moon.lightmapBakeType = LightmapBakeType.Baked;
+            var night = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            Object.DestroyImmediate(night.GetComponent<Collider>());
+            night.name = "NightBeyondWindow";
+            night.transform.SetParent(_root, false);
+            night.transform.SetPositionAndRotation(outside + Quaternion.Euler(0, yaw, 0) * Vector3.back * 0.3f, Quaternion.Euler(0, yaw + 180f, 0));
+            night.transform.localScale = new Vector3(2.2f, 2.4f, 1f);
+            night.GetComponent<MeshRenderer>().sharedMaterial = Emissive("M_NightSky", new Color(0.3f, 0.55f, 0.53f), 1.4f);
+            Static.Add(night);
         }
 
         private static void Dressing()
@@ -247,9 +326,7 @@ namespace HollowLaws.EditorTools
             for (float z = 0.5f; z <= Length - 0.5f; z += 2f)
                 foreach (float x in new[] { -1.1f, 1.1f })
                     foreach (float y in new[] { 0.4f, 1.8f, 3.0f }) pts.Add(new Vector3(x, y, z));
-            for (float x = 2.4f; x <= 5.2f; x += 1.4f)
-                for (float z = 7.4f; z <= 10.6f; z += 1.6f)
-                    foreach (float y in new[] { 0.4f, 1.8f, 3.0f }) pts.Add(new Vector3(x, y, z));
+            pts.AddRange(ProbePoints);
             probes.probePositions = pts.ToArray();
 
             // a baked box-projected reflection probe: the wet floor reflects the window and the lamps
@@ -347,6 +424,8 @@ namespace HollowLaws.EditorTools
             AssetDatabase.CreateAsset(settings, path);
             Lightmapping.lightingSettings = settings;
             if (!Lightmapping.Bake()) throw new System.InvalidOperationException("lightmap bake failed");
+            foreach (var b in BakeBlockers) if (b != null) Object.DestroyImmediate(b);
+            BakeBlockers.Clear();
             EditorSceneManager.SaveScene(EditorSceneManager.GetActiveScene());
             Debug.Log("[Sanatorium] lighting baked");
         }
