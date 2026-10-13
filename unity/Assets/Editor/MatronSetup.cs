@@ -78,6 +78,7 @@ namespace HollowLaws.EditorTools
             m.SetFloat("_Cutoff", threshold);
             m.EnableKeyword("_ALPHATEST_ON");
             m.SetFloat("_Cull", 0f);                 // both faces: cloth and hair have no thickness
+            m.SetFloat("_AlphaToMask", 1f);          // alpha-to-coverage: soft strand edges on MSAA tiers (Mid 2x, High 4x)
             m.doubleSidedGI = true;
             m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest;
         }
@@ -95,9 +96,9 @@ namespace HollowLaws.EditorTools
             gown.SetFloat("_Smoothness", 0.12f);
             gown.SetFloat("_Cull", 0f);
             Normal(gown, "T_MatronGown_N");
-            // a filthy grey-green uniform that reads as cloth, not skin, under warm torchlight (owner screenshots):
-            // a darker dye plus a scanned weave (ambientCG Fabric019, CC0) as URP detail maps, tiled small
-            gown.SetColor("_BaseColor", new Color(0.36f, 0.38f, 0.35f));
+            // a uniform that reads as cloth, not skin, under warm torchlight (owner screenshots): apron, straps, belt and
+            // grime are painted by blender/scripts/matron/gown_details.py; a scanned weave (ambientCG Fabric019, CC0) as URP detail maps, tiled small
+            gown.SetColor("_BaseColor", Color.white);   // the colours live in the texture now (gown_details.py)
             var weave = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/Environment/Textures/T_Fabric_A.png");
             var weaveN = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/Environment/Textures/T_Fabric_N.png");
             if (weave != null)

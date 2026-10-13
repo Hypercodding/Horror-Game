@@ -57,8 +57,8 @@ namespace HollowLaws.EditorTools
                         : new Rule { Class = "character", Format = TextureImporterFormat.ASTC_6x6, MaxSize = 1024 };
                     break;
                 case "Monsters": r = new Rule { Class = "monster", Format = TextureImporterFormat.ASTC_6x6, MaxSize = 2048 }; break;
-                case "Environment": r = new Rule { Class = "environment", Format = TextureImporterFormat.ASTC_6x6, MaxSize = 1024 }; break;
-                case "Props": r = new Rule { Class = "prop", Format = TextureImporterFormat.ASTC_6x6, MaxSize = 512 }; break;
+                case "Environment": r = new Rule { Class = "environment", Format = TextureImporterFormat.ASTC_6x6, MaxSize = 2048 }; break;   // 2K photoscans (Low quality halves it: globalTextureMipmapLimit 1)
+                case "Props": r = new Rule { Class = "prop", Format = TextureImporterFormat.ASTC_6x6, MaxSize = 2048 }; break;           // scanned props ship at their authored size (256-2048)
                 case "VFX": r = new Rule { Class = "vfx", Format = TextureImporterFormat.ASTC_8x8, MaxSize = 512 }; break;
                 default: r = new Rule { Class = "other", Format = TextureImporterFormat.ASTC_6x6, MaxSize = 1024 }; break;
             }
@@ -85,6 +85,10 @@ namespace HollowLaws.EditorTools
             importer.anisoLevel = rule.Sprite ? 0 : 2; // bilinear + 2x aniso (raw/stage_story_art_audio: filtering is up to half the GPU energy)
             importer.filterMode = FilterMode.Bilinear;
             importer.maxTextureSize = rule.MaxSize;
+            // cut-out hair and veil: smaller mips keep the strands' coverage instead of thinning into pixel noise
+            string file = System.IO.Path.GetFileNameWithoutExtension(importer.assetPath);
+            importer.mipMapsPreserveCoverage = file.IndexOf("Hair", StringComparison.Ordinal) >= 0 || file.EndsWith("_AM", StringComparison.Ordinal);
+            if (importer.mipMapsPreserveCoverage) importer.alphaTestReferenceValue = 0.4f;
             foreach (var platform in new[] { "Android", "iPhone" })
                 importer.SetPlatformTextureSettings(new TextureImporterPlatformSettings
                 {

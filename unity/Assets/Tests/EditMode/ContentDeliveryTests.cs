@@ -18,7 +18,8 @@ namespace HollowLaws.Tests
         [TestCase("Assets/Art/Characters/warden_Face_albedo.png", "face", TextureImporterFormat.ASTC_4x4, 1024)]
         [TestCase("Assets/Art/Monsters/matron_albedo.png", "monster", TextureImporterFormat.ASTC_6x6, 2048)]
         [TestCase("Assets/Art/Monsters/matron_N.png", "monster", TextureImporterFormat.ASTC_5x5, 2048)]
-        [TestCase("Assets/Art/Props/bucket_ORM.tga", "prop", TextureImporterFormat.ASTC_6x6, 512)]
+        [TestCase("Assets/Art/Props/bucket_ORM.tga", "prop", TextureImporterFormat.ASTC_6x6, 2048)]
+        [TestCase("Assets/Art/Environment/Textures/T_TileWall_A.png", "environment", TextureImporterFormat.ASTC_6x6, 2048)]
         [TestCase("Assets/Art/VFX/fog_soft.png", "vfx", TextureImporterFormat.ASTC_8x8, 512)]
         public void ClassesGetTheirBlockSize(string path, string cls, TextureImporterFormat format, int max)
         {
@@ -54,7 +55,7 @@ namespace HollowLaws.Tests
                     var s = importer.GetPlatformTextureSettings(platform);
                     Assert.IsTrue(s.overridden, platform);
                     Assert.AreEqual(TextureImporterFormat.ASTC_5x5, s.format, platform);
-                    Assert.AreEqual(512, s.maxTextureSize, platform);
+                    Assert.AreEqual(2048, s.maxTextureSize, platform);
                 }
             }
             finally
