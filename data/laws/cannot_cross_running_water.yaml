@@ -17,8 +17,8 @@ counterplay:
   - {channel: block_path, text: Open the valves to put running water between you and it.}
   - {channel: distance, text: Lead a chase across a running channel to break it off.}
 clues:
-  - {id: clue.footprints_stop, type: physical, instrument: null, strength: 0.5, text: "Wet footprints end exactly at the channel lip, then start again on the far side of the room."}
-  - {id: clue.hydro_log, type: document, instrument: null, strength: 0.4, text: "Hydrotherapy log: 'Keep the channels running at night. She will not come through.'"}
+  - {id: clue.footprints_stop, type: physical, instrument: null, strength: 0.5, text: "Wet bare footprints stop at the edge of the water channel, as if she could not step over the running water."}
+  - {id: clue.hydro_log, type: document, instrument: null, strength: 0.4, text: "Bath attendant's note: 'Keep the water running all night. She will not cross running water. That is how we survived.'"}
 binding_components: [item.channel_water]
 map_requires: {water_valve: 1}
 late_tell: "Every threshold in the building is suddenly cold, and grit crunches underfoot."

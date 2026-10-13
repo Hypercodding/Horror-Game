@@ -19,8 +19,8 @@ counterplay:
   - {channel: observe, text: Confirm teammates by ping or line of sight before answering.}
   - {channel: silence, text: Talk less; it can only echo what it has heard.}
 clues:
-  - {id: clue.wrong_room_voice, type: radio, instrument: radio, strength: 0.6, text: "Your teammate's voice came from a room they were never in."}
-  - {id: clue.tape_echo, type: recording, instrument: tape_recorder, strength: 0.5, text: "Played back, the tape holds two copies of the same sentence, one delayed."}
+  - {id: clue.wrong_room_voice, type: radio, instrument: radio, strength: 0.6, text: "You heard your friend's voice from a room they were never in. She copies the last voice she hears."}
+  - {id: clue.tape_echo, type: recording, instrument: tape_recorder, strength: 0.5, text: "Played back, the tape has the same sentence twice. The second one is not the speaker. Something repeated it."}
 binding_components: [item.blank_tape]
 map_requires: {}
 late_tell: "The PA crackles, and every echo comes back a beat too late."

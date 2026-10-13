@@ -1,0 +1,26 @@
+{
+  "file": "/Users/latif/Documents/horror-game/builds/assets/SM_OfficePapers.blend",
+  "class": "prop",
+  "passed": true,
+  "errors": [],
+  "warnings": [
+    {
+      "rule": "lods",
+      "message": "LOD2 keeps 66% of LOD1 (target ~50%)"
+    }
+  ],
+  "stats": {
+    "triangles": {
+      "LOD0": 666,
+      "LOD1": 332,
+      "LOD2": 220
+    },
+    "texture": {
+      "SM_OfficePapers_LOD0": "T_OfficePapers_A.png"
+    },
+    "texel_density_px_per_m": 590.6,
+    "provenance": "{\"tool\": \"blender/scripts/props/import_polyhaven.py (Blender 4.2.23 LTS headless)\", \"plan\": \"n/a\", \"licence\": \"CC0 1.0, Poly Haven (https://polyhaven.com/license; provenance/terms/PolyHaven_CC0.txt)\", \"prompt\": \"none (no AI generation; Poly Haven CC0 model)\", \"human_edits\": \"from office_notepads: joined 10 meshes, origin at floor centre, 666 triangles kept, custom normals replaced by smooth + 30 deg sharp edges, materials renamed for Unity\", \"source_asset\": \"https://polyhaven.com/a/office_notepads\", \"source_authors\": {\"Ulan Cabanilla\": \"All\"}, \"sources\": [\"https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/office_notepads/office_notepads_2k.gltf\", \"https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/office_notepads/office_notepads.bin\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/office_notepads/office_notepads_arm_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/office_notepads/office_notepads_diff_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/office_notepads/office_notepads_nor_gl_2k.jpg\"]}"
+  },
+  "seconds": 0.05,
+  "blender": "4.2.23 LTS"
+}

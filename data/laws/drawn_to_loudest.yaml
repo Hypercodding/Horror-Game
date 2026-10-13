@@ -17,9 +17,9 @@ counterplay:
   - {channel: silence, text: Crouch-walk and keep voices low.}
   - {channel: sound, text: Throw a bottle or play a tape to send it elsewhere.}
 clues:
-  - {id: clue.tape_silence, type: recording, instrument: tape_recorder, strength: 0.5, text: "A recording: footsteps rush toward a dropped tray, ignoring a nurse in plain view."}
-  - {id: clue.complaint_slip, type: document, instrument: null, strength: 0.4, text: "Night porter's complaint: 'Dropped one bedpan and she came running from the far wing. Stood right by her and she never looked.'"}
-  - {id: clue.ignores_sight, type: behaviour, instrument: null, strength: 0.6, text: "It walked past a teammate in its torchlight to reach a slammed door."}
+  - {id: clue.tape_silence, type: recording, instrument: tape_recorder, strength: 0.5, text: "A recording: a tray crashes to the floor and fast footsteps run straight to the noise, past a nurse standing right there."}
+  - {id: clue.complaint_slip, type: document, instrument: null, strength: 0.4, text: "Porter's complaint: 'I dropped a bedpan and she came running from the far end of the building. I was standing right in front of her. She only wanted the noise.'"}
+  - {id: clue.ignores_sight, type: behaviour, instrument: null, strength: 0.6, text: "She walked right past someone in her path to reach a door that slammed. She follows the loudest sound, not what she sees."}
 binding_components: [item.tuning_fork]
 map_requires: {}
 late_tell: "The PA crackles, and every echo comes back a beat too late."

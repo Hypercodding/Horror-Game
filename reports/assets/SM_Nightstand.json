@@ -1,0 +1,30 @@
+{
+  "file": "/Users/latif/Documents/horror-game/builds/assets/SM_Nightstand.blend",
+  "class": "prop",
+  "passed": true,
+  "errors": [],
+  "warnings": [
+    {
+      "rule": "lods",
+      "message": "LOD1 keeps 67% of LOD0 (target ~50%)"
+    },
+    {
+      "rule": "lods",
+      "message": "LOD2 keeps 100% of LOD1 (target ~50%)"
+    }
+  ],
+  "stats": {
+    "triangles": {
+      "LOD0": 470,
+      "LOD1": 314,
+      "LOD2": 314
+    },
+    "texture": {
+      "SM_Nightstand_LOD0": "T_Nightstand_A.png"
+    },
+    "texel_density_px_per_m": 320.0,
+    "provenance": "{\"tool\": \"blender/scripts/props/import_polyhaven.py (Blender 4.2.23 LTS headless)\", \"plan\": \"n/a\", \"licence\": \"CC0 1.0, Poly Haven (https://polyhaven.com/license; provenance/terms/PolyHaven_CC0.txt)\", \"prompt\": \"none (no AI generation; Poly Haven CC0 model)\", \"human_edits\": \"from painted_wooden_nightstand: joined 2 meshes, origin at floor centre, 470 triangles kept, custom normals replaced by smooth + 30 deg sharp edges, materials renamed for Unity\", \"source_asset\": \"https://polyhaven.com/a/painted_wooden_nightstand\", \"source_authors\": {\"Kirill Sannikov\": \"All\"}, \"sources\": [\"https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/painted_wooden_nightstand/painted_wooden_nightstand_2k.gltf\", \"https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/painted_wooden_nightstand/painted_wooden_nightstand.bin\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/painted_wooden_nightstand/painted_wooden_nightstand_arm_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/painted_wooden_nightstand/painted_wooden_nightstand_diff_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/painted_wooden_nightstand/painted_wooden_nightstand_nor_gl_2k.jpg\"]}"
+  },
+  "seconds": 0.01,
+  "blender": "4.2.23 LTS"
+}

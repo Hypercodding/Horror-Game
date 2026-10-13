@@ -1,0 +1,19 @@
+{
+  "file": "/Users/latif/Documents/horror-game/builds/assets/SM_WallStraight4m.blend",
+  "class": "env_module",
+  "passed": true,
+  "errors": [],
+  "warnings": [],
+  "stats": {
+    "triangles": {
+      "LOD0": 18
+    },
+    "texture": {
+      "SM_WallStraight4m_LOD0": "T_TileWall_A.png"
+    },
+    "texel_density_px_per_m": 800.0,
+    "provenance": "{\"tool\": \"Blender 4.2.23 LTS (procedural, scripted by Claude: blender/scripts/kit)\", \"plan\": \"n/a\", \"licence\": \"own work\", \"prompt\": \"none (no AI generation)\", \"human_edits\": \"none yet\"}"
+  },
+  "seconds": 0.02,
+  "blender": "4.2.23 LTS"
+}

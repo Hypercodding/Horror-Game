@@ -1,0 +1,28 @@
+{
+  "file": "/Users/latif/Documents/horror-game/builds/assets/SM_CagedSconce.blend",
+  "class": "prop",
+  "passed": true,
+  "errors": [],
+  "warnings": [
+    {
+      "rule": "lods",
+      "message": "LOD1 missing (run make_lods.py)"
+    },
+    {
+      "rule": "lods",
+      "message": "LOD2 missing (run make_lods.py)"
+    }
+  ],
+  "stats": {
+    "triangles": {
+      "LOD0": 2910
+    },
+    "texture": {
+      "SM_CagedSconce": "T_CagedSconce_A.png.001"
+    },
+    "texel_density_px_per_m": 586.0,
+    "provenance": "{\"tool\": \"blender/scripts/props/import_polyhaven.py (Blender 4.2.23 LTS headless)\", \"plan\": \"n/a\", \"licence\": \"CC0 1.0, Poly Haven (https://polyhaven.com/license; provenance/terms/PolyHaven_CC0.txt)\", \"prompt\": \"none (no AI generation; Poly Haven CC0 model)\", \"human_edits\": \"from industrial_caged_sconce (objects matching 'sconce_a$'): joined 1 meshes, origin at floor centre, Decimate Collapse 4936 -> 2910 triangles, custom normals replaced by smooth + 30 deg sharp edges, materials renamed for Unity; new unique UVs (source islands repacked, 21 self-overlapping faces split into own islands), textures re-baked in Cycles from the full-res source mesh (decimation crossed UV borders)\", \"source_asset\": \"https://polyhaven.com/a/industrial_caged_sconce\", \"source_authors\": {\"Ulan Cabanilla\": \"All\"}, \"sources\": [\"https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/industrial_caged_sconce/industrial_caged_sconce_2k.gltf\", \"https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/industrial_caged_sconce/industrial_caged_sconce.bin\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/industrial_caged_sconce/industrial_caged_sconce_arm_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/industrial_caged_sconce/industrial_caged_sconce_diff_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/industrial_caged_sconce/industrial_caged_sconce_emissive_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/industrial_caged_sconce/industrial_caged_sconce_nor_gl_2k.jpg\"]}"
+  },
+  "seconds": 0.1,
+  "blender": "4.2.23 LTS"
+}

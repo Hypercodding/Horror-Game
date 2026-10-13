@@ -47,7 +47,7 @@ namespace HollowLaws.EditorTools.Saltmarsh
             foreach (var d in shell.Doors) Door(d);
             foreach (var w in shell.Windows) Window(w);
             foreach (var v in shell.Vents) Vent(v.pos, v.yaw);
-            foreach (var room in _map.Rooms) { Lights(room); Dress(room); ProbesFor(room); }
+            foreach (var room in _map.Rooms) { Lights(room); SaltmarshDressing.Dress(room, _map, shell, _root, Static); ProbesFor(room); }
 
             var runner = new GameObject("Sim").AddComponent<SimRunner>();
             runner.Configure(MapId, new string[0], 1, 0, 0UL, "director.default");     // seed 0: a new case every match
@@ -258,81 +258,6 @@ namespace HollowLaws.EditorTools.Saltmarsh
             rp.hdr = false;                   // HDR bakes blew out to half-float max and washed rooms white on phones
         }
 
-        // ---------------------------------------------------------------- dressing
-
-        /// <summary>What each room was for, with the scanned props (Poly Haven CC0) and the kit. Props keep clear of doors.</summary>
-        private static void Dress(Room room)
-        {
-            float x0 = room.X, y0 = room.Y, x1 = room.X + room.W, y1 = room.Y + room.D, cx = (x0 + x1) / 2f, cy = (y0 + y1) / 2f;
-            void P(string n, float x, float y, float yaw, bool col = true) { if (ClearOfDoors(room, x, y)) Prop(n, room, x, y, yaw, col); }
-            void K(string n, float x, float y, float yaw, bool col = true) { if (ClearOfDoors(room, x, y)) Kitted(n, U(x, y, room.Floor), yaw, collider: col); }
-            switch (room.Id)
-            {
-                case "room.ambulance_bay":
-                    K("SM_Gurney", x0 + 2.2f, y0 + 2.5f, 80f); K("SM_Gurney", x0 + 2.0f, y1 - 2.0f, 100f);
-                    P("SM_Wheelchair", x1 - 2.5f, y0 + 1.6f, 200f); P("SM_TrashCanRusty", x0 + 0.8f, y1 - 0.7f, 10f);
-                    P("SM_Suitcase01", x1 - 1.5f, y1 - 1.0f, 30f); P("SM_MedicalBox", x0 + 4.5f, y0 + 1.0f, -20f, false);
-                    break;
-                case "room.rotunda":
-                    P("SM_OfficeDesk", 17f, 4.2f, 180f); P("SM_SchoolChair", 17f, 2.9f, 0f); P("SM_BinderClosed", 17.5f, 4.2f, 10f, false);
-                    P("SM_SchoolChair", x0 + 1.2f, y1 - 1.5f, 120f); P("SM_SchoolChair", x0 + 1.4f, y1 - 2.6f, 75f); P("SM_SchoolChair", x1 - 2f, y1 - 1.2f, 200f);
-                    P("SM_OfficePapers", cx + 1.5f, cy + 1.0f, 40f, false); P("SM_TrashCan", x1 - 0.8f, y0 + 0.8f, 0f);
-                    Prop("SM_WallClock", room, cx, y1 - 0.12f, 180f, false, 2.5f);
-                    break;
-                case "room.ward_lower":
-                case "room.ward_upper":
-                    for (int i = 0; i < 4; i++) P("SM_BedFrame", x0 + 2.2f + i * 3.6f, y1 - 1.2f, 180f + (i % 2 == 0 ? 0f : 4f));
-                    P("SM_SchoolChair", x0 + 4f, y1 - 2.8f, 160f); P("SM_MedicalBox", x0 + 9.5f, y1 - 2.6f, 15f, false);
-                    P("SM_Wheelchair", x1 - 3f, y0 + 1.6f, room.Floor == 0 ? 250f : 30f); P("SM_MetalStool", x0 + 6.5f, y0 + 2f, 0f);
-                    if (room.Floor == 1) P("SM_Clipboard", x0 + 11f, y1 - 2.6f, 60f, false);
-                    break;
-                case "room.linen_store":
-                    P("SM_PaintedCabinet", x0 + 1.0f, y0 + 0.5f, 0f); P("SM_PaintedCabinet", x1 - 1.0f, y1 - 0.5f, 180f);
-                    P("SM_Suitcase02", x0 + 3f, y1 - 0.8f, 70f); P("SM_TrashCan", x1 - 0.7f, y0 + 0.7f, 20f);
-                    break;
-                case "room.annexe_hall":
-                    K("SM_Gurney", x0 + 4f, y1 - 1.2f, 2f); P("SM_Wheelchair", x1 - 4f, y0 + 1.2f, 160f); P("SM_OfficePapers", cx, cy, 15f, false);
-                    break;
-                case "room.hydro_baths":
-                    K("SM_Gurney", x0 + 2.5f, y0 + 4f, 90f); P("SM_MetalStool", x1 - 1.5f, y0 + 6f, 0f); P("SM_MedicalBox", x0 + 1.2f, y1 - 1.2f, 40f, false);
-                    for (int i = 0; i < 3; i++) K("SM_Radiator", x1 - 0.3f, y0 + 3f + i * 4f, -90f);
-                    break;
-                case "room.boiler":
-                    Boiler(room, cx, cy);
-                    for (int i = 0; i < 4; i++) Kitted("SM_Pipe2m", U(x0 + 1f + i * 2f, y1 - 0.4f, room.Floor, SaltmarshGeometry.WallH - 0.5f), 0f, collider: false);
-                    P("SM_MetalStool", x0 + 1.5f, y0 + 2f, 30f); P("SM_TrashCanRusty", x1 - 1f, y0 + 1f, 0f);
-                    break;
-                case "room.morgue":
-                    K("SM_Gurney", x0 + 2.5f, cy - 1.2f, 90f); K("SM_Gurney", x0 + 2.5f, cy + 1.4f, 92f);
-                    P("SM_PaintedCabinet", x1 - 0.5f, cy, -90f); P("SM_MedicalBox", x1 - 2.2f, y0 + 1f, 0f, false);
-                    break;
-                case "room.matron_office":
-                    P("SM_OfficeDesk", 45f, 3.0f, 180f); P("SM_SchoolChair", 45f, 4.3f, 180f); P("SM_PaintedCabinet", x1 - 0.5f, 6.2f, -90f);
-                    P("SM_Clipboard", 44.4f, 3.0f, 0f, false); P("SM_BinderOpen", 45.6f, 2.9f, 0f, false);
-                    Prop("SM_WallClock", room, 45f, y0 + 0.12f, 0f, false, 2.5f);
-                    break;
-                case "room.solarium":
-                    for (int i = 0; i < 3; i++) P("SM_Wheelchair", x0 + 3f + i * 4f, y1 - 1.6f, 180f + i * 12f);
-                    P("SM_SchoolChair", cx - 1f, cy, 45f); P("SM_Suitcase01", x1 - 1.2f, y0 + 1f, 100f);
-                    break;
-            }
-        }
-
-        private static bool ClearOfDoors(Room room, float x, float y) =>
-            _map.Doors.Where(d => d.A == room || d.B == room).All(d => Vector2.Distance(new Vector2(d.Def.Pos[0], d.Def.Pos[1]), new Vector2(x, y)) > 1.8f);
-
-        /// <summary>The boiler: a riveted tank on legs, rust over green enamel (built here; no CC0 boiler exists).</summary>
-        private static void Boiler(Room room, float cx, float cy)
-        {
-            var tank = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            tank.name = "Boiler";
-            tank.transform.SetParent(_root, false);
-            tank.transform.position = U(cx, cy + 1f, room.Floor, 1.5f);
-            tank.transform.localScale = new Vector3(2.2f, 1.5f, 2.2f);
-            tank.GetComponent<MeshRenderer>().sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>(KitMaterials.MaterialFolder + "/M_Rust.mat");
-            Static.Add(tank);
-        }
-
         // ---------------------------------------------------------------- the Matron and the air
 
         private static GameObject Matron(SimRunner runner)
@@ -455,7 +380,10 @@ namespace HollowLaws.EditorTools.Saltmarsh
                     ("bay", new Vector3(2f, 1.6f, 5f), new Vector3(12f, 1.5f, 5f)),
                     ("rotunda", new Vector3(11.5f, 1.6f, 2f), new Vector3(20f, 1.4f, 10f)),
                     ("ward", new Vector3(25f, 1.6f, 1.5f), new Vector3(38f, 1.2f, 8f)),
-                    ("stair", new Vector3(43.5f, 1.6f, 2.5f), new Vector3(41f, 2.5f, 9f)) })
+                    ("stair", new Vector3(43.5f, 1.6f, 2.5f), new Vector3(41f, 2.5f, 9f)),
+                    ("wardbeds", new Vector3(27f, 1.6f, 5f), new Vector3(30f, 0.6f, 9f)),
+                    ("baths", new Vector3(8.5f, 1.6f, 15f), new Vector3(3f, 0.6f, 22f)),
+                    ("linen", new Vector3(31f, 1.6f, 15f), new Vector3(25f, 1f, 11f)) })
                 {
                     cam.transform.SetPositionAndRotation(pos, Quaternion.LookRotation(look - pos));
                     Shot(name, 1280, 720);

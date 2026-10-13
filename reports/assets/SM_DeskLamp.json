@@ -1,0 +1,24 @@
+{
+  "file": "/Users/latif/Documents/horror-game/builds/assets/SM_DeskLamp.blend",
+  "class": "kit_prop",
+  "passed": true,
+  "errors": [],
+  "warnings": [
+    {
+      "rule": "pivot",
+      "message": "SM_DeskLamp_LOD0: origin is off-centre in X/Y"
+    }
+  ],
+  "stats": {
+    "triangles": {
+      "LOD0": 172
+    },
+    "texture": {
+      "SM_DeskLamp_LOD0": "T_Rust_A.png"
+    },
+    "texel_density_px_per_m": 981.3,
+    "provenance": "{\"tool\": \"Blender 4.2.23 LTS (procedural, scripted by Claude: blender/scripts/kit)\", \"plan\": \"n/a\", \"licence\": \"own work\", \"prompt\": \"none (no AI generation)\", \"human_edits\": \"none yet\"}"
+  },
+  "seconds": 0.02,
+  "blender": "4.2.23 LTS"
+}

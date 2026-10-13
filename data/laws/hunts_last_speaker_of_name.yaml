@@ -17,8 +17,8 @@ counterplay:
   - {channel: sound, text: Say the name on purpose to lure it away from a teammate.}
   - {channel: silence, text: Agree a code word and never say the real name.}
 clues:
-  - {id: clue.patient_record_name, type: document, instrument: null, strength: 0.6, text: "A patient record gives a name, underlined twice."}
-  - {id: clue.tape_dont_say, type: recording, instrument: tape_recorder, strength: 0.5, text: "Survey tape: 'Whatever you do, don't call her by it. She answers.'"}
+  - {id: clue.patient_record_name, type: document, instrument: null, strength: 0.6, text: "A patient file with her real name, underlined twice in red. Under it, in a nurse's hand: 'Never say this name out loud.'"}
+  - {id: clue.tape_dont_say, type: recording, instrument: tape_recorder, strength: 0.5, text: "A survey tape: 'Whatever you do, don't say her name. If you say it, she comes for YOU.'"}
 binding_components: [item.name_tag]
 map_requires: {}
 late_tell: "The PA crackles, and every echo comes back a beat too late."

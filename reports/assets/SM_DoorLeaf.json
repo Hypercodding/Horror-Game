@@ -1,0 +1,26 @@
+{
+  "file": "/Users/latif/Documents/horror-game/builds/assets/SM_DoorLeaf.blend",
+  "class": "kit_prop",
+  "passed": true,
+  "errors": [],
+  "warnings": [
+    {
+      "rule": "pivot",
+      "message": "SM_DoorLeaf_LOD0: origin is off-centre in X/Y"
+    }
+  ],
+  "stats": {
+    "triangles": {
+      "LOD0": 396,
+      "LOD1": 198,
+      "LOD2": 98
+    },
+    "texture": {
+      "SM_DoorLeaf_LOD0": "T_PaintedWood_A.png"
+    },
+    "texel_density_px_per_m": 1342.3,
+    "provenance": "{\"tool\": \"Blender 4.2.23 LTS (procedural, scripted by Claude: blender/scripts/kit)\", \"plan\": \"n/a\", \"licence\": \"own work\", \"prompt\": \"none (no AI generation)\", \"human_edits\": \"none yet\"}"
+  },
+  "seconds": 0.02,
+  "blender": "4.2.23 LTS"
+}

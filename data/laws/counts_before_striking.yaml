@@ -16,8 +16,8 @@ counterplay:
   - {channel: distance, text: Use the count to get out of reach.}
   - {channel: break_sight, text: Break line of sight before the count ends.}
 clues:
-  - {id: clue.count_tape, type: recording, instrument: tape_recorder, strength: 0.6, text: "A tape of a night round: 'one... two...' then a scream."}
-  - {id: clue.count_chart, type: document, instrument: null, strength: 0.4, text: "Chart note: 'Counts the beds, counts the patients. Always to three.'"}
+  - {id: clue.count_tape, type: recording, instrument: tape_recorder, strength: 0.6, text: "A tape recording in the dark. A woman's voice, slow: 'One... two... three...' Then a scream."}
+  - {id: clue.count_chart, type: document, instrument: null, strength: 0.4, text: "Nurse's note: 'She counts before she hurts anyone. Always one, two, three. When you hear her counting, run.'"}
 binding_components: [item.pocket_watch]
 map_requires: {}
 late_tell: "Somewhere, metal rings: once, twice, three times."

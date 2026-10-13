@@ -1,0 +1,28 @@
+{
+  "file": "/Users/latif/Documents/horror-game/builds/assets/SM_MetalJug.blend",
+  "class": "prop",
+  "passed": true,
+  "errors": [],
+  "warnings": [
+    {
+      "rule": "lods",
+      "message": "LOD1 missing (run make_lods.py)"
+    },
+    {
+      "rule": "lods",
+      "message": "LOD2 missing (run make_lods.py)"
+    }
+  ],
+  "stats": {
+    "triangles": {
+      "LOD0": 2910
+    },
+    "texture": {
+      "SM_MetalJug": "T_MetalJug_A.png.001"
+    },
+    "texel_density_px_per_m": 343.9,
+    "provenance": "{\"tool\": \"blender/scripts/props/import_polyhaven.py (Blender 4.2.23 LTS headless)\", \"plan\": \"n/a\", \"licence\": \"CC0 1.0, Poly Haven (https://polyhaven.com/license; provenance/terms/PolyHaven_CC0.txt)\", \"prompt\": \"none (no AI generation; Poly Haven CC0 model)\", \"human_edits\": \"from metal_jug: joined 1 meshes, origin at floor centre, Decimate Collapse 6040 -> 2910 triangles, custom normals replaced by smooth + 30 deg sharp edges, materials renamed for Unity; new unique UVs (source islands repacked, 12 self-overlapping faces split into own islands), textures re-baked in Cycles from the source UVs (12 overlapping triangles)\", \"source_asset\": \"https://polyhaven.com/a/metal_jug\", \"source_authors\": {\"Anzor Lezhava\": \"All\"}, \"sources\": [\"https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/metal_jug/metal_jug_2k.gltf\", \"https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/metal_jug/metal_jug.bin\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/metal_jug/metal_jug_arm_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/metal_jug/metal_jug_diff_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/metal_jug/metal_jug_nor_gl_2k.jpg\"]}"
+  },
+  "seconds": 0.06,
+  "blender": "4.2.23 LTS"
+}

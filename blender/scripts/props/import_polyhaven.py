@@ -66,6 +66,7 @@ def gltf_materials(gltf: Path) -> dict:
             "nor": tex(m.get("normalTexture")), "emission": tex(m.get("emissiveTexture")),
             "occlusion": tex(m.get("occlusionTexture")),
             "base_factor": pbr.get("baseColorFactor", [1, 1, 1, 1]),
+            "base_factor_given": "baseColorFactor" in pbr,
             "metallic_factor": pbr.get("metallicFactor", 1.0), "roughness_factor": pbr.get("roughnessFactor", 1.0),
             "alpha": m.get("alphaMode", "OPAQUE"),
             "transmission": m.get("extensions", {}).get("KHR_materials_transmission", {}).get("transmissionFactor", 0.0),
@@ -119,6 +120,16 @@ def floor_centre(obj):
         v.co -= shift
     obj.location = (0, 0, 0)
     return mx - mn
+
+
+def unit_fix(size, info: dict) -> float:
+    """Power-of-ten correction when the glTF's size disagrees with _info.json's dimensions (mm) by >= 5x."""
+    dims = info.get("dimensions")
+    if not dims or max(size) <= 0:
+        return 1.0
+    ratio = max(dims) / 1000.0 / max(size)
+    k = round(math.log10(ratio))
+    return 10.0 ** k if k and abs(math.log10(ratio) - k) < 0.1 else 1.0
 
 
 def tri_count(obj) -> int:
@@ -205,6 +216,7 @@ def write_image(arr: np.ndarray, path: Path, colour: bool, alpha: bool):
 
 
 NO_AO: list[str] = []
+GLASS_RGBA = [0.8, 0.8, 0.8, 0.25]     # glass with no baseColorFactor in the glTF (alpha lives in a texture we drop)
 
 
 def convert_set(src_dir: Path, m: dict, set_name: str, out_dir: Path, px: int = 2048) -> dict[str, Path]:
@@ -515,6 +527,12 @@ def main():
     obj, _, joined = import_and_join(gltf, a.select)
     obj.name = obj.data.name = a.name
     size = floor_centre(obj)
+    fix = unit_fix(size, info)
+    if fix != 1.0:       # a few sources are authored in the wrong unit (steel_frame_shelves_01: decimetres)
+        for v in obj.data.vertices:
+            v.co *= fix
+        size = size * fix
+        print(f"[import_polyhaven:scale] x{fix:g}: glTF size disagrees with Poly Haven's listed dimensions")
     high = obj.copy()
     high.data = obj.data.copy()
     high.name = "hl_bake_source"
@@ -534,7 +552,10 @@ def main():
         m = source_material(slot.material, table)
         key = (m.get("base"), m.get("arm"), m.get("nor"), m.get("emission"), m.get("transmission", 0))
         groups.setdefault(key, []).append(i)
-    keys = sorted(groups, key=lambda k: (k[4] > 0, k[3] is not None, min(groups[k])))   # opaque body first
+    def is_glass(k):
+        m = source_material(obj.material_slots[groups[k][0]].material, table)
+        return bool(m.get("transmission") or m.get("alpha") == "BLEND")
+    keys = sorted(groups, key=lambda k: (is_glass(k), k[3] is not None, min(groups[k])))   # opaque body first
     work = ROOT / "builds/assets" / f"{a.name}_src_tex"
     plan = []        # (material name, source material, slot indices, full-res maps, is glass)
     for n, key in enumerate(keys):
@@ -542,11 +563,13 @@ def main():
         glass = bool(m.get("transmission") or m.get("alpha") == "BLEND")
         suffix = "" if n == 0 else ("Glass" if glass else ("Emissive" if m.get("emission") else str(n)))
         maps = {}
-        if n > 0 and key[:3] == keys[0][:3]:          # e.g. a lamp's tube: body textures + an emission map
+        if glass:                                     # glass: a flat transparent URP colour, no maps
+            pass
+        elif n > 0 and key[:3] == keys[0][:3]:        # e.g. a lamp's tube: body textures + an emission map
             maps = {k: v for k, v in plan[0][3].items()}
             if m.get("emission"):
                 maps.update(convert_set(src_dir, {"emission": m["emission"]}, short + suffix, work))
-        elif not glass:                               # glass: a flat transparent URP colour, no maps
+        else:
             maps = convert_set(src_dir, m, short + suffix, work)
         plan.append((f"M_{short}" + (f"_{suffix}" if suffix else ""), m, groups[key], maps, glass))
 
@@ -589,7 +612,8 @@ def main():
             "material": mat_name,
             "textures": {k: f"Assets/Art/Props/Textures/{p.name}" for k, p in sorted(fmaps.items())},
             "surface": "transparent" if glass else "opaque",
-            **({"base_color_rgba": [round(c, 3) for c in m.get("base_factor", [1, 1, 1, 1])]} if "A" not in fmaps else {}),
+            **({"base_color_rgba": [round(c, 3) for c in (m.get("base_factor", [1, 1, 1, 1]) if m.get("base_factor_given") or not glass
+                                                         else GLASS_RGBA)]} if "A" not in fmaps else {}),
             **({"emission": True} if "E" in fmaps else {}),
         })
     old_index = [p.material_index for p in obj.data.polygons]
@@ -607,7 +631,8 @@ def main():
     page = f"https://polyhaven.com/a/{a.id}"
     sources = sorted([files["url"]] + [v["url"] for v in files["include"].values()])
     edits = (f"from {a.id}" + (f" (objects matching '{a.select}')" if a.select else "") +
-             f": joined {joined} meshes, origin at floor centre, " +
+             f": joined {joined} meshes, " + (f"scaled x{fix:g} to Poly Haven's listed size, " if fix != 1.0 else "") +
+             "origin at floor centre, " +
              (f"Decimate Collapse {before} -> {after} triangles" if after < before else f"{before} triangles kept") +
              ", custom normals replaced by smooth + 30 deg sharp edges, materials renamed for Unity"
              + (f"; new unique UVs ({uv_method}), textures re-baked in Cycles from the "

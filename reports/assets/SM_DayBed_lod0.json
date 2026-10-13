@@ -1,0 +1,28 @@
+{
+  "file": "/Users/latif/Documents/horror-game/builds/assets/SM_DayBed.blend",
+  "class": "prop",
+  "passed": true,
+  "errors": [],
+  "warnings": [
+    {
+      "rule": "lods",
+      "message": "LOD1 missing (run make_lods.py)"
+    },
+    {
+      "rule": "lods",
+      "message": "LOD2 missing (run make_lods.py)"
+    }
+  ],
+  "stats": {
+    "triangles": {
+      "LOD0": 2715
+    },
+    "texture": {
+      "SM_DayBed": "T_DayBed_A.png.001"
+    },
+    "texel_density_px_per_m": 403.7,
+    "provenance": "{\"tool\": \"blender/scripts/props/import_polyhaven.py (Blender 4.2.23 LTS headless)\", \"plan\": \"n/a\", \"licence\": \"CC0 1.0, Poly Haven (https://polyhaven.com/license; provenance/terms/PolyHaven_CC0.txt)\", \"prompt\": \"none (no AI generation; Poly Haven CC0 model)\", \"human_edits\": \"from vintage_day_bed: joined 1 meshes, origin at floor centre, 2715 triangles kept, custom normals replaced by smooth + 30 deg sharp edges, materials renamed for Unity; new unique UVs (source islands repacked, 128 self-overlapping faces split into own islands), textures re-baked in Cycles from the source UVs (610 overlapping triangles)\", \"source_asset\": \"https://polyhaven.com/a/vintage_day_bed\", \"source_authors\": {\"Aron \\u0141yczek\": \"All\"}, \"sources\": [\"https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/vintage_day_bed/vintage_day_bed_2k.gltf\", \"https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/vintage_day_bed/vintage_day_bed.bin\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/vintage_day_bed/vintage_day_bed_arm_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/vintage_day_bed/vintage_day_bed_diff_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/vintage_day_bed/vintage_day_bed_nor_gl_2k.jpg\"]}"
+  },
+  "seconds": 0.38,
+  "blender": "4.2.23 LTS"
+}

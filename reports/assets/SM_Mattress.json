@@ -1,0 +1,19 @@
+{
+  "file": "/Users/latif/Documents/horror-game/builds/assets/SM_Mattress.blend",
+  "class": "kit_prop",
+  "passed": true,
+  "errors": [],
+  "warnings": [],
+  "stats": {
+    "triangles": {
+      "LOD0": 44
+    },
+    "texture": {
+      "SM_Mattress_LOD0": "T_Mattress_A.png"
+    },
+    "texel_density_px_per_m": 1008.6,
+    "provenance": "{\"tool\": \"Blender 4.2.23 LTS (procedural, scripted by Claude: blender/scripts/kit)\", \"plan\": \"n/a\", \"licence\": \"own work\", \"prompt\": \"none (no AI generation)\", \"human_edits\": \"none yet\"}"
+  },
+  "seconds": 0.02,
+  "blender": "4.2.23 LTS"
+}

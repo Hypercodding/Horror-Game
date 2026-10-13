@@ -1,0 +1,28 @@
+{
+  "file": "/Users/latif/Documents/horror-game/builds/assets/SM_CleanerBottle.blend",
+  "class": "prop",
+  "passed": true,
+  "errors": [],
+  "warnings": [
+    {
+      "rule": "lods",
+      "message": "LOD1 missing (run make_lods.py)"
+    },
+    {
+      "rule": "lods",
+      "message": "LOD2 missing (run make_lods.py)"
+    }
+  ],
+  "stats": {
+    "triangles": {
+      "LOD0": 2910
+    },
+    "texture": {
+      "SM_CleanerBottle": "T_CleanerBottle_A.png.001"
+    },
+    "texel_density_px_per_m": 335.1,
+    "provenance": "{\"tool\": \"blender/scripts/props/import_polyhaven.py (Blender 4.2.23 LTS headless)\", \"plan\": \"n/a\", \"licence\": \"CC0 1.0, Poly Haven (https://polyhaven.com/license; provenance/terms/PolyHaven_CC0.txt)\", \"prompt\": \"none (no AI generation; Poly Haven CC0 model)\", \"human_edits\": \"from multi_cleaner_bottle: joined 2 meshes, origin at floor centre, Decimate Collapse 6792 -> 2910 triangles, custom normals replaced by smooth + 30 deg sharp edges, materials renamed for Unity; new unique UVs (source islands repacked, 6 self-overlapping faces split into own islands), textures re-baked in Cycles from the source UVs (6 overlapping triangles)\", \"source_asset\": \"https://polyhaven.com/a/multi_cleaner_bottle\", \"source_authors\": {\"James Ray Cock\": \"All\"}, \"sources\": [\"https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/multi_cleaner_bottle/multi_cleaner_bottle_2k.gltf\", \"https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/multi_cleaner_bottle/multi_cleaner_bottle.bin\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/multi_cleaner_bottle/multi_cleaner_bottle_arm_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/multi_cleaner_bottle/multi_cleaner_bottle_diff_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/multi_cleaner_bottle/multi_cleaner_bottle_nor_gl_2k.jpg\"]}"
+  },
+  "seconds": 0.06,
+  "blender": "4.2.23 LTS"
+}

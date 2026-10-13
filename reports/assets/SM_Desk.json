@@ -1,0 +1,21 @@
+{
+  "file": "/Users/latif/Documents/horror-game/builds/assets/SM_Desk.blend",
+  "class": "kit_prop",
+  "passed": true,
+  "errors": [],
+  "warnings": [],
+  "stats": {
+    "triangles": {
+      "LOD0": 704,
+      "LOD1": 352,
+      "LOD2": 176
+    },
+    "texture": {
+      "SM_Desk_LOD0": "T_PaintedWood_A.png"
+    },
+    "texel_density_px_per_m": 1341.9,
+    "provenance": "{\"tool\": \"Blender 4.2.23 LTS (procedural, scripted by Claude: blender/scripts/kit)\", \"plan\": \"n/a\", \"licence\": \"own work\", \"prompt\": \"none (no AI generation)\", \"human_edits\": \"none yet\"}"
+  },
+  "seconds": 0.02,
+  "blender": "4.2.23 LTS"
+}

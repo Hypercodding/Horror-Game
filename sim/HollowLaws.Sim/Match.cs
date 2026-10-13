@@ -527,9 +527,10 @@ namespace HollowLaws.Sim
                     AnchorFound = true;
                     Emit("anchor_found", p.Id, room.Id);
                 }
-                // clues: being in the room long enough reveals them
+                // clues: bots search by lingering in a room; humans find a clue by reading it (Inspect)
                 foreach (var c in Clues)
                 {
+                    if (!p.IsBot) break;
                     if (c.Found || c.NeedsWitness || !c.AvailableFromStart || c.RoomId != room.Id) continue;
                     if (c.Clue.LoneOnly && !IsAlone(p)) continue;
                     // searching takes time: 6 s for a strong clue up to 12 s for a faint one

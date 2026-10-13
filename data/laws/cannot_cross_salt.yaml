@@ -17,8 +17,8 @@ counterplay:
   - {channel: block_path, text: Lay salt across doorways to seal rooms and create safe routes.}
   - {channel: item, text: Keep a pouch for an emergency seal during a chase.}
 clues:
-  - {id: clue.salt_scatter, type: physical, instrument: salt, strength: 0.6, text: "An old salt line in the office doorway, scuffed from the outside only."}
-  - {id: clue.kitchen_order, type: document, instrument: null, strength: 0.3, text: "Kitchen order, 1979: 'Salt — 40 lb. For the doors, not the soup.'"}
+  - {id: clue.salt_scatter, type: physical, instrument: salt, strength: 0.6, text: "A line of old salt across the office doorway. Scratch marks on the outside. Nothing ever got past it."}
+  - {id: clue.kitchen_order, type: document, instrument: null, strength: 0.3, text: "Kitchen order, 1979: 'Salt, 40 pounds. Not for the food. Pour it across the doors so she cannot come in.'"}
 binding_components: [item.salt_pouch]
 map_requires: {salt_socket: 2}
 late_tell: "Every threshold in the building is suddenly cold, and grit crunches underfoot."

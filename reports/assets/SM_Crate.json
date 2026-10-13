@@ -1,0 +1,21 @@
+{
+  "file": "/Users/latif/Documents/horror-game/builds/assets/SM_Crate.blend",
+  "class": "prop",
+  "passed": true,
+  "errors": [],
+  "warnings": [],
+  "stats": {
+    "triangles": {
+      "LOD0": 2910,
+      "LOD1": 1454,
+      "LOD2": 726
+    },
+    "texture": {
+      "SM_Crate_LOD0": "T_Crate_A.png.001"
+    },
+    "texel_density_px_per_m": 495.1,
+    "provenance": "{\"tool\": \"blender/scripts/props/import_polyhaven.py (Blender 4.2.23 LTS headless)\", \"plan\": \"n/a\", \"licence\": \"CC0 1.0, Poly Haven (https://polyhaven.com/license; provenance/terms/PolyHaven_CC0.txt)\", \"prompt\": \"none (no AI generation; Poly Haven CC0 model)\", \"human_edits\": \"from wooden_crate_01: joined 3 meshes, origin at floor centre, Decimate Collapse 6576 -> 2910 triangles, custom normals replaced by smooth + 30 deg sharp edges, materials renamed for Unity; new unique UVs (source islands repacked, 24 self-overlapping faces split into own islands), textures re-baked in Cycles from the source UVs (24 overlapping triangles)\", \"source_asset\": \"https://polyhaven.com/a/wooden_crate_01\", \"source_authors\": {\"James Ray Cock\": \"All\"}, \"sources\": [\"https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/wooden_crate_01/wooden_crate_01_2k.gltf\", \"https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/wooden_crate_01/wooden_crate_01.bin\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/wooden_crate_01/wooden_crate_01_arm_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/wooden_crate_01/wooden_crate_01_diff_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/wooden_crate_01/wooden_crate_01_nor_gl_2k.jpg\"]}"
+  },
+  "seconds": 0.08,
+  "blender": "4.2.23 LTS"
+}

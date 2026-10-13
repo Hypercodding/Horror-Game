@@ -39,8 +39,13 @@ SETS = {
     "Ceiling": ("ph", "ceiling_interior", 2048, None, None),                   # stained, flaking ceiling plaster
     "Rust": ("ph", "green_metal_rust", 1024, None, None),                      # green enamel over rust
     "PaintedWood": ("ph", "wood_peeling_paint_weathered", 1024, None, None),   # doors, desk
-    "Fabric": ("acg", "Fabric019", 512, None, None),                             # the Matron's uniform weave (detail map)
+    "Fabric": ("acg", "Fabric019", 512, None, None),
+    "Enamel": ("acg", "PaintedMetal012", 512, None, None),                     # chipped white enamel over rust (bathtubs)
+    "Mattress": ("acg", "Fabric019", 1024, None, None),                        # ticking, then stained (see STAINED)                             # the Matron's uniform weave (detail map)
 }
+
+
+STAINED = {"Mattress"}
 
 
 def curl(url: str, dest: Path) -> Path:
@@ -122,6 +127,17 @@ def main():
             # recolour at low res, then transfer the colour shift onto the full-res albedo (keeps all the detail)
             shift = np.asarray(Image.fromarray((np.clip(recolour(small, tint) / np.maximum(small, 1e-3), 0, 4) * 63).astype(np.uint8)).resize((px, px), Image.BILINEAR), dtype=np.float32) / 63
             albedo = np.clip(albedo * shift, 0, 1)
+        if set_name in STAINED:
+            # old mattress ticking: tide-mark stains and a yellowed middle (own edit over the CC0 scan)
+            rng = np.random.default_rng(1979)
+            n = Image.fromarray((rng.random((px // 32, px // 32)) * 255).astype(np.uint8)).resize((px, px), Image.BICUBIC)
+            n = np.asarray(n, np.float32)[..., None] / 255.0
+            stain = np.clip((n - 0.55) * 3.5, 0, 1) * 0.55
+            yy, xx = np.mgrid[0:px, 0:px] / px
+            middle = np.exp(-(((xx - 0.5) / 0.3) ** 2 + ((yy - 0.5) / 0.35) ** 2))[..., None] * 0.25
+            ticking = np.array([0.62, 0.52, 0.34], np.float32)
+            albedo = albedo * (1 - stain - middle) + ticking * (stain + middle) * albedo.mean()
+            albedo = albedo * 0.85
         if "ao" in maps:
             ao = load(maps["ao"][0], px, "L")[..., None]
             albedo = albedo * (0.35 + 0.65 * ao)
@@ -131,7 +147,7 @@ def main():
         ms = np.zeros((px, px, 4), np.float32)
         ms[..., 3] = 1.0 - rough
         save(ms, OUT / f"T_{set_name}_MS.png", "RGBA")
-        note = f"from {asset}: resized to {px}, AO multiplied into albedo" + (", paint recoloured to institutional green" if tint else "")
+        note = f"from {asset}: resized to {px}, AO multiplied into albedo" + (", paint recoloured to institutional green" if tint else "") + (", stains painted" if set_name in STAINED else "")
         for suffix in ("A", "N", "MS"):
             p = OUT / f"T_{set_name}_{suffix}.png"
             provenance(p.stem, p, src, asset, meta, urls, note + " (recolour)" * bool(tint) * 0)

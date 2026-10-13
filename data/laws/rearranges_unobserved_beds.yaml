@@ -17,8 +17,8 @@ counterplay:
   - {channel: observe, text: Keep someone watching the ward you plan to flee through.}
   - {channel: item, text: Lock the ward with the ward key to freeze its layout.}
 clues:
-  - {id: clue.bed_photos, type: photo, instrument: film_camera, strength: 0.6, text: "Two photos of the same ward, minutes apart: every bed has turned."}
-  - {id: clue.scrape_marks, type: physical, instrument: null, strength: 0.4, text: "Fresh scrape arcs on the tiles under each bed."}
+  - {id: clue.bed_photos, type: photo, instrument: film_camera, strength: 0.6, text: "Two photos of the same ward, taken minutes apart. In the second, every bed has moved. Nobody was there."}
+  - {id: clue.scrape_marks, type: physical, instrument: null, strength: 0.4, text: "Fresh scrape marks under every bed. They move when no one is looking."}
 binding_components: [item.ward_key]
 map_requires: {bed: 3}
 late_tell: "Somewhere a door you left open is now closed, and a chair has turned to face the wall."

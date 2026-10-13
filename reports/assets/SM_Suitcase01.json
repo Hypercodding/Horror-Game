@@ -1,0 +1,21 @@
+{
+  "file": "/Users/latif/Documents/horror-game/builds/assets/SM_Suitcase01.blend",
+  "class": "hero_prop",
+  "passed": true,
+  "errors": [],
+  "warnings": [],
+  "stats": {
+    "triangles": {
+      "LOD0": 7759,
+      "LOD1": 3879,
+      "LOD2": 1938
+    },
+    "texture": {
+      "SM_Suitcase01_LOD0": "T_Suitcase01_A.png"
+    },
+    "texel_density_px_per_m": 567.7,
+    "provenance": "{\"tool\": \"blender/scripts/props/import_polyhaven.py (Blender 4.2.23 LTS headless)\", \"plan\": \"n/a\", \"licence\": \"CC0 1.0, Poly Haven (https://polyhaven.com/license; provenance/terms/PolyHaven_CC0.txt)\", \"prompt\": \"none (no AI generation; Poly Haven CC0 model)\", \"human_edits\": \"from vintage_suitcase (objects matching 'vintage_suitcase_01'): joined 4 meshes, origin at floor centre, Decimate Collapse 8237 -> 7759 triangles, custom normals replaced by smooth + 30 deg sharp edges, materials renamed for Unity\", \"source_asset\": \"https://polyhaven.com/a/vintage_suitcase\", \"source_authors\": {\"Maximilian Schuster\": \"All\"}, \"sources\": [\"https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/vintage_suitcase/vintage_suitcase_2k.gltf\", \"https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/vintage_suitcase/vintage_suitcase.bin\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/vintage_suitcase/vintage_suitcase_01_arm_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/vintage_suitcase/vintage_suitcase_01_diff_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/vintage_suitcase/vintage_suitcase_01_nor_gl_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/vintage_suitcase/vintage_suitcase_02_arm_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/vintage_suitcase/vintage_suitcase_02_diff_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/vintage_suitcase/vintage_suitcase_02_nor_gl_2k.jpg\"]}"
+  },
+  "seconds": 0.17,
+  "blender": "4.2.23 LTS"
+}

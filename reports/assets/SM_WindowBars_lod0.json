@@ -1,0 +1,19 @@
+{
+  "file": "/Users/latif/Documents/horror-game/builds/assets/SM_WindowBars.blend",
+  "class": "kit_prop",
+  "passed": true,
+  "errors": [],
+  "warnings": [],
+  "stats": {
+    "triangles": {
+      "LOD0": 96
+    },
+    "texture": {
+      "SM_WindowBars_LOD0": "T_Rust_A.png"
+    },
+    "texel_density_px_per_m": 1024.0,
+    "provenance": "{\"tool\": \"Blender 4.2.23 LTS (procedural, scripted by Claude: blender/scripts/kit)\", \"plan\": \"n/a\", \"licence\": \"own work\", \"prompt\": \"none (no AI generation)\", \"human_edits\": \"none yet\"}"
+  },
+  "seconds": 0.04,
+  "blender": "4.2.23 LTS"
+}

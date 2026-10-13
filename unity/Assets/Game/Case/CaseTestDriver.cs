@@ -23,6 +23,7 @@ namespace HollowLaws.Game.Case
 
         private void Start()
         {
+            if (LaunchOptions.Has("-tour") && runner != null) { StartCoroutine(Tour()); return; }
             if (!LaunchOptions.Has("-casetest") || runner == null) { enabled = false; return; }
             runner.Configure("map.saltmarsh_slice", new string[0], 1, 0, 7UL, "director.casetest");
             runner.Restart(7UL);
@@ -47,6 +48,22 @@ namespace HollowLaws.Game.Case
             player.Respawn(SimSpace.ToUnity(target) + Vector3.up * 0.05f, yaw);
             // the sim walks a human at most at sprint speed: put the sim's player there too (test only)
             runner.Queue(x => { var p = x.PlayerById(runner.LocalPlayerId); p.Pos = p.PrevPos = target; });
+        }
+
+/// <summary>-tour: stand in each room (by a wall, looking across it) and take a picture; she is kept off you.</summary>
+        private IEnumerator Tour()
+        {
+            yield return new WaitForSeconds(2f);
+            var m = runner.Match;
+            runner.Queue(x => x.PlayerById(runner.LocalPlayerId).Invulnerable = true);
+            foreach (var room in m.Map.Rooms)
+            {
+                if (room.Id == "room.stairwell") continue;
+                Go(room, -room.W * 0.38f, -room.D * 0.38f, 45f);
+                yield return new WaitForSeconds(1.5f);
+                yield return Shot("tour_" + room.Id.Replace("room.", ""));
+            }
+            Log("tour done");
         }
 
         private IEnumerator Run()

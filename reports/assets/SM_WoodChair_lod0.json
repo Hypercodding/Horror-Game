@@ -1,0 +1,28 @@
+{
+  "file": "/Users/latif/Documents/horror-game/builds/assets/SM_WoodChair.blend",
+  "class": "prop",
+  "passed": true,
+  "errors": [],
+  "warnings": [
+    {
+      "rule": "lods",
+      "message": "LOD1 missing (run make_lods.py)"
+    },
+    {
+      "rule": "lods",
+      "message": "LOD2 missing (run make_lods.py)"
+    }
+  ],
+  "stats": {
+    "triangles": {
+      "LOD0": 1246
+    },
+    "texture": {
+      "SM_WoodChair": "T_WoodChair_A.png"
+    },
+    "texel_density_px_per_m": 336.0,
+    "provenance": "{\"tool\": \"blender/scripts/props/import_polyhaven.py (Blender 4.2.23 LTS headless)\", \"plan\": \"n/a\", \"licence\": \"CC0 1.0, Poly Haven (https://polyhaven.com/license; provenance/terms/PolyHaven_CC0.txt)\", \"prompt\": \"none (no AI generation; Poly Haven CC0 model)\", \"human_edits\": \"from painted_wooden_chair_02: joined 1 meshes, origin at floor centre, 1246 triangles kept, custom normals replaced by smooth + 30 deg sharp edges, materials renamed for Unity\", \"source_asset\": \"https://polyhaven.com/a/painted_wooden_chair_02\", \"source_authors\": {\"Kirill Sannikov\": \"All\"}, \"sources\": [\"https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/painted_wooden_chair_02/painted_wooden_chair_02_2k.gltf\", \"https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/painted_wooden_chair_02/painted_wooden_chair_02.bin\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/painted_wooden_chair_02/painted_wooden_chair_02_arm_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/painted_wooden_chair_02/painted_wooden_chair_02_diff_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/painted_wooden_chair_02/painted_wooden_chair_02_nor_gl_2k.jpg\"]}"
+  },
+  "seconds": 0.03,
+  "blender": "4.2.23 LTS"
+}

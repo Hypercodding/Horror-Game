@@ -17,6 +17,7 @@ namespace HollowLaws.Game.Maps
         private Image _black;
         private Text _line;
         private bool _busy;
+        private float _busySince;
 
         public static Font Font;
 
@@ -61,12 +62,18 @@ namespace HollowLaws.Game.Maps
         }
 
         /// <summary>Fade out, load the map with this Addressables key, fade in.</summary>
-        public static void Go(string mapKey, string line) => Instance.StartCoroutine(Instance.Run(mapKey, line));
+        public static void Go(string mapKey, string line)
+        {
+            Debug.Log($"[SceneFlow] go {mapKey}");
+            Instance.StartCoroutine(Instance.Run(mapKey, line));
+        }
 
         private IEnumerator Run(string key, string line)
         {
-            if (_busy) yield break;
+            // a transition that never finished (a failed load) must not lock every later button (owner: Office did nothing)
+            if (_busy && Time.unscaledTime - _busySince < 12f) yield break;
             _busy = true;
+            _busySince = Time.unscaledTime;
             _black.raycastTarget = true;
             _line.text = line;
             _line.gameObject.SetActive(true);
@@ -75,7 +82,11 @@ namespace HollowLaws.Game.Maps
             yield return Fade(0f, 1f, 0.6f);
             var load = Addressables.LoadSceneAsync(key, LoadSceneMode.Single);
             yield return load;
-            if (load.Status != AsyncOperationStatus.Succeeded) Debug.LogError($"[SceneFlow] could not load {key}: {load.OperationException}");
+            if (load.Status != AsyncOperationStatus.Succeeded)
+            {
+                Debug.LogError($"[SceneFlow] could not load {key}: {load.OperationException}; restarting from Boot");
+                SceneManager.LoadScene(0);            // Boot is the build's only scene: it brings the player back to the office
+            }
             // the new scene's text may have rebuilt the shared font atlas: re-request our glyphs and redraw
             _line.font.RequestCharactersInTexture(line, _line.fontSize);
             _line.SetAllDirty();

@@ -21,9 +21,9 @@ counterplay:
   - {channel: observe, text: Take turns watching it while others work.}
   - {channel: item, text: Angle mirror shards to keep it in view around corners.}
 clues:
-  - {id: clue.footage_gap, type: photo, instrument: film_camera, strength: 0.6, text: "Two photos, two seconds apart: in the second it stands somewhere else."}
-  - {id: clue.never_while_watched, type: behaviour, instrument: null, strength: 0.5, lone_only: true, text: "Alone in the ward, you notice it never moves while you face it."}
-  - {id: clue.chart_observed, type: document, instrument: null, strength: 0.4, text: "Chart note, 1979: 'Patient restless only when unobserved.'"}
+  - {id: clue.footage_gap, type: photo, instrument: film_camera, strength: 0.6, text: "Two photos taken two seconds apart. In the first she stands at the end of the corridor. In the second she is much closer."}
+  - {id: clue.never_while_watched, type: behaviour, instrument: null, strength: 0.5, lone_only: true, text: "While you looked at her, she did not move at all. She only moves when nobody is watching."}
+  - {id: clue.chart_observed, type: document, instrument: null, strength: 0.4, text: "Doctor's note, 1979: 'The patient never moves while someone watches. Never turn your back on her.'"}
 binding_components: [item.mirror_shard]
 map_requires: {mirror: 2}
 conflicts:

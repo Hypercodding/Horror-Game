@@ -17,9 +17,9 @@ counterplay:
   - {channel: sound, text: Ring the bell to break a chase.}
   - {channel: item, text: Carry the clapper to ring any bell you find.}
 clues:
-  - {id: clue.hymn_board, type: document, instrument: null, strength: 0.4, text: "Hymn board chalk: 'When she walks, ring for the nurse.'"}
-  - {id: clue.scored_floor, type: physical, instrument: null, strength: 0.5, text: "Under the rotunda bell the floor tiles are scored in long streaks, all leading away from it."}
-  - {id: clue.flinch, type: behaviour, instrument: null, strength: 0.6, text: "The rotunda bell rang by itself and it ran."}
+  - {id: clue.hymn_board, type: document, instrument: null, strength: 0.4, text: "Chalk on the chapel board: 'When she walks, ring the bell. She cannot stand the sound.'"}
+  - {id: clue.scored_floor, type: physical, instrument: null, strength: 0.5, text: "Under the reception bell, deep claw marks in the floor, all running away from it. Something fled that bell."}
+  - {id: clue.flinch, type: behaviour, instrument: null, strength: 0.6, text: "The bell rang on its own and she ran from it. She is afraid of the bell."}
 binding_components: [item.bell_clapper]
 map_requires: {bell: 1}
 late_tell: "Somewhere, metal rings: once, twice, three times."

@@ -20,9 +20,9 @@ counterplay:
   - {channel: item, text: Photograph rooms; the film shows a figure the eye does not.}
   - {channel: observe, text: Learn the room; notice what was not there before.}
 clues:
-  - {id: clue.extra_figure_photo, type: photo, instrument: film_camera, strength: 0.7, text: "A photo of the ward shows one more coat on the hooks than there are hooks."}
-  - {id: clue.inventory_mismatch, type: document, instrument: null, strength: 0.3, text: "Linen inventory, struck through twice: 'One coat too many on the hooks again. Nobody owns it.'"}
-  - {id: clue.breathing_coat, type: behaviour, instrument: null, strength: 0.4, lone_only: true, text: "Alone in the linen store, you hear breathing from the laundry pile."}
+  - {id: clue.extra_figure_photo, type: photo, instrument: film_camera, strength: 0.7, text: "An old photo of the linen room. Count the coats on the hooks: there is one more coat than there are hooks."}
+  - {id: clue.inventory_mismatch, type: document, instrument: null, strength: 0.3, text: "Linen list, crossed out twice: 'One coat too many on the hooks again. Nobody owns it. It was not there yesterday.'"}
+  - {id: clue.breathing_coat, type: behaviour, instrument: null, strength: 0.4, lone_only: true, text: "Alone in the linen store, you heard breathing coming from the pile of laundry. Something hides among ordinary things."}
 binding_components: [item.film_roll]
 map_requires: {}
 conflicts:

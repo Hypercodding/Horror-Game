@@ -92,7 +92,7 @@ namespace HollowLaws.Game.Case
                 foreach (var d in room.Doors)
                     if (Vector2.Distance(new Vector2(d.Def.Pos[0], d.Def.Pos[1]), new Vector2(x, y)) < 1.6f) { clear = false; break; }
                 if (room.Id == "room.stairwell" || room.Id == "room.matron_office")
-                    if (x < 42f && y > 4f) clear = false;       // the stair and its opening
+                    if (x < 42f && y > 2.3f) clear = false;     // the stair and its opening
                 if (clear) return SimSpace.ToUnity(new HollowLaws.Sim.Core.Vec2(x, y, room.Floor)) + Vector3.up * 0.002f;
             }
             return SimSpace.ToUnity(room.Center);

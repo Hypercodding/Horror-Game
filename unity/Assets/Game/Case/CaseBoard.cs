@@ -76,7 +76,9 @@ namespace HollowLaws.Game.Case
                     var placed = m.Clues.FirstOrDefault(c => c.Clue.Id == clueId);
                     if (placed == null) break;
                     _found.Add(placed.Clue.Text);
-                    if (e.Actor == me || placed.NeedsWitness) ShowCard(Heading(placed.Clue.Type), placed.Clue.Text);
+                    string where = m.Map.Room(placed.RoomId).Def.Name;
+                    string title = placed.NeedsWitness ? "YOU SAW IT  ·  in the " + where : Heading(placed.Clue.Type) + "  ·  found in the " + where;
+                    if (e.Actor == me || placed.NeedsWitness) ShowCard(title, placed.Clue.Text);
                     else Toast("A teammate found something. It is on the case board.");
                     break;
                 case "law_marked": Toast("Marked on the board: " + LawName(m, e.Detail)); Refresh(); break;
@@ -252,7 +254,7 @@ namespace HollowLaws.Game.Case
             foreach (var c in found.Take(6))
             {
                 var card = Ui.Img("Clue", _evidence, hud.RoundedSprite, Paper, sliced: true);
-                var text = Ui.Label("Text", card, hud.font, c.Clue.Text, 22, TextAnchor.MiddleLeft, Ink);
+                var text = Ui.Label("Text", card, hud.font, (c.NeedsWitness ? "You saw it: " : m.Map.Room(c.RoomId).Def.Name + ": ") + c.Clue.Text, 22, TextAnchor.MiddleLeft, Ink);
                 text.horizontalOverflow = HorizontalWrapMode.Wrap;
                 Ui.Anchor((RectTransform)text.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(720, 96));
                 Ui.Anchor(card, new Vector2(0, 1), new Vector2(380, y - 55), new Vector2(760, 106));

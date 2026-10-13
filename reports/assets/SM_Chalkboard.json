@@ -1,0 +1,21 @@
+{
+  "file": "/Users/latif/Documents/horror-game/builds/assets/SM_Chalkboard.blend",
+  "class": "prop",
+  "passed": true,
+  "errors": [],
+  "warnings": [],
+  "stats": {
+    "triangles": {
+      "LOD0": 1988,
+      "LOD1": 994,
+      "LOD2": 497
+    },
+    "texture": {
+      "SM_Chalkboard_LOD0": "T_Chalkboard_A.png.001"
+    },
+    "texel_density_px_per_m": 315.2,
+    "provenance": "{\"tool\": \"blender/scripts/props/import_polyhaven.py (Blender 4.2.23 LTS headless)\", \"plan\": \"n/a\", \"licence\": \"CC0 1.0, Poly Haven (https://polyhaven.com/license; provenance/terms/PolyHaven_CC0.txt)\", \"prompt\": \"none (no AI generation; Poly Haven CC0 model)\", \"human_edits\": \"from standing_chalkboard_01: joined 1 meshes, origin at floor centre, 1988 triangles kept, custom normals replaced by smooth + 30 deg sharp edges, materials renamed for Unity; new unique UVs (source islands repacked), textures re-baked in Cycles from the source UVs (1988 overlapping triangles)\", \"source_asset\": \"https://polyhaven.com/a/standing_chalkboard_01\", \"source_authors\": {\"ParzivalCG\": \"All\"}, \"sources\": [\"https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/standing_chalkboard_01/standing_chalkboard_01_2k.gltf\", \"https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/standing_chalkboard_01/standing_chalkboard_01.bin\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/standing_chalkboard_01/standing_chalkboard_01_board_arm_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/standing_chalkboard_01/standing_chalkboard_01_board_diff_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/standing_chalkboard_01/standing_chalkboard_01_board_nor_gl_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/standing_chalkboard_01/standing_chalkboard_01_frame_arm_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/standing_chalkboard_01/standing_chalkboard_01_frame_diff_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/standing_chalkboard_01/standing_chalkboard_01_frame_nor_gl_2k.jpg\"]}"
+  },
+  "seconds": 0.05,
+  "blender": "4.2.23 LTS"
+}

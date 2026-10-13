@@ -30,6 +30,34 @@ SM_Suitcase02|vintage_suitcase|hero_prop|1024|vintage_suitcase_02|floor|Vintage 
 SM_PaintedCabinet|painted_wooden_cabinet|prop|2048|-|floor|Low painted wooden cabinet, two doors and two drawers, worn paint
 SM_BinderOpen|binder_notebook|prop|1024|^binder_notebook$|surface|Open ring-binder notebook lying flat
 SM_BinderClosed|binder_notebook|prop|1024|closed|surface|Closed ring-binder notebook lying flat
+SM_Nightstand|painted_wooden_nightstand|prop|1024|-|floor|Small painted wooden bedside nightstand with one drawer and an open shelf, worn paint
+SM_SteelShelves|steel_frame_shelves_01|prop|2048|-|floor|Tall grey steel-frame storage shelving unit, open shelves (stores, basement)
+SM_WoodShelves|painted_wooden_shelves|prop|1024|-|floor|Narrow painted wooden open shelf unit, chipped paint
+SM_WoodTable|painted_wooden_table|prop|1024|-|floor|Long painted wooden refectory/work table (about 2.4 m), worn paint
+SM_WoodChair|painted_wooden_chair_02|prop|1024|-|floor|Painted wooden kitchen/ward chair with spindle back, worn paint
+SM_WoodBench|painted_wooden_bench|prop|1024|-|floor|Painted wooden bench with backrest, worn paint
+SM_Crate|wooden_crate_01|prop|1024|-|floor|Wooden storage crate with lid and latch
+SM_CardboardBox|cardboard_box_01|prop|1024|-|floor|Worn closed cardboard storage box
+SM_BleachBottle|bleach_bottle|prop|1024|-|surface|Plastic bleach bottle with handle
+SM_CleanerBottle|multi_cleaner_bottle|prop|1024|-|surface|Plastic trigger-spray cleaner bottle with label
+SM_RustedCan|can_rusted|prop|1024|-|surface|Rusted open tin can
+SM_TrashBag|trashbag|prop|1024|-|floor|Full black plastic rubbish bag, tied
+SM_Bucket|wooden_bucket_01|prop|1024|-|floor|Old wooden bucket with metal bands and a wire handle
+SM_MetalJug|metal_jug|prop|1024|-|surface|Dented metal water jug with handle
+SM_CassettePlayer|cassette_player|prop|1024|-|surface|Portable cassette tape recorder standing upright, speaker grille and tape door toward -Z, carry handle on top; tape window is opaque
+SM_Chalkboard|standing_chalkboard_01|prop|1024|-|floor|Free-standing A-frame wooden chalkboard
+SM_DayBed|vintage_day_bed|prop|2048|-|floor|Vintage upholstered day bed / chaise with mattress
+SM_Toolbox|metal_toolbox|prop|1024|-|floor|Closed metal cantilever toolbox with handle
+SM_PropaneTank|propane_tank|prop|1024|-|floor|Upright steel propane gas cylinder
+SM_FuseBox|utility_box_01|prop|1024|-|floor|Free-standing grey steel electrical / fuse cabinet on a vented plinth (1.12 m); door toward -Z, flat back at +Z so it can stand against a wall
+SM_CagedSconce|industrial_caged_sconce|prop|1024|sconce_a$|wall|Industrial caged wall light (variant a of three), emissive bulb; back plate at +Z, lamp sticks out toward -Z
+SM_Mirror|ornate_mirror_01|prop|1024|-|wall|Ornate framed wall mirror; back at +Z, mirror face toward -Z
+SM_GrandfatherClock|vintage_grandfather_clock_01|prop|2048|-|floor|Vintage wooden grandfather (longcase) clock with glass door, dial and hands
+SM_RubberBoots|rubber_boots|prop|1024|dirt|floor|Pair of muddy rubber boots standing side by side (dirty variant)
+SM_Spectacles|round_spectacles|prop|1024|-|surface|Round wire-frame spectacles with glass lenses, temples open
+SM_Bookshelf|wooden_bookshelf_worn|prop|2048|-|floor|Worn wooden bookshelf, empty open shelves
+SM_MetalRack|worn_metal_rack|prop|2048|-|floor|Worn painted metal rack / shelving
+SM_OilLamp|vintage_oil_lamp|prop|1024|^vintage_oil_lamp(_glass)?$|surface|Vintage brass oil lamp with glass chimney, unlit (flame mesh dropped)
 EOF
 )
 

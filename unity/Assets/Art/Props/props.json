@@ -83,6 +83,242 @@
       "description": "Open ring-binder notebook lying flat"
     },
     {
+      "name": "SM_BleachBottle",
+      "class": "prop",
+      "fbx": "Assets/Art/Props/SM_BleachBottle.fbx",
+      "source": "https://polyhaven.com/a/bleach_bottle",
+      "placement": "surface",
+      "bbox_m": {
+        "x": 0.088,
+        "y": 0.294,
+        "z": 0.061
+      },
+      "materials": [
+        {
+          "material": "M_BleachBottle",
+          "textures": {
+            "A": "Assets/Art/Props/Textures/T_BleachBottle_A.png",
+            "MS": "Assets/Art/Props/Textures/T_BleachBottle_MS.png",
+            "N": "Assets/Art/Props/Textures/T_BleachBottle_N.png"
+          },
+          "surface": "opaque"
+        }
+      ],
+      "texture_px": 128,
+      "uvs": "source UVs kept",
+      "texel_density_px_per_m": 421.8,
+      "description": "Plastic bleach bottle with handle"
+    },
+    {
+      "name": "SM_Bookshelf",
+      "class": "prop",
+      "fbx": "Assets/Art/Props/SM_Bookshelf.fbx",
+      "source": "https://polyhaven.com/a/wooden_bookshelf_worn",
+      "placement": "floor",
+      "bbox_m": {
+        "x": 1.374,
+        "y": 2.063,
+        "z": 0.581
+      },
+      "materials": [
+        {
+          "material": "M_Bookshelf",
+          "textures": {
+            "A": "Assets/Art/Props/Textures/T_Bookshelf_A.png",
+            "MS": "Assets/Art/Props/Textures/T_Bookshelf_MS.png",
+            "N": "Assets/Art/Props/Textures/T_Bookshelf_N.png"
+          },
+          "surface": "opaque"
+        }
+      ],
+      "texture_px": 2048,
+      "uvs": "source islands repacked, 86 self-overlapping faces split into own islands",
+      "texel_density_px_per_m": 329.6,
+      "description": "Worn wooden bookshelf, empty open shelves"
+    },
+    {
+      "name": "SM_Bucket",
+      "class": "prop",
+      "fbx": "Assets/Art/Props/SM_Bucket.fbx",
+      "source": "https://polyhaven.com/a/wooden_bucket_01",
+      "placement": "floor",
+      "bbox_m": {
+        "x": 0.367,
+        "y": 0.55,
+        "z": 0.342
+      },
+      "materials": [
+        {
+          "material": "M_Bucket",
+          "textures": {
+            "A": "Assets/Art/Props/Textures/T_Bucket_A.png",
+            "MS": "Assets/Art/Props/Textures/T_Bucket_MS.png",
+            "N": "Assets/Art/Props/Textures/T_Bucket_N.png"
+          },
+          "surface": "opaque"
+        }
+      ],
+      "texture_px": 512,
+      "uvs": "source UVs kept",
+      "texel_density_px_per_m": 479.8,
+      "description": "Old wooden bucket with metal bands and a wire handle"
+    },
+    {
+      "name": "SM_CagedSconce",
+      "class": "prop",
+      "fbx": "Assets/Art/Props/SM_CagedSconce.fbx",
+      "source": "https://polyhaven.com/a/industrial_caged_sconce",
+      "placement": "wall",
+      "bbox_m": {
+        "x": 0.21,
+        "y": 0.382,
+        "z": 0.206
+      },
+      "materials": [
+        {
+          "material": "M_CagedSconce",
+          "textures": {
+            "A": "Assets/Art/Props/Textures/T_CagedSconce_A.png",
+            "E": "Assets/Art/Props/Textures/T_CagedSconce_E.png",
+            "MS": "Assets/Art/Props/Textures/T_CagedSconce_MS.png",
+            "N": "Assets/Art/Props/Textures/T_CagedSconce_N.png"
+          },
+          "surface": "opaque",
+          "emission": true
+        }
+      ],
+      "texture_px": 512,
+      "uvs": "source islands repacked, 21 self-overlapping faces split into own islands",
+      "texel_density_px_per_m": 586.0,
+      "description": "Industrial caged wall light (variant a of three), emissive bulb; back plate at +Z, lamp sticks out toward -Z"
+    },
+    {
+      "name": "SM_CardboardBox",
+      "class": "prop",
+      "fbx": "Assets/Art/Props/SM_CardboardBox.fbx",
+      "source": "https://polyhaven.com/a/cardboard_box_01",
+      "placement": "floor",
+      "bbox_m": {
+        "x": 0.387,
+        "y": 0.342,
+        "z": 0.516
+      },
+      "materials": [
+        {
+          "material": "M_CardboardBox",
+          "textures": {
+            "A": "Assets/Art/Props/Textures/T_CardboardBox_A.png",
+            "MS": "Assets/Art/Props/Textures/T_CardboardBox_MS.png",
+            "N": "Assets/Art/Props/Textures/T_CardboardBox_N.png"
+          },
+          "surface": "opaque"
+        }
+      ],
+      "texture_px": 512,
+      "uvs": "source islands repacked, 22 self-overlapping faces split into own islands",
+      "texel_density_px_per_m": 367.6,
+      "description": "Worn closed cardboard storage box"
+    },
+    {
+      "name": "SM_CassettePlayer",
+      "class": "prop",
+      "fbx": "Assets/Art/Props/SM_CassettePlayer.fbx",
+      "source": "https://polyhaven.com/a/cassette_player",
+      "placement": "surface",
+      "bbox_m": {
+        "x": 0.129,
+        "y": 0.237,
+        "z": 0.049
+      },
+      "materials": [
+        {
+          "material": "M_CassettePlayer",
+          "textures": {
+            "A": "Assets/Art/Props/Textures/T_CassettePlayer_A.png",
+            "MS": "Assets/Art/Props/Textures/T_CassettePlayer_MS.png",
+            "N": "Assets/Art/Props/Textures/T_CassettePlayer_N.png"
+          },
+          "surface": "opaque"
+        },
+        {
+          "material": "M_CassettePlayer_1",
+          "textures": {
+            "A": "Assets/Art/Props/Textures/T_CassettePlayer1_A.png",
+            "MS": "Assets/Art/Props/Textures/T_CassettePlayer1_MS.png",
+            "N": "Assets/Art/Props/Textures/T_CassettePlayer1_N.png"
+          },
+          "surface": "opaque"
+        }
+      ],
+      "texture_px": 256,
+      "uvs": "source islands repacked, 84 self-overlapping faces split into own islands",
+      "texel_density_px_per_m": 537.9,
+      "description": "Portable cassette tape recorder standing upright, speaker grille and tape door toward -Z, carry handle on top; tape window is opaque"
+    },
+    {
+      "name": "SM_Chalkboard",
+      "class": "prop",
+      "fbx": "Assets/Art/Props/SM_Chalkboard.fbx",
+      "source": "https://polyhaven.com/a/standing_chalkboard_01",
+      "placement": "floor",
+      "bbox_m": {
+        "x": 0.92,
+        "y": 1.509,
+        "z": 0.759
+      },
+      "materials": [
+        {
+          "material": "M_Chalkboard",
+          "textures": {
+            "A": "Assets/Art/Props/Textures/T_Chalkboard_A.png",
+            "MS": "Assets/Art/Props/Textures/T_Chalkboard_MS.png",
+            "N": "Assets/Art/Props/Textures/T_Chalkboard_N.png"
+          },
+          "surface": "opaque"
+        },
+        {
+          "material": "M_Chalkboard_1",
+          "textures": {
+            "A": "Assets/Art/Props/Textures/T_Chalkboard1_A.png",
+            "MS": "Assets/Art/Props/Textures/T_Chalkboard1_MS.png",
+            "N": "Assets/Art/Props/Textures/T_Chalkboard1_N.png"
+          },
+          "surface": "opaque"
+        }
+      ],
+      "texture_px": 1024,
+      "uvs": "source islands repacked",
+      "texel_density_px_per_m": 315.2,
+      "description": "Free-standing A-frame wooden chalkboard"
+    },
+    {
+      "name": "SM_CleanerBottle",
+      "class": "prop",
+      "fbx": "Assets/Art/Props/SM_CleanerBottle.fbx",
+      "source": "https://polyhaven.com/a/multi_cleaner_bottle",
+      "placement": "surface",
+      "bbox_m": {
+        "x": 0.088,
+        "y": 0.229,
+        "z": 0.09
+      },
+      "materials": [
+        {
+          "material": "M_CleanerBottle",
+          "textures": {
+            "A": "Assets/Art/Props/Textures/T_CleanerBottle_A.png",
+            "MS": "Assets/Art/Props/Textures/T_CleanerBottle_MS.png",
+            "N": "Assets/Art/Props/Textures/T_CleanerBottle_N.png"
+          },
+          "surface": "opaque"
+        }
+      ],
+      "texture_px": 128,
+      "uvs": "source islands repacked, 6 self-overlapping faces split into own islands",
+      "texel_density_px_per_m": 335.1,
+      "description": "Plastic trigger-spray cleaner bottle with label"
+    },
+    {
       "name": "SM_Clipboard",
       "class": "prop",
       "fbx": "Assets/Art/Props/SM_Clipboard.fbx",
@@ -108,6 +344,60 @@
       "uvs": "source islands repacked, 39 self-overlapping faces split into own islands",
       "texel_density_px_per_m": 537.7,
       "description": "Hardboard clipboard with metal clip and a sheet of paper"
+    },
+    {
+      "name": "SM_Crate",
+      "class": "prop",
+      "fbx": "Assets/Art/Props/SM_Crate.fbx",
+      "source": "https://polyhaven.com/a/wooden_crate_01",
+      "placement": "floor",
+      "bbox_m": {
+        "x": 0.825,
+        "y": 0.35,
+        "z": 0.409
+      },
+      "materials": [
+        {
+          "material": "M_Crate",
+          "textures": {
+            "A": "Assets/Art/Props/Textures/T_Crate_A.png",
+            "MS": "Assets/Art/Props/Textures/T_Crate_MS.png",
+            "N": "Assets/Art/Props/Textures/T_Crate_N.png"
+          },
+          "surface": "opaque"
+        }
+      ],
+      "texture_px": 1024,
+      "uvs": "source islands repacked, 24 self-overlapping faces split into own islands",
+      "texel_density_px_per_m": 495.1,
+      "description": "Wooden storage crate with lid and latch"
+    },
+    {
+      "name": "SM_DayBed",
+      "class": "prop",
+      "fbx": "Assets/Art/Props/SM_DayBed.fbx",
+      "source": "https://polyhaven.com/a/vintage_day_bed",
+      "placement": "floor",
+      "bbox_m": {
+        "x": 1.973,
+        "y": 1.127,
+        "z": 0.855
+      },
+      "materials": [
+        {
+          "material": "M_DayBed",
+          "textures": {
+            "A": "Assets/Art/Props/Textures/T_DayBed_A.png",
+            "MS": "Assets/Art/Props/Textures/T_DayBed_MS.png",
+            "N": "Assets/Art/Props/Textures/T_DayBed_N.png"
+          },
+          "surface": "opaque"
+        }
+      ],
+      "texture_px": 2048,
+      "uvs": "source islands repacked, 128 self-overlapping faces split into own islands",
+      "texel_density_px_per_m": 403.7,
+      "description": "Vintage upholstered day bed / chaise with mattress"
     },
     {
       "name": "SM_FluorescentTwin",
@@ -148,6 +438,71 @@
       "description": "Surface-mounted twin-tube fluorescent batten; mounting face is the top (y max), tubes face down"
     },
     {
+      "name": "SM_FuseBox",
+      "class": "prop",
+      "fbx": "Assets/Art/Props/SM_FuseBox.fbx",
+      "source": "https://polyhaven.com/a/utility_box_01",
+      "placement": "floor",
+      "bbox_m": {
+        "x": 0.52,
+        "y": 1.12,
+        "z": 0.432
+      },
+      "materials": [
+        {
+          "material": "M_FuseBox",
+          "textures": {
+            "A": "Assets/Art/Props/Textures/T_FuseBox_A.png",
+            "MS": "Assets/Art/Props/Textures/T_FuseBox_MS.png",
+            "N": "Assets/Art/Props/Textures/T_FuseBox_N.png"
+          },
+          "surface": "opaque"
+        }
+      ],
+      "texture_px": 1024,
+      "uvs": "source UVs kept",
+      "texel_density_px_per_m": 518.7,
+      "description": "Free-standing grey steel electrical / fuse cabinet on a vented plinth (1.12 m); door toward -Z, flat back at +Z so it can stand against a wall"
+    },
+    {
+      "name": "SM_GrandfatherClock",
+      "class": "prop",
+      "fbx": "Assets/Art/Props/SM_GrandfatherClock.fbx",
+      "source": "https://polyhaven.com/a/vintage_grandfather_clock_01",
+      "placement": "floor",
+      "bbox_m": {
+        "x": 0.626,
+        "y": 2.191,
+        "z": 0.427
+      },
+      "materials": [
+        {
+          "material": "M_GrandfatherClock",
+          "textures": {
+            "A": "Assets/Art/Props/Textures/T_GrandfatherClock_A.png",
+            "MS": "Assets/Art/Props/Textures/T_GrandfatherClock_MS.png",
+            "N": "Assets/Art/Props/Textures/T_GrandfatherClock_N.png"
+          },
+          "surface": "opaque"
+        },
+        {
+          "material": "M_GrandfatherClock_Glass",
+          "textures": {},
+          "surface": "transparent",
+          "base_color_rgba": [
+            0.8,
+            0.8,
+            0.8,
+            0.25
+          ]
+        }
+      ],
+      "texture_px": 2048,
+      "uvs": "source islands repacked, 26 self-overlapping faces split into own islands",
+      "texel_density_px_per_m": 531.2,
+      "description": "Vintage wooden grandfather (longcase) clock with glass door, dial and hands"
+    },
+    {
       "name": "SM_MedicalBox",
       "class": "prop",
       "fbx": "Assets/Art/Props/SM_MedicalBox.fbx",
@@ -175,6 +530,60 @@
       "description": "Metal first-aid / medical case with latches and handle"
     },
     {
+      "name": "SM_MetalJug",
+      "class": "prop",
+      "fbx": "Assets/Art/Props/SM_MetalJug.fbx",
+      "source": "https://polyhaven.com/a/metal_jug",
+      "placement": "surface",
+      "bbox_m": {
+        "x": 0.197,
+        "y": 0.288,
+        "z": 0.195
+      },
+      "materials": [
+        {
+          "material": "M_MetalJug",
+          "textures": {
+            "A": "Assets/Art/Props/Textures/T_MetalJug_A.png",
+            "MS": "Assets/Art/Props/Textures/T_MetalJug_MS.png",
+            "N": "Assets/Art/Props/Textures/T_MetalJug_N.png"
+          },
+          "surface": "opaque"
+        }
+      ],
+      "texture_px": 256,
+      "uvs": "source islands repacked, 12 self-overlapping faces split into own islands",
+      "texel_density_px_per_m": 343.9,
+      "description": "Dented metal water jug with handle"
+    },
+    {
+      "name": "SM_MetalRack",
+      "class": "prop",
+      "fbx": "Assets/Art/Props/SM_MetalRack.fbx",
+      "source": "https://polyhaven.com/a/worn_metal_rack",
+      "placement": "floor",
+      "bbox_m": {
+        "x": 0.915,
+        "y": 1.9,
+        "z": 0.6
+      },
+      "materials": [
+        {
+          "material": "M_MetalRack",
+          "textures": {
+            "A": "Assets/Art/Props/Textures/T_MetalRack_A.png",
+            "MS": "Assets/Art/Props/Textures/T_MetalRack_MS.png",
+            "N": "Assets/Art/Props/Textures/T_MetalRack_N.png"
+          },
+          "surface": "opaque"
+        }
+      ],
+      "texture_px": 2048,
+      "uvs": "source islands repacked, 133 self-overlapping faces split into own islands",
+      "texel_density_px_per_m": 514.0,
+      "description": "Worn painted metal rack / shelving"
+    },
+    {
       "name": "SM_MetalStool",
       "class": "prop",
       "fbx": "Assets/Art/Props/SM_MetalStool.fbx",
@@ -200,6 +609,60 @@
       "uvs": "source UVs kept",
       "texel_density_px_per_m": 518.3,
       "description": "Round steel lab/clinic stool"
+    },
+    {
+      "name": "SM_Mirror",
+      "class": "prop",
+      "fbx": "Assets/Art/Props/SM_Mirror.fbx",
+      "source": "https://polyhaven.com/a/ornate_mirror_01",
+      "placement": "wall",
+      "bbox_m": {
+        "x": 0.486,
+        "y": 0.744,
+        "z": 0.026
+      },
+      "materials": [
+        {
+          "material": "M_Mirror",
+          "textures": {
+            "A": "Assets/Art/Props/Textures/T_Mirror_A.png",
+            "MS": "Assets/Art/Props/Textures/T_Mirror_MS.png",
+            "N": "Assets/Art/Props/Textures/T_Mirror_N.png"
+          },
+          "surface": "opaque"
+        }
+      ],
+      "texture_px": 512,
+      "uvs": "source islands repacked, 188 self-overlapping faces split into own islands",
+      "texel_density_px_per_m": 390.3,
+      "description": "Ornate framed wall mirror; back at +Z, mirror face toward -Z"
+    },
+    {
+      "name": "SM_Nightstand",
+      "class": "prop",
+      "fbx": "Assets/Art/Props/SM_Nightstand.fbx",
+      "source": "https://polyhaven.com/a/painted_wooden_nightstand",
+      "placement": "floor",
+      "bbox_m": {
+        "x": 0.505,
+        "y": 0.616,
+        "z": 0.509
+      },
+      "materials": [
+        {
+          "material": "M_Nightstand",
+          "textures": {
+            "A": "Assets/Art/Props/Textures/T_Nightstand_A.png",
+            "MS": "Assets/Art/Props/Textures/T_Nightstand_MS.png",
+            "N": "Assets/Art/Props/Textures/T_Nightstand_N.png"
+          },
+          "surface": "opaque"
+        }
+      ],
+      "texture_px": 512,
+      "uvs": "source UVs kept",
+      "texel_density_px_per_m": 320.0,
+      "description": "Small painted wooden bedside nightstand with one drawer and an open shelf, worn paint"
     },
     {
       "name": "SM_OfficeDesk",
@@ -256,6 +719,44 @@
       "description": "Flat scatter of loose A4 sheets, a yellow legal pad, notes and sticky notes (about 1.1 x 0.65 m)"
     },
     {
+      "name": "SM_OilLamp",
+      "class": "prop",
+      "fbx": "Assets/Art/Props/SM_OilLamp.fbx",
+      "source": "https://polyhaven.com/a/vintage_oil_lamp",
+      "placement": "surface",
+      "bbox_m": {
+        "x": 0.22,
+        "y": 0.802,
+        "z": 0.22
+      },
+      "materials": [
+        {
+          "material": "M_OilLamp",
+          "textures": {
+            "A": "Assets/Art/Props/Textures/T_OilLamp_A.png",
+            "MS": "Assets/Art/Props/Textures/T_OilLamp_MS.png",
+            "N": "Assets/Art/Props/Textures/T_OilLamp_N.png"
+          },
+          "surface": "opaque"
+        },
+        {
+          "material": "M_OilLamp_Glass",
+          "textures": {},
+          "surface": "transparent",
+          "base_color_rgba": [
+            0.8,
+            0.8,
+            0.8,
+            0.25
+          ]
+        }
+      ],
+      "texture_px": 256,
+      "uvs": "source islands repacked",
+      "texel_density_px_per_m": 330.0,
+      "description": "Vintage brass oil lamp with glass chimney, unlit (flame mesh dropped)"
+    },
+    {
       "name": "SM_PaintedCabinet",
       "class": "prop",
       "fbx": "Assets/Art/Props/SM_PaintedCabinet.fbx",
@@ -283,6 +784,87 @@
       "description": "Low painted wooden cabinet, two doors and two drawers, worn paint"
     },
     {
+      "name": "SM_PropaneTank",
+      "class": "prop",
+      "fbx": "Assets/Art/Props/SM_PropaneTank.fbx",
+      "source": "https://polyhaven.com/a/propane_tank",
+      "placement": "floor",
+      "bbox_m": {
+        "x": 0.337,
+        "y": 0.554,
+        "z": 0.337
+      },
+      "materials": [
+        {
+          "material": "M_PropaneTank",
+          "textures": {
+            "A": "Assets/Art/Props/Textures/T_PropaneTank_A.png",
+            "MS": "Assets/Art/Props/Textures/T_PropaneTank_MS.png",
+            "N": "Assets/Art/Props/Textures/T_PropaneTank_N.png"
+          },
+          "surface": "opaque"
+        }
+      ],
+      "texture_px": 512,
+      "uvs": "source islands repacked, 31 self-overlapping faces split into own islands",
+      "texel_density_px_per_m": 428.4,
+      "description": "Upright steel propane gas cylinder"
+    },
+    {
+      "name": "SM_RubberBoots",
+      "class": "prop",
+      "fbx": "Assets/Art/Props/SM_RubberBoots.fbx",
+      "source": "https://polyhaven.com/a/rubber_boots",
+      "placement": "floor",
+      "bbox_m": {
+        "x": 0.291,
+        "y": 0.373,
+        "z": 0.266
+      },
+      "materials": [
+        {
+          "material": "M_RubberBoots",
+          "textures": {
+            "A": "Assets/Art/Props/Textures/T_RubberBoots_A.png",
+            "MS": "Assets/Art/Props/Textures/T_RubberBoots_MS.png",
+            "N": "Assets/Art/Props/Textures/T_RubberBoots_N.png"
+          },
+          "surface": "opaque"
+        }
+      ],
+      "texture_px": 512,
+      "uvs": "source islands repacked, 148 self-overlapping faces split into own islands",
+      "texel_density_px_per_m": 532.5,
+      "description": "Pair of muddy rubber boots standing side by side (dirty variant)"
+    },
+    {
+      "name": "SM_RustedCan",
+      "class": "prop",
+      "fbx": "Assets/Art/Props/SM_RustedCan.fbx",
+      "source": "https://polyhaven.com/a/can_rusted",
+      "placement": "surface",
+      "bbox_m": {
+        "x": 0.125,
+        "y": 0.151,
+        "z": 0.125
+      },
+      "materials": [
+        {
+          "material": "M_RustedCan",
+          "textures": {
+            "A": "Assets/Art/Props/Textures/T_RustedCan_A.png",
+            "MS": "Assets/Art/Props/Textures/T_RustedCan_MS.png",
+            "N": "Assets/Art/Props/Textures/T_RustedCan_N.png"
+          },
+          "surface": "opaque"
+        }
+      ],
+      "texture_px": 128,
+      "uvs": "source UVs kept",
+      "texel_density_px_per_m": 356.1,
+      "description": "Rusted open tin can"
+    },
+    {
       "name": "SM_SchoolChair",
       "class": "prop",
       "fbx": "Assets/Art/Props/SM_SchoolChair.fbx",
@@ -308,6 +890,71 @@
       "uvs": "source islands repacked, 7 self-overlapping faces split into own islands",
       "texel_density_px_per_m": 354.7,
       "description": "Old tubular steel chair with wooden seat and back"
+    },
+    {
+      "name": "SM_Spectacles",
+      "class": "prop",
+      "fbx": "Assets/Art/Props/SM_Spectacles.fbx",
+      "source": "https://polyhaven.com/a/round_spectacles",
+      "placement": "surface",
+      "bbox_m": {
+        "x": 0.158,
+        "y": 0.046,
+        "z": 0.149
+      },
+      "materials": [
+        {
+          "material": "M_Spectacles",
+          "textures": {
+            "A": "Assets/Art/Props/Textures/T_Spectacles_A.png",
+            "MS": "Assets/Art/Props/Textures/T_Spectacles_MS.png",
+            "N": "Assets/Art/Props/Textures/T_Spectacles_N.png"
+          },
+          "surface": "opaque"
+        },
+        {
+          "material": "M_Spectacles_Glass",
+          "textures": {},
+          "surface": "transparent",
+          "base_color_rgba": [
+            0.8,
+            0.8,
+            0.8,
+            0.25
+          ]
+        }
+      ],
+      "texture_px": 64,
+      "uvs": "source islands repacked, 292 self-overlapping faces split into own islands",
+      "texel_density_px_per_m": 338.7,
+      "description": "Round wire-frame spectacles with glass lenses, temples open"
+    },
+    {
+      "name": "SM_SteelShelves",
+      "class": "prop",
+      "fbx": "Assets/Art/Props/SM_SteelShelves.fbx",
+      "source": "https://polyhaven.com/a/steel_frame_shelves_01",
+      "placement": "floor",
+      "bbox_m": {
+        "x": 1.097,
+        "y": 2.141,
+        "z": 0.502
+      },
+      "materials": [
+        {
+          "material": "M_SteelShelves",
+          "textures": {
+            "A": "Assets/Art/Props/Textures/T_SteelShelves_A.png",
+            "MS": "Assets/Art/Props/Textures/T_SteelShelves_MS.png",
+            "N": "Assets/Art/Props/Textures/T_SteelShelves_N.png"
+          },
+          "surface": "opaque"
+        }
+      ],
+      "texture_px": 2048,
+      "uvs": "source islands repacked, 16 self-overlapping faces split into own islands",
+      "texel_density_px_per_m": 477.0,
+      "description": "Tall grey steel-frame storage shelving unit, open shelves (stores, basement)"
     },
     {
       "name": "SM_Suitcase01",
@@ -362,6 +1009,60 @@
       "uvs": "source UVs kept",
       "texel_density_px_per_m": 567.7,
       "description": "Vintage leather suitcase standing upright (variant 2)"
+    },
+    {
+      "name": "SM_Toolbox",
+      "class": "prop",
+      "fbx": "Assets/Art/Props/SM_Toolbox.fbx",
+      "source": "https://polyhaven.com/a/metal_toolbox",
+      "placement": "floor",
+      "bbox_m": {
+        "x": 0.4,
+        "y": 0.305,
+        "z": 0.271
+      },
+      "materials": [
+        {
+          "material": "M_Toolbox",
+          "textures": {
+            "A": "Assets/Art/Props/Textures/T_Toolbox_A.png",
+            "MS": "Assets/Art/Props/Textures/T_Toolbox_MS.png",
+            "N": "Assets/Art/Props/Textures/T_Toolbox_N.png"
+          },
+          "surface": "opaque"
+        }
+      ],
+      "texture_px": 512,
+      "uvs": "source islands repacked, 177 self-overlapping faces split into own islands",
+      "texel_density_px_per_m": 390.4,
+      "description": "Closed metal cantilever toolbox with handle"
+    },
+    {
+      "name": "SM_TrashBag",
+      "class": "prop",
+      "fbx": "Assets/Art/Props/SM_TrashBag.fbx",
+      "source": "https://polyhaven.com/a/trashbag",
+      "placement": "floor",
+      "bbox_m": {
+        "x": 0.528,
+        "y": 0.575,
+        "z": 0.463
+      },
+      "materials": [
+        {
+          "material": "M_TrashBag",
+          "textures": {
+            "A": "Assets/Art/Props/Textures/T_TrashBag_A.png",
+            "MS": "Assets/Art/Props/Textures/T_TrashBag_MS.png",
+            "N": "Assets/Art/Props/Textures/T_TrashBag_N.png"
+          },
+          "surface": "opaque"
+        }
+      ],
+      "texture_px": 512,
+      "uvs": "source islands repacked, 14 self-overlapping faces split into own islands",
+      "texel_density_px_per_m": 391.4,
+      "description": "Full black plastic rubbish bag, tied"
     },
     {
       "name": "SM_TrashCan",
@@ -481,6 +1182,114 @@
       "uvs": "source islands repacked, 124 self-overlapping faces split into own islands",
       "texel_density_px_per_m": 362.6,
       "description": "Worn vintage steel-and-leather wheelchair"
+    },
+    {
+      "name": "SM_WoodBench",
+      "class": "prop",
+      "fbx": "Assets/Art/Props/SM_WoodBench.fbx",
+      "source": "https://polyhaven.com/a/painted_wooden_bench",
+      "placement": "floor",
+      "bbox_m": {
+        "x": 1.165,
+        "y": 0.889,
+        "z": 0.497
+      },
+      "materials": [
+        {
+          "material": "M_WoodBench",
+          "textures": {
+            "A": "Assets/Art/Props/Textures/T_WoodBench_A.png",
+            "MS": "Assets/Art/Props/Textures/T_WoodBench_MS.png",
+            "N": "Assets/Art/Props/Textures/T_WoodBench_N.png"
+          },
+          "surface": "opaque"
+        }
+      ],
+      "texture_px": 1024,
+      "uvs": "source UVs kept",
+      "texel_density_px_per_m": 405.3,
+      "description": "Painted wooden bench with backrest, worn paint"
+    },
+    {
+      "name": "SM_WoodChair",
+      "class": "prop",
+      "fbx": "Assets/Art/Props/SM_WoodChair.fbx",
+      "source": "https://polyhaven.com/a/painted_wooden_chair_02",
+      "placement": "floor",
+      "bbox_m": {
+        "x": 0.639,
+        "y": 1.264,
+        "z": 0.662
+      },
+      "materials": [
+        {
+          "material": "M_WoodChair",
+          "textures": {
+            "A": "Assets/Art/Props/Textures/T_WoodChair_A.png",
+            "MS": "Assets/Art/Props/Textures/T_WoodChair_MS.png",
+            "N": "Assets/Art/Props/Textures/T_WoodChair_N.png"
+          },
+          "surface": "opaque"
+        }
+      ],
+      "texture_px": 512,
+      "uvs": "source UVs kept",
+      "texel_density_px_per_m": 336.0,
+      "description": "Painted wooden kitchen/ward chair with spindle back, worn paint"
+    },
+    {
+      "name": "SM_WoodShelves",
+      "class": "prop",
+      "fbx": "Assets/Art/Props/SM_WoodShelves.fbx",
+      "source": "https://polyhaven.com/a/painted_wooden_shelves",
+      "placement": "floor",
+      "bbox_m": {
+        "x": 0.511,
+        "y": 1.125,
+        "z": 0.367
+      },
+      "materials": [
+        {
+          "material": "M_WoodShelves",
+          "textures": {
+            "A": "Assets/Art/Props/Textures/T_WoodShelves_A.png",
+            "MS": "Assets/Art/Props/Textures/T_WoodShelves_MS.png",
+            "N": "Assets/Art/Props/Textures/T_WoodShelves_N.png"
+          },
+          "surface": "opaque"
+        }
+      ],
+      "texture_px": 1024,
+      "uvs": "source UVs kept",
+      "texel_density_px_per_m": 517.5,
+      "description": "Narrow painted wooden open shelf unit, chipped paint"
+    },
+    {
+      "name": "SM_WoodTable",
+      "class": "prop",
+      "fbx": "Assets/Art/Props/SM_WoodTable.fbx",
+      "source": "https://polyhaven.com/a/painted_wooden_table",
+      "placement": "floor",
+      "bbox_m": {
+        "x": 2.406,
+        "y": 0.959,
+        "z": 1.137
+      },
+      "materials": [
+        {
+          "material": "M_WoodTable",
+          "textures": {
+            "A": "Assets/Art/Props/Textures/T_WoodTable_A.png",
+            "MS": "Assets/Art/Props/Textures/T_WoodTable_MS.png",
+            "N": "Assets/Art/Props/Textures/T_WoodTable_N.png"
+          },
+          "surface": "opaque"
+        }
+      ],
+      "texture_px": 1024,
+      "uvs": "source UVs kept",
+      "texel_density_px_per_m": 308.3,
+      "description": "Long painted wooden refectory/work table (about 2.4 m), worn paint"
     }
   ]
 }

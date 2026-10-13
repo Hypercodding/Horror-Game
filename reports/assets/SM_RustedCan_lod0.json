@@ -1,0 +1,28 @@
+{
+  "file": "/Users/latif/Documents/horror-game/builds/assets/SM_RustedCan.blend",
+  "class": "prop",
+  "passed": true,
+  "errors": [],
+  "warnings": [
+    {
+      "rule": "lods",
+      "message": "LOD1 missing (run make_lods.py)"
+    },
+    {
+      "rule": "lods",
+      "message": "LOD2 missing (run make_lods.py)"
+    }
+  ],
+  "stats": {
+    "triangles": {
+      "LOD0": 2910
+    },
+    "texture": {
+      "SM_RustedCan": "T_RustedCan_A.png"
+    },
+    "texel_density_px_per_m": 356.1,
+    "provenance": "{\"tool\": \"blender/scripts/props/import_polyhaven.py (Blender 4.2.23 LTS headless)\", \"plan\": \"n/a\", \"licence\": \"CC0 1.0, Poly Haven (https://polyhaven.com/license; provenance/terms/PolyHaven_CC0.txt)\", \"prompt\": \"none (no AI generation; Poly Haven CC0 model)\", \"human_edits\": \"from can_rusted: joined 1 meshes, origin at floor centre, Decimate Collapse 3520 -> 2910 triangles, custom normals replaced by smooth + 30 deg sharp edges, materials renamed for Unity\", \"source_asset\": \"https://polyhaven.com/a/can_rusted\", \"source_authors\": {\"Rahul Chaudhary\": \"All\"}, \"sources\": [\"https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/can_rusted/can_rusted_2k.gltf\", \"https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/can_rusted/can_rusted.bin\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/can_rusted/can_rusted_arm_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/can_rusted/can_rusted_diff_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/can_rusted/can_rusted_nor_gl_2k.jpg\"]}"
+  },
+  "seconds": 0.06,
+  "blender": "4.2.23 LTS"
+}

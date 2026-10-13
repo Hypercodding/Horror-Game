@@ -1,0 +1,28 @@
+{
+  "file": "/Users/latif/Documents/horror-game/builds/assets/SM_EntityStandIn.blend",
+  "class": "standin",
+  "passed": true,
+  "errors": [],
+  "warnings": [
+    {
+      "rule": "lods",
+      "message": "LOD1 missing (run make_lods.py)"
+    },
+    {
+      "rule": "lods",
+      "message": "LOD2 missing (run make_lods.py)"
+    }
+  ],
+  "stats": {
+    "triangles": {
+      "LOD0": 5276
+    },
+    "texture": {
+      "SM_EntityStandIn_LOD0": "class default 512px"
+    },
+    "texel_density_px_per_m": 136.6,
+    "provenance": "{\"tool\": \"Blender 4.2.23 LTS (procedural, scripted by Claude)\", \"plan\": \"n/a\", \"licence\": \"own work\", \"prompt\": \"none (no AI generation)\", \"human_edits\": \"none yet\", \"note\": \"look-test stand-in, not for release\"}"
+  },
+  "seconds": 0.02,
+  "blender": "4.2.23 LTS"
+}

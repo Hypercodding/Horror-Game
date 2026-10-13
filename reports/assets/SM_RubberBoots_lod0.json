@@ -1,0 +1,28 @@
+{
+  "file": "/Users/latif/Documents/horror-game/builds/assets/SM_RubberBoots.blend",
+  "class": "prop",
+  "passed": true,
+  "errors": [],
+  "warnings": [
+    {
+      "rule": "lods",
+      "message": "LOD1 missing (run make_lods.py)"
+    },
+    {
+      "rule": "lods",
+      "message": "LOD2 missing (run make_lods.py)"
+    }
+  ],
+  "stats": {
+    "triangles": {
+      "LOD0": 2910
+    },
+    "texture": {
+      "SM_RubberBoots": "T_RubberBoots_A.png.001"
+    },
+    "texel_density_px_per_m": 532.5,
+    "provenance": "{\"tool\": \"blender/scripts/props/import_polyhaven.py (Blender 4.2.23 LTS headless)\", \"plan\": \"n/a\", \"licence\": \"CC0 1.0, Poly Haven (https://polyhaven.com/license; provenance/terms/PolyHaven_CC0.txt)\", \"prompt\": \"none (no AI generation; Poly Haven CC0 model)\", \"human_edits\": \"from rubber_boots (objects matching 'dirt'): joined 2 meshes, origin at floor centre, Decimate Collapse 28064 -> 2910 triangles, custom normals replaced by smooth + 30 deg sharp edges, materials renamed for Unity; new unique UVs (source islands repacked, 148 self-overlapping faces split into own islands), textures re-baked in Cycles from the source UVs (148 overlapping triangles)\", \"source_asset\": \"https://polyhaven.com/a/rubber_boots\", \"source_authors\": {\"L\": \"All\"}, \"sources\": [\"https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/rubber_boots/rubber_boots_2k.gltf\", \"https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/rubber_boots/rubber_boots.bin\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/rubber_boots/rubber_boots_arm_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/rubber_boots/rubber_boots_diff_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/rubber_boots/rubber_boots_dirty_arm_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/rubber_boots/rubber_boots_dirty_diff_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/rubber_boots/rubber_boots_dirty_nor_gl_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/rubber_boots/rubber_boots_nor_gl_2k.jpg\"]}"
+  },
+  "seconds": 0.07,
+  "blender": "4.2.23 LTS"
+}

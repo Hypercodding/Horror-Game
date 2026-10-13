@@ -91,7 +91,9 @@ namespace HollowLaws.Game.Case
             Ui.Anchor(b, new Vector2(0.5f, 0.5f), pos, new Vector2(440, 104));
             var l = Ui.Label("Label", b, fontBold, text, 40, TextAnchor.MiddleCenter, primary ? new Color(0.08f, 0.06f, 0.03f) : Color.white);
             Ui.Stretch((RectTransform)l.transform);
-            Ui.AddButton(b, onClick);
+            // a clear answer to the tap, and one tap only (a second tap must not start a second load)
+            bool pressed = false;
+            Ui.AddButton(b, () => { if (pressed) return; pressed = true; l.text = "LOADING…"; onClick(); });
         }
     }
 }

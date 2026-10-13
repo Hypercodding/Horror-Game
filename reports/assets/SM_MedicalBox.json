@@ -1,0 +1,21 @@
+{
+  "file": "/Users/latif/Documents/horror-game/builds/assets/SM_MedicalBox.blend",
+  "class": "prop",
+  "passed": true,
+  "errors": [],
+  "warnings": [],
+  "stats": {
+    "triangles": {
+      "LOD0": 2910,
+      "LOD1": 1455,
+      "LOD2": 727
+    },
+    "texture": {
+      "SM_MedicalBox_LOD0": "T_MedicalBox_A.png.001"
+    },
+    "texel_density_px_per_m": 382.1,
+    "provenance": "{\"tool\": \"blender/scripts/props/import_polyhaven.py (Blender 4.2.23 LTS headless)\", \"plan\": \"n/a\", \"licence\": \"CC0 1.0, Poly Haven (https://polyhaven.com/license; provenance/terms/PolyHaven_CC0.txt)\", \"prompt\": \"none (no AI generation; Poly Haven CC0 model)\", \"human_edits\": \"from medical_box: joined 5 meshes, origin at floor centre, Decimate Collapse 3718 -> 2910 triangles, custom normals replaced by smooth + 30 deg sharp edges, materials renamed for Unity; new unique UVs (source islands repacked), textures re-baked in Cycles from the source UVs (18 overlapping triangles)\", \"source_asset\": \"https://polyhaven.com/a/medical_box\", \"source_authors\": {\"Ulan Cabanilla\": \"All\"}, \"sources\": [\"https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/medical_box/medical_box_2k.gltf\", \"https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/medical_box/medical_box.bin\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/medical_box/medical_box_arm_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/medical_box/medical_box_diff_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/medical_box/medical_box_nor_gl_2k.jpg\"]}"
+  },
+  "seconds": 0.13,
+  "blender": "4.2.23 LTS"
+}

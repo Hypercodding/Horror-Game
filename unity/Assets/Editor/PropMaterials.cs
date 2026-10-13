@@ -24,22 +24,23 @@ namespace HollowLaws.EditorTools
             {
                 string set = Path.GetFileNameWithoutExtension(albedo);
                 set = set.Substring(2, set.Length - 4);                 // T_BedFrame_A -> BedFrame
-                var m = Mat("M_" + set, lit);
+                // a second textured part is T_<Name>1_* for material M_<Name>_1 (the cassette's tape, the chalkboard's board)
+                string matName = set.Length > 1 && char.IsDigit(set[set.Length - 1]) && !char.IsDigit(set[set.Length - 2]) && !set.StartsWith("Suitcase")
+                    ? "M_" + set.Substring(0, set.Length - 1) + "_" + set[set.Length - 1] : "M_" + set;
+                var m = Mat(matName, lit);
                 Textures(m, set);
+                var emission = AssetDatabase.LoadAssetAtPath<Texture2D>($"{Tex}T_{set}_E.png");
+                if (emission != null)
+                {
+                    m.SetTexture("_EmissionMap", emission);
+                    m.SetColor("_EmissionColor", new Color(1f, 0.82f, 0.6f) * 1.6f);
+                    m.EnableKeyword("_EMISSION");
+                    m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.BakedEmissive;
+                }
                 EditorUtility.SetDirty(m);
             }
-            var glass = Mat("M_WallClock_Glass", lit);
-            glass.SetFloat("_Surface", 1f);                              // transparent
-            glass.SetFloat("_Blend", 0f);
-            glass.SetColor("_BaseColor", new Color(0.8f, 0.8f, 0.8f, 0.4f));
-            glass.SetFloat("_Smoothness", 0.92f);
-            glass.SetOverrideTag("RenderType", "Transparent");
-            glass.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
-            glass.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
-            glass.SetFloat("_ZWrite", 0f);
-            glass.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
-            glass.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
-            EditorUtility.SetDirty(glass);
+            foreach (var name in new[] { "M_WallClock_Glass", "M_GrandfatherClock_Glass", "M_Spectacles_Glass", "M_OilLamp_Glass" })
+                Glass(Mat(name, lit), name == "M_WallClock_Glass" ? 0.4f : 0.25f);
             var tube = Mat("M_FluorescentTwin_Emissive", lit);
             Textures(tube, "FluorescentTwin");
             tube.SetTexture("_EmissionMap", AssetDatabase.LoadAssetAtPath<Texture2D>(Tex + "T_FluorescentTwinEmissive_E.png"));
@@ -54,6 +55,21 @@ namespace HollowLaws.EditorTools
                 importer.SearchAndRemapMaterials(ModelImporterMaterialName.BasedOnMaterialName, ModelImporterMaterialSearch.Local);
                 importer.SaveAndReimport();
             }
+        }
+
+        private static void Glass(Material glass, float alpha)
+        {
+            glass.SetFloat("_Surface", 1f);                              // transparent
+            glass.SetFloat("_Blend", 0f);
+            glass.SetColor("_BaseColor", new Color(0.8f, 0.8f, 0.8f, alpha));
+            glass.SetFloat("_Smoothness", 0.92f);
+            glass.SetOverrideTag("RenderType", "Transparent");
+            glass.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            glass.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            glass.SetFloat("_ZWrite", 0f);
+            glass.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            glass.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+            EditorUtility.SetDirty(glass);
         }
 
         private static Material Mat(string name, Shader shader)

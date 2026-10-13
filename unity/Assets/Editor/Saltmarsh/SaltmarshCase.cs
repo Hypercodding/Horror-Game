@@ -56,7 +56,7 @@ namespace HollowLaws.EditorTools.Saltmarsh
             var view = caseRoot.AddComponent<CaseView>();
             view.runner = runner; view.hud = hud; view.playerCamera = cam; view.player = warden.transform;
             view.documentModel = Model("SM_BinderOpen"); view.photoModel = Model("SM_Clipboard");
-            view.physicalModel = Model("SM_MedicalBox"); view.recordingModel = Model("SM_Suitcase02"); view.itemModel = Model("SM_MedicalBox");
+            view.physicalModel = Model("SM_MedicalBox"); view.recordingModel = PropKit.Has("SM_CassettePlayer") ? Model("SM_CassettePlayer") : Model("SM_Suitcase02"); view.itemModel = Model("SM_MedicalBox");
             view.icRead = Icon("read"); view.icTake = Icon("take");
 
             var paper = caseRoot.AddComponent<AudioSource>();

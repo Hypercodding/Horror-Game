@@ -147,5 +147,20 @@ namespace HollowLaws.Sim.Tests
                 Assert.False(m.Inspect(p.Id, b));             // behaviour clues are witnessed, never read
             }
         }
+
+        [Fact]
+        public void AHumanStandingInARoomDoesNotFindCluesByThemselves()
+        {
+            var m = new Match(TestContent.Get(), new MatchOptions { Seed = 3, Humans = 1, Bots = 0 });
+            var p = m.Players[0];
+            var clue = m.Clues.First(c => !c.NeedsWitness && c.AvailableFromStart && !c.Clue.LoneOnly);
+            var room = m.Map.Room(clue.RoomId);
+            for (int i = 0; i < SimTime.Seconds(20); i++)
+            {
+                m.SetInput(p.Id, new PlayerInput { Pos = room.Center });
+                m.Step();
+            }
+            Assert.False(clue.Found);   // reading it is the only way (owner: notes appeared without knowing where from)
+        }
     }
 }

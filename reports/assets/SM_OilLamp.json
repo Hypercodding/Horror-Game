@@ -1,0 +1,21 @@
+{
+  "file": "/Users/latif/Documents/horror-game/builds/assets/SM_OilLamp.blend",
+  "class": "prop",
+  "passed": true,
+  "errors": [],
+  "warnings": [],
+  "stats": {
+    "triangles": {
+      "LOD0": 2910,
+      "LOD1": 1454,
+      "LOD2": 732
+    },
+    "texture": {
+      "SM_OilLamp_LOD0": "T_OilLamp_A.png.001"
+    },
+    "texel_density_px_per_m": 330.0,
+    "provenance": "{\"tool\": \"blender/scripts/props/import_polyhaven.py (Blender 4.2.23 LTS headless)\", \"plan\": \"n/a\", \"licence\": \"CC0 1.0, Poly Haven (https://polyhaven.com/license; provenance/terms/PolyHaven_CC0.txt)\", \"prompt\": \"none (no AI generation; Poly Haven CC0 model)\", \"human_edits\": \"from vintage_oil_lamp (objects matching '^vintage_oil_lamp(_glass)?$'): joined 2 meshes, origin at floor centre, Decimate Collapse 7200 -> 2910 triangles, custom normals replaced by smooth + 30 deg sharp edges, materials renamed for Unity; new unique UVs (source islands repacked), textures re-baked in Cycles from the source UVs (164 overlapping triangles)\", \"source_asset\": \"https://polyhaven.com/a/vintage_oil_lamp\", \"source_authors\": {\"Monsta3D\": \"All\"}, \"sources\": [\"https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/vintage_oil_lamp/vintage_oil_lamp_2k.gltf\", \"https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/vintage_oil_lamp/vintage_oil_lamp.bin\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/vintage_oil_lamp/vintage_oil_lamp_arm_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/vintage_oil_lamp/vintage_oil_lamp_diff_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/vintage_oil_lamp/vintage_oil_lamp_flame_diff_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/vintage_oil_lamp/vintage_oil_lamp_glass_arm_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/vintage_oil_lamp/vintage_oil_lamp_glass_diff_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/vintage_oil_lamp/vintage_oil_lamp_glass_nor_gl_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/vintage_oil_lamp/vintage_oil_lamp_nor_gl_2k.jpg\"]}"
+  },
+  "seconds": 0.06,
+  "blender": "4.2.23 LTS"
+}

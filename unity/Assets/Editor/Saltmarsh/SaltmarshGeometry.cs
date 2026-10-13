@@ -189,6 +189,10 @@ namespace HollowLaws.EditorTools.Saltmarsh
                     WallRun(mb, horiz, c, a, b, Base(floor), segGaps, facePlus, faceMinus);
                 }
             }
+            // the hub's columns: four square piers, tiled to the rail like the walls
+            foreach (var hub in map.Rooms.Where(r => r.Floor == floor && r.Def.Kind == "hub"))
+                foreach (var (fx, fy) in new[] { (0.25f, 0.25f), (0.75f, 0.25f), (0.25f, 0.75f), (0.75f, 0.75f) })
+                    Column(mb, hub.X + hub.W * fx, hub.Y + hub.D * fy, Base(floor));
             var go = Emit($"Walls_F{floor}", mb, root, res);
             go.AddComponent<MeshCollider>().sharedMesh = go.GetComponent<MeshFilter>().sharedMesh;
         }
@@ -197,6 +201,9 @@ namespace HollowLaws.EditorTools.Saltmarsh
         private static List<Gap> GapsOn(WorldMap map, int floor, bool horiz, float c, Result res)
         {
             var gaps = new List<Gap>();
+            // the ward stair climbs under the upper floor's y = 8 wall (office / stair shaft): open it over the flight
+            if (floor == 1 && horiz && Mathf.Abs(c - 8f) < 0.01f)
+                gaps.Add(new Gap { A = SaltmarshStairs.X0 - 0.1f, B = SaltmarshStairs.X1 + 0.05f, Bottom = Base(floor), Top = Base(floor) + WallH, Kind = "stairwell" });
             foreach (var d in map.Doors)
             {
                 float px = d.Def.Pos[0], py = d.Def.Pos[1];
@@ -278,7 +285,34 @@ namespace HollowLaws.EditorTools.Saltmarsh
                 if (facePlus) Face(mb, horiz, c + h, s, e, b0, t0, +1, mat, y0);
                 if (faceMinus) Face(mb, horiz, c - h, s, e, b0, t0, -1, mat, y0);
             }
+            // the tiled bullnose rail where the tiles stop (like the kit walls): only where this strip spans the line
+            if (yb <= tileTop - 0.04f && yt >= tileTop + 0.04f)
+            {
+                if (facePlus) Rail(mb, horiz, c + Thick / 2f, s, e, tileTop, +1);
+                if (faceMinus) Rail(mb, horiz, c - Thick / 2f, s, e, tileTop, -1);
+            }
             // top cap is hidden by the ceiling; ends are covered by the next strip or a reveal
+        }
+
+        private static void Column(MeshBuild mb, float x, float y, float y0)
+        {
+            const float H = 0.3f;
+            // four faces of a square pier, each a short wall run facing out (its own rail included)
+            Slab(mb, true, y + H - Thick / 2f, x - H, x + H, y0, y0 + WallH, true, false, y0);
+            Slab(mb, true, y - H + Thick / 2f, x - H, x + H, y0, y0 + WallH, false, true, y0);
+            Slab(mb, false, x + H - Thick / 2f, y - H, y + H, y0, y0 + WallH, true, false, y0);
+            Slab(mb, false, x - H + Thick / 2f, y - H, y + H, y0, y0 + WallH, false, true, y0);
+        }
+
+        private static void Rail(MeshBuild mb, bool horiz, float c, float s, float e, float y, int dir)
+        {
+            const float Out = 0.025f, Half = 0.03f;
+            Vector3 A(float t, float h, float off) => horiz ? new Vector3(t, h, c + dir * off) : new Vector3(c + dir * off, h, t);
+            Vector3 n = horiz ? new Vector3(0, 0, dir) : new Vector3(dir, 0, 0);
+            Vector2 UV(Vector3 p) => new Vector2(horiz ? p.x : p.z, p.y);
+            mb.Quad("TileWall", A(s, y - Half, Out), A(s, y + Half, Out), A(e, y + Half, Out), A(e, y - Half, Out), n, UV);
+            mb.Quad("TileWall", A(s, y + Half, 0f), A(s, y + Half, Out), A(e, y + Half, Out), A(e, y + Half, 0f), Vector3.up, UV);
+            mb.Quad("TileWall", A(s, y - Half, 0f), A(s, y - Half, Out), A(e, y - Half, Out), A(e, y - Half, 0f), Vector3.down, UV);
         }
 
         private static void Face(MeshBuild mb, bool horiz, float c, float s, float e, float yb, float yt, int dir, string mat, float y0)
@@ -332,7 +366,7 @@ namespace HollowLaws.EditorTools.Saltmarsh
             mb.Quad("PaintedWood", P(x0, SaltmarshStairs.Rise, y1), P(x0, SaltmarshStairs.Rise, SaltmarshStairs.TopY), P(45f, SaltmarshStairs.Rise, SaltmarshStairs.TopY), P(45f, SaltmarshStairs.Rise, y1), Vector3.up, p => new Vector2(p.x, p.z));
             mb.Quad("Plaster", P(x1, 0f, y1), P(x1, SaltmarshStairs.Rise, y1), P(45f, SaltmarshStairs.Rise, y1), P(45f, 0f, y1), Vector3.back, p => new Vector2(p.x, p.y));
             // a rail along the open side, and along the edge of the office floor's stairwell opening
-            foreach (var (a, b) in new[] { (P(x1 + 0.03f, 1f, y0), P(x1 + 0.03f, SaltmarshStairs.Rise + 1f, y1)), (P(x1 + 0.05f, FloorH + 1f, 4.4f), P(x1 + 0.05f, FloorH + 1f, 8f)), (P(x0, FloorH + 1f, y0 - 0.02f), P(x1, FloorH + 1f, y0 - 0.02f)) })
+            foreach (var (a, b) in new[] { (P(x1 + 0.03f, 1f, y0), P(x1 + 0.03f, SaltmarshStairs.Rise + 1f, y1)), (P(x1 + 0.05f, FloorH + 1f, y0), P(x1 + 0.05f, FloorH + 1f, 8f)), (P(x0, FloorH + 1f, y0 - 0.02f), P(x1, FloorH + 1f, y0 - 0.02f)) })
                 Rail(mb, a, b);
             var go = Emit("WardStair", mb, root, res);
             // collision: a smooth ramp (steps would snag the controller) plus the landing, and a guard on the open side
@@ -346,7 +380,7 @@ namespace HollowLaws.EditorTools.Saltmarsh
             var landing = go.AddComponent<BoxCollider>();
             landing.center = P((x0 + 45f) / 2f, SaltmarshStairs.Rise - 0.1f, (y1 + SaltmarshStairs.TopY) / 2f);
             landing.size = new Vector3(45f - x0, 0.2f, SaltmarshStairs.TopY - y1);
-            foreach (var (c, s) in new[] { (P(x1 + 0.05f, 2.4f, (y0 + y1) / 2f), new Vector3(0.1f, 4.8f, y1 - y0)), (P(x1 + 0.05f, FloorH + 0.6f, 6.2f), new Vector3(0.1f, 1.2f, 3.6f)), (P((x0 + x1) / 2f, FloorH + 0.6f, y0 - 0.05f), new Vector3(x1 - x0, 1.2f, 0.1f)) })
+            foreach (var (c, s) in new[] { (P(x1 + 0.05f, 2.4f, (y0 + y1) / 2f), new Vector3(0.1f, 4.8f, y1 - y0)), (P(x1 + 0.05f, FloorH + 0.6f, (y0 + 8f) / 2f), new Vector3(0.1f, 1.2f, 8f - y0)), (P((x0 + x1) / 2f, FloorH + 0.6f, y0 - 0.05f), new Vector3(x1 - x0, 1.2f, 0.1f)) })
             {
                 var guard = go.AddComponent<BoxCollider>();
                 guard.center = c; guard.size = s;

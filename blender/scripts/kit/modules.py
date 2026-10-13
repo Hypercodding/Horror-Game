@@ -36,7 +36,8 @@ T = 0.2          # wall thickness
 # metres covered by one repeat of each texture (u, v); must match bake_materials.py
 # real-world size (metres) of each photoscan set (tools/hl/scans.py prints them); tiles are ~15 cm, so 1 m of scan
 TEX_SIZE = {"TileWall": (1.0, 1.0), "Plaster": (1.8, 1.8), "FloorTerrazzo": (3.0, 3.0), "Ceiling": (2.0, 2.0),
-            "Rust": (1.0, 1.0), "PaintedWood": (0.76, 0.76), "Skin": (1.0, 1.0), "Shroud": (1.0, 1.0)}
+            "Rust": (1.0, 1.0), "PaintedWood": (0.76, 0.76), "Skin": (1.0, 1.0), "Shroud": (1.0, 1.0),
+            "Enamel": (0.45, 0.45), "Mattress": (1.0, 1.0)}
 PROVENANCE = json.dumps({"tool": f"Blender {bpy.app.version_string} (procedural, scripted by Claude: blender/scripts/kit)",
                          "plan": "n/a", "licence": "own work", "prompt": "none (no AI generation)", "human_edits": "none yet"})
 
@@ -99,7 +100,7 @@ class Builder:
             f.material_index = mi
         return verts
 
-    def finish(self, bevel=0.0):
+    def finish(self, bevel=0.0, smooth=False):
         bmesh.ops.remove_doubles(self.bm, verts=self.bm.verts, dist=1e-5)
         # no recalc_face_normals: box() winds every face outward already, and recalculating open shells (walls are
         # tubes, reveals are single faces) can flip them inside out (owner saw the wall above a door "set inward")
@@ -133,7 +134,7 @@ class Builder:
             with bpy.context.temp_override(object=obj, active_object=obj):
                 bpy.ops.object.modifier_apply(modifier="bevel")
         for p in me.polygons:
-            p.use_smooth = False
+            p.use_smooth = smooth
         bpy.context.scene["hl_provenance"] = PROVENANCE
         path = OUT / f"{self.name}.blend"
         bpy.ops.wm.save_as_mainfile(filepath=str(path))
@@ -328,16 +329,57 @@ def case_board_frame():
     return b.finish(bevel=0.003)
 
 
+def bathtub():
+    """A cast-iron roll-top tub on four feet (hydrotherapy): squircle rings for the outside, the rolled rim and the inside,
+    chipped white enamel over rust; length along Y (front faces -Y is not relevant: it is symmetric)."""
+    b = Builder("SM_Bathtub")
+    mi = b.mat("Enamel")
+    A, B, N, SEG = 0.8, 0.38, 4.0, 40
+
+    def ring(scale, z):
+        pts = []
+        for i in range(SEG):
+            t = 2 * math.pi * i / SEG
+            c, s_ = math.cos(t), math.sin(t)
+            x = B * scale * math.copysign(abs(c) ** (2 / N), c)
+            y = A * scale * math.copysign(abs(s_) ** (2 / N), s_)
+            pts.append(b.bm.verts.new((x, y, z)))
+        return pts
+
+    profile = [(0.86, 0.16), (0.95, 0.32), (1.0, 0.56), (1.02, 0.61), (0.99, 0.645), (0.93, 0.64), (0.9, 0.52), (0.85, 0.32), (0.78, 0.2)]
+    rings = [ring(s_, z) for s_, z in profile]
+    for r0, r1 in zip(rings, rings[1:]):
+        for i in range(SEG):
+            f = b.bm.faces.new((r0[i], r0[(i + 1) % SEG], r1[(i + 1) % SEG], r1[i]))
+            f.material_index = mi
+    for cap, flip in ((rings[0], True), (rings[-1], False)):
+        f = b.bm.faces.new(list(reversed(cap)) if flip else cap)
+        f.material_index = mi
+    bmesh.ops.recalc_face_normals(b.bm, faces=b.bm.faces)       # a closed shell: safe to make every face point out
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            b.cylinder(0.035, 0.16, (sx * 0.26, sy * 0.58, 0.08), "z", "Rust", segments=10)
+    return b.finish(smooth=True)
+
+
+def mattress():
+    """A thin ward mattress, stained ticking (sits on SM_BedFrame's springs)."""
+    b = Builder("SM_Mattress")
+    b.box((-0.43, -0.95, 0.0), (0.43, 0.95, 0.14), "Mattress")
+    return b.finish(bevel=0.025)
+
+
 MODULES = {
     "SM_WallStraight2m": lambda: wall_straight(2), "SM_WallStraight4m": lambda: wall_straight(4),
     "SM_WallDoor2m": wall_door, "SM_WallWindow2m": wall_window, "SM_DoorFrame": door_frame, "SM_DoorLeaf": door_leaf,
     "SM_WindowBars": window_bars, "SM_Floor2m": floor2m, "SM_Ceiling2m": ceiling2m,
     "SM_Pipe2m": pipe2m, "SM_LampPendant": lamp, "SM_Radiator": radiator, "SM_Gurney": gurney,
-    "SM_Desk": desk, "SM_DeskLamp": desk_lamp, "SM_Cabinet": cabinet, "SM_CaseBoardFrame": case_board_frame,
+    "SM_Desk": desk, "SM_DeskLamp": desk_lamp, "SM_Bathtub": bathtub, "SM_Mattress": mattress, "SM_Cabinet": cabinet, "SM_CaseBoardFrame": case_board_frame,
 }
 # validation class per module (blender/config/asset_budgets.json)
 CLASSES = {n: "kit_prop" for n in ("SM_Pipe2m", "SM_LampPendant", "SM_Radiator", "SM_Gurney", "SM_DoorLeaf", "SM_WindowBars",
-                                    "SM_Desk", "SM_DeskLamp", "SM_Cabinet", "SM_CaseBoardFrame")}
+                                    "SM_Desk", "SM_DeskLamp", "SM_Cabinet", "SM_CaseBoardFrame",
+                                    "SM_Bathtub", "SM_Mattress")}
 CLASSES["SM_EntityStandIn"] = "standin"   # made by entity_standin.py
 
 if __name__ == "__main__":

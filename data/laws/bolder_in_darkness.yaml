@@ -17,8 +17,8 @@ counterplay:
   - {channel: light, text: Keep lights on and refill lanterns with lamp oil.}
   - {channel: distance, text: Fall back to lit rooms when it presses.}
 clues:
-  - {id: clue.dark_attacks, type: document, instrument: null, strength: 0.5, text: "Night-nurse log: every incident happened after lights-out."}
-  - {id: clue.radio_static_dark, type: radio, instrument: radio, strength: 0.4, text: "Radio static spikes whenever a room goes dark."}
+  - {id: clue.dark_attacks, type: document, instrument: null, strength: 0.5, text: "Night nurse's report: 'Every attack happened after the lights went out. In the light she only watches. In the dark she comes for you.'"}
+  - {id: clue.radio_static_dark, type: radio, instrument: radio, strength: 0.4, text: "The radio screams with static every time a room goes dark. Something gets stronger when the lights die."}
 binding_components: [item.lamp_oil]
 map_requires: {}
 late_tell: "Every flame and bulb in the building gutters at once, then steadies."

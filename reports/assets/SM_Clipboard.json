@@ -1,0 +1,21 @@
+{
+  "file": "/Users/latif/Documents/horror-game/builds/assets/SM_Clipboard.blend",
+  "class": "prop",
+  "passed": true,
+  "errors": [],
+  "warnings": [],
+  "stats": {
+    "triangles": {
+      "LOD0": 2930,
+      "LOD1": 1465,
+      "LOD2": 732
+    },
+    "texture": {
+      "SM_Clipboard_LOD0": "T_Clipboard_A.png.001"
+    },
+    "texel_density_px_per_m": 537.7,
+    "provenance": "{\"tool\": \"blender/scripts/props/import_polyhaven.py (Blender 4.2.23 LTS headless)\", \"plan\": \"n/a\", \"licence\": \"CC0 1.0, Poly Haven (https://polyhaven.com/license; provenance/terms/PolyHaven_CC0.txt)\", \"prompt\": \"none (no AI generation; Poly Haven CC0 model)\", \"human_edits\": \"from clipboard: joined 1 meshes, origin at floor centre, Decimate Collapse 6176 -> 2930 triangles, custom normals replaced by smooth + 30 deg sharp edges, materials renamed for Unity; new unique UVs (source islands repacked, 39 self-overlapping faces split into own islands), textures re-baked in Cycles from the source UVs (39 overlapping triangles)\", \"source_asset\": \"https://polyhaven.com/a/clipboard\", \"source_authors\": {\"ProgrammerOnCoffee\": \"All\"}, \"sources\": [\"https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/clipboard/clipboard_2k.gltf\", \"https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/clipboard/clipboard.bin\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/clipboard/clipboard_arm_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/clipboard/clipboard_diff_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/clipboard/clipboard_nor_gl_2k.jpg\"]}"
+  },
+  "seconds": 0.21,
+  "blender": "4.2.23 LTS"
+}
