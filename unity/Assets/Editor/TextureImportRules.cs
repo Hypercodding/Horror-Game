@@ -58,7 +58,7 @@ namespace HollowLaws.EditorTools
                     break;
                 case "Monsters": r = new Rule { Class = "monster", Format = TextureImporterFormat.ASTC_6x6, MaxSize = 2048 }; break;
                 case "Environment": r = new Rule { Class = "environment", Format = TextureImporterFormat.ASTC_6x6, MaxSize = 2048 }; break;   // 2K photoscans (Low quality halves it: globalTextureMipmapLimit 1)
-                case "Props": r = new Rule { Class = "prop", Format = TextureImporterFormat.ASTC_6x6, MaxSize = 2048 }; break;           // scanned props ship at their authored size (256-2048)
+                case "Props": r = new Rule { Class = "prop", Format = TextureImporterFormat.ASTC_6x6, MaxSize = 1024 }; break;           // scanned props: 1024 on phones (small objects; keeps the APK and memory down)
                 case "VFX": r = new Rule { Class = "vfx", Format = TextureImporterFormat.ASTC_8x8, MaxSize = 512 }; break;
                 default: r = new Rule { Class = "other", Format = TextureImporterFormat.ASTC_6x6, MaxSize = 1024 }; break;
             }

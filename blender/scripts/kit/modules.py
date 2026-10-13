@@ -273,7 +273,7 @@ def gurney():
             b.cylinder(0.04, 0.03, (dx, dy, 0.04), "x", "Rust", segments=10)   # casters
     for dx in (-0.33, 0.33):
         b.cylinder(0.012, 1.9, (dx, 0, 0.9), "y", "Rust", segments=8)          # side rails
-    b.box((-0.36, -0.75, 0.83), (0.36, 0.8, 0.9), "Plaster")                     # stained sheet over a mattress
+    b.box((-0.36, -0.75, 0.83), (0.36, 0.8, 0.9), "Mattress")                    # stained ticking (was wall paint: read as a green slab)
     return b.finish(bevel=0.004)
 
 
