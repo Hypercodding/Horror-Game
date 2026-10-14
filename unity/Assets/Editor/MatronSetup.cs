@@ -116,11 +116,27 @@ namespace HollowLaws.EditorTools
             veil.SetFloat("_Smoothness", 0.2f);
             Cutout(veil, 0.35f);
 
+            // hair cards (blender/scripts/matron/hair_build.py): strand atlas with tapered, anti-aliased strands; colour
+            // (root-darkened) lives in the texture; a strand-cylinder normal map runs the highlights along the hair; the
+            // smoothness map makes wet clumps shine and dry ends dull (no flat 0.62 sheen: it striped every card)
             var hair = Lit("M_MatronHair");
             hair.SetTexture("_BaseMap", T("T_MatronHair_A"));
-            hair.SetColor("_BaseColor", new Color(0.55f, 0.55f, 0.55f));
-            hair.SetFloat("_Smoothness", 0.62f);        // wet
-            Cutout(hair, 0.4f);
+            hair.SetColor("_BaseColor", Color.white);
+            Normal(hair, "T_MatronHair_N");
+            hair.SetFloat("_BumpScale", 1f);
+            var hairMS = T("T_MatronHair_MS");
+            if (hairMS != null)
+            {
+                hair.SetTexture("_MetallicGlossMap", hairMS);
+                hair.SetFloat("_Smoothness", 1f);
+                hair.SetFloat("_SmoothnessTextureChannel", 0f);
+                hair.EnableKeyword("_METALLICSPECGLOSSMAP");
+            }
+            else hair.SetFloat("_Smoothness", 0.4f);
+            hair.SetFloat("_SpecularHighlights", 1f);
+            hair.SetFloat("_EnvironmentReflections", 0f);  // no sky glints on wet hair in a dark building
+            hair.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
+            Cutout(hair, 0.32f);
 
             foreach (var m in new[] { skin, gown, veil, hair }) EditorUtility.SetDirty(m);
             var imp = (ModelImporter)AssetImporter.GetAtPath(ModelPath);
@@ -134,12 +150,19 @@ namespace HollowLaws.EditorTools
             string outPath = Tex + outName + ".png";
             var color = new Texture2D(2, 2); color.LoadImage(File.ReadAllBytes(Tex + colorName + ".png"));
             var mask = new Texture2D(2, 2); mask.LoadImage(File.ReadAllBytes(Tex + maskName + ".png"));
-            var c = color.GetPixels();
+            // at the larger of the two sizes, the colour sampled bilinearly (the tear mask is finer than the gauze
+            // colour; nearest sampling turned its frayed edges into stair steps)
             var a = mask.GetPixels();
-            int w = color.width, h = color.height, mw = mask.width, mh = mask.height;
+            int mw = mask.width, mh = mask.height;
+            int w = Mathf.Max(color.width, mw), h = Mathf.Max(color.height, mh);
+            var c = new Color[w * h];
             for (int y = 0; y < h; y++)
                 for (int x = 0; x < w; x++)
-                    c[y * w + x].a = a[(y * mh / h) * mw + x * mw / w].r;
+                {
+                    var px = color.GetPixelBilinear((x + 0.5f) / w, (y + 0.5f) / h);
+                    px.a = mask.GetPixelBilinear((x + 0.5f) / w, (y + 0.5f) / h).r;
+                    c[y * w + x] = px;
+                }
             var outTex = new Texture2D(w, h, TextureFormat.RGBA32, false);
             outTex.SetPixels(c);
             File.WriteAllBytes(outPath, outTex.EncodeToPNG());

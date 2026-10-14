@@ -124,18 +124,11 @@ bake(gown, gown_highs, "DIFFUSE", "T_MatronGown_A", SIZE, 0.03)
 bake(gown, gown_highs, "NORMAL", "T_MatronGown_N", SIZE, 0.03)
 bake(veil, [O["GEO-Matron_veil_high"]], "DIFFUSE", "T_MatronVeil_A", 512, 0.02)
 
-# ---- veil mask: gauze weave plus torn holes (alpha), generated
-S = 512
-rng = np.random.default_rng(1979)
-yy, xx = np.mgrid[0:S, 0:S] / S
-weave = 0.5 + 0.5 * np.sin(xx * 2 * np.pi * 90) * np.sin(yy * 2 * np.pi * 90)
-mask = 0.62 - 0.22 * weave
-noise = np.zeros((S, S))
-for f in (4, 8, 16, 32):
-    g = rng.random((f + 1, f + 1))
-    xi, yi = (xx * f).astype(int), (yy * f).astype(int)
-    noise += g[yi, xi] / f
-mask = np.where(noise / noise.max() > 0.82, 0.0, mask)          # rips
+# ---- veil mask: gauze weave plus torn holes (alpha), generated (veil_mask.py)
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import veil_mask as VM  # noqa: E402
+S = 1024
+mask = VM.veil_mask(S, depth=VM.island_depth(veil, S))
 img = bpy.data.images.new("T_MatronVeil_Mask", S, S, alpha=False)
 img.colorspace_settings.name = "Non-Color"
 rgba = np.ones((S, S, 4), dtype=np.float32)
