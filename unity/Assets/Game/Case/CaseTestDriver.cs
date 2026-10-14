@@ -258,6 +258,25 @@ namespace HollowLaws.Game.Case
         }
 
 /// <summary>-teamtest (with -team): watch the night shift work; every 6 s turn to the nearest warden and take a picture.</summary>
+        private static bool TryStandNear(HollowLaws.Sim.Match m, HollowLaws.Sim.Core.Vec2 target, out HollowLaws.Sim.Core.Vec2 spot)
+        {
+            spot = target;
+            var room = m.RoomOf(target);
+            if (room == null) return false;
+            const float margin = 0.9f;
+            for (float r = 4f; r >= 2f; r -= 0.5f)
+                for (int k = 0; k < 12; k++)
+                {
+                    float a = k * Mathf.PI / 6f;
+                    var p = new HollowLaws.Sim.Core.Vec2(target.X + Mathf.Cos(a) * r, target.Y + Mathf.Sin(a) * r, target.Floor);
+                    if (p.X < room.X + margin || p.X > room.X + room.W - margin || p.Y < room.Y + margin || p.Y > room.Y + room.D - margin) continue;
+                    if (m.Map.Blocked(p)) continue;
+                    spot = p;
+                    return true;
+                }
+            return false;
+        }
+
         private IEnumerator TeamTest()
         {
             yield return new WaitForSeconds(2f);
@@ -271,10 +290,14 @@ namespace HollowLaws.Game.Case
                 foreach (var o in m.Players) if (o.IsBot && o.Active && o.HiddenIn == null && (near == null || HollowLaws.Sim.Core.Vec2.Distance(o.Pos, me.Pos) < HollowLaws.Sim.Core.Vec2.Distance(near.Pos, me.Pos))) near = o;
                 if (near != null)
                 {
-                    // stand 4 m behind them, looking at them
-                    var at = SimSpace.ToUnity(near.Pos) - Quaternion.Euler(0, SimSpace.FacingToYaw(near.Facing), 0) * Vector3.forward * 4f;
-                    var simAt = SimSpace.ToSim(at);
-                    if (m.RoomOf(simAt) == m.RoomOf(near.Pos)) { player.Respawn(at + Vector3.up * 0.05f, SimSpace.FacingToYaw(near.Facing)); runner.Queue(x => { var p = x.PlayerById(runner.LocalPlayerId); p.Pos = p.PrevPos = simAt; }); }
+                    // stand a few metres from them, looking at them, always well inside their room and clear of furniture
+                    // (the old "4 m straight behind" could land past a wall: the shot then showed the void, not the game)
+                    if (TryStandNear(m, near.Pos, out var simAt))
+                    {
+                        var at = SimSpace.ToUnity(simAt);
+                        player.Respawn(at + Vector3.up * 0.05f, Quaternion.LookRotation(SimSpace.ToUnity(near.Pos) - at).eulerAngles.y);
+                        runner.Queue(x => { var p = x.PlayerById(runner.LocalPlayerId); p.Pos = p.PrevPos = simAt; });
+                    }
                     Log($"team: {HollowLaws.Game.Presentation.TeammateView.NameOf(m, near.Id)} in {m.RoomOf(near.Pos).Id} ({near.Life})");
                 }
                 if (i == 3 && near != null)

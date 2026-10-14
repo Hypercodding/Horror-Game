@@ -71,8 +71,10 @@ namespace HollowLaws.Game.Player
             var cam = playerCamera.transform;
             bool close = Physics.Raycast(cam.position, cam.forward, 0.55f, ~0, QueryTriggerInteraction.Ignore);
             _lower = Mathf.MoveTowards(_lower, close ? 1f : 0f, Time.deltaTime * 4f);
-            _arms.localPosition = new Vector3(0f, -0.22f * _lower, -0.12f * _lower);
-            _arms.localRotation = Quaternion.Euler(25f * _lower, 0f, 0f);
+            // straight down only: pitching the rig round the eye (and pulling it back) swung the cuffs, which sit beside
+            // and behind the eye, up into the lens and blacked out the screen next to walls (QA 2026-10-14)
+            _arms.localPosition = new Vector3(0f, -0.4f * _lower, 0f);
+            _arms.localRotation = Quaternion.identity;
 
             if (torchLight != null && _lens != null)
             {
