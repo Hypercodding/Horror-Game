@@ -16,6 +16,6 @@
     "texel_density_px_per_m": 4929.4,
     "provenance": "{\"tool\": \"Blender 4.2.23 LTS (procedural, scripted by Claude: blender/scripts/kit)\", \"plan\": \"n/a\", \"licence\": \"own work\", \"prompt\": \"none (no AI generation)\", \"human_edits\": \"none yet\"}"
   },
-  "seconds": 0.06,
+  "seconds": 0.11,
   "blender": "4.2.23 LTS"
 }

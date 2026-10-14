@@ -109,8 +109,11 @@ def torch_shader(s, srgb):
     edge = s.ss(0.5, 0.56, s.geo.outputs["Pointiness"])      # convex edges
     groove = s.ss(0.47, 0.42, s.geo.outputs["Pointiness"])   # concave
     # enamel: bottle green, uneven, chipped to steel on edges and where the hand rubs, scratched round the barrel
-    green = s.mix(srgb("#3F5A45"), srgb("#4D6A52"), s.noise(60.0, pos, 5, 0.6))
-    chips = s.m("MULTIPLY", s.ss(0.60, 0.66, s.noise(260.0, pos, 6, 0.7)), s.m("ADD", s.m("MULTIPLY", edge, 1.2), 0.06),
+    # old enamel: an uneven, slightly faded green, darker where hands never rub, mottled with dirt
+    green = s.mix(srgb("#33463A"), srgb("#45594A"), s.noise(60.0, pos, 5, 0.6))
+    mottle = s.ss(0.45, 0.75, s.noise(140.0, pos, 6, 0.7))
+    green = s.mix(green, srgb("#2B3229"), s.m("MULTIPLY", mottle, 0.45))
+    chips = s.m("MULTIPLY", s.ss(0.56, 0.62, s.noise(260.0, pos, 6, 0.7)), s.m("ADD", s.m("MULTIPLY", edge, 1.6), 0.08),
                 clamp=True)
     rub = s.m("MULTIPLY", s.ss(0.0, 0.03, s.m("ABSOLUTE", s.m("SUBTRACT", y, -0.055))), 1.0)
     scratch_coord = s.vec(s.m("MULTIPLY", th, 0.4), s.m("MULTIPLY", y, 60.0), 0.0)
@@ -118,7 +121,9 @@ def torch_shader(s, srgb):
     steel = srgb("#8E8B85")
     col = s.mix(green, steel, s.m("MINIMUM", 1.0, s.m("ADD", chips, s.m("MULTIPLY", scratches, 0.6))))
     col = s.mix(col, srgb("#4A5048"), s.m("MULTIPLY", s.m("SUBTRACT", 1.0, rub), 0.35))   # worn paler under the thumb
-    col = s.mix(col, srgb("#17140F"), s.m("MULTIPLY", groove, 0.7))
+    col = s.mix(col, srgb("#17140F"), s.m("MULTIPLY", groove, 0.85))     # grime packed into the recesses
+    dust = s.ss(0.55, 0.8, s.noise(35.0, pos, 4, 0.5))
+    col = s.mix(col, srgb("#5B574C"), s.m("MULTIPLY", s.m("MULTIPLY", dust, paint), 0.25))
     # chrome: bright, a little yellowed, pitted with rust spots
     pits = s.ss(0.66, 0.74, s.noise(400.0, pos, 4, 0.6))
     chromec = s.mix(srgb("#CBC9C2"), srgb("#6E5642"), s.m("MULTIPLY", pits, 0.8))
@@ -159,7 +164,10 @@ def torch_shader(s, srgb):
     # metallic / smoothness
     metal = s.m("ADD", s.m("ADD", chrome, knurl), s.m("MULTIPLY", paint, s.m("MINIMUM", 1.0, s.m("ADD", chips, scratches))))
     # enamel 0.42 and dielectric (only the chips are steel), chrome 0.75, knurl rough steel 0.3
-    smooth = s.m("ADD", s.m("MULTIPLY", paint, 0.42), s.m("MULTIPLY", chrome, s.m("SUBTRACT", 0.75, s.m("MULTIPLY", pits, 0.4))))
+    # enamel: satin, never glossy plastic; micro-roughness varies (handled patches smoother, dirt rougher)
+    enamel = s.m("ADD", 0.22, s.m("MULTIPLY", s.noise(90.0, pos, 4, 0.6), 0.14))
+    enamel = s.m("SUBTRACT", enamel, s.m("MULTIPLY", mottle, 0.08))
+    smooth = s.m("ADD", s.m("MULTIPLY", paint, enamel), s.m("MULTIPLY", chrome, s.m("SUBTRACT", 0.75, s.m("MULTIPLY", pits, 0.4))))
     smooth = s.m("ADD", smooth, s.m("MULTIPLY", knurl, 0.30))
     smooth = s.m("ADD", smooth, s.m("MULTIPLY", glass, 0.95))
     smooth = s.m("ADD", smooth, s.m("MULTIPLY", bakelite, 0.5))

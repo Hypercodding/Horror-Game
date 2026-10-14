@@ -44,7 +44,9 @@ namespace HollowLaws.EditorTools
                     mat.SetTexture("_EmissionMap", emission);
                     mat.SetColor("_EmissionColor", Color.white * 1.5f);
                     mat.EnableKeyword("_EMISSION");
-                    mat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+                    // BakedEmissive, as the bulbs use: with no flag Unity's material validation marks the emission
+                    // black and strips _EMISSION on re-import (the torch lens went dark on device)
+                    mat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.BakedEmissive;
                 }
                 mat.SetFloat("_EnvironmentReflections", 1f);
                 mat.enableInstancing = true;
