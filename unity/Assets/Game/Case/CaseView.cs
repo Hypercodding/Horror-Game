@@ -82,7 +82,7 @@ namespace HollowLaws.Game.Case
         /// <summary>A stable spot for a thing in a room: near a wall, clear of doors (sim space -> Unity).</summary>
         private static Vector3 Spot(Match m, HollowLaws.Sim.World.Room room, string key)
         {
-            for (int attempt = 0; attempt < 12; attempt++)
+            for (int attempt = 0; attempt < 40; attempt++)
             {
                 float t = Hash(key, attempt * 2 + 1), side = Mathf.Floor(Hash(key, attempt * 2 + 2) * 4f);
                 float x = room.X + 0.7f + t * (room.W - 1.4f), y = room.Y + 0.7f + t * (room.D - 1.4f);
@@ -93,6 +93,8 @@ namespace HollowLaws.Game.Case
                     if (Vector2.Distance(new Vector2(d.Def.Pos[0], d.Def.Pos[1]), new Vector2(x, y)) < 1.6f) { clear = false; break; }
                 if (room.Id == "room.stairwell" || room.Id == "room.matron_office")
                     if (x < 42f && y > 2.3f) clear = false;     // the stair and its opening
+                // never inside or against furniture (the sim's footprints, grown by a walker's radius)
+                if (clear && m.Map.Blocked(new HollowLaws.Sim.Core.Vec2(x, y, room.Floor))) clear = false;
                 if (clear) return SimSpace.ToUnity(new HollowLaws.Sim.Core.Vec2(x, y, room.Floor)) + Vector3.up * 0.002f;
             }
             return SimSpace.ToUnity(room.Center);

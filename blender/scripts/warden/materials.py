@@ -103,43 +103,83 @@ class M:
         return bp.outputs["Normal"]
 
 
+PAL = {   # per character (common.CHAR): skin, redness, lips, hair, brows, beard, iris, cloth
+    "warden": dict(skin=("#B98A70", "#C29479", "#AD7F66"), red=("#B4705E", 0.55), lips=("#9E5F55", 0.7),
+                   hair=("#1B1410", "#2E2219", "#4A3A2E"), brow=("#3B2B22", "#1E1612"), beard=("#3A2E28", "#9D8A80"),
+                   iris=("#3E2A1C", "#5B4330", "#2A1E16"), cloth=("#2B302A", "#323830", "#2C312A"), cloth_fade="#475044",
+                   freck=0.25),
+    "wardenF": dict(skin=("#8A5A41", "#966349", "#7C5039"), red=("#9A4A3A", 0.6), patch=0.45, under_eye="#6A4A3E",
+                    under_eye_k=0.6, lips=("#6B3A33", 0.8),
+                    hair=("#0E0A08", "#18110D", "#2A1F18"), brow=("#1A120E", "#0E0A08"), beard=("#3A2E28", "#9D8A80"),
+                    iris=("#2A1A10", "#3D2818", "#1C130C"), cloth=("#1D2230", "#232A3A", "#1C212D"), cloth_fade="#39415A",
+                    freck=0.2, pore_k=0.4),
+    "wardenB": dict(skin=("#C9A18A", "#D2AA93", "#BB937C"), red=("#C0705F", 0.75), lips=("#A3655B", 0.55),
+                    hair=("#5E5A57", "#8E8984", "#C4BFB8"), brow=("#6A645F", "#3E3A37"), beard=("#4E4A47", "#9C968F"),
+                    iris=("#4C6270", "#6A8090", "#33424C"), cloth=("#35312C", "#3C3732", "#322E2A"), cloth_fade="#56504A",
+                    freck=0.45),
+}[C.CHAR]
+
+
 def skin():
     s = M("M_WardenSkin")
-    tone = s.ramp(s.noise(5.0, 6), [(0.35, srgb("#B98A70")), (0.5, srgb("#C29479")), (0.68, srgb("#AD7F66"))])
+    tone = s.ramp(s.noise(5.0, 6), [(0.35, srgb(PAL["skin"][0])), (0.5, srgb(PAL["skin"][1])), (0.68, srgb(PAL["skin"][2]))])
     # blotchy redness: cheeks, nose, ears, knuckles (attribute) plus fine mottling
     red = s.attr("hl_red")
-    col = s.mix("MIX", tone, srgb("#B4705E"), s.math("MULTIPLY", red, 0.55))
+    col = s.mix("MIX", tone, srgb(PAL["red"][0]), s.math("MULTIPLY", red, PAL["red"][1]))
     mott = s.ramp(s.noise(28.0, 4), [(0.4, (1, 1, 1)), (0.7, srgb("#E7C9BB"))])
     col = s.mix("MULTIPLY", col, mott, 0.35)
+    # broad unevenness (no skin is one flat tone): darker and warmer patches a few cm across
+    patch = s.ramp(s.noise(11.0, 5, 0.65), [(0.35, srgb("#C9A898")), (0.5, (1, 1, 1)), (0.68, srgb("#F2E2DA"))])
+    col = s.mix("MULTIPLY", col, patch, PAL.get("patch", 0.25))
+    # under the eyes and the eyelids a little darker/cooler
+    col = s.mix("MULTIPLY", col, srgb(PAL.get("under_eye", "#9A7A70")), s.math("MULTIPLY", s.attr("hl_socket"),
+                                                                              PAL.get("under_eye_k", 0.35)))
     freck = s.ramp(s.noise(160.0, 2, 0.5), [(0.68, (1, 1, 1)), (0.76, srgb("#A87A62"))])
-    col = s.mix("MULTIPLY", col, freck, 0.25)
+    col = s.mix("MULTIPLY", col, freck, PAL["freck"])
     # lips
-    col = s.mix("MIX", col, srgb("#9E5F55"), s.math("MULTIPLY", s.attr("hl_lips"), 0.7))
-    # stubble: dark dots in the beard area
-    dots = s.ramp(s.noise(900.0, 1, 0.5), [(0.45, (1, 1, 1)), (0.6, srgb("#3A2E28"))])
+    col = s.mix("MIX", col, srgb(PAL["lips"][0]), s.math("MULTIPLY", s.attr("hl_lips"), PAL["lips"][1]))
     beard = s.attr("hl_beard")
-    col = s.mix("MULTIPLY", col, s.mix("MIX", srgb("#9D8A80"), dots, 0.6), s.math("MULTIPLY", beard, 0.4))
+    if C.CH["beard"] == "full":
+        # a short grey beard: strands (fine stretched noise), dark roots showing at the thin edges
+        strands = s.ramp(s.noise(600.0, 2, 0.6), [(0.42, srgb(PAL["beard"][0])), (0.58, srgb(PAL["beard"][1]))])
+        strands = s.mix("MIX", strands, srgb("#77716B"), 0.35)                 # salt-and-pepper reads grey at 1 m
+        # density, not opacity: where the mask thins, fewer hairs (a gradient of stubble), skin shows through
+        dots = s.noise(900.0, 1, 0.5)
+        dens = s.math("SUBTRACT", s.math("MULTIPLY", beard, 1.2), s.math("MULTIPLY", dots, 0.45))
+        edge = s.ramp(dens, [(0.0, (0, 0, 0)), (0.45, (0.72, 0.72, 0.72)), (0.8, (0.82, 0.82, 0.82))])
+        col = s.mix("MIX", col, strands, edge)
+    else:
+        # stubble: dark dots in the beard area
+        dots = s.ramp(s.noise(900.0, 1, 0.5), [(0.45, (1, 1, 1)), (0.6, srgb(PAL["beard"][0]))])
+        col = s.mix("MULTIPLY", col, s.mix("MIX", srgb(PAL["beard"][1]), dots, 0.6), s.math("MULTIPLY", beard, 0.4))
+    # age lines darken a touch in their creases
+    col = s.mix("MULTIPLY", col, srgb("#8C6A5C"), s.math("MULTIPLY", s.attr("hl_wrinkle"), 0.18))
     # brows
-    bro = s.ramp(s.noise(600.0, 2, 0.6), [(0.3, srgb("#3B2B22")), (0.7, srgb("#1E1612"))])
+    bro = s.ramp(s.noise(600.0, 2, 0.6), [(0.3, srgb(PAL["brow"][0])), (0.7, srgb(PAL["brow"][1]))])
     col = s.mix("MIX", col, bro, s.math("MULTIPLY", s.math("MULTIPLY", s.attr("hl_brow"), s.noise(60.0, 3, 0.5)), 1.3))
     # eye sockets a touch darker, the lash line dark
     col = s.mix("MULTIPLY", col, srgb("#8A6458"), s.math("MULTIPLY", s.attr("hl_socket"), 0.6))
     # hair: cropped dark brown; strands run back over the skull; the edge thins into stubble
     hw = s.attr("hl_hair")
-    hcol = s.ramp(s.noise(380.0, 3, 0.7), [(0.3, srgb("#1B1410")), (0.55, srgb("#2E2219")), (0.75, srgb("#4A3A2E"))])
+    hcol = s.ramp(s.noise(380.0, 3, 0.7), [(0.3, srgb(PAL["hair"][0])), (0.55, srgb(PAL["hair"][1])), (0.75, srgb(PAL["hair"][2]))])
     # a feathered hairline: the coverage breaks up into short hairs and stubble before it reaches the skin
     feather = s.math("MULTIPLY", hw, s.math("ADD", 0.55, s.math("MULTIPLY", s.noise(260.0, 2, 0.5), 0.9)))
+    feather = s.math("MULTIPLY", feather, s.math("SUBTRACT", 1.0, s.math("MULTIPLY", s.attr("hl_thin"), 0.55)))
     edge = s.ramp(feather, [(0.1, (0, 0, 0)), (0.5, (0.55, 0.55, 0.55)), (0.9, (0.9, 0.9, 0.9))])   # a little scalp shows
     col = s.mix("MIX", col, hcol, edge)
     s.L(col, s.b.inputs["Base Color"])
-    s.L(s.mix("MIX", (0.48, 0.48, 0.48), (0.75, 0.75, 0.75), hw), s.b.inputs["Roughness"])
+    rough = s.mix("MIX", (0.42, 0.42, 0.42), (0.58, 0.58, 0.58), s.noise(40.0, 3, 0.6))      # oilier T-zone, drier patches
+    s.L(s.mix("MIX", rough, (0.75, 0.75, 0.75), hw), s.b.inputs["Roughness"])
     (s.b.inputs.get("Subsurface Weight") or s.b.inputs["Subsurface"]).default_value = 0.15
     pores = s.nt.nodes.new("ShaderNodeTexVoronoi")
     pores.inputs["Scale"].default_value = 900
     s.L(s.co, pores.inputs["Vector"])
     hair_h = s.math("MULTIPLY", s.noise(700.0, 2, 0.5, out="Fac"), hw)
     h = s.math("ADD", s.math("MULTIPLY", pores.outputs["Distance"], 0.3), hair_h)
-    s.L(s.bump(h, 0.25, 0.0008), s.b.inputs["Normal"])
+    h = s.math("SUBTRACT", h, s.math("MULTIPLY", s.attr("hl_wrinkle"), 0.8))
+    if C.CH["beard"] == "full":
+        h = s.math("ADD", h, s.math("MULTIPLY", s.noise(700.0, 2, 0.8), s.math("MULTIPLY", beard, 1.4)))
+    s.L(s.bump(h, PAL.get("pore_k", 0.25), 0.0008), s.b.inputs["Normal"])
     return s.m
 
 
@@ -149,8 +189,8 @@ def eye():
     sep = s.nt.nodes.new("ShaderNodeSeparateXYZ")
     s.L(s.attr("hl_eyeuv", "Vector"), sep.inputs[0])
     r = s.math("SQRT", s.math("ADD", s.math("POWER", sep.outputs["X"], 2.0), s.math("POWER", sep.outputs["Y"], 2.0)))
-    col = s.ramp(r, [(0.0, srgb("#080605")), (0.16, srgb("#0B0806")), (0.19, srgb("#3E2A1C")), (0.36, srgb("#5B4330")),
-                     (0.42, srgb("#2A1E16")), (0.47, srgb("#C9BBAE")), (1.0, srgb("#B59C92"))])
+    col = s.ramp(r, [(0.0, srgb("#080605")), (0.16, srgb("#0B0806")), (0.19, srgb(PAL["iris"][0])), (0.36, srgb(PAL["iris"][1])),
+                     (0.42, srgb(PAL["iris"][2])), (0.47, srgb("#C9BBAE")), (1.0, srgb("#B59C92"))])
     s.L(col, s.b.inputs["Base Color"])
     s.b.inputs["Roughness"].default_value = 0.08
     return s.m
@@ -158,15 +198,15 @@ def eye():
 
 def cloth():
     s = M("M_WardenCloth")
-    base = s.ramp(s.noise(4.0, 6), [(0.3, srgb("#2B302A")), (0.55, srgb("#323830")), (0.75, srgb("#2C312A"))])
+    base = s.ramp(s.noise(4.0, 6), [(0.3, srgb(PAL["cloth"][0])), (0.55, srgb(PAL["cloth"][1])), (0.75, srgb(PAL["cloth"][2]))])
     trouser = s.attr("hl_trouser")
     col = s.mix("MULTIPLY", base, srgb("#E6E8E2"), s.math("MULTIPLY", trouser, 1.0))   # trousers a shade darker
     # fade: washed lighter on raised folds and edges (pointiness), and at the knees/elbows
     pt = s.nt.nodes.new("ShaderNodeNewGeometry").outputs["Pointiness"]
     fade = s.ramp(pt, [(0.5, (0, 0, 0)), (0.56, (1, 1, 1))])
-    col = s.mix("MIX", col, srgb("#475044"), s.math("MULTIPLY", fade, 0.15))
+    col = s.mix("MIX", col, srgb(PAL["cloth_fade"]), s.math("MULTIPLY", fade, 0.15))
     wear = s.attr("hl_wear")
-    col = s.mix("MIX", col, srgb("#4A5144"), s.math("MULTIPLY", wear, 0.3))
+    col = s.mix("MIX", col, srgb(PAL["cloth_fade"]), s.math("MULTIPLY", wear, 0.3))
     # grime: rising from the trouser hems, at the cuffs and the collar (attribute), blotchy
     grime = s.math("MULTIPLY", s.attr("hl_grime"), s.noise(6.0, 6, 0.65))
     col = s.mix("MIX", col, srgb("#3B3027"), s.math("MULTIPLY", grime, 0.9))

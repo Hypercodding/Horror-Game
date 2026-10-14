@@ -159,7 +159,7 @@ namespace HollowLaws.Game.Office
 
         public void ApplyVisualSettings(GameSettings s)
         {
-            if (_grade != null) _grade.postExposure.value = _baseExposure + s.brightness;
+            HollowLaws.Game.Presentation.PlayerBrightness.Apply(s.brightness);
             AudioListener.volume = s.volume;
         }
 

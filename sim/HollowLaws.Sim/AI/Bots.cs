@@ -154,6 +154,28 @@ namespace HollowLaws.Sim.AI
             // after binding: escape
             if (e.Bound) { MoveToward(p, _m.Map.Escape.Center, true); return; }
 
+            // the buddy (owner 2026-10-14: "they ignore me"): one teammate stays with the player and searches the room
+            // they are in; the others spread out through the building
+            if (_m.HasHuman && IsBuddy(p))
+            {
+                var human = _m.Players.FirstOrDefault(o => !o.IsBot && o.Active);
+                if (human != null && human.HiddenIn == null)
+                {
+                    float range = _m.Controller.Teammates.BuddyRangeM;
+                    float d = Vec2.Distance(p.Pos, human.Pos);
+                    if (d > range)
+                    {
+                        // catch up: walk briskly, run if far behind
+                        var behind = new Vec2(human.Pos.X - (float)Math.Cos(human.Facing) * 2f, human.Pos.Y - (float)Math.Sin(human.Facing) * 2f, human.Pos.Floor);
+                        if (_m.Map.Blocked(behind) || _m.RoomOf(behind) != _m.RoomOf(human.Pos)) behind = human.Pos;
+                        MoveToward(p, behind, d > range * 2.5f, d > range * 1.5f ? (float?)null : Pace);
+                        return;
+                    }
+                    MoveToward(p, SearchPoint(p, _m.RoomOf(human.Pos)), false, Pace);
+                    return;
+                }
+            }
+
             // carrying a component: take it to the anchor (if known)
             // Only enter the lair to bind once the team holds every component and has marked the
             // visible Laws; until then the lair is the most dangerous room in the building.
@@ -162,7 +184,7 @@ namespace HollowLaws.Sim.AI
             if (teamHasAll && marksDone && _m.AnchorFound)
             {
                 var anchor = _m.Map.Room(_m.LairRoomId);
-                MoveToward(p, Jitter(anchor.Center, p.Index), false);
+                MoveToward(p, Jitter(anchor.Center, p.Index), false, Pace);
                 return;
             }
 
@@ -173,20 +195,20 @@ namespace HollowLaws.Sim.AI
             if (want != null && _m.Components.Count(c => c.CarriedBy == null && !c.Delivered && WantsComponent(p, c)) > 0
                 && (p.Index % 2 == 0 || _m.MarkedLaws.Count >= 1))
             {
-                MoveToward(p, _m.Map.Room(want.RoomId).Center, false);
+                MoveToward(p, _m.Map.Room(want.RoomId).Center, false, Pace);
                 return;
             }
 
             // explore: split up, each bot heads to a different unvisited room
             var target = PickExploreRoom(p);
-            if (target != null) { MoveToward(p, target == _m.RoomOf(p.Pos) ? SearchPoint(p, target) : Jitter(target.Center, p.Index), false); return; }
+            if (target != null) { MoveToward(p, target == _m.RoomOf(p.Pos) ? SearchPoint(p, target) : Jitter(target.Center, p.Index), false, Pace); return; }
 
             // nothing to do: find the anchor or wait in the hub
             if (!_m.AnchorFound)
             {
                 var lairs = _m.Map.Rooms.Where(r => r.Def.LairCandidate).ToList();
                 var lair = lairs[(p.Index + _m.Tick / SimTime.Seconds(30)) % lairs.Count];
-                MoveToward(p, lair.Center, false);
+                MoveToward(p, lair.Center, false, Pace);
                 return;
             }
             // Laws still unsolved: keep sweeping the building (each bot on its own round, 20 s per room)
@@ -194,10 +216,10 @@ namespace HollowLaws.Sim.AI
             {
                 var rooms = _m.Map.Rooms;
                 var sweep = rooms[(p.Index * 3 + _m.Tick / SimTime.Seconds(20)) % rooms.Count];
-                MoveToward(p, sweep == _m.RoomOf(p.Pos) ? SearchPoint(p, sweep) : sweep.Center, false);
+                MoveToward(p, sweep == _m.RoomOf(p.Pos) ? SearchPoint(p, sweep) : sweep.Center, false, Pace);
                 return;
             }
-            MoveToward(p, Jitter(_m.Map.Hub.Center, p.Index), false);
+            MoveToward(p, Jitter(_m.Map.Hub.Center, p.Index), false, Pace);
         }
 
         public bool WantsComponent(Player p, PlacedComponent c)
@@ -270,13 +292,22 @@ namespace HollowLaws.Sim.AI
 
         // ---------------- legs ----------------
 
-        public void MoveToward(Player p, Vec2 goal, bool sprint)
+        public void MoveToward(Player p, Vec2 goal, bool sprint) => MoveToward(p, goal, sprint, null);
+
+        /// <summary>A searching walk when a person plays (their teammates do not jog everywhere); bot-only matches keep the walk.</summary>
+        private float? Pace => _m.HasHuman ? _m.Controller.Teammates.SearchSpeed : (float?)null;
+
+        /// <summary>The first active teammate (lowest index) is the player's buddy.</summary>
+        public bool IsBuddy(Player p) => p == _m.Players.FirstOrDefault(o => o.IsBot && o.Active);
+
+        /// <summary>Walk (at <paramref name="pace"/> m/s, else the controller's walk) or run toward a goal.</summary>
+        public void MoveToward(Player p, Vec2 goal, bool sprint, float? pace)
         {
             sprint = Rules.Stamina.Step(ref p.Stamina, ref p.Exhausted, sprint, SimTime.Dt, _m.Controller.Stamina);
             p.Sprinting = sprint;
             var path = _m.Map.FindPath(p.Pos, goal, _m.PlayerDoorPassable);
             if (path == null || path.Count == 0) return;
-            float step = _m.Controller.Speeds.For(false, sprint) * SimTime.Dt;
+            float step = (sprint ? _m.Controller.Speeds.Sprint : pace ?? _m.Controller.Speeds.Walk) * SimTime.Dt;
             var pos = p.Pos;
             int i = 0;
             while (step > 0 && i < path.Count)
@@ -302,7 +333,27 @@ namespace HollowLaws.Sim.AI
                 p.Facing = (float)Math.Atan2(dir.Y, dir.X);
                 step = 0;
             }
-            p.Pos = pos;
+            p.Pos = Separate(p, pos);
+        }
+
+        /// <summary>
+        /// Wardens keep apart (owner 2026-10-14: teammates walked through each other and through the player): a walker
+        /// inside another's personal space is eased out of it, never into furniture. Deterministic: fixed player order.
+        /// </summary>
+        private Vec2 Separate(Player p, Vec2 pos)
+        {
+            if (!_m.HasHuman) return pos;
+            float sep = _m.Controller.Teammates.SeparationM;
+            foreach (var o in _m.Players)
+            {
+                if (o == p || !o.Active || o.HiddenIn != null || o.Pos.Floor != pos.Floor) continue;
+                float d = Vec2.Distance(o.Pos, pos);
+                if (d >= sep) continue;
+                var away = d > 1e-3f ? (pos - o.Pos).Normalized() : new Vec2((float)Math.Cos(p.Index * 2.1), (float)Math.Sin(p.Index * 2.1), pos.Floor);
+                var pushed = new Vec2(pos.X + away.X * (sep - d) * 0.5f, pos.Y + away.Y * (sep - d) * 0.5f, pos.Floor);
+                if (!_m.Map.Blocked(pushed) && _m.RoomOf(pushed) == _m.RoomOf(pos)) pos = pushed;
+            }
+            return pos;
         }
 
         /// <summary>

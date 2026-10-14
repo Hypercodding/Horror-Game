@@ -18,15 +18,19 @@ namespace HollowLaws.EditorTools
             string output = Arg("-buildOutput") ?? Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "builds", "hollowlaws.apk"));
             bool development = Environment.GetCommandLineArgs().Contains("-development");
             bool release = Environment.GetCommandLineArgs().Contains("-release");
+            bool aab = Environment.GetCommandLineArgs().Contains("-aab");
             // release: what players download. No test maps, unused code stripped hard, IL2CPP sized for download
             // (link.xml keeps the rules engine and the YAML loader whole). Test builds keep everything.
-            MapContent.Release = release;
+            MapContent.Release = release || aab;
             var android = UnityEditor.Build.NamedBuildTarget.Android;
             PlayerSettings.SetManagedStrippingLevel(android, release ? ManagedStrippingLevel.High : ManagedStrippingLevel.Low);
             PlayerSettings.SetIl2CppCodeGeneration(android, release ? UnityEditor.Build.Il2CppCodeGeneration.OptimizeSize : UnityEditor.Build.Il2CppCodeGeneration.OptimizeSpeed);
             Directory.CreateDirectory(Path.GetDirectoryName(output)!);
             EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Android, BuildTarget.Android);
-            EditorUserBuildSettings.buildAppBundle = false; // an APK we can sideload; store builds use AAB later
+            // an APK we can sideload; store builds (-aab) are an Android App Bundle with the maps in asset packs
+            EditorUserBuildSettings.buildAppBundle = aab;
+            PlayerSettings.Android.splitApplicationBinary = aab;
+            MapContent.AppBundle = aab;
             MapContent.BuildContent(); // each map scene as its own bundle (Day 30)
             PlayerSettings.SplashScreen.show = false;   // our own splash (Boot) is the first thing you see; Unity 6 allows this on every plan
             var options = new BuildPlayerOptions

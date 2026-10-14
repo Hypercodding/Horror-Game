@@ -18,3 +18,7 @@ stamina:
   drain_per_s: 1.0
   regen_per_s: 0.5
   recover_at_s: 1.5   # after running out: 3 s of walking before you can sprint again (no flicker at empty)
+teammates:
+  search_speed: 1.4     # a searching walk; they run (sprint) only to flee or to reach someone who is down
+  separation_m: 0.8     # never walk through each other or through you
+  buddy_range_m: 10     # one teammate stays near the player, the others search the building

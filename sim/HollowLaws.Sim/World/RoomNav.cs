@@ -34,6 +34,13 @@ namespace HollowLaws.Sim.World
 
         public bool HasObstacles => _boxes.Count > 0;
 
+        /// <summary>True when the point is inside furniture (grown by the walker's radius).</summary>
+        public bool Blocked(Vec2 p)
+        {
+            foreach (var r in _boxes) if (p.X > r.x0 && p.X < r.x1 && p.Y > r.y0 && p.Y < r.y1) return true;
+            return false;
+        }
+
         public void Add(float x0, float y0, float x1, float y1)
         {
             _boxes.Add((x0 - Radius, y0 - Radius, x1 + Radius, y1 + Radius));

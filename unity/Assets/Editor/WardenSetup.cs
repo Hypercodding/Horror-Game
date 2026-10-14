@@ -19,24 +19,33 @@ namespace HollowLaws.EditorTools
         public const string ModelPath = Folder + "/SK_Warden.fbx";
         public const string ControllerPath = Folder + "/Warden.controller";
         public const string PrefabPath = Folder + "/Warden.prefab";
+        /// <summary>The night shift's bodies (no clones): each a prefab sharing the rig and the animator.</summary>
+        public static readonly string[] Variants = { "SK_Warden", "SK_WardenF", "SK_WardenB" };
+        public static string PrefabFor(string variant) => Folder + "/" + variant.Replace("SK_", "") + ".prefab";
         private const string Tex = Folder + "/Textures/";
-        private static readonly string[] Looping = { "Warden_Idle", "Warden_Walk", "Warden_Run", "Warden_Crouch", "Warden_Downed" };
+        private static readonly string[] Looping = { "Warden_Idle", "Warden_Walk", "Warden_Run", "Warden_Crouch", "Warden_Downed", "Warden_Revive", "Warden_LookAround" };
 
         [MenuItem("Hollow Laws/Characters/Set Up The Warden")]
         public static void Run()
         {
             AssetDatabase.Refresh();
-            ConfigureImport();
-            MakeMaterials();
+            foreach (var v in Variants)
+            {
+                string path = Folder + "/" + v + ".fbx";
+                if (!File.Exists(path)) continue;
+                ConfigureImport(path);
+                MakeMaterials(v, path);
+            }
             var controller = BuildController();
-            BuildPrefab(controller);
+            foreach (var v in Variants)
+                if (File.Exists(Folder + "/" + v + ".fbx")) BuildPrefab(controller, Folder + "/" + v + ".fbx", PrefabFor(v));
             AssetDatabase.SaveAssets();
             Debug.Log("[WardenSetup] done: " + PrefabPath);
         }
 
-        private static void ConfigureImport()
+        private static void ConfigureImport(string modelPath)
         {
-            var imp = (ModelImporter)AssetImporter.GetAtPath(ModelPath) ?? throw new FileNotFoundException(ModelPath);
+            var imp = (ModelImporter)AssetImporter.GetAtPath(modelPath) ?? throw new FileNotFoundException(modelPath);
             imp.animationType = ModelImporterAnimationType.Generic;
             imp.importAnimation = true;
             imp.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
@@ -71,11 +80,12 @@ namespace HollowLaws.EditorTools
             return m;
         }
 
-        private static void MakeMaterials()
+        private static void MakeMaterials(string variant, string modelPath)
         {
-            Mat("M_Warden_Body", "T_Warden_Body_A", "T_Warden_Body_N", 0.32f, false);
-            Mat("M_Warden_Outfit", "T_Warden_Outfit_A", "T_Warden_Outfit_N", 0.12f, true);
-            var imp = (ModelImporter)AssetImporter.GetAtPath(ModelPath);
+            string n = variant.Replace("SK_", "");                                            // Warden, WardenF, WardenB
+            Mat($"M_{n}_Body", $"T_{n}_Body_A", $"T_{n}_Body_N", 0.32f, false);
+            Mat($"M_{n}_Outfit", $"T_{n}_Outfit_A", $"T_{n}_Outfit_N", 0.12f, true);
+            var imp = (ModelImporter)AssetImporter.GetAtPath(modelPath);
             imp.SearchAndRemapMaterials(ModelImporterMaterialName.BasedOnMaterialName, ModelImporterMaterialSearch.Everywhere);
             imp.SaveAndReimport();
         }
@@ -91,13 +101,14 @@ namespace HollowLaws.EditorTools
             ac.AddParameter("Speed", AnimatorControllerParameterType.Float);
             ac.AddParameter("Crouch", AnimatorControllerParameterType.Bool);
             ac.AddParameter("Downed", AnimatorControllerParameterType.Bool);
+            ac.AddParameter("Reviving", AnimatorControllerParameterType.Bool);
             var sm = ac.layers[0].stateMachine;
 
             var loco = sm.AddState("Locomotion");
             var tree = new BlendTree { name = "Locomotion", blendType = BlendTreeType.Simple1D, blendParameter = "Speed", useAutomaticThresholds = false };
             AssetDatabase.AddObjectToAsset(tree, ac);
             tree.AddChild(Clip("Warden_Idle"), 0f);
-            tree.AddChild(Clip("Warden_Walk"), 1.5f);       // the clip's own pace; the game's walk (3 m/s) blends toward the run
+            tree.AddChild(Clip("Warden_Walk"), 1.4f);       // the clip's own pace: teammates search at 1.4 m/s (data/controller)
             tree.AddChild(Clip("Warden_Run"), 4.0f);
             loco.motion = tree;
             sm.defaultState = loco;
@@ -114,6 +125,20 @@ namespace HollowLaws.EditorTools
             var downed = sm.AddState("Downed");
             downed.motion = Clip("Warden_Downed");
 
+            var reviveClip = AssetDatabase.LoadAllAssetsAtPath(ModelPath).OfType<AnimationClip>().FirstOrDefault(c => c.name == "Warden_Revive");
+            if (reviveClip != null)
+            {
+                // kneeling beside someone who is down, pulling them up
+                var revive = sm.AddState("Revive");
+                revive.motion = reviveClip;
+                var toRevive = sm.AddAnyStateTransition(revive);
+                toRevive.AddCondition(AnimatorConditionMode.If, 0, "Reviving");
+                toRevive.AddCondition(AnimatorConditionMode.IfNot, 0, "Downed");
+                toRevive.duration = 0.3f; toRevive.canTransitionToSelf = false;
+                var standUp = revive.AddTransition(loco);
+                standUp.AddCondition(AnimatorConditionMode.IfNot, 0, "Reviving");
+                standUp.duration = 0.4f;
+            }
             var toDown = sm.AddAnyStateTransition(downed);
             toDown.AddCondition(AnimatorConditionMode.If, 0, "Downed");
             toDown.duration = 0.25f; toDown.canTransitionToSelf = false;
@@ -130,10 +155,10 @@ namespace HollowLaws.EditorTools
             return ac;
         }
 
-        private static void BuildPrefab(AnimatorController controller)
+        private static void BuildPrefab(AnimatorController controller, string modelPath, string prefabPath)
         {
-            var model = AssetDatabase.LoadAssetAtPath<GameObject>(ModelPath);
-            var root = new GameObject("Warden");
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(modelPath);
+            var root = new GameObject(Path.GetFileNameWithoutExtension(prefabPath));
             var inst = (GameObject)PrefabUtility.InstantiatePrefab(model, root.transform);
             inst.transform.localPosition = Vector3.zero;
             var animator = inst.GetComponent<Animator>();
@@ -161,7 +186,7 @@ namespace HollowLaws.EditorTools
             inst.transform.localRotation = Quaternion.Euler(0f, yaw, 0f) * inst.transform.localRotation;
             float height = smrs.Length > 0 ? smrs.Max(r => r.bounds.max.y) : 0f;
             Debug.Log($"[WardenSetup] forward {fwd}, yaw fix {yaw:0}, height {height:0.00} m, {smrs.Length} skinned meshes");
-            PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
+            PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
             UnityEngine.Object.DestroyImmediate(root);
         }
 

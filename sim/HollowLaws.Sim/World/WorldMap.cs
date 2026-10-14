@@ -80,6 +80,13 @@ namespace HollowLaws.Sim.World
         /// Where a walker at <paramref name="from"/> should head to reach <paramref name="to"/> (the next waypoint of a
         /// FindPath route) without walking through furniture. Same point when nothing is in the way or no room holds both.
         /// </summary>
+        public bool Blocked(Vec2 p)
+        {
+            if (_nav == null) return false;
+            foreach (var r in _rooms) if (r.Contains(p) && _nav[r.Index].Blocked(p)) return true;
+            return false;
+        }
+
         public Vec2 Steer(Vec2 from, Vec2 to)
         {
             if (_nav == null || from.Floor != to.Floor) return to;

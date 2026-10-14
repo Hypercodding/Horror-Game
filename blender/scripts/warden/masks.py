@@ -88,7 +88,7 @@ def leg_frame(o):
 # ------------------------------------------------------------------ skin
 
 def hair(o):
-    return np.array([C.hair_weight(_V(p)) for p in o]) if len(o) < 5000 else _hair_np(o)
+    return _hair_np(o)
 
 
 class _V:
@@ -96,19 +96,39 @@ class _V:
         self.x, self.y, self.z = float(p[0]), float(p[1]), float(p[2])
 
 
+HAIRLINES = {   # (angle round the skull from the forehead, hairline height) in male-equivalent base metres
+    "crop": [(0.0, 1.648), (0.45, 1.643), (0.85, 1.622), (1.10, 1.605), (1.30, 1.574), (1.42, 1.57),
+             (1.58, 1.592), (1.95, 1.590), (2.35, 1.535), (2.8, 1.49), (math.pi, 1.478)],
+    # pulled back off the face: a fuller, rounder hairline, the hair swept over the tops of the ears to a low bun
+    "tied": [(0.0, 1.641), (0.45, 1.637), (0.85, 1.617), (1.10, 1.596), (1.30, 1.566), (1.42, 1.562),
+             (1.58, 1.596), (1.95, 1.594), (2.35, 1.53), (2.8, 1.478), (math.pi, 1.468)],
+    # receding: a high forehead with deep temples, the sides still full
+    "receding": [(0.0, 1.664), (0.3, 1.668), (0.55, 1.664), (0.8, 1.645), (1.05, 1.615), (1.30, 1.578), (1.42, 1.572),
+                 (1.58, 1.594), (1.95, 1.590), (2.35, 1.535), (2.8, 1.49), (math.pi, 1.478)],
+}
+HAIR_THICK = {"crop": (0.0022, 0.0062), "tied": (0.0030, 0.0045), "receding": (0.0018, 0.0026)}
+
+
+def _table():
+    return np.array(HAIRLINES[C.CH["hair"]])
+
+
 def _hair_np(o):
     ax = np.abs(o[:, 0])
     th = np.arctan2(ax, -(o[:, 1] + 0.045))
-    table = np.array([(0.0, 1.648), (0.45, 1.643), (0.85, 1.622), (1.10, 1.605), (1.30, 1.574), (1.42, 1.57),
-                      (1.58, 1.592), (1.95, 1.590), (2.35, 1.535), (2.8, 1.49), (math.pi, 1.478)])
+    table = _table()
     # soften sideways too: average the edge over neighbouring angles (the sideburns' front edge is near vertical)
     w = np.zeros(len(o))
-    offs = (-0.16, -0.08, 0.0, 0.08, 0.16)
+    offs = (-0.16, -0.08, 0.0, 0.08, 0.16) if C.CH["hair"] == "crop" else (-0.3, -0.2, -0.1, 0.0, 0.1, 0.2, 0.3)
+    soft = 0.02 if C.CH["hair"] == "crop" else 0.03            # receding temples / pulled-back hair: a longer fade
     for d in offs:
         h = np.interp(np.clip(th + d, 0, math.pi), table[:, 0], table[:, 1])
-        w += ss(h - 0.004, h + 0.02, o[:, 2]) / len(offs)
-    ear = (ax > 0.071) & (o[:, 2] > 1.515) & (o[:, 2] < 1.592) & (o[:, 1] > -0.072) & (o[:, 1] < 0.0)
-    w[ear] = 0.0
+        w += ss(h - 0.006, h + soft, o[:, 2]) / len(offs)
+    if C.CH["hair"] == "crop":
+        ear = (ax > 0.071) & (o[:, 2] > 1.515) & (o[:, 2] < 1.592) & (o[:, 1] > -0.072) & (o[:, 1] < 0.0)
+        w[ear] = 0.0
+    else:   # the same ear cut-out with soft sides (no vertical line in front of the ear)
+        w *= 1 - ss(0.064, 0.072, ax) * band(o[:, 2], 1.5535, 0.032, 0.012) * band(o[:, 1], -0.036, 0.032, 0.014)
     w[o[:, 2] < 1.44] = 0.0
     return w
 
@@ -117,11 +137,31 @@ def hair_thickness(o):
     """Volume ramps in 3 cm behind the hairline (no step at the edge): short back and sides, longer on top."""
     ax = np.abs(o[:, 0])
     th = np.arctan2(ax, -(o[:, 1] + 0.045))
-    table = np.array([(0.0, 1.648), (0.45, 1.643), (0.85, 1.622), (1.10, 1.605), (1.30, 1.574), (1.42, 1.57),
-                      (1.58, 1.592), (1.95, 1.590), (2.35, 1.535), (2.8, 1.49), (math.pi, 1.478)])
+    table = _table()
     h = np.interp(th, table[:, 0], table[:, 1])
     inner = ss(h + 0.004, h + 0.034, o[:, 2])
-    return (0.0022 + 0.0062 * ss(1.60, 1.67, o[:, 2])) * inner
+    a, b = HAIR_THICK[C.CH["hair"]]
+    return (a + b * ss(1.60, 1.67, o[:, 2])) * inner
+
+
+def thinning(o):
+    """Receding: the crown thins (scalp shows through) - a material mask, not geometry."""
+    if C.CH["hair"] != "receding":
+        return np.zeros(len(o))
+    return np.exp(-((o[:, 0] / 0.045) ** 2 + ((o[:, 1] + 0.005) / 0.055) ** 2)) * ss(1.645, 1.672, o[:, 2])
+
+
+def beard_full(o):
+    """A short full beard (3 mm): jaw, chin, cheeks below the cheekbone line, moustache; not the lips."""
+    x, y, z = o[:, 0], o[:, 1], o[:, 2]
+    ax = np.abs(x)
+    th = np.arctan2(ax, -(y + 0.045))
+    top = np.interp(th, [0.0, 0.25, 0.5, 0.8, 1.1, 1.3, 1.45], [1.523, 1.514, 1.518, 1.528, 1.538, 1.552, 1.566])
+    # wide soft borders (1.5-2 cm): the material turns the gradient into thinning stubble density
+    cover = ss(1.395, 1.44, z) * (1 - ss(top - 0.018, top + 0.004, z)) * (1 - ss(1.1, 1.5, th))
+    front = ss(0.03, -0.035, y)
+    lips = band(z, 1.5005, 0.0055, 0.004) * (1 - ss(0.018, 0.03, ax)) * (y < -0.12)
+    return np.clip(cover * front * (1 - lips), 0, 1)
 
 
 def beard(o):
@@ -161,8 +201,35 @@ def skin_masks(o):
         d = np.sqrt(((x - ex_) / 0.02) ** 2 + ((z - ez) / 0.013) ** 2)
         sock = np.maximum(sock, np.exp(-d ** 2) * (y < -0.09))
     m["hl_socket"] = sock
-    m["hl_beard"] = beard(o) * (1 - m["hl_lips"])
+    kind = C.CH["beard"]
+    m["hl_beard"] = (beard(o) if kind == "shadow" else beard_full(o) if kind == "full" else np.zeros(len(o))) * (1 - m["hl_lips"])
+    m["hl_thin"] = thinning(o)
+    m["hl_wrinkle"] = wrinkles(o) if C.CH["sculpt"] == "heavy" else np.zeros(len(o))
+    if C.CH["hair"] == "tied":
+        m["hl_brow"] = m["hl_brow"] * band(z, arc + 0.0006, 0.0021 - 0.001 * ss(0.03, 0.06, ax), 0.0018)   # finer brows
     return m
+
+
+def wrinkles(o):
+    """Age lines for the older man: forehead creases, crow's feet, nasolabial folds, a neck crease (0..1 depth)."""
+    x, y, z = o[:, 0], o[:, 1], o[:, 2]
+    ax = np.abs(x)
+    face = (y < -0.07).astype(float)
+    fore = face * ss(1.603, 1.61, z) * (1 - ss(1.638, 1.648, z)) * (1 - ss(0.045, 0.06, ax))
+    fore = fore * np.clip(np.sin((z - 1.6 + 0.004 * np.sin(x * 70)) / 0.0085 * 2 * math.pi) * 1.6 - 0.9, 0, 1)
+    fore = fore * (0.45 + 0.55 * np.cos(x / 0.05 * math.pi / 2) ** 2)
+    crow = np.zeros(len(o))
+    for sgn in (1.0, -1.0):
+        dx, dz = x * sgn - 0.062, z - 1.574
+        r = np.sqrt(dx ** 2 + dz ** 2)
+        ang = np.arctan2(dz, dx)
+        crow += (x * sgn > 0.055) * np.exp(-((r - 0.012) / 0.007) ** 2) * np.clip(np.sin(ang * 9.0) * 1.5 - 0.5, 0, 1)
+    # nasolabial: from the nose wing (0.019, 1.528) to beside the mouth corner (0.034, 1.497)
+    t = np.clip((z - 1.528) / (1.497 - 1.528), 0, 1)
+    lx = 0.019 + (0.034 - 0.019) * t
+    naso = face * band(ax, lx, 0.0012, 0.002) * ss(1.492, 1.5, z) * (1 - ss(1.526, 1.532, z))
+    neck = band(z, 1.405, 0.0015, 0.002) * (y < -0.02)
+    return np.clip(0.55 * fore + 0.6 * crow + naso + 0.5 * neck, 0, 1)
 
 
 # ------------------------------------------------------------------ cloth

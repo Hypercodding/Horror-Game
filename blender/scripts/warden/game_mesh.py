@@ -13,6 +13,7 @@ From blender/warden/warden_dressed.blend:
 """
 from __future__ import annotations
 
+import math
 import sys
 from pathlib import Path
 
@@ -67,7 +68,7 @@ def set_attr(me, name, values):
 
 
 def unplace_np(p):
-    return np.stack([p[:, 0] / C.SCALE, p[:, 1] / C.SCALE, (p[:, 2] - C.SOLE) / C.SCALE], axis=1)
+    return C.unplace_np(p)
 
 
 def apply_mods(o, keep=()):
@@ -82,15 +83,18 @@ def visible_body(o, margin=0.0):
     neck = 1.36 + 0.045 * K.ss(-0.07, 0.07, o[:, 1]) - margin
     arm = K.is_arm(o)
     t, _ = K.arm_t(o)
-    return np.where(arm, t > 0.905 - margin, o[:, 2] > neck)
+    return np.where(arm, t > 0.93 - margin, o[:, 2] > neck)      # less skin hidden in the cuff (it swings out when the wrist bends)
 
 
 def hair_offset(me):
     """Sculpt the cropped hair into the scalp: push hair vertices out along their normals."""
     p = co_np(me)
-    o = unplace_np(p)
+    o = np.array([a.vector for a in me.attributes["hl_orig"].data]) if "hl_orig" in me.attributes else unplace_np(p)
     w = K._hair_np(o)
-    d = (w * K.hair_thickness(o) * C.SCALE)[:, None] * normals_np(me)
+    t = w * K.hair_thickness(o)
+    if C.CH["beard"] == "full":
+        t = t + K.beard_full(o) * 0.0032            # a short full beard has volume too
+    d = (t * C.SCALE)[:, None] * normals_np(me)
     me.vertices.foreach_set("co", (p + d).ravel())
     me.update()
     return w
@@ -112,6 +116,45 @@ def decimate(o, target):
         d.ratio = target / t
         d.use_collapse_triangulate = True
         apply_mods(o)
+
+
+def make_bun(head_pts):
+    """wardenF: the hair is pulled back into a low bun at the back of the head (low and high versions)."""
+    zc = C.place((0.0, 0.0, 1.548)).z
+    near = head_pts[(np.abs(head_pts[:, 0]) < 0.012) & (np.abs(head_pts[:, 2] - zc) < 0.012)]
+    yb = float(near[:, 1].max())
+    c = Vector((0.0, yb + 0.010, zc))
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=14, ring_count=9, radius=1.0, location=c)
+    low = bpy.context.active_object
+    low.name = low.data.name = "GEO-Warden_bun"
+    low.scale = (0.041 * C.SCALE, 0.030 * C.SCALE, 0.035 * C.SCALE)
+    low.rotation_euler = (math.radians(-18), 0, 0)
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    hi = link(bpy.data.objects.new("GEO-Warden_bun_high", low.data.copy()))
+    sub = hi.modifiers.new("sub", "SUBSURF")
+    sub.levels = 3
+    apply_mods(hi)
+    p = co_np(hi.data)
+    n = normals_np(hi.data)
+    rel = p - np.array(c)
+    ang = np.arctan2(rel[:, 2], rel[:, 0])
+    d = 0.0011 * np.sin(ang * 3 + rel[:, 1] / 0.006) + 0.0005 * np.sin(ang * 23 + rel[:, 1] * 300)   # wound strands
+    hi.data.vertices.foreach_set("co", (p + n * d[:, None]).ravel())
+    hi.data.update()
+    o = unplace_np(co_np(hi.data))
+    set_attr(hi.data, "hl_orig", o)
+    for k, v in K.skin_masks(o).items():
+        set_attr(hi.data, k, v)
+    set_attr(hi.data, "hl_hair", np.ones(len(o)))
+    for k in ("hl_brow", "hl_lips", "hl_red", "hl_socket", "hl_beard", "hl_wrinkle"):
+        set_attr(hi.data, k, np.zeros(len(o)))
+    hi["hl_mat"] = "skin"
+    for poly in hi.data.polygons:
+        poly.use_smooth = True
+    g = low.vertex_groups.new(name="head")
+    g.add(list(range(len(low.data.vertices))), 1.0, "REPLACE")
+    set_attr(low.data, "hl_orig", unplace_np(co_np(low.data)))
+    return low
 
 
 # ---------------------------------------------------------------- 1. bake source for the body (posed, full detail)
@@ -175,8 +218,13 @@ cut(body, visible_body(orig_low))
 hair_offset(body.data)
 for e in eyes:
     decimate(e, 220)
+extra = []
+if C.CH["hair"] == "tied":
+    extra.append(make_bun(co_np(high.data)))
+    uvn = body.data.uv_layers.active.name
+    extra[0].data.uv_layers.active.name = uvn
 bpy.ops.object.select_all(action="DESELECT")
-for e in eyes:
+for e in eyes + extra:
     e.select_set(True)
 body.select_set(True)
 bpy.context.view_layer.objects.active = body

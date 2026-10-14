@@ -10,11 +10,15 @@ namespace HollowLaws.Game.Presentation
     {
         public Light lamp;
         public Renderer bulb;
+        [Tooltip("The bulb's glow card: it flickers with the bulb.")]
+        public Renderer halo;
         public AudioSource buzz;
         public AudioClip buzzClip;
 
         private float _base, _next, _until, _deadUntil;
-        private Color _glow;
+        private Color _glow, _haloColor;
+        private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+        private MaterialPropertyBlock _haloMpb;
         private MaterialPropertyBlock _mpb;
         private static readonly int EmissionId = Shader.PropertyToID("_EmissionColor");
 
@@ -22,6 +26,7 @@ namespace HollowLaws.Game.Presentation
         {
             _base = lamp != null ? lamp.intensity : 1f;
             if (bulb != null) { _glow = bulb.sharedMaterial.GetColor(EmissionId); _mpb = new MaterialPropertyBlock(); }
+            if (halo != null) { _haloColor = halo.sharedMaterial.GetColor(BaseColorId); _haloMpb = new MaterialPropertyBlock(); }
             _next = Time.time + Random.Range(3f, 9f);
         }
 
@@ -42,6 +47,11 @@ namespace HollowLaws.Game.Presentation
             {
                 _mpb.SetColor(EmissionId, _glow * k);
                 bulb.SetPropertyBlock(_mpb);
+            }
+            if (halo != null)
+            {
+                _haloMpb.SetColor(BaseColorId, _haloColor * Mathf.Min(k, 1.2f));
+                halo.SetPropertyBlock(_haloMpb);
             }
         }
     }

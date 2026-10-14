@@ -7,6 +7,7 @@ and cross-sections (reports/warden/probe_*.png). Everything built later is place
 from __future__ import annotations
 
 import math
+import os
 import sys
 from pathlib import Path
 
@@ -14,16 +15,33 @@ from mathutils import Vector
 
 ROOT = Path(__file__).resolve().parents[3]
 BUNDLE = ROOT / "blender/incoming/hbm/human-base-meshes-bundle-v1.4.1/human_base_meshes_bundle.blend"
-BASE = "GEO-body_male_realistic"
-WORK = ROOT / "blender/warden"
-OUT = WORK / "out"
+MALE = "GEO-body_male_realistic"
 
-BASE_HEIGHT = 1.684           # the bundle's male, bare feet to crown
-BARE_HEIGHT = 1.75            # our Warden barefoot; boots (+2.5 cm sole) and hair bring him to ~1.78 m
+# ------------------------------------------------------------------ characters (HL_CHAR selects one; default the Warden)
+# Every character shares the rig layout, bone names and clip names. Landmarks (J), region tests and masks are always
+# evaluated in *male-equivalent* base coordinates: for the female and the heavy man a dense vertex correspondence
+# (same topology in the bundle; the heavy man is a sculpt of the male) warps their base space onto the male's.
+CHARS = {
+    "warden": dict(tag="Warden", base=MALE, base_height=1.684, bare=1.75, work="", warp=False, joint_warp=False,
+                   hair="crop", beard="shadow", sculpt=None),
+    "wardenF": dict(tag="WardenF", base="GEO-body_female_realistic", base_height=1.641, bare=1.622, work="f",
+                    warp=True, joint_warp=True, hair="tied", beard=None, sculpt=None),
+    "wardenB": dict(tag="WardenB", base=MALE, base_height=1.684, bare=1.765, work="b", warp=True, joint_warp=False,
+                    hair="receding", beard="full", sculpt="heavy"),
+}
+CHAR = os.environ.get("HL_CHAR", "warden")
+CH = CHARS[CHAR]
+TAG = CH["tag"]
+BASE = CH["base"]
+WORK = ROOT / "blender/warden" / CH["work"] if CH["work"] else ROOT / "blender/warden"
+OUT = ROOT / "blender/warden/out"
+
+BASE_HEIGHT = CH["base_height"]  # the bundle's body, bare feet to crown
+BARE_HEIGHT = CH["bare"]         # barefoot; boots (+2.5 cm sole) and hair add ~3 cm
 SCALE = BARE_HEIGHT / BASE_HEIGHT
 SOLE = 0.025                  # boot sole: the body stands this high inside the boots
 
-# joints in base-mesh space (left side; the right side mirrors x)
+# joints in male base-mesh space (left side; the right side mirrors x)
 J = {
     "hips": (0.0, 0.0, 0.93), "spine": (0.0, 0.012, 1.05), "chest": (0.0, 0.012, 1.17),
     "neck": (0.0, 0.006, 1.40), "head": (0.0, -0.01, 1.50), "crown": (0.0, -0.01, 1.68),
@@ -37,18 +55,94 @@ J = {
 EYES = [(0.036, -0.122, 1.574), (-0.036, -0.122, 1.574)]
 
 
+# ------------------------------------------------------------------ the warp (identity for the Warden)
+_W = {}
+
+
+def _warp():
+    """Correspondence: char base vertices <-> male base vertices (written by body.py to WORK/warp.npz)."""
+    if "c" not in _W:
+        import numpy as np
+        from mathutils import kdtree
+        d = np.load(WORK / "warp.npz")
+        c, m = d["char"], d["male"]
+        _W["c"], _W["m"] = c, m
+        for key, pts in (("tc", c), ("tm", m)):
+            t = kdtree.KDTree(len(pts))
+            for i, p in enumerate(pts):
+                t.insert(p, i)
+            t.balance()
+            _W[key] = t
+    return _W
+
+
+def _field(p, to_male: bool, k: int = 8):
+    """Displacement at p (base space) from the k nearest correspondence points, inverse-distance weighted."""
+    w = _warp()
+    tree = w["tc"] if to_male else w["tm"]
+    src, dst = (w["c"], w["m"]) if to_male else (w["m"], w["c"])
+    acc, ws = Vector((0, 0, 0)), 0.0
+    for _, i, dist in tree.find_n(Vector(p), k):
+        f = 1.0 / (dist + 0.004) ** 2
+        acc += Vector(dst[i] - src[i]) * f
+        ws += f
+    return acc / ws
+
+
+def to_char(p) -> Vector:
+    """Male-equivalent base coordinates -> this character's base coordinates."""
+    p = Vector(p)
+    return p + _field(p, False) if CH["warp"] else p
+
+
+def to_male(p) -> Vector:
+    p = Vector(p)
+    return p + _field(p, True) if CH["warp"] else p
+
+
 def place(p) -> Vector:
-    """Base-mesh space -> Warden space (scaled to height, lifted onto the boot soles)."""
+    """Male-equivalent base space -> character space (scaled to height, lifted onto the boot soles)."""
+    p = to_char(p)
+    return Vector((p[0] * SCALE, p[1] * SCALE, p[2] * SCALE + SOLE))
+
+
+def scale_place(p) -> Vector:
+    """Character base space -> character space (no warp)."""
     return Vector((p[0] * SCALE, p[1] * SCALE, p[2] * SCALE + SOLE))
 
 
 def unplace(p) -> Vector:
-    return Vector((p[0] / SCALE, p[1] / SCALE, (p[2] - SOLE) / SCALE))
+    return to_male(Vector((p[0] / SCALE, p[1] / SCALE, (p[2] - SOLE) / SCALE)))
+
+
+def unplace_np(p):
+    """Vectorised unplace for (n, 3) arrays (a Python loop over the k-d tree when the character is warped)."""
+    import numpy as np
+    q = np.stack([p[:, 0] / SCALE, p[:, 1] / SCALE, (p[:, 2] - SOLE) / SCALE], axis=1)
+    if not CH["warp"]:
+        return q
+    return np.array([to_male(x)[:] for x in q])
 
 
 def joint(name: str, side: str = "L") -> Vector:
     x, y, z = J[name]
-    return place((x if side == "L" else -x, y, z))
+    p = Vector((x if side == "L" else -x, y, z))
+    if CH["joint_warp"]:
+        p = p + _joint_disp(p)      # a joint is inside the body: the surface all round it moves it
+    return Vector((p[0] * SCALE, p[1] * SCALE, p[2] * SCALE + SOLE))
+
+
+def _joint_disp(p):
+    """Mean displacement of the surface points within 1.35x the nearest surface distance (the ring round a limb)."""
+    w = _warp()
+    _, _, dmin = w["tm"].find(Vector(p))
+    near = w["tm"].find_range(Vector(p), dmin * 1.35)
+    if len(near) < 32:
+        near = w["tm"].find_n(Vector(p), 32)
+    acc = Vector((0, 0, 0))
+    for _, i, _d in near:
+        acc += Vector(w["c"][i] - w["m"][i])
+    return acc / len(near)
 
 
 def smoothstep(e0, e1, x):

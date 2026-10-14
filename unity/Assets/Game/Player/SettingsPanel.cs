@@ -45,6 +45,15 @@ namespace HollowLaws.Game.Player
             Row(70, ref yl, "Sprint distance", 1.3f, 2.2f, s.sprintPull, v => s.sprintPull = v, "0.00");
             Switch(70, ref yl, "Invert look", s.invertY, v => s.invertY = v);
             Switch(70, ref yl, "Vibration", s.haptics, v => s.haptics = v);
+            Section("Graphics", 70, ref yl);
+            Choice(hud, card, "Quality", new Vector2(70, yl), s.graphicsTier, v =>
+            {
+                s.graphicsTier = v;
+                int tier = v >= 0 ? v : HollowLaws.Game.Perf.DeviceTier.Pick();
+                QualitySettings.SetQualityLevel(Mathf.Clamp(tier, 0, QualitySettings.names.Length - 1), true);
+                Application.targetFrameRate = HollowLaws.Game.Perf.DeviceTier.FrameRate(tier);
+            });
+            yl -= 86;
 
             Section("Display", 820, ref yr);
             Row(820, ref yr, "Field of view", 55, 90, s.fieldOfView, v => { s.fieldOfView = v; hud.ApplyVisualSettings(s); }, "0");
@@ -108,6 +117,26 @@ namespace HollowLaws.Game.Player
             slider.fillRect = fill; slider.handleRect = handle; slider.targetGraphic = handle.GetComponent<Image>();
             slider.minValue = min; slider.maxValue = max; slider.value = value;
             slider.onValueChanged.AddListener(v => { set(v); valueText.text = Show(v); });
+        }
+
+        private static readonly string[] Tiers = { "Auto", "Low", "Mid", "High", "Ultra" };
+
+        /// <summary>A setting with named steps: tap to go to the next (Auto -> Low -> Mid -> High -> Ultra).</summary>
+        private static void Choice(ISettingsHost hud, RectTransform parent, string label, Vector2 pos, int value, Action<int> set)
+        {
+            var row = new GameObject(label, typeof(RectTransform)).GetComponent<RectTransform>();
+            row.SetParent(parent, false);
+            Ui.Anchor(row, new Vector2(0, 1), new Vector2(pos.x + 330, pos.y), new Vector2(660, 64));
+            var name = Ui.Label("Name", row, hud.UiFont, label, 30, TextAnchor.MiddleLeft, new Color(1, 1, 1, 0.9f));
+            Ui.Anchor((RectTransform)name.transform, new Vector2(0, 0.5f), new Vector2(130, 0), new Vector2(260, 60));
+            var button = Ui.Img("Button", row, hud.RoundedSprite, new Color(1, 1, 1, 0.16f), sliced: true);
+            Ui.Anchor(button, new Vector2(1, 0.5f), new Vector2(-130, 0), new Vector2(220, 56));
+            var text = Ui.Label("Value", button, hud.UiFont, "", 28, TextAnchor.MiddleCenter, WardenHud.Amber);
+            Ui.Stretch((RectTransform)text.transform);
+            int current = value;
+            void Show() => text.text = current < 0 ? $"Auto ({QualitySettings.names[QualitySettings.GetQualityLevel()]})" : Tiers[current + 1];
+            Show();
+            Ui.AddButton(button, () => { current = current >= 3 ? -1 : current + 1; set(current); Show(); });
         }
 
         private static void Toggle(ISettingsHost hud, RectTransform parent, string label, Vector2 pos, bool value, Action<bool> set)

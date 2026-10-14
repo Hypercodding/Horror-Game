@@ -28,6 +28,8 @@ namespace HollowLaws.Game.Player
         public float fieldOfView = 68f;
         [Tooltip("Brightness offset in exposure stops, set with the calibration screen.")]
         public float brightness;
+        [Tooltip("Graphics quality: -1 automatic (from the phone's hardware), 0 Low, 1 Mid, 2 High, 3 Ultra.")]
+        public int graphicsTier = -1;
         public bool haptics = true;
         [Tooltip("Master volume 0..1.")]
         public float volume = 1f;
@@ -72,6 +74,7 @@ namespace HollowLaws.Game.Player
             volume = Mathf.Clamp01(volume);
             fieldOfView = Mathf.Clamp(fieldOfView, 55f, 90f);
             brightness = Mathf.Clamp(brightness, -1f, 1.5f);
+            graphicsTier = Mathf.Clamp(graphicsTier, -1, 3);
         }
     }
 }

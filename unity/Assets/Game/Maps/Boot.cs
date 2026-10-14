@@ -49,6 +49,7 @@ namespace HollowLaws.Game.Maps
                 Debug.LogError($"[Boot] could not load {key}: {load.OperationException}");
                 yield break;
             }
+            SceneFlow.Track(load);                     // so the next transition can release this map properly
             Debug.Log($"[Boot] loaded {key} in {(Time.realtimeSinceStartup - started) * 1000f:0} ms");
         }
 

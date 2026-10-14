@@ -365,6 +365,15 @@ def recipes():
         i = int(at * SR)
         water[i:i + m] += np.sin(2 * np.pi * (f * tt + 4000 * tt ** 2)) * np.hanning(m) * trng.uniform(0.3, 1.0)
     R["amb_water_run"] = (rms_to(loop(water, 1.0), -24), [], "own", "water running fast along a floor channel, looped (synthesised)")
+
+    # ---- the night shift's radios: each warden's handset keys up with its own click and band of static
+    for k, (lo, hi, f0) in enumerate([(700, 3200, 1180.0), (500, 2600, 940.0), (900, 3800, 1420.0), (600, 3000, 1060.0)]):
+        n = int(0.42 * SR); t = np.arange(n) / SR
+        click = np.sin(2 * np.pi * f0 * t) * np.exp(-t * 90) * 0.6 + trng.standard_normal(n) * np.exp(-t * 160) * 0.5
+        hiss = signal.sosfilt(signal.butter(2, [lo, hi], "bandpass", fs=SR, output="sos"), trng.standard_normal(n)) \
+            * np.clip((t - 0.02) / 0.03, 0, 1) * np.exp(-np.clip(t - 0.25, 0, None) * 18) * 0.35
+        R[f"sfx_radio_key_{k}"] = (peak_to(fade(click + hiss, 0.001, 0.05), -6), [], "own",
+                                  f"warden {k}'s radio keying up: a click and a band of static (synthesised)")
     return R
 
 

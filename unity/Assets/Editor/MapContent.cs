@@ -34,6 +34,10 @@ namespace HollowLaws.EditorTools
         /// <summary>Release builds ship only the game's maps (scripts/build_android.sh --release).</summary>
         public static bool Release;
 
+        /// <summary>Store builds (an Android App Bundle): the maps go into Play Asset Delivery install-time packs, so the base
+        /// download stays under Play's 200 MB while the player still installs everything at once (--release --aab).</summary>
+        public static bool AppBundle;
+
         public static readonly Map[] Maps =
         {
             new Map { ScenePath = "Assets/Maps/Office/Office.unity", Key = MapKeys.Office, Group = "Map_Office" },
@@ -70,10 +74,44 @@ namespace HollowLaws.EditorTools
                 settings.RemoveGroup(g);
             EditorUtility.SetDirty(settings);
 
+            if (AppBundle) SetUpPlayAssetDelivery(settings);
             EnsureBootScene();
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(BootScenePath, true) };
             AssetDatabase.SaveAssets();
             Debug.Log($"[MapContent] {Maps.Length} map groups registered ({(Release ? "release: dev maps left out" : "all maps")}); build scenes: {BootScenePath}");
+        }
+
+        /// <summary>Play Asset Delivery: the package's initialisation and build script, and every shipped map group in its own
+        /// install-time asset pack (downloaded with the app, outside the 200 MB base).</summary>
+        private static void SetUpPlayAssetDelivery(AddressableAssetSettings settings)
+        {
+            const string dir = "Assets/AddressableAssetsData";
+            if (settings.InitializationObjects.FindIndex(i => i is UnityEditor.AddressableAssets.Android.PlayAssetDeliveryInitializationSettings) == -1)
+            {
+                var init = ScriptableObject.CreateInstance<UnityEditor.AddressableAssets.Android.PlayAssetDeliveryInitializationSettings>();
+                Directory.CreateDirectory(dir + "/InitObjects");
+                AssetDatabase.CreateAsset(init, dir + "/InitObjects/PlayAssetDeliveryInitializationSettings.asset");
+                settings.AddInitializationObject(init);
+            }
+            int builder = settings.DataBuilders.FindIndex(b => b is UnityEditor.AddressableAssets.Android.BuildScriptPlayAssetDelivery);
+            if (builder == -1)
+            {
+                var b = ScriptableObject.CreateInstance<UnityEditor.AddressableAssets.Android.BuildScriptPlayAssetDelivery>();
+                Directory.CreateDirectory(dir + "/DataBuilders");
+                AssetDatabase.CreateAsset(b, dir + "/DataBuilders/BuildScriptPlayAssetDelivery.asset");
+                settings.AddDataBuilder(b);
+                builder = settings.DataBuilders.Count - 1;
+            }
+            settings.ActivePlayerDataBuilderIndex = builder;
+            foreach (var map in Maps)
+            {
+                var group = settings.FindGroup(map.Group);
+                if (group == null) continue;
+                var pad = group.GetSchema<UnityEditor.AddressableAssets.Android.PlayAssetDeliverySchema>() ?? group.AddSchema<UnityEditor.AddressableAssets.Android.PlayAssetDeliverySchema>();
+                pad.AssetPackDeliveryType = UnityEngine.AddressableAssets.Android.DeliveryType.InstallTime;
+                EditorUtility.SetDirty(group);
+            }
+            Debug.Log("[MapContent] Play Asset Delivery: maps in install-time asset packs");
         }
 
         /// <summary>Creates the Boot scene if missing and (re)sets the splash's font and sting.</summary>

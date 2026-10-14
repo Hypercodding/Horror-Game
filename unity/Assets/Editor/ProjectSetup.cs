@@ -31,13 +31,17 @@ namespace HollowLaws.EditorTools
             public int ShadowResolution;
             public float ShadowDistance;
             public int AdditionalLightsPerObject;
+            public int Ssao;                    // ambient occlusion: 0 off, 1 half resolution, 2 full
         }
 
         public static readonly Tier[] Tiers =
         {
             new Tier { Name = "Low",  RenderScale = 0.5f,  Msaa = 1, MainLightShadows = false, AdditionalLightShadows = false, ShadowResolution = 512,  ShadowDistance = 0f,  AdditionalLightsPerObject = 2 },
             new Tier { Name = "Mid",  RenderScale = 0.67f, Msaa = 2, MainLightShadows = false, AdditionalLightShadows = true,  ShadowResolution = 1024, ShadowDistance = 20f, AdditionalLightsPerObject = 4 },
-            new Tier { Name = "High", RenderScale = 0.85f, Msaa = 4, MainLightShadows = true,  AdditionalLightShadows = true,  ShadowResolution = 2048, ShadowDistance = 30f, AdditionalLightsPerObject = 6 },
+            new Tier { Name = "High", RenderScale = 0.85f, Msaa = 4, MainLightShadows = true,  AdditionalLightShadows = true,  ShadowResolution = 2048, ShadowDistance = 30f, AdditionalLightsPerObject = 6, Ssao = 1 },
+            // flagship phones (owner 2026-10-14: "remove the cap", COD-like): full resolution, 4K soft shadows on several
+            // lights, full-resolution ambient occlusion; picked by DeviceTier, never forced on weaker phones
+            new Tier { Name = "Ultra", RenderScale = 1.0f, Msaa = 4, MainLightShadows = true,  AdditionalLightShadows = true,  ShadowResolution = 4096, ShadowDistance = 40f, AdditionalLightsPerObject = 8, Ssao = 2 },
         };
 
         public const string AppId = "com.hollowlaws.game";
@@ -96,6 +100,7 @@ namespace HollowLaws.EditorTools
                     AssetDatabase.CreateAsset(renderer, rendererPath);
                 }
                 renderer.renderingMode = RenderingMode.ForwardPlus;
+                ConfigureSsao(renderer, t.Ssao);
                 EditorUtility.SetDirty(renderer);
 
                 var asset = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(assetPath);
@@ -124,6 +129,38 @@ namespace HollowLaws.EditorTools
             }
             AssetDatabase.SaveAssets();
             return result;
+        }
+
+        /// <summary>Contact shadows in corners, under furniture, where walls meet: the soft darkening that sells a real room.</summary>
+        private static void ConfigureSsao(UniversalRendererData renderer, int level)
+        {
+            var existing = renderer.rendererFeatures.OfType<ScreenSpaceAmbientOcclusion>().FirstOrDefault();
+            if (level == 0)
+            {
+                if (existing != null)
+                {
+                    renderer.rendererFeatures.Remove(existing);
+                    AssetDatabase.RemoveObjectFromAsset(existing);
+                    UnityEngine.Object.DestroyImmediate(existing, true);
+                }
+                return;
+            }
+            if (existing == null)
+            {
+                existing = ScriptableObject.CreateInstance<ScreenSpaceAmbientOcclusion>();
+                existing.name = "SSAO";
+                AssetDatabase.AddObjectToAsset(existing, renderer);
+                renderer.rendererFeatures.Add(existing);
+            }
+            var so = new SerializedObject(existing);
+            Prop(so, "m_Settings.Downsample").boolValue = level == 1;
+            Prop(so, "m_Settings.Intensity").floatValue = 1.6f;
+            Prop(so, "m_Settings.Radius").floatValue = 0.3f;
+            Prop(so, "m_Settings.DirectLightingStrength").floatValue = 0.2f;
+            Prop(so, "m_Settings.Falloff").floatValue = 40f;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            existing.SetActive(true);
+            EditorUtility.SetDirty(existing);
         }
 
         private static SerializedProperty Prop(SerializedObject so, string name) =>
@@ -155,7 +192,8 @@ namespace HollowLaws.EditorTools
                 var e = perPlatform.GetArrayElementAtIndex(i);
                 string platform = e.FindPropertyRelative("first").stringValue;
                 // phones start on Low; the quality governor (Day 27) steps up when the device keeps its frame rate
-                e.FindPropertyRelative("second").intValue = platform == "Android" || platform == "iPhone" ? 0 : 1;
+                // a safe start before DeviceTier reads the hardware (Boot picks the real tier at launch)
+                e.FindPropertyRelative("second").intValue = 1;
             }
             qs.ApplyModifiedPropertiesWithoutUndo();
         }

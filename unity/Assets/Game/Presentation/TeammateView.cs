@@ -8,16 +8,20 @@ using UnityEngine;
 namespace HollowLaws.Game.Presentation
 {
     /// <summary>
-    /// The night shift: every AI warden in the sim gets a body with a torch and footsteps (owner's build order step 4,
-    /// "AI teammates"). The sim's bots decide everything (where to search, when to flee, hide, salt a door, pull you up);
-    /// this only shows them, between 20 Hz ticks, like MatronView. Hidden wardens vanish into their hiding place, a downed
-    /// one lies on the floor, an escaped or lost one is gone. Their torches join the tier light budget (nearest first).
+    /// The night shift: every AI warden in the sim gets a body with a torch and footsteps. The sim's bots decide
+    /// everything (where to search, when to flee, hide, salt a door, pull you up); this only shows them.
+    /// Owner QA 2026-10-14 shaped it: no clones (a different body per warden where models exist, otherwise their own
+    /// height, cloth tint, gait pace and animation phase), smooth paths and turns (no grid zig-zag, no snapping), the
+    /// torch in the hand (on the model's torch socket when it has one), a fallen warden laid out along open floor (never
+    /// through a pillar), and torch light only where it can reach you (no glow through walls).
     /// </summary>
     public sealed class TeammateView : MonoBehaviour
     {
         public SimRunner runner;
         public TierLightBudget lightBudget;
-        [Tooltip("The warden body (rigged FBX, or null for a stand-in).")]
+        [Tooltip("Warden bodies (rigged prefabs sharing one rig and animator); teammates take them in turn.")]
+        public GameObject[] models = new GameObject[0];
+        [Tooltip("Single model (older scenes); used when 'models' is empty.")]
         public GameObject model;
         public RuntimeAnimatorController animator;
         public Material standInMaterial;
@@ -31,21 +35,29 @@ namespace HollowLaws.Game.Presentation
         {
             public HollowLaws.Sim.Model.Player P;
             public string Name = "";
-            public Transform Body;
+            public Transform Body, Visual;
             public Animator Anim;
             public Light Torch;
-            public Transform HandTorch, Hand, Fingers;
+            public Transform HandTorch, Hand, Fingers, Socket;
             public AudioSource Feet;
-            public Vector3 Prev, Cur;
-            public float PrevYaw, CurYaw, StepT;
+            public Vector3 Prev, Cur, Shown, Vel;
+            public float PrevYaw, CurYaw, ShownYaw, StepT, Speed;
+            public float Pace = 1f;
+            public bool WasDowned;
+            public Vector3 DownPos;
+            public float DownYaw, TorchOn = 1f, BaseIntensity;
+            public bool CanSeeYou = true;
         }
 
         private readonly List<Mate> _mates = new List<Mate>();
         private Match _match;
         private int _lastTick = -1;
+        private float _nextLos;
         private static readonly int SpeedId = Animator.StringToHash("Speed");
         private static readonly int DownedId = Animator.StringToHash("Downed");
         private static readonly int CrouchId = Animator.StringToHash("Crouch");
+        private static readonly int RevivingId = Animator.StringToHash("Reviving");
+        private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
 
         /// <summary>The display name of a sim player id (bots only; the local player is "you").</summary>
         public static string NameOf(Match m, string id)
@@ -58,6 +70,19 @@ namespace HollowLaws.Game.Presentation
             return Names[i % Names.Length];
         }
 
+        /// <summary>Where a teammate's body is drawn (smoothed), for markers and name tags.</summary>
+        public static bool TryShownPosition(string id, out Vector3 pos)
+        {
+            if (_instance != null)
+                foreach (var t in _instance._mates)
+                    if (t.P.Id == id && t.Body != null && t.Body.gameObject.activeSelf) { pos = t.WasDowned ? t.DownPos : t.Shown; return true; }
+            pos = Vector3.zero;
+            return false;
+        }
+
+        private static TeammateView _instance;
+        private void Awake() => _instance = this;
+
         private void LateUpdate()
         {
             var m = runner != null ? runner.Match : null;
@@ -69,12 +94,26 @@ namespace HollowLaws.Game.Presentation
                 {
                     t.Prev = t.Cur; t.PrevYaw = t.CurYaw;
                     t.Cur = SimSpace.ToUnity(t.P.Pos); t.CurYaw = SimSpace.FacingToYaw(t.P.Facing);
-                    if (_lastTick < 0) { t.Prev = t.Cur; t.PrevYaw = t.CurYaw; }
+                    if (_lastTick < 0) { t.Prev = t.Cur; t.PrevYaw = t.CurYaw; t.Shown = t.Cur; t.ShownYaw = t.CurYaw; }
                 }
                 _lastTick = m.Tick;
             }
+            if (Time.time >= _nextLos) { _nextLos = Time.time + 0.2f; UpdateSightLines(m); }
             float a = runner.Alpha;
             foreach (var t in _mates) Show(m, t, a);
+        }
+
+        /// <summary>
+        /// Their torches light only what they can see of your part of the building: a warden behind walls (no sight line
+        /// through open doors, the sim's own rule) has their light faded out, so it never glows through a wall.
+        /// </summary>
+        private void UpdateSightLines(Match m)
+        {
+            var me = m.PlayerById(runner.LocalPlayerId);
+            if (me == null) return;
+            foreach (var t in _mates)
+                t.CanSeeYou = t.P.Pos.Floor == me.Pos.Floor && m.Map.LineOfSight(t.P.Pos, me.Pos, m.World.DoorOpenForPlayers)
+                              && Vec2.Distance(t.P.Pos, me.Pos) < 24f;
         }
 
         private void Rebuild(Match m)
@@ -85,26 +124,38 @@ namespace HollowLaws.Game.Presentation
             _lastTick = -1;
             var torches = new List<Light>(lightBudget != null ? lightBudget.flashlights : new Light[0]);
             if (torches.Count > 1) torches.RemoveRange(1, torches.Count - 1);       // keep the player's own torch first
+            int i = 0;
             foreach (var p in m.Players)
             {
                 if (!p.IsBot) continue;
                 var t = new Mate { P = p, Name = NameOf(m, p.Id) };
-                t.Body = Body(t.Name).transform;
+                t.Body = new GameObject("Warden_" + t.Name).transform;
                 t.Body.SetParent(transform, false);
-                t.Anim = t.Body.GetComponentInChildren<Animator>();
+                t.Visual = Body(i).transform;
+                t.Visual.SetParent(t.Body, false);
+                Individualise(t, i);
                 t.Torch = Torch(t.Body);
-                t.Hand = FindBone(t.Body, "hand.R");
-                t.Fingers = FindBone(t.Body, "fingers.R");
-                if (torchModel != null && t.Hand != null)
+                t.BaseIntensity = t.Torch.intensity;
+                t.Hand = FindBone(t.Visual, "hand.R");
+                t.Fingers = FindBone(t.Visual, "fingers.R");
+                t.Socket = FindBone(t.Visual, "torch_socket.R");
+                if (torchModel != null && (t.Socket != null || t.Hand != null))
                 {
-                    // in the right hand; the light rides on its lens, not on the chest (owner: "not holding a torch but
-                    // showing torch light")
-                    t.HandTorch = Instantiate(torchModel, t.Body).transform;
+                    // in the right hand; the light rides on its lens (owner: "not holding a torch but showing torch light")
+                    t.HandTorch = Instantiate(torchModel).transform;
                     t.HandTorch.name = "HandTorch";
                     foreach (var col in t.HandTorch.GetComponentsInChildren<Collider>()) Destroy(col);
                     foreach (var r in t.HandTorch.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                    if (t.Socket != null)
+                    {
+                        // the rig's own grip: the torch rides the hand exactly, its beam where the animation points it
+                        t.HandTorch.SetParent(t.Socket, false);
+                        t.HandTorch.localPosition = new Vector3(0f, -0.034f, 0f);              // grip axis (model origin is its bottom)
+                        t.HandTorch.localRotation = Quaternion.identity;
+                    }
+                    else t.HandTorch.SetParent(t.Body, false);
                     t.Torch.transform.SetParent(t.HandTorch, false);
-                    t.Torch.transform.localPosition = new Vector3(0f, 0.034f, 0.125f);      // the lens (model origin is its bottom)
+                    t.Torch.transform.localPosition = new Vector3(0f, 0.034f, 0.125f);           // the lens
                     t.Torch.transform.localRotation = Quaternion.identity;
                 }
                 var doors = t.Body.gameObject.AddComponent<MatronDoors>();               // they open doors as they reach them
@@ -112,8 +163,10 @@ namespace HollowLaws.Game.Presentation
                 t.Feet = t.Body.gameObject.AddComponent<AudioSource>();
                 HollowLaws.Game.Audio.MatronAudio.Spatial(t.Feet, 1.5f, 18f);
                 t.Feet.playOnAwake = false;
+                t.Feet.pitch = 0.94f + 0.05f * i;                                         // their own boots
                 torches.Add(t.Torch);
                 _mates.Add(t);
+                i++;
             }
             if (lightBudget != null)
             {
@@ -122,40 +175,61 @@ namespace HollowLaws.Game.Presentation
             }
         }
 
-        private GameObject Body(string name)
+        private GameObject Body(int i)
         {
+            var pick = models != null && models.Length > 0 ? models[i % models.Length] : model;
             GameObject go;
-            if (model != null)
+            if (pick != null)
             {
-                go = Instantiate(model);
+                go = Instantiate(pick);
                 var anim = go.GetComponentInChildren<Animator>();
                 if (anim == null) anim = go.AddComponent<Animator>();
                 if (animator != null) anim.runtimeAnimatorController = animator;
                 anim.applyRootMotion = false;
-                anim.cullingMode = AnimatorCullingMode.CullCompletely;
+                anim.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
             }
             else
             {
-                // stand-in until the warden model lands: a dark work-coat silhouette with a pale face
-                go = new GameObject();
+                // stand-in until the warden model lands
+                go = new GameObject("StandIn");
                 var torso = GameObject.CreatePrimitive(PrimitiveType.Capsule);
                 Destroy(torso.GetComponent<Collider>());
                 torso.transform.SetParent(go.transform, false);
                 torso.transform.localPosition = new Vector3(0f, 0.86f, 0f);
                 torso.transform.localScale = new Vector3(0.42f, 0.86f, 0.3f);
-                var head = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-                Destroy(head.GetComponent<Collider>());
-                head.transform.SetParent(go.transform, false);
-                head.transform.localPosition = new Vector3(0f, 1.62f, 0f);
-                head.transform.localScale = new Vector3(0.21f, 0.25f, 0.23f);
-                if (standInMaterial != null)
+                if (standInMaterial != null) torso.GetComponent<MeshRenderer>().sharedMaterial = standInMaterial;
+            }
+            return go;
+        }
+
+        /// <summary>No two alike: their own height, a slightly different worn uniform, their own pace and a different
+        /// moment in the walk cycle (owner: "the teammates are showing identical movements").</summary>
+        private void Individualise(Mate t, int i)
+        {
+            var rng = new System.Random(7919 * (i + 1));
+            float r() => (float)rng.NextDouble();
+            t.Visual.localScale = Vector3.one * (0.965f + 0.07f * r());
+            t.Pace = 0.93f + 0.14f * r();
+            t.Anim = t.Visual.GetComponentInChildren<Animator>();
+            if (t.Anim != null)
+            {
+                t.Anim.speed = t.Pace;
+                t.Anim.Update(0f);
+                t.Anim.Play(0, 0, r());                                                  // a different moment in the cycle
+            }
+            var mpb = new MaterialPropertyBlock();
+            var tint = Color.HSVToRGB(0.25f + 0.06f * (r() - 0.5f), 0.08f * r(), 0.86f + 0.16f * r());
+            foreach (var smr in t.Visual.GetComponentsInChildren<SkinnedMeshRenderer>())
+            {
+                var mats = smr.sharedMaterials;
+                for (int k = 0; k < mats.Length; k++)
                 {
-                    torso.GetComponent<MeshRenderer>().sharedMaterial = standInMaterial;
-                    head.GetComponent<MeshRenderer>().sharedMaterial = standInMaterial;
+                    if (mats[k] == null || !mats[k].name.Contains("Outfit")) continue;          // cloth only, never skin
+                    smr.GetPropertyBlock(mpb, k);
+                    mpb.SetColor(BaseColorId, tint);
+                    smr.SetPropertyBlock(mpb, k);
                 }
             }
-            go.name = "Warden_" + name;
-            return go;
         }
 
         private static Transform FindBone(Transform root, string name)
@@ -182,43 +256,114 @@ namespace HollowLaws.Game.Presentation
             var p = t.P;
             bool gone = p.Life == LifeState.Escaped || p.Life == LifeState.Echo || p.HiddenIn != null;
             if (t.Body.gameObject.activeSelf == gone) t.Body.gameObject.SetActive(!gone);
-            if (gone) return;
-            var pos = Vector3.Lerp(t.Prev, t.Cur, a);
-            if (m.Map.Def.Id == "map.saltmarsh_slice" && SaltmarshStairs.OnFlight(pos.x, pos.z) && pos.y < SimSpace.FloorHeight * 1.5f)
-            {
-                pos.x = Mathf.Max(pos.x, SaltmarshStairs.X0 + 0.45f);
-                pos.y = SaltmarshStairs.HeightAt(pos.z);
-            }
+            if (gone) { t.WasDowned = false; return; }
             bool downed = p.Life == LifeState.Downed;
-            float yaw = Mathf.LerpAngle(t.PrevYaw, t.CurYaw, a);
-            t.Body.SetPositionAndRotation(pos, Quaternion.Euler(0f, yaw, 0f));
-            float speed = (t.Cur - t.Prev).magnitude / SimTime.Dt;
+            var target = Vector3.Lerp(t.Prev, t.Cur, a);
+            if (m.Map.Def.Id == "map.saltmarsh_slice" && SaltmarshStairs.OnFlight(target.x, target.z) && target.y < SimSpace.FloorHeight * 1.5f)
+            {
+                target.x = Mathf.Max(target.x, SaltmarshStairs.X0 + 0.45f);
+                target.y = SaltmarshStairs.HeightAt(target.z);
+            }
+            if ((target - t.Shown).sqrMagnitude > 9f) { t.Shown = target; t.Vel = Vector3.zero; }   // a floor change or a respawn: no glide
+            // a smooth path through the sim's 20 Hz points (no grid zig-zag); vertical follows at once (steps, stairs)
+            var flat = Vector3.SmoothDamp(new Vector3(t.Shown.x, 0f, t.Shown.z), new Vector3(target.x, 0f, target.z), ref t.Vel, 0.12f);
+            t.Shown = new Vector3(flat.x, target.y, flat.z);
+            float speed = new Vector2(t.Vel.x, t.Vel.z).magnitude;
+            t.Speed = Mathf.Lerp(t.Speed, speed, Time.deltaTime * 8f);
+
+            if (downed)
+            {
+                if (!t.WasDowned) LayOut(t, m);
+                t.WasDowned = true;
+                t.Body.SetPositionAndRotation(t.DownPos, Quaternion.Euler(0f, t.DownYaw, 0f));
+            }
+            else
+            {
+                t.WasDowned = false;
+                // turn like a person: toward where they are going, at a human rate, easing in
+                float want = t.Speed > 0.25f ? Mathf.Atan2(t.Vel.x, t.Vel.z) * Mathf.Rad2Deg : Mathf.LerpAngle(t.PrevYaw, t.CurYaw, a);
+                float rate = (p.Sprinting ? 420f : 240f) * Time.deltaTime;
+                t.ShownYaw = Mathf.MoveTowardsAngle(t.ShownYaw, want, Mathf.Max(rate * Mathf.Clamp01(Mathf.Abs(Mathf.DeltaAngle(t.ShownYaw, want)) / 45f), rate * 0.25f));
+                t.Body.SetPositionAndRotation(t.Shown, Quaternion.Euler(0f, t.ShownYaw, 0f));
+            }
+
             if (t.Anim != null && t.Anim.runtimeAnimatorController != null)
             {
-                t.Anim.SetFloat(SpeedId, downed ? 0f : speed, 0.15f, Time.deltaTime);
+                // the clip's own pace: play speed follows ground speed so feet do not slide
+                t.Anim.SetFloat(SpeedId, downed ? 0f : t.Speed / t.Pace, 0.12f, Time.deltaTime);
                 t.Anim.SetBool(DownedId, downed);
                 t.Anim.SetBool(CrouchId, p.Crouching);
+                t.Anim.SetBool(RevivingId, !downed && Reviving(m, p));
             }
-            else if (downed)
-                t.Body.rotation = Quaternion.Euler(-90f, yaw, 0f) ;         // the stand-in simply lies down
-            if (t.HandTorch != null)
+            else if (downed) t.Body.rotation = Quaternion.Euler(-90f, t.DownYaw, 0f);
+
+            if (t.HandTorch != null && t.Socket == null)
             {
-                // held at the hand (after the animator has posed it), pointed where he walks, dipping a little to the floor
-                var grip = t.Fingers != null ? Vector3.Lerp(t.Hand.position, t.Fingers.position, 0.6f) : t.Hand.position;   // in the fist
-                var aim = Quaternion.Euler(downed ? 50f : 10f, yaw + Mathf.Sin(Time.time * 1.7f + p.Index) * 4f, 0f);
+                // no socket in this rig: held at the fist, pointed where they walk, dipping a little to the floor
+                var grip = t.Fingers != null ? Vector3.Lerp(t.Hand.position, t.Fingers.position, 0.6f) : t.Hand.position;
+                var aim = Quaternion.Euler(downed ? 50f : 10f, t.ShownYaw + Mathf.Sin(Time.time * 1.7f * t.Pace + p.Index * 1.3f) * 4f, 0f);
                 t.HandTorch.SetPositionAndRotation(grip - aim * new Vector3(0f, 0.034f, 0f), aim);
             }
-            else if (t.Torch != null) t.Torch.transform.localRotation = Quaternion.Euler(downed ? 60f : 8f, 0f, 0f);
-            // footsteps: a step every ~0.55 m walked
-            if (!downed && speed > 0.3f && steps.Length > 0)
+            else if (t.HandTorch == null && t.Torch != null) t.Torch.transform.localRotation = Quaternion.Euler(downed ? 60f : 8f, 0f, 0f);
+
+            // no glow through walls: fade the torch out when they cannot see your part of the building
+            t.TorchOn = Mathf.MoveTowards(t.TorchOn, t.CanSeeYou ? 1f : 0f, Time.deltaTime * 3f);
+            if (t.Torch != null)
             {
-                t.StepT += speed * Time.deltaTime;
-                if (t.StepT > (p.Sprinting ? 0.75f : 0.55f))
+                t.Torch.intensity = t.BaseIntensity * t.TorchOn;
+                t.Torch.enabled = t.TorchOn > 0.01f;
+            }
+
+            // footsteps: a step every ~0.62 m walked (stride), their own boots
+            if (!downed && t.Speed > 0.3f && steps.Length > 0)
+            {
+                t.StepT += t.Speed * Time.deltaTime;
+                if (t.StepT > (p.Sprinting ? 0.85f : 0.62f))
                 {
                     t.StepT = 0f;
                     t.Feet.PlayOneShot(steps[Random.Range(0, steps.Length)], p.Sprinting ? 0.9f : p.Crouching ? 0.25f : 0.55f);
                 }
             }
+        }
+
+        /// <summary>Kneeling to pull someone up: beside a fallen warden and standing still (the sim's revive rule).</summary>
+        private static bool Reviving(Match m, HollowLaws.Sim.Model.Player p)
+        {
+            foreach (var o in m.Players)
+                if (o != p && o.Life == LifeState.Downed && o.WakeAtTick < 0 && Vec2.Distance(o.Pos, p.Pos) < 1.5f) return true;
+            return false;
+        }
+
+        /// <summary>
+        /// A fallen warden lies along open floor (owner: the body went through a pillar): of eight headings, the one with
+        /// the most clear floor at head and feet; if they fell against something, the body slides out from it.
+        /// </summary>
+        private void LayOut(Mate t, Match m)
+        {
+            var origin = t.Shown + Vector3.up * 0.25f;
+            float bestScore = -1f, bestYaw = t.ShownYaw;
+            for (int k = 0; k < 8; k++)
+            {
+                float yaw = t.ShownYaw + k * 45f;
+                var dir = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
+                float ahead = Clear(origin, dir, 1.3f), behind = Clear(origin, -dir, 1.3f);
+                float score = Mathf.Min(ahead, 1.05f) + Mathf.Min(behind, 1.05f) + (k == 0 ? 0.05f : 0f);
+                if (score > bestScore) { bestScore = score; bestYaw = yaw; }
+            }
+            var d = Quaternion.Euler(0f, bestYaw, 0f) * Vector3.forward;
+            float f = Clear(origin, d, 1.3f), b = Clear(origin, -d, 1.3f);
+            var shift = d * Mathf.Clamp((Mathf.Min(f, 1.05f) - Mathf.Min(b, 1.05f)) * 0.5f, -0.6f, 0.6f);
+            // sideways too: a body is shoulder-wide
+            var side = Vector3.Cross(Vector3.up, d);
+            float l = Clear(origin, side, 0.6f), r = Clear(origin, -side, 0.6f);
+            shift += side * Mathf.Clamp((Mathf.Min(l, 0.45f) - Mathf.Min(r, 0.45f)) * 0.5f, -0.3f, 0.3f);
+            t.DownYaw = bestYaw;
+            t.DownPos = t.Shown + new Vector3(shift.x, 0f, shift.z);
+        }
+
+        private static float Clear(Vector3 from, Vector3 dir, float max)
+        {
+            return Physics.SphereCast(from, 0.18f, dir, out var hit, max, ~0, QueryTriggerInteraction.Ignore) ? hit.distance : max;
         }
     }
 }

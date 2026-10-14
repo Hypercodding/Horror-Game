@@ -158,12 +158,12 @@ def jacket(collider):
     def inflate(o, p, n):
         if C.is_arm(o):
             side = "L" if o.x >= 0 else "R"
-            r_min = lambda u: 0.050 - 0.004 * u if u < 1 else 0.046 - 0.007 * (u - 1)
-            rad = radial(o, p, arm_axis(side), r_min, lambda u: 0.010 - 0.003 * max(0.0, u - 1.6))
-            flat = C.place(C.unplace(p) + Vector(n) * 0.011)
+            r_min = lambda u: 0.044 - 0.003 * u if u < 1 else 0.041 - 0.006 * (u - 1)   # canvas sleeve, not a puffer
+            rad = radial(o, p, arm_axis(side), r_min, lambda u: 0.005 + 0.003 * min(1.0, u) - 0.002 * max(0.0, u - 1.6))
+            flat = C.place(C.unplace(p) + Vector(n) * 0.006)
             return flat.lerp(rad, C.smoothstep(0.12, 0.32, C.arm_t(o)[0]))     # no step at the armhole
         # torso: loose, hangs straight from the chest; more ease at the belly and back
-        ease = 0.010 + 0.006 * C.smoothstep(1.15, 0.95, o.z) - 0.007 * C.smoothstep(0.9, 0.83, o.z)   # snug hem band
+        ease = 0.010 - 0.004 * C.smoothstep(1.2, 1.32, o.z) + 0.006 * C.smoothstep(1.15, 0.95, o.z) - 0.007 * C.smoothstep(0.9, 0.83, o.z)   # snug hem band
         return C.place(C.unplace(p) + Vector(n) * ease)
 
     def snap(o):
@@ -178,7 +178,7 @@ def jacket(collider):
             return Vector((o.x, o.y, 0.815))
         return Vector((o.x, o.y, 1.382 + 0.045 * C.smoothstep(-0.07, 0.07, o.y)))
 
-    return shell("GEO-Warden_jacket", keep, inflate, 0.009, 30, collider, snap)
+    return shell("GEO-Warden_jacket", keep, inflate, 0.0065, 30, collider, snap)
 
 
 def trousers(collider):

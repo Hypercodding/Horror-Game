@@ -9,9 +9,12 @@ using UnityEngine.UI;
 namespace HollowLaws.Game.Case
 {
     /// <summary>
-    /// A fallen teammate shows through walls (owner 2026-10-14: "the downed teammate should get a mark so anyone can see
-    /// where he is"): a red ring on them with their name, the distance and the seconds they have left; off screen, a red
-    /// arrow at the edge points the way. Only for wardens who are down (a sim fact everyone in the team would know).
+    /// What a team knows about its own (owner QA 2026-10-14):
+    ///   a fallen teammate shows through walls: a red ring on the body with their name, the metres and the seconds they
+    ///   have left; off screen, a red arrow at the edge points the way;
+    ///   a teammate you can see has their name over their head (faces alone do not tell Mara from Eli in the dark);
+    ///   beside a fallen teammate, "PULLING MARA UP" with a ring that fills over the four seconds it takes (the sim does
+    ///   the revive; you only have to stay).
     /// </summary>
     public sealed class TeamMarkers : MonoBehaviour
     {
@@ -20,9 +23,14 @@ namespace HollowLaws.Game.Case
         public Camera playerCamera;
 
         private const int Max = 4;
-        private readonly RectTransform[] _ring = new RectTransform[Max], _arrow = new RectTransform[Max];
-        private readonly Text[] _label = new Text[Max];
+        private readonly RectTransform[] _ring = new RectTransform[Max], _arrow = new RectTransform[Max], _tag = new RectTransform[Max];
+        private readonly Text[] _label = new Text[Max], _arrowLabel = new Text[Max], _tagText = new Text[Max];
         private readonly int[] _shownKey = new int[Max];
+        private RectTransform _revive;
+        private Image _reviveFill;
+        private Text _reviveText;
+        private string _reviveName = "";
+        private readonly System.Collections.Generic.Dictionary<string, string> _upper = new System.Collections.Generic.Dictionary<string, string>();
         private static readonly Color Red = new Color(0.86f, 0.16f, 0.12f, 1f);
 
         private void LateUpdate()
@@ -30,25 +38,40 @@ namespace HollowLaws.Game.Case
             var m = runner != null ? runner.Match : null;
             if (m == null || hud == null || hud.Canvas == null || playerCamera == null) return;
             if (_ring[0] == null) Build();
-            int k = 0;
+            var me = m.PlayerById(runner.LocalPlayerId);
+            int down = 0, tags = 0;
+            HollowLaws.Sim.Model.Player helping = null;
             foreach (var p in m.Players)
             {
-                if (k >= Max) break;
-                if (p.Id == runner.LocalPlayerId || p.Life != LifeState.Downed) continue;
-                Show(k++, m, p);
+                if (p.Id == runner.LocalPlayerId || !p.IsBot) continue;
+                if (p.Life == LifeState.Downed)
+                {
+                    if (down < Max) Downed(down++, m, p);
+                    if (me != null && me.Active && HollowLaws.Sim.Core.Vec2.Distance(me.Pos, p.Pos) < 1.5f) helping = p;
+                }
+                else if (p.Active && p.HiddenIn == null && tags < Max) NameTag(tags++, m, p);
             }
-            for (; k < Max; k++) { _ring[k].gameObject.SetActive(false); _arrow[k].gameObject.SetActive(false); }
+            for (int k = down; k < Max; k++) { _ring[k].gameObject.SetActive(false); _arrow[k].gameObject.SetActive(false); }
+            for (int k = tags; k < Max; k++) _tag[k].gameObject.SetActive(false);
+            Revive(m, helping);
         }
 
-        private void Show(int k, Match m, HollowLaws.Sim.Model.Player p)
+        private Vector3 BodyAt(HollowLaws.Sim.Model.Player p) =>
+            TeammateView.TryShownPosition(p.Id, out var at) ? at : SimSpace.ToUnity(p.Pos);
+
+        private void Downed(int k, Match m, HollowLaws.Sim.Model.Player p)
         {
-            var world = SimSpace.ToUnity(p.Pos) + Vector3.up * 0.5f;
-            var cam = playerCamera.transform;
-            float dist = Vector3.Distance(cam.position, world);
+            var world = BodyAt(p) + Vector3.up * 0.45f;
+            float dist = Vector3.Distance(playerCamera.transform.position, world);
             float left = p.BleedOutTicks * HollowLaws.Sim.Core.SimTime.Dt;
             int key = Mathf.RoundToInt(dist) * 1000 + Mathf.CeilToInt(left) + p.Index * 1000000;
-            string text = null;                                       // rebuilt only when the metres or seconds change
-            if (key != _shownKey[k]) { _shownKey[k] = key; text = $"{TeammateView.NameOf(m, p.Id).ToUpperInvariant()}  ·  {Mathf.RoundToInt(dist)} m  ·  {Mathf.CeilToInt(left)}s"; }
+            if (key != _shownKey[k])
+            {
+                _shownKey[k] = key;
+                string text = $"{TeammateView.NameOf(m, p.Id).ToUpperInvariant()}  ·  {Mathf.RoundToInt(dist)} m  ·  {Mathf.CeilToInt(left)}s";
+                _label[k].text = text;
+                _arrowLabel[k].text = text;
+            }
             var sp = playerCamera.WorldToScreenPoint(world);
             bool onScreen = sp.z > 0.2f && sp.x > 0 && sp.x < Screen.width && sp.y > 0 && sp.y < Screen.height;
             float pulse = 0.75f + 0.25f * Mathf.Sin(Time.time * 6f);
@@ -59,7 +82,6 @@ namespace HollowLaws.Game.Case
                 _ring[k].position = sp;
                 _ring[k].localScale = Vector3.one * Mathf.Lerp(1.1f, 0.6f, Mathf.InverseLerp(3f, 40f, dist));
                 _ring[k].GetComponent<Image>().color = new Color(Red.r, Red.g, Red.b, pulse);
-                if (text != null) _label[k].text = text;
                 return;
             }
             var centre = new Vector2(Screen.width, Screen.height) * 0.5f;
@@ -67,10 +89,35 @@ namespace HollowLaws.Game.Case
             if (sp.z < 0) dir = -dir;
             if (dir.sqrMagnitude < 1f) dir = Vector2.down;
             dir.Normalize();
-            _arrow[k].position = centre + dir * Mathf.Min(Screen.width * 0.44f, Screen.height * 0.4f);
+            _arrow[k].position = centre + dir * Mathf.Min(Screen.width * 0.44f, Screen.height * 0.36f);
             _arrow[k].rotation = Quaternion.Euler(0, 0, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg - 90f);
+            _arrowLabel[k].transform.rotation = Quaternion.identity;                    // the words stay upright
             _arrow[k].GetComponent<Image>().color = new Color(Red.r, Red.g, Red.b, pulse);
-            if (text != null) { _label[k].text = text; _arrow[k].GetComponentInChildren<Text>().text = text; }
+        }
+
+        private void NameTag(int k, Match m, HollowLaws.Sim.Model.Player p)
+        {
+            var head = BodyAt(p) + Vector3.up * 2.05f;
+            var cam = playerCamera.transform.position;
+            float dist = Vector3.Distance(cam, head);
+            var sp = playerCamera.WorldToScreenPoint(head);
+            bool show = dist < 16f && sp.z > 0.2f && sp.x > 0 && sp.x < Screen.width && sp.y > 0 && sp.y < Screen.height
+                        && !Physics.Linecast(cam, head - (head - cam).normalized * 0.4f, ~0, QueryTriggerInteraction.Ignore);
+            _tag[k].gameObject.SetActive(show);
+            if (!show) return;
+            _tag[k].position = sp;
+            if (!_upper.TryGetValue(p.Id, out var nm)) _upper[p.Id] = nm = TeammateView.NameOf(m, p.Id).ToUpperInvariant();
+            if (!ReferenceEquals(_tagText[k].text, nm)) _tagText[k].text = nm;
+            _tagText[k].color = new Color(WardenHud.Amber.r, WardenHud.Amber.g, WardenHud.Amber.b, Mathf.InverseLerp(16f, 6f, dist) * 0.9f);
+        }
+
+        private void Revive(Match m, HollowLaws.Sim.Model.Player p)
+        {
+            _revive.gameObject.SetActive(p != null);
+            if (p == null) return;
+            string name = TeammateView.NameOf(m, p.Id).ToUpperInvariant();
+            if (name != _reviveName) { _reviveName = name; _reviveText.text = $"PULLING {name} UP  ·  stay with them"; }
+            _reviveFill.fillAmount = p.ReviveProgressTicks / (float)HollowLaws.Sim.Core.SimTime.Seconds(4);
         }
 
         private void Build()
@@ -82,8 +129,8 @@ namespace HollowLaws.Game.Case
                 _ring[k].GetComponent<Image>().raycastTarget = false;
                 var cross = Ui.Label("Cross", _ring[k], hud.font, "+", 64, TextAnchor.MiddleCenter, Red);
                 Ui.Stretch((RectTransform)cross.transform);
-                _label[k] = Ui.Label("Label", _ring[k], hud.font, "", 24, TextAnchor.UpperCenter, Color.white);
-                Ui.Anchor((RectTransform)_label[k].transform, new Vector2(0.5f, 0f), new Vector2(0, -24), new Vector2(420, 34));
+                _label[k] = Ui.Label("Label", _ring[k], hud.font, "", 24, TextAnchor.LowerCenter, Color.white);
+                Ui.Anchor((RectTransform)_label[k].transform, new Vector2(0.5f, 1f), new Vector2(0, 30), new Vector2(420, 34));   // above the ring
                 _ring[k].gameObject.SetActive(false);
 
                 _arrow[k] = Ui.Img("DownedArrow", hud.Canvas, null, Red);
@@ -91,10 +138,29 @@ namespace HollowLaws.Game.Case
                 var img = _arrow[k].GetComponent<Image>();
                 img.raycastTarget = false;
                 img.sprite = Chevron();
-                var t = Ui.Label("Label", _arrow[k], hud.font, "", 22, TextAnchor.UpperCenter, Color.white);
-                Ui.Anchor((RectTransform)t.transform, new Vector2(0.5f, 0f), new Vector2(0, -26), new Vector2(420, 32));
+                _arrowLabel[k] = Ui.Label("Label", _arrow[k], hud.font, "", 22, TextAnchor.UpperCenter, Color.white);
+                Ui.Anchor((RectTransform)_arrowLabel[k].transform, new Vector2(0.5f, 0f), new Vector2(0, -26), new Vector2(420, 32));
                 _arrow[k].gameObject.SetActive(false);
+
+                _tag[k] = new GameObject("NameTag", typeof(RectTransform)).GetComponent<RectTransform>();
+                _tag[k].SetParent(hud.Canvas, false);
+                _tag[k].sizeDelta = new Vector2(220, 34);
+                _tagText[k] = Ui.Label("Name", _tag[k], hud.font, "", 22, TextAnchor.MiddleCenter, WardenHud.Amber);
+                Ui.Stretch((RectTransform)_tagText[k].transform);
+                _tagText[k].raycastTarget = false;
+                _tag[k].gameObject.SetActive(false);
             }
+            _revive = Ui.Img("Revive", hud.Canvas, hud.RoundedSprite, new Color(0.05f, 0.03f, 0.03f, 0.8f), sliced: true);
+            Ui.Anchor(_revive, new Vector2(0.5f, 0f), new Vector2(0, 250), new Vector2(560, 86));
+            var ringBg = Ui.Img("RingBg", _revive, hud.RingSprite, new Color(1, 1, 1, 0.25f));
+            Ui.Anchor(ringBg, new Vector2(0, 0.5f), new Vector2(50, 0), new Vector2(58, 58));
+            _reviveFill = Ui.Img("Fill", ringBg, hud.RingSprite, Red, stretch: true).GetComponent<Image>();
+            _reviveFill.type = Image.Type.Filled;
+            _reviveFill.fillMethod = Image.FillMethod.Radial360;
+            _reviveFill.fillOrigin = (int)Image.Origin360.Top;
+            _reviveText = Ui.Label("Text", _revive, hud.font, "", 26, TextAnchor.MiddleLeft, Color.white);
+            Ui.Anchor((RectTransform)_reviveText.transform, new Vector2(0, 0.5f), new Vector2(330, 0), new Vector2(460, 60));
+            _revive.gameObject.SetActive(false);
         }
 
         private static Sprite _chevron;

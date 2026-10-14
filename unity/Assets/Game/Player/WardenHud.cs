@@ -272,7 +272,7 @@ namespace HollowLaws.Game.Player
         public void ApplyVisualSettings(GameSettings s)
         {
             if (playerCamera != null) playerCamera.fieldOfView = s.fieldOfView;
-            if (_grade != null) _grade.postExposure.value = _baseExposure + s.brightness;
+            HollowLaws.Game.Presentation.PlayerBrightness.Apply(s.brightness);
             if (_controls != null) _controls.alpha = s.controlsOpacity;
             AudioListener.volume = s.volume;
         }

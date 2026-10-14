@@ -27,6 +27,22 @@ namespace HollowLaws.EditorTools.Saltmarsh
         {
             ["TileWall"] = new Vector2(1f, 1f), ["Plaster"] = new Vector2(1.8f, 1.8f), ["FloorTerrazzo"] = new Vector2(3f, 3f),
             ["Ceiling"] = new Vector2(2f, 2f), ["PaintedWood"] = new Vector2(0.76f, 0.76f), ["Rust"] = new Vector2(1f, 1f),
+            // per-room floors (CC0 Poly Haven scans aged for the building, tools/hl/scans.py): sizes are the scans' real sizes
+            ["FloorLino"] = new Vector2(1.99f, 1.99f), ["FloorSmallTile"] = new Vector2(2f, 2f), ["FloorConcrete"] = new Vector2(2f, 2f),
+            ["FloorWood"] = new Vector2(2.03f, 2.03f), ["WallTileSmall"] = new Vector2(1.27f, 1.27f),
+        };
+
+        /// <summary>
+        /// What each room's floor is made of (owner 2026-10-14: the one big checker made every room look the same):
+        /// patients' rooms and corridors sheet linoleum, wet rooms small tiles, service rooms bare concrete, the matron's
+        /// office and the sun room old boards.
+        /// </summary>
+        private static string FloorOf(Room room) => room.Id switch
+        {
+            "room.hydro_baths" or "room.morgue" => "FloorSmallTile",
+            "room.boiler" or "room.ambulance_bay" => "FloorConcrete",
+            "room.matron_office" or "room.solarium" => "FloorWood",
+            _ => "FloorLino",
         };
 
         public sealed class Gap { public float A, B, Bottom, Top; public string Kind = "door"; public string DoorId = ""; }
@@ -108,7 +124,7 @@ namespace HollowLaws.EditorTools.Saltmarsh
             float y0 = Base(room.Floor), y1 = y0 + WallH;
             var mb = new MeshBuild();
             foreach (var piece in Subtract(r, Holes(room, false)))
-                mb.Quad("FloorTerrazzo", P(piece.xMin, y0, piece.yMin), P(piece.xMin, y0, piece.yMax), P(piece.xMax, y0, piece.yMax), P(piece.xMax, y0, piece.yMin),
+                mb.Quad(FloorOf(room), P(piece.xMin, y0, piece.yMin), P(piece.xMin, y0, piece.yMax), P(piece.xMax, y0, piece.yMax), P(piece.xMax, y0, piece.yMin),
                     Vector3.up, p => new Vector2(p.x, p.z));
             foreach (var piece in Subtract(r, Holes(room, true)))
                 mb.Quad("Ceiling", P(piece.xMin, y1, piece.yMin), P(piece.xMax, y1, piece.yMin), P(piece.xMax, y1, piece.yMax), P(piece.xMin, y1, piece.yMax),

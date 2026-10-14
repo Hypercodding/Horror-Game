@@ -42,7 +42,7 @@ namespace HollowLaws.Game.Case
             if (TutorialGuide.Active) return;                      // the tutorial guides you step by step instead
             if (LaunchOptions.Has("-casetest") || LaunchOptions.Has("-tour") || LaunchOptions.Has("-readtest") || LaunchOptions.Has("-hidetest")
                 || LaunchOptions.Has("-stairtest") || LaunchOptions.Has("-inspecttest") || LaunchOptions.Has("-countertest")
-                || LaunchOptions.Has("-takentest") || LaunchOptions.Has("-endtest") || LaunchOptions.Has("-teamtest") || LaunchOptions.Has("-incidenttest")) return;
+                || LaunchOptions.Has("-takentest") || LaunchOptions.Has("-endtest") || LaunchOptions.Has("-teamtest") || LaunchOptions.Has("-looktest") || LaunchOptions.Has("-reportshots") || LaunchOptions.Has("-tutorialtest") || LaunchOptions.Has("-incidenttest")) return;
             Show();
         }
 

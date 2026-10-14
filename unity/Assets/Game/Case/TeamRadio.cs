@@ -20,8 +20,11 @@ namespace HollowLaws.Game.Case
         public WardenHud hud;
         public AudioSource source;
         public AudioClip click;
+        [Tooltip("Each warden's own radio key-up (index = teammate order); falls back to 'click'.")]
+        public AudioClip[] keys = new AudioClip[0];
 
         private readonly Queue<(string who, string line)> _queue = new Queue<(string, string)>();
+        private float _warnQuietUntil;
         private Text _text;
         private CanvasGroup _group;
         private float _until;
@@ -99,14 +102,41 @@ namespace HollowLaws.Game.Case
                 _chaseQuietUntil = Time.time + 20f;
             }
             if (e.State != EntityState.Chase) _chasedSaid = "";
+            Warn(m);
             if (Time.time > _until && _queue.Count > 0)
             {
                 var (who, line) = _queue.Dequeue();
                 _text.text = who.Length > 0 ? $"<color=#E8A33D>{who.ToUpperInvariant()}</color>   {line}" : line;
                 _until = Time.time + Mathf.Clamp(1.6f + line.Length * 0.05f, 2.5f, 5.5f);
-                if (source != null && click != null) source.PlayOneShot(click, 0.12f);
+                int ki = System.Array.IndexOf(TeammateView.Names, who);
+                var key = ki >= 0 && ki < keys.Length && keys[ki] != null ? keys[ki] : click;
+                if (source != null && key != null) source.PlayOneShot(key, 0.35f);
             }
             _group.alpha = Mathf.MoveTowards(_group.alpha, Time.time < _until ? 1f : 0f, Time.deltaTime * 4f);
+        }
+
+        /// <summary>
+        /// They look out for you (owner: "they ignore me"): a teammate who can see her coming for you shouts; one who sees
+        /// her close to you while you are looking elsewhere warns you quietly. Only from what a warden can actually see.
+        /// </summary>
+        private void Warn(Match m)
+        {
+            if (Time.time < _warnQuietUntil) return;
+            var me = m.PlayerById(runner.LocalPlayerId);
+            var e = m.Entity;
+            if (me == null || !me.Active || me.HiddenIn != null || e.Disguised) return;
+            float d = HollowLaws.Sim.Core.Vec2.Distance(me.Pos, e.Pos);
+            bool chasingMe = e.State == EntityState.Chase && e.TargetId == me.Id;
+            bool closeUnseen = !chasingMe && d < 9f && e.State != EntityState.Dormant && e.State != EntityState.Retreat && !m.IsWatching(me);
+            if (!chasingMe && !closeUnseen) return;
+            foreach (var o in m.Players)
+            {
+                if (!o.IsBot || !o.Active || o.HiddenIn != null) continue;
+                if (HollowLaws.Sim.Core.Vec2.Distance(o.Pos, e.Pos) > 16f || !m.Map.LineOfSight(o.Pos, e.Pos, m.World.DoorOpenForPlayers)) continue;
+                Say(TeammateView.NameOf(m, o.Id), chasingMe ? "Run! She's right behind you!" : "She's close to you. Stay quiet.");
+                _warnQuietUntil = Time.time + (chasingMe ? 15f : 25f);
+                return;
+            }
         }
 
         private void Build()

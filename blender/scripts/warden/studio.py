@@ -41,6 +41,9 @@ for o in s.objects:
     if o.type == "MESH" and ("_LOD1" in o.name or "_LOD2" in o.name or o.name.endswith("_high")):
         o.hide_render = True
 rig = next(o for o in s.objects if o.type == "ARMATURE")
+if "torch_socket.R" in rig.data.bones and "--no-torch" not in argv:
+    import torchprop
+    torchprop.build(rig, light="--torch" in argv)
 
 # floor
 bpy.ops.mesh.primitive_plane_add(size=12)
@@ -100,13 +103,14 @@ if clips:
     view = C.arg("--view", "side")
     for clip in clips.split(","):
         act = bpy.data.actions[clip]
+        clip_low = clip in ("Warden_Downed", "Warden_Revive")
         rig.animation_data.action = act
         f0, f1 = act.frame_range
         tiles = []
         for i in range(n):
             s.frame_set(int(round(f0 + (f1 - f0) * i / n)))
             pos = {"side": (5.5, -0.0, 1.0), "front": (0.0, -5.5, 1.0), "tq": (4.0, -4.0, 1.2), "top": (3.0, -2.5, 4.0)}[view]
-            tiles.append(shot(f"{clip}_{i}", pos, (0, 0, 0.85 if clip != "Warden_Downed" else 0.3), 50, 300, 420))
+            tiles.append(shot(f"{clip}_{i}", pos, (0, 0, 0.3 if clip_low else 0.85), 50, 300, 420))
         rows.append(np.concatenate(tiles, axis=1))
 else:
     look = (0, 0, 0.92)
@@ -118,7 +122,8 @@ else:
         head = rig.matrix_world @ hb.head + Vector((0, 0, 0.1))
         f = [shot("face", head + Vector((0.0, -0.9, 0.02)), head, 85, 480, 800),
              shot("face_tq", head + Vector((-0.55, -0.7, 0.05)), head, 85, 480, 800),
-             shot("hands", Vector((0.9, -1.2, 1.05)), Vector((0.35, -0.05, 0.85)), 85, 480, 800),
+             shot("hands", (rig.matrix_world @ rig.pose.bones["hand.R"].head) + Vector((-0.45, -0.6, 0.12)),
+                  (rig.matrix_world @ rig.pose.bones["hand.R"].head) + Vector((0.0, -0.06, -0.05)), 85, 480, 800),
              shot("boots", Vector((0.6, -1.4, 0.45)), Vector((0.0, 0.0, 0.12)), 85, 480, 800)]
         rows.append(np.concatenate(f, axis=1))
 sheet = np.concatenate(rows[::-1], axis=0)

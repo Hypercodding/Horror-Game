@@ -20,6 +20,10 @@ namespace HollowLaws.Game.Maps
         private float _busySince;
 
         public static Font Font;
+        private static AsyncOperationHandle<UnityEngine.ResourceManagement.ResourceProviders.SceneInstance> _current;
+
+        /// <summary>The map Boot loaded (so leaving it releases its bundle).</summary>
+        public static void Track(AsyncOperationHandle<UnityEngine.ResourceManagement.ResourceProviders.SceneInstance> handle) => _current = handle;
 
         private static SceneFlow Instance
         {
@@ -80,13 +84,41 @@ namespace HollowLaws.Game.Maps
             _line.font.RequestCharactersInTexture(line, _line.fontSize);
             _line.SetAllDirty();
             yield return Fade(0f, 1f, 0.6f);
-            var load = Addressables.LoadSceneAsync(key, LoadSceneMode.Single);
-            yield return load;
-            if (load.Status != AsyncOperationStatus.Succeeded)
+            // free the map we are leaving before loading the next (owner: OFFICE / TRY AGAIN "keeps loading"): loading over
+            // a 300 MB map doubles memory for a moment, which a phone with little RAM can stall on. An empty holding scene,
+            // the old map unloaded, its memory released, then the next map.
+            var holding = SceneManager.CreateScene("Transit_" + Time.frameCount);
+            var leaving = SceneManager.GetActiveScene();
+            SceneManager.SetActiveScene(holding);
+            if (_current.IsValid() && _current.Result.Scene == leaving)
             {
-                Debug.LogError($"[SceneFlow] could not load {key}: {load.OperationException}; restarting from Boot");
+                var unloadA = Addressables.UnloadSceneAsync(_current);     // releases its bundle too
+                while (!unloadA.IsDone) yield return null;
+            }
+            else if (leaving.IsValid() && leaving.isLoaded && leaving != holding)
+            {
+                var unload = SceneManager.UnloadSceneAsync(leaving);
+                while (unload != null && !unload.isDone) yield return null;
+            }
+            yield return Resources.UnloadUnusedAssets();
+            System.GC.Collect();
+            Debug.Log($"[SceneFlow] loading {key}");
+            var load = Addressables.LoadSceneAsync(key, LoadSceneMode.Single);
+            float started = Time.unscaledTime, nextLog = started + 2f;
+            while (!load.IsDone)
+            {
+                float waited = Time.unscaledTime - started;
+                if (Time.unscaledTime >= nextLog) { nextLog += 2f; Debug.Log($"[SceneFlow] loading {key}: {load.PercentComplete:P0} after {waited:0}s"); }
+                if (waited > 12f) _line.text = line + "\n<size=22>Still loading…</size>";
+                if (waited > 45f) break;                               // something is wrong: do not leave the player in the dark
+                yield return null;
+            }
+            if (!load.IsDone || load.Status != AsyncOperationStatus.Succeeded)
+            {
+                Debug.LogError($"[SceneFlow] could not load {key} ({(load.IsDone ? load.OperationException?.Message : "timed out")}); back to Boot");
                 SceneManager.LoadScene(0);            // Boot is the build's only scene: it brings the player back to the office
             }
+            else { _current = load; Debug.Log($"[SceneFlow] {key} loaded in {Time.unscaledTime - started:0.0}s"); }
             // the new scene's text may have rebuilt the shared font atlas: re-request our glyphs and redraw
             _line.font.RequestCharactersInTexture(line, _line.fontSize);
             _line.SetAllDirty();

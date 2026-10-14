@@ -32,6 +32,15 @@ namespace HollowLaws.Game.Perf
         {
             var tier = Int("-tier");
             if (tier.HasValue) QualitySettings.SetQualityLevel(Mathf.Clamp(tier.Value, 0, QualitySettings.names.Length - 1), true);
+            else
+            {
+                // the player's Settings choice, else the hardware's tier (phones used to all start on Low)
+                int chosen = HollowLaws.Game.Player.GameSettings.Load().graphicsTier;
+                int start = chosen >= 0 ? Mathf.Clamp(chosen, 0, QualitySettings.names.Length - 1) : DeviceTier.Pick();
+                QualitySettings.SetQualityLevel(start, true);
+                Application.targetFrameRate = DeviceTier.FrameRate(start);
+                Debug.Log($"[Quality] start on {QualitySettings.names[start]} ({(chosen >= 0 ? "chosen in Settings" : DeviceTier.Reason)})");
+            }
             if (Has("-perf")) PerfRecorder.Start("launch argument -perf");
             if (Has("-overlay")) PerfOverlay.Show();
             if (!tier.HasValue && !Has("-nogovernor")) QualityGovernor.Start();

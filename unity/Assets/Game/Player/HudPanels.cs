@@ -55,6 +55,9 @@ namespace HollowLaws.Game.Player
             card.pivot = new Vector2(0, 1);
             card.anchoredPosition = new Vector2(36, -30);
             card.sizeDelta = new Vector2(450, 64 + 46 * _obj.Count);
+            _objGroup = card.gameObject.AddComponent<CanvasGroup>();
+            _objGroup.blocksRaycasts = false;
+            _showObjectivesUntil = Time.time + 10f;
             _header = Ui.Label("Header", card, hud.font, _obj.Header, 22, TextAnchor.MiddleLeft, WardenHud.Amber);
             Ui.Anchor((RectTransform)_header.transform, new Vector2(0, 1), new Vector2(215, -30), new Vector2(370, 30));
             for (int i = 0; i < _obj.Count; i++)
@@ -71,10 +74,21 @@ namespace HollowLaws.Game.Player
             }
         }
 
+        private CanvasGroup _objGroup;
+        private float _showObjectivesUntil;
+
         private void Update()
         {
+            // the list clears off the screen when nothing changes (owner: an always-on list clutters the view); it comes
+            // back for 8 s whenever an objective moves on, and while the case board or the map is open
+            if (_objGroup != null)
+            {
+                bool want = Time.time < _showObjectivesUntil || HollowLaws.Game.Case.CaseBoard.Open || AnyOpen;
+                _objGroup.alpha = Mathf.MoveTowards(_objGroup.alpha, want ? 1f : 0f, Time.deltaTime * (want ? 4f : 0.8f));
+            }
             if (_obj != null && _rows.Count > 0 && _obj.Version != _shownVersion)
             {
+                if (_shownVersion >= 0) _showObjectivesUntil = Time.time + 8f;
                 _shownVersion = _obj.Version;
                 for (int i = 0; i < _rows.Count; i++)
                 {

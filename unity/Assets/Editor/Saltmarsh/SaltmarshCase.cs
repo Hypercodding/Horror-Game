@@ -98,6 +98,7 @@ namespace HollowLaws.EditorTools.Saltmarsh
 
             var radio = caseRoot.AddComponent<TeamRadio>();          // the AI wardens talk on the radio
             radio.runner = runner; radio.hud = hud; radio.source = paper; radio.click = Clip("sfx_inc_radio_static");
+            radio.keys = new[] { Clip("sfx_radio_key_0"), Clip("sfx_radio_key_1"), Clip("sfx_radio_key_2"), Clip("sfx_radio_key_3") };
 
             var guide = caseRoot.AddComponent<TutorialGuide>();      // inert unless this is the tutorial
             guide.runner = runner; guide.hud = hud; guide.caseView = view; guide.player = warden.transform; guide.playerCamera = cam;

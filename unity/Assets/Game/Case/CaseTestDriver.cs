@@ -33,6 +33,8 @@ namespace HollowLaws.Game.Case
             if (LaunchOptions.Has("-countertest") && runner != null) { StartCoroutine(CounterTest()); return; }
             if (LaunchOptions.Has("-teamtest") && runner != null) { StartCoroutine(TeamTest()); return; }
             if (LaunchOptions.Has("-tutorialtest") && runner != null) { StartCoroutine(TutorialTest()); return; }
+            if (LaunchOptions.Has("-looktest") && runner != null) { StartCoroutine(LookTest()); return; }
+            if (LaunchOptions.Has("-reportshots") && runner != null) { StartCoroutine(ReportShots()); return; }
             if (!LaunchOptions.Has("-casetest") || runner == null) { enabled = false; return; }
             runner.Configure("map.saltmarsh_slice", new string[0], 1, 0, 7UL, "director.casetest");
             runner.Restart(7UL);
@@ -282,6 +284,14 @@ namespace HollowLaws.Game.Case
                     yield return new WaitForSeconds(0.6f);
                     yield return Shot("team_downed_away");
                     player.Respawn(meU + Vector3.up * 0.05f, Quaternion.LookRotation(SimSpace.ToUnity(near.Pos) - meU).eulerAngles.y);
+                    yield return new WaitForSeconds(0.8f);
+                    yield return Shot("team_downed_marker");
+                    // stand over them: the revive prompt and its ring (bots are held back so you are the one helping)
+                    var beside = new HollowLaws.Sim.Core.Vec2(near.Pos.X + 0.9f, near.Pos.Y, near.Pos.Floor);
+                    player.Respawn(SimSpace.ToUnity(beside) + Vector3.up * 0.05f, Quaternion.LookRotation(SimSpace.ToUnity(near.Pos) - SimSpace.ToUnity(beside)).eulerAngles.y);
+                    runner.Queue(x => { var p = x.PlayerById(runner.LocalPlayerId); p.Pos = p.PrevPos = beside; });
+                    for (float t = 0; t < 2f; t += Time.deltaTime) { Camera.main.transform.localRotation = Quaternion.Euler(35f, 0f, 0f); yield return null; }
+                    yield return Shot("team_reviving");
                 }
                 yield return new WaitForSeconds(0.6f);
                 yield return Shot("team_" + i);
@@ -360,6 +370,106 @@ namespace HollowLaws.Game.Case
             yield return new WaitForSeconds(3f);
             yield return Shot("tut_12_end");
             Log("tutorial done");
+        }
+
+/// <summary>-looktest: the same view of the reception rotunda at three brightness settings and on every quality tier,
+        /// then the objectives list at the start and after it has cleared away.</summary>
+        private IEnumerator LookTest()
+        {
+            yield return new WaitForSeconds(1.5f);
+            yield return Shot("look_objectives_start");
+            runner.Queue(x => { x.PlayerById(runner.LocalPlayerId).Invulnerable = true; x.Entity.HoldPosition = true; });
+            var m = runner.Match;
+            var c = m.Map.Room("room.rotunda").Center;
+            var at = new HollowLaws.Sim.Core.Vec2(c.X - 5f, c.Y + 3f, c.Floor);
+            player.Respawn(SimSpace.ToUnity(at) + Vector3.up * 0.05f, 110f);
+            runner.Queue(x => { var p = x.PlayerById(runner.LocalPlayerId); p.Pos = p.PrevPos = at; });
+            var cam = Camera.main.transform;
+            for (float t = 0; t < 1f; t += Time.deltaTime) { cam.localRotation = Quaternion.Euler(-4f, 0f, 0f); yield return null; }
+            foreach (var b in new[] { -1f, 0f, 1.5f })
+            {
+                HollowLaws.Game.Presentation.PlayerBrightness.Apply(b);
+                for (float t = 0; t < 0.6f; t += Time.deltaTime) { cam.localRotation = Quaternion.Euler(-4f, 0f, 0f); yield return null; }
+                yield return Shot("look_brightness_" + b.ToString("+0.0;-0.0", System.Globalization.CultureInfo.InvariantCulture));
+            }
+            HollowLaws.Game.Presentation.PlayerBrightness.Apply(0f);
+            for (int tier = 0; tier < QualitySettings.names.Length; tier++)
+            {
+                QualitySettings.SetQualityLevel(tier, true);
+                HollowLaws.Game.Presentation.TierLightBudget.ReapplyAll();
+                for (float t = 0; t < 1.2f; t += Time.deltaTime) { cam.localRotation = Quaternion.Euler(-4f, 0f, 0f); yield return null; }
+                yield return Shot("look_tier_" + tier + "_" + QualitySettings.names[tier]);
+            }
+            yield return new WaitForSeconds(Mathf.Max(0f, 22f - Time.timeSinceLevelLoad));
+            yield return Shot("look_objectives_later");
+            Log("look done");
+        }
+
+/// <summary>
+        /// -team -reportshots: staged pictures for the owner's report, each from a clear vantage point: teammates crossing the
+        /// rotunda (gait, torches, name tags, spacing), a close look at a torch in the hand, a teammate going down beside a
+        /// pier (laid along open floor), the revive ring half full, a lamp, a window, each room's floor.
+        /// </summary>
+        private IEnumerator ReportShots()
+        {
+            yield return new WaitForSeconds(2f);
+            string me = runner.LocalPlayerId;
+            runner.Queue(x => { x.PlayerById(me).Invulnerable = true; x.Entity.HoldPosition = true; });
+            var m = runner.Match;
+            var cam = Camera.main.transform;
+            IEnumerator Stand(float x, float y, int floor, float yaw, float pitch, float hold = 1.2f)
+            {
+                var at = new HollowLaws.Sim.Core.Vec2(x, y, floor);
+                player.Respawn(SimSpace.ToUnity(at) + Vector3.up * 0.05f, yaw);
+                runner.Queue(q => { var p = q.PlayerById(me); p.Pos = p.PrevPos = at; });
+                for (float t = 0; t < hold; t += Time.deltaTime) { cam.localRotation = Quaternion.Euler(pitch, 0f, 0f); yield return null; }
+            }
+            var bots = m.Players.Where(p => p.IsBot).ToList();
+            void Put(HollowLaws.Sim.Model.Player b, float x, float y, int floor) =>
+                runner.Queue(q => { var p = q.PlayerById(b.Id); p.Pos = p.PrevPos = new HollowLaws.Sim.Core.Vec2(x, y, floor); });
+
+            // 1. the team crossing the rotunda (10..24 x 0..14): you at the south-west, looking north-east
+            for (int i = 0; i < bots.Count; i++) Put(bots[i], 18f + i * 1.6f, 9.5f - i * 1.2f, 0);
+            yield return Stand(11.2f, 1.2f, 0, 45f, 4f, 2.5f);
+            for (int k = 0; k < 3; k++) { yield return Shot("rep_team_walk_" + k); yield return new WaitForSeconds(1.4f); }
+
+            // 2. a torch in the hand, close: one teammate 2.2 m ahead, side on
+            Put(bots[0], 15.5f, 5f, 0);
+            yield return Stand(13.3f, 5f, 0, 90f, 6f, 0.6f);
+            yield return Shot("rep_torch_close");
+
+            // 3. down beside a pier (pier at 13.5, 3.5): laid along open floor, never through it
+            Put(bots[1], 13.5f, 4.25f, 0);
+            yield return new WaitForSeconds(0.3f);
+            string downId = bots[1].Id;
+            runner.Queue(q => { var b = q.PlayerById(downId); b.Invulnerable = false; q.HitPlayer(b, "down"); });
+            for (int i = 0; i < bots.Count; i++) if (bots[i].Id != downId) Put(bots[i], 22f, 12f - i, 0);     // the others away, so you are the one to help
+            yield return Stand(16.5f, 6.5f, 0, 225f, 22f, 1.5f);
+            yield return Shot("rep_downed_by_pier");
+            yield return Stand(14.6f, 4.6f, 0, 225f, 38f, 2.1f);       // beside them: the ring fills
+            yield return Shot("rep_reviving");
+            for (float t = 0; t < 3f && bots[1].Life == HollowLaws.Sim.Model.LifeState.Downed; t += 0.25f) yield return new WaitForSeconds(0.25f);
+            yield return new WaitForSeconds(0.5f);
+            yield return Shot("rep_revived");
+
+            // 4. a lit lamp (ward, lit): looking up at a pendant
+            var ward = m.Map.Room("room.ward_lower");
+            yield return Stand(ward.X + ward.W * 0.33f - 1.6f, ward.Center.Y, 0, 90f, -32f);
+            yield return Shot("rep_lamp");
+            // 5. a window at night (ward north wall), and one from the first floor
+            yield return Stand(ward.Center.X, ward.Y + ward.D - 2.2f, 0, 0f, -6f);
+            yield return Shot("rep_window_ground");
+            var up = m.Map.Room("room.ward_upper");
+            yield return Stand(up.Center.X, up.Y + up.D - 2.2f, 1, 0f, -6f);
+            yield return Shot("rep_window_upper");
+            // 6. floors: one look down per kind
+            foreach (var (room, name) in new[] { ("room.ward_lower", "lino"), ("room.hydro_baths", "tiles"), ("room.boiler", "concrete"), ("room.matron_office", "wood") })
+            {
+                var r = m.Map.Room(room);
+                yield return Stand(r.Center.X - 1.5f, r.Center.Y - 1.5f, r.Floor, 45f, 40f);
+                yield return Shot("rep_floor_" + name);
+            }
+            Log("report shots done");
         }
 
 /// <summary>-hidetest: stand beside the ward's bed hiding place (the taps come from adb).</summary>

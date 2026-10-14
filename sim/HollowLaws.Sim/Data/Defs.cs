@@ -290,6 +290,15 @@ namespace HollowLaws.Sim.Data
         public GaitValues Noise { get; set; } = new GaitValues { Crouch = 0.05f, Walk = 0.15f, Sprint = 0.45f };
         public GaitValues Visibility { get; set; } = new GaitValues { Crouch = 0.6f, Walk = 1f, Sprint = 1f };
         public StaminaDef Stamina { get; set; } = new StaminaDef();
+        public TeammateDef Teammates { get; set; } = new TeammateDef();
+    }
+
+    /// <summary>How AI teammates move when a person plays with them.</summary>
+    public sealed class TeammateDef
+    {
+        public float SearchSpeed { get; set; } = 1.4f;
+        public float SeparationM { get; set; } = 0.8f;
+        public float BuddyRangeM { get; set; } = 10f;
     }
 
     public sealed class GaitValues

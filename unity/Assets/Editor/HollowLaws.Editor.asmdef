@@ -11,7 +11,9 @@
         "Unity.RenderPipelines.Core.Editor",
         "Unity.Addressables",
         "Unity.Addressables.Editor",
-        "Unity.ResourceManager"
+        "Unity.ResourceManager",
+        "Unity.Addressables.Android",
+        "Unity.Addressables.Android.Editor"
     ],
     "includePlatforms": [
         "Editor"

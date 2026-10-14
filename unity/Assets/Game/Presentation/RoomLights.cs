@@ -18,11 +18,15 @@ namespace HollowLaws.Game.Presentation
         public string roomId = "";
         public List<Renderer> bulbs = new List<Renderer>();
         public List<Light> lamps = new List<Light>();
+        [Tooltip("The glow cards round the bulbs: they die with the bulbs.")]
+        public List<Renderer> halos = new List<Renderer>();
         public Volume darkness;
 
         private static readonly int EmissionId = Shader.PropertyToID("_EmissionColor");
         private readonly List<Color> _glow = new List<Color>();
         private readonly List<float> _intensity = new List<float>();
+        private readonly List<Color> _haloColor = new List<Color>();
+        private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
         private MaterialPropertyBlock _mpb;
         private bool _off, _bursting;
 
@@ -36,6 +40,7 @@ namespace HollowLaws.Game.Presentation
             _mpb = new MaterialPropertyBlock();
             foreach (var b in bulbs) _glow.Add(b != null ? b.sharedMaterial.GetColor(EmissionId) : Color.black);
             foreach (var l in lamps) _intensity.Add(l != null ? l.intensity : 0f);
+            foreach (var h in halos) _haloColor.Add(h != null ? h.sharedMaterial.GetColor(BaseColorId) : Color.black);
             if (darkness != null) darkness.weight = 0f;
         }
 
@@ -111,6 +116,13 @@ namespace HollowLaws.Game.Presentation
                 if (bulbs[i] == null) continue;
                 _mpb.SetColor(EmissionId, _glow[i] * k);
                 bulbs[i].SetPropertyBlock(_mpb);
+            }
+            for (int i = 0; i < halos.Count; i++)
+            {
+                if (halos[i] == null) continue;
+                _mpb.Clear();
+                _mpb.SetColor(BaseColorId, _haloColor[i] * Mathf.Min(k, 1.6f));
+                halos[i].SetPropertyBlock(_mpb);
             }
             for (int i = 0; i < lamps.Count; i++)
                 if (lamps[i] != null)

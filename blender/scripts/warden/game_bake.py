@@ -100,18 +100,18 @@ def wire(m, albedo, normal, rough):
 
 
 body, outfit = O["GEO-Warden_body"], O["GEO-Warden_outfit"]
-mb = game_material(body, "M_Warden_Body")
-mo = game_material(outfit, "M_Warden_Outfit")
+mb = game_material(body, f"M_{C.TAG}_Body")
+mo = game_material(outfit, f"M_{C.TAG}_Outfit")
 for o in (body, outfit):
     for m in o.modifiers:
         if m.type == "ARMATURE":
             m.show_render = False         # rest pose == the pose the bake sources are in
 body_highs = [o for o in O if o.name.endswith("_high") and o.get("hl_mat") in ("skin", "eye")]
 outfit_highs = [o for o in O if o.name.endswith("_high") and o.get("hl_mat") in ("cloth", "boot")]
-ba = bake(body, body_highs, "DIFFUSE", "T_Warden_Body_A", 0.012)
-bn = bake(body, body_highs, "NORMAL", "T_Warden_Body_N", 0.012)
-oa = bake(outfit, outfit_highs, "DIFFUSE", "T_Warden_Outfit_A", 0.02)
-on = bake(outfit, outfit_highs, "NORMAL", "T_Warden_Outfit_N", 0.02)
+ba = bake(body, body_highs, "DIFFUSE", f"T_{C.TAG}_Body_A", 0.012)
+bn = bake(body, body_highs, "NORMAL", f"T_{C.TAG}_Body_N", 0.012)
+oa = bake(outfit, outfit_highs, "DIFFUSE", f"T_{C.TAG}_Outfit_A", 0.02)
+on = bake(outfit, outfit_highs, "NORMAL", f"T_{C.TAG}_Outfit_N", 0.02)
 wire(mb, ba, bn, 0.55)
 wire(mo, oa, on, 0.85)
 for o in (body, outfit):
