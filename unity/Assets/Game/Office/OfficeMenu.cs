@@ -137,12 +137,15 @@ namespace HollowLaws.Game.Office
         /// <summary>With the night shift: three AI wardens come in with you.</summary>
         public void GoTeam() => Go(3);
 
-        private void Go(int teammates)
+        /// <summary>The tutorial: one Law, step by step, the Matron asleep until the lesson needs her.</summary>
+        public void GoTutorial() => Go(0, GameMode.Tutorial);
+
+        private void Go(int teammates, GameMode mode = GameMode.Solo)
         {
             if (_going) return;
             _going = true;
             Sound(paper);
-            GameSession.Mode = GameMode.Solo;
+            GameSession.Mode = mode;
             GameSession.Teammates = teammates;
             SceneFlow.Go(MapKeys.Playable, "Saltmarsh Sanatorium  ·  ward wing  ·  2 a.m.");
         }
@@ -247,8 +250,8 @@ namespace HollowLaws.Game.Office
             var p = Panel("Play", "How do you go in?", "CASE 01  ·  SALTMARSH SANATORIUM  ·  THE MATRON");
             ModeCard(p, 0, "SOLO", "You go in alone.\nIf she takes you, you wake\nat the door. Twice.", null, GoSolo);
             ModeCard(p, 1, "NIGHT SHIFT", "Three wardens go in\nwith you (AI). They search,\ntalk and pull you up.", null, GoTeam);
-            ModeCard(p, 2, "FRIENDS", "Up to five of you,\nwith a room code.", "COMING  ·  NEEDS ONLINE", null);
-            ModeCard(p, 3, "QUICK MATCH", "Join other wardens\nfrom anywhere.", "COMING  ·  NEEDS ONLINE", null);
+            ModeCard(p, 2, "TUTORIAL", "Learn how Laws work:\none Law, step by step,\nwhile she sleeps.", null, GoTutorial);
+            ModeCard(p, 3, "FRIENDS", "Up to five of you,\nwith a room code or\nquick match.", "COMING  ·  NEEDS ONLINE", null);
             return p.gameObject;
         }
 

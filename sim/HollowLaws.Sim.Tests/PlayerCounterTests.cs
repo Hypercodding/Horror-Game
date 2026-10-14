@@ -71,5 +71,19 @@ namespace HollowLaws.Sim.Tests
             m.Step();
             Assert.True(m.Entity.MemoryOf(p.Id).LastHeardTick >= 0 || m.Events.Any(e => e.Kind == "bell_rung"));
         }
+
+        [Fact]
+        public void TheTutorialCaseHasOneLawSaltAndSleepsUntilWoken()
+        {
+            var m = new Match(TestContent.Get(), new MatchOptions { Seed = 11, Humans = 1, Bots = 0, MapId = "map.saltmarsh_slice",
+                                                                     DirectorId = "director.tutorial", Laws = new System.Collections.Generic.List<string> { "law.cannot_cross_salt" } });
+            Assert.Single(m.Laws);
+            Assert.Contains(m.Clues, c => c.LawId == "law.cannot_cross_salt");
+            Assert.Contains(m.Components, c => c.ItemId == "item.salt_pouch");
+            for (int i = 0; i < SimTime.Seconds(120); i++) m.Step();
+            Assert.Equal(EntityState.Dormant, m.Entity.State);
+            m.WakeEntity("the lesson");
+            Assert.NotEqual(EntityState.Dormant, m.Entity.State);
+        }
     }
 }

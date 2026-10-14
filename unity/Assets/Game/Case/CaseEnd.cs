@@ -86,7 +86,13 @@ namespace HollowLaws.Game.Case
                 s.horizontalOverflow = HorizontalWrapMode.Wrap;
             }
             var rounded = HudSprites.RoundedRect(96, 28);
-            Button(root, rounded, won ? "ANOTHER CASE" : "TRY AGAIN", new Vector2(-260, -200), true, () => SceneFlow.Go(MapKeys.Playable, "Saltmarsh Sanatorium  ·  a new case"));
+            bool tutorial = TutorialGuide.Active;
+            Button(root, rounded, won ? (tutorial ? "PLAY A REAL CASE" : "ANOTHER CASE") : "TRY AGAIN", new Vector2(-260, -200), true, () =>
+            {
+                // after the tutorial, the real thing: three Laws, she wakes on her own
+                if (won && tutorial) GameSession.Mode = GameMode.Solo;
+                SceneFlow.Go(MapKeys.Playable, "Saltmarsh Sanatorium  ·  a new case");
+            });
             Button(root, rounded, "OFFICE", new Vector2(260, -200), false, () => SceneFlow.Go(MapKeys.Office, "Back to the office"));
             Time.timeScale = 1f;
         }

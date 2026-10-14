@@ -32,6 +32,7 @@ namespace HollowLaws.Game.Case
             if (LaunchOptions.Has("-takentest") && runner != null) { StartCoroutine(TakenTest()); return; }
             if (LaunchOptions.Has("-countertest") && runner != null) { StartCoroutine(CounterTest()); return; }
             if (LaunchOptions.Has("-teamtest") && runner != null) { StartCoroutine(TeamTest()); return; }
+            if (LaunchOptions.Has("-tutorialtest") && runner != null) { StartCoroutine(TutorialTest()); return; }
             if (!LaunchOptions.Has("-casetest") || runner == null) { enabled = false; return; }
             runner.Configure("map.saltmarsh_slice", new string[0], 1, 0, 7UL, "director.casetest");
             runner.Restart(7UL);
@@ -274,6 +275,79 @@ namespace HollowLaws.Game.Case
                 yield return Shot("team_" + i);
             }
             Log("team done");
+        }
+
+/// <summary>-tutorial -tutorialtest: play the tutorial through, one step at a time, with a picture of each card.</summary>
+        private IEnumerator TutorialTest()
+        {
+            yield return new WaitForSeconds(2.5f);
+            string me = runner.LocalPlayerId;
+            runner.Queue(x => x.PlayerById(me).Invulnerable = true);
+            var m = runner.Match;
+            var view = FindAnyObjectByType<CaseView>();
+            yield return Shot("tut_01_move");
+            HollowLaws.Sim.Core.Vec2 Sim(Vector3 u) => SimSpace.ToSim(u);
+            IEnumerator Tp(Vector3 at, float yaw = 0f)
+            {
+                var s = Sim(at);
+                player.Respawn(at + Vector3.up * 0.05f, yaw);
+                runner.Queue(x => { var p = x.PlayerById(me); p.Pos = p.PrevPos = s; });
+                yield return new WaitForSeconds(1.2f);
+            }
+            var e = m.Map.Entry.Center;
+            yield return Tp(SimSpace.ToUnity(new HollowLaws.Sim.Core.Vec2(e.X + 4f, e.Y, e.Floor)), 90f);
+            yield return Shot("tut_02_rotunda");
+            yield return Tp(SimSpace.ToUnity(m.Map.Room("room.rotunda").Center));
+            yield return Shot("tut_03_read");
+            int clue = m.Clues.FindIndex(c => c.LawId == TutorialGuide.Law && !c.NeedsWitness && c.AvailableFromStart);
+            if (clue >= 0)
+            {
+                yield return Tp(SimSpace.ToUnity(m.Map.Room(m.Clues[clue].RoomId).Center));
+                runner.Queue(x => x.Inspect(me, clue));
+                yield return new WaitForSeconds(2f);
+                FindAnyObjectByType<ClueInspect>()?.Close();
+            }
+            yield return Shot("tut_04_mark");
+            runner.Queue(x => x.MarkLaw(TutorialGuide.Law, me));
+            yield return new WaitForSeconds(1.5f);
+            yield return Shot("tut_05_salt");
+            yield return Tp(SimSpace.ToUnity(m.Map.Room("room.linen_store").Center), -90f);
+            runner.Queue(x => x.UseCounter(me, "salt_take"));
+            yield return new WaitForSeconds(1.5f);
+            yield return Shot("tut_06_pour");
+            var door = System.Linq.Enumerable.First(m.Map.Doors, d => d.Id == "door.ward_linen");
+            yield return Tp(SimSpace.ToUnity(door.PointIn(door.A)), 180f);
+            runner.Queue(x => x.UseCounter(me, "salt", door.Id));
+            yield return new WaitForSeconds(1.5f);
+            yield return Shot("tut_07_hide");
+            HollowLaws.Sim.World.Room hroom = null; HollowLaws.Sim.Data.HideDef hide = null;
+            foreach (var r in m.Map.Rooms) foreach (var h in r.Def.Hides) if (hide == null && h.Type == "closet") { hide = h; hroom = r; }
+            if (hide != null)
+            {
+                yield return Tp(SimSpace.ToUnity(new HollowLaws.Sim.Core.Vec2(hide.Pos[0], hide.Pos[1], hroom.Floor)));
+                string hid = hide.Id;
+                runner.Queue(x => x.Hide(me, hid));
+                yield return new WaitForSeconds(2f);
+                yield return Shot("tut_08_leave");
+                runner.Queue(x => x.Unhide(me));
+                yield return new WaitForSeconds(1.5f);
+            }
+            yield return Shot("tut_09_item");
+            var comp = m.Components.Count > 0 ? m.Components[0] : null;
+            if (comp != null)
+            {
+                yield return Tp(SimSpace.ToUnity(m.Map.Room(comp.RoomId).Center));
+                for (float t = 0; t < 4f && comp.CarriedBy == null; t += 0.5f) yield return new WaitForSeconds(0.5f);
+            }
+            yield return Shot("tut_10_lair");
+            yield return Tp(SimSpace.ToUnity(m.Map.Room(m.LairRoomId).Center));
+            for (float t = 0; t < 60f && !m.Entity.Bound; t += 0.5f) yield return new WaitForSeconds(0.5f);
+            Log($"tutorial: carried={comp?.CarriedBy} delivered={comp?.Delivered} bound={m.Entity.Bound}");
+            yield return Shot("tut_11_escape");
+            yield return Tp(SimSpace.ToUnity(m.Map.Escape.Center));
+            yield return new WaitForSeconds(3f);
+            yield return Shot("tut_12_end");
+            Log("tutorial done");
         }
 
 /// <summary>-hidetest: stand beside the ward's bed hiding place (the taps come from adb).</summary>

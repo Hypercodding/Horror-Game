@@ -724,6 +724,14 @@ namespace HollowLaws.Sim
         private float ItemParam(string itemId, float fallback) =>
             Content.Items.TryGetValue(itemId, out var i) && i.Uses > 0 ? i.Uses : fallback;
 
+        /// <summary>The tutorial's cue: she wakes now (only if still asleep). Never moves her or tells her where anyone is.</summary>
+        public void WakeEntity(string reason)
+        {
+            if (Entity.State != EntityState.Dormant) return;
+            Brain.ChangeTo(EntityState.Patrol, reason);
+            Emit("woken", null, reason);
+        }
+
         /// <summary>Team marks a Law on the case board. Wrong marks cost menace and draw a card.</summary>
         public bool MarkLaw(string lawId, string byPlayer)
         {

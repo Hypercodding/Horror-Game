@@ -39,6 +39,7 @@ namespace HollowLaws.Game.Case
         {
             if (_shownOnce || runner == null || runner.Match == null || hud == null || hud.Canvas == null) return;
             _shownOnce = true;
+            if (TutorialGuide.Active) return;                      // the tutorial guides you step by step instead
             if (LaunchOptions.Has("-casetest") || LaunchOptions.Has("-tour") || LaunchOptions.Has("-readtest") || LaunchOptions.Has("-hidetest")
                 || LaunchOptions.Has("-stairtest") || LaunchOptions.Has("-inspecttest") || LaunchOptions.Has("-countertest")
                 || LaunchOptions.Has("-takentest") || LaunchOptions.Has("-endtest") || LaunchOptions.Has("-teamtest") || LaunchOptions.Has("-incidenttest")) return;

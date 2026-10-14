@@ -118,6 +118,24 @@ namespace HollowLaws.Game.Case
             }
         }
 
+        /// <summary>Where a still-unread clue for this Law lies (the tutorial points at it).</summary>
+        public bool TryClueOf(string lawId, out Vector3 at)
+        {
+            var m = runner != null ? runner.Match : null;
+            foreach (var mk in _markers)
+                if (m != null && mk.IsClue && mk.Go != null && mk.Go.activeSelf && m.Clues[mk.Index].LawId == lawId) { at = mk.Focus; return true; }
+            at = Vector3.zero;
+            return false;
+        }
+
+        /// <summary>Where a binding item still lies (the tutorial points at it).</summary>
+        public bool TryItem(out Vector3 at)
+        {
+            foreach (var mk in _markers) if (!mk.IsClue && mk.Go != null && mk.Go.activeSelf) { at = mk.Focus; return true; }
+            at = Vector3.zero;
+            return false;
+        }
+
         /// <summary>Test only: where the first readable clue lies (for -readtest).</summary>
         public bool TryFirstClue(out Vector3 at)
         {

@@ -41,6 +41,13 @@ namespace HollowLaws.Game.Sim
             // the office's choice: AI teammates come with you (scenes are built with none; tests configure their own)
             if (humans == 1 && bots == 0 && HollowLaws.Game.Maps.GameSession.Teammates > 0) bots = HollowLaws.Game.Maps.GameSession.Teammates;
             if (humans == 1 && bots == 0 && HollowLaws.Game.Perf.LaunchOptions.Has("-team")) bots = 3;     // device tests
+            // the tutorial: the same building, one Law (salt), the Matron asleep until the guide wakes her (TutorialGuide)
+            if (mapId == "map.saltmarsh_slice" && (HollowLaws.Game.Maps.GameSession.Mode == HollowLaws.Game.Maps.GameMode.Tutorial || HollowLaws.Game.Perf.LaunchOptions.Has("-tutorial")))
+            {
+                directorId = "director.tutorial";
+                laws = new[] { "law.cannot_cross_salt" };
+                bots = 0;
+            }
             if (Match == null) Begin(seed, humans, bots);
         }
 

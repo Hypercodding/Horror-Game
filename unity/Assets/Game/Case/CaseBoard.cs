@@ -143,7 +143,7 @@ namespace HollowLaws.Game.Case
         private void BuildToast()
         {
             var bar = Ui.Img("Toast", hud.Canvas, hud.RoundedSprite, new Color(0.04f, 0.045f, 0.05f, 0.82f), sliced: true);
-            Ui.Anchor(bar, new Vector2(0.5f, 1f), new Vector2(0, -190), new Vector2(1100, 70));
+            Ui.Anchor(bar, new Vector2(0.5f, 1f), new Vector2(0, TutorialGuide.Active ? -262 : -190), new Vector2(1100, 70));   // below the tutorial card
             _toastGroup = bar.gameObject.AddComponent<CanvasGroup>();
             _toastGroup.alpha = 0f;
             _toastGroup.blocksRaycasts = false;

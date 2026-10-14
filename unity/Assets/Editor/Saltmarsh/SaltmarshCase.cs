@@ -96,6 +96,10 @@ namespace HollowLaws.EditorTools.Saltmarsh
             var radio = caseRoot.AddComponent<TeamRadio>();          // the AI wardens talk on the radio
             radio.runner = runner; radio.hud = hud; radio.source = paper; radio.click = Clip("sfx_inc_radio_static");
 
+            var guide = caseRoot.AddComponent<TutorialGuide>();      // inert unless this is the tutorial
+            guide.runner = runner; guide.hud = hud; guide.caseView = view; guide.player = warden.transform; guide.playerCamera = cam;
+            guide.source = paper; guide.stepClip = Clip("sfx_ui_paper");
+
             var brief = caseRoot.AddComponent<CaseBriefing>();       // the six steps, read before going in
             brief.runner = runner; brief.hud = hud; brief.typed = inspect.typed; brief.handwriting = inspect.handwriting;
             brief.paper = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/UI/Clues/T_PaperBack_A.png");
