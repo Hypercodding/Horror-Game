@@ -323,7 +323,7 @@ namespace HollowLaws.Game.Case
                 yield return new WaitForSeconds(0.6f);
                 yield return Shot("team_" + i);
             }
-            Log("team done");
+            Log($"team done; sideways slide {HollowLaws.Game.Presentation.TeammateView.SlideRatio:0.000} m per metre walked");
         }
 
 /// <summary>-tutorial -tutorialtest: play the tutorial through, one step at a time, with a picture of each card.</summary>

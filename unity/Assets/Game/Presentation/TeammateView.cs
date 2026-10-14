@@ -41,7 +41,7 @@ namespace HollowLaws.Game.Presentation
             public Transform HandTorch, Hand, Fingers, Socket;
             public AudioSource Feet;
             public Vector3 Prev, Cur, Shown, Vel;
-            public float PrevYaw, CurYaw, ShownYaw, StepT, Speed;
+            public float PrevYaw, CurYaw, ShownYaw, StepT, Speed, Forward;
             public float Pace = 1f;
             public bool WasDowned;
             public Vector3 DownPos;
@@ -54,6 +54,9 @@ namespace HollowLaws.Game.Presentation
         private int _lastTick = -1;
         private float _nextLos;
         private static readonly int SpeedId = Animator.StringToHash("Speed");
+        /// <summary>Test metric: metres walked sideways (relative to facing) per metre walked, across all teammates.</summary>
+        public static float SlideSum, MoveSum;
+        public static float SlideRatio => MoveSum > 0.01f ? SlideSum / MoveSum : 0f;
         private static readonly int DownedId = Animator.StringToHash("Downed");
         private static readonly int CrouchId = Animator.StringToHash("Crouch");
         private static readonly int RevivingId = Animator.StringToHash("Reviving");
@@ -265,8 +268,13 @@ namespace HollowLaws.Game.Presentation
                 target.y = SaltmarshStairs.HeightAt(target.z);
             }
             if ((target - t.Shown).sqrMagnitude > 9f) { t.Shown = target; t.Vel = Vector3.zero; }   // a floor change or a respawn: no glide
-            // a smooth path through the sim's 20 Hz points (no grid zig-zag); vertical follows at once (steps, stairs)
-            var flat = Vector3.SmoothDamp(new Vector3(t.Shown.x, 0f, t.Shown.z), new Vector3(target.x, 0f, target.z), ref t.Vel, 0.12f);
+            // a smooth path through the sim's 20 Hz points (no grid zig-zag); vertical follows at once (steps, stairs).
+            // A person turning sharply slows, pivots, then walks on: while facing and travel disagree the glide eases off
+            // (the shown body lags the sim a little and catches up), so feet do not skate sideways through turns.
+            var to = new Vector3(target.x - t.Shown.x, 0f, target.z - t.Shown.z);
+            float misalign = to.sqrMagnitude > 0.0025f ? Mathf.Abs(Mathf.DeltaAngle(t.ShownYaw, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg)) : 0f;
+            float smooth = 0.12f + 0.3f * Mathf.InverseLerp(35f, 110f, misalign);
+            var flat = Vector3.SmoothDamp(new Vector3(t.Shown.x, 0f, t.Shown.z), new Vector3(target.x, 0f, target.z), ref t.Vel, smooth);
             t.Shown = new Vector3(flat.x, target.y, flat.z);
             float speed = new Vector2(t.Vel.x, t.Vel.z).magnitude;
             t.Speed = Mathf.Lerp(t.Speed, speed, Time.deltaTime * 8f);
@@ -282,15 +290,20 @@ namespace HollowLaws.Game.Presentation
                 t.WasDowned = false;
                 // turn like a person: toward where they are going, at a human rate, easing in
                 float want = t.Speed > 0.25f ? Mathf.Atan2(t.Vel.x, t.Vel.z) * Mathf.Rad2Deg : Mathf.LerpAngle(t.PrevYaw, t.CurYaw, a);
-                float rate = (p.Sprinting ? 420f : 240f) * Time.deltaTime;
+                float rate = (p.Sprinting ? 420f : 240f) * (1f + misalign / 90f) * Time.deltaTime;   // pivot faster when far off
                 t.ShownYaw = Mathf.MoveTowardsAngle(t.ShownYaw, want, Mathf.Max(rate * Mathf.Clamp01(Mathf.Abs(Mathf.DeltaAngle(t.ShownYaw, want)) / 45f), rate * 0.25f));
                 t.Body.SetPositionAndRotation(t.Shown, Quaternion.Euler(0f, t.ShownYaw, 0f));
+                // feet step only for the part of the motion that is forward; the sideways part is what reads as sliding
+                var fwd = t.Body.forward;
+                t.Forward = Mathf.Max(0f, t.Vel.x * fwd.x + t.Vel.z * fwd.z);
+                float side = Mathf.Abs(t.Vel.x * fwd.z - t.Vel.z * fwd.x);
+                if (speed > 0.25f) { SlideSum += side * Time.deltaTime; MoveSum += speed * Time.deltaTime; }
             }
 
             if (t.Anim != null && t.Anim.runtimeAnimatorController != null)
             {
                 // the clip's own pace: play speed follows ground speed so feet do not slide
-                t.Anim.SetFloat(SpeedId, downed ? 0f : t.Speed / t.Pace, 0.12f, Time.deltaTime);
+                t.Anim.SetFloat(SpeedId, downed ? 0f : Mathf.Lerp(t.Speed, t.Forward, 0.7f) / t.Pace, 0.12f, Time.deltaTime);
                 t.Anim.SetBool(DownedId, downed);
                 t.Anim.SetBool(CrouchId, p.Crouching);
                 t.Anim.SetBool(RevivingId, !downed && Reviving(m, p));

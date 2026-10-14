@@ -80,8 +80,18 @@ namespace HollowLaws.Game.Case
             _arrow[k].gameObject.SetActive(!onScreen);
             if (onScreen)
             {
-                _ring[k].position = sp;
-                _ring[k].localScale = Vector3.one * Mathf.Lerp(1.1f, 0.6f, Mathf.InverseLerp(3f, 40f, dist));
+                // never over the radio line: the ring (and its label above it) sits just above the bar instead
+                float scale = Mathf.Lerp(1.1f, 0.6f, Mathf.InverseLerp(3f, 40f, dist));
+                var pos = new Vector2(sp.x, sp.y);
+                if (TeamRadio.TryShownBand(out var band))
+                {
+                    float half = 48f * scale * hud.Canvas.lossyScale.y;
+                    float labelTop = (48f * scale + 64f) * hud.Canvas.lossyScale.y;
+                    bool hit = pos.y - half < band.yMax && pos.y + labelTop > band.yMin && pos.x + 210f * hud.Canvas.lossyScale.x > band.xMin && pos.x - 210f * hud.Canvas.lossyScale.x < band.xMax;
+                    if (hit) pos.y = band.yMax + half + 8f;
+                }
+                _ring[k].position = pos;
+                _ring[k].localScale = Vector3.one * scale;
                 _ring[k].GetComponent<Image>().color = new Color(Red.r, Red.g, Red.b, pulse);
                 return;
             }

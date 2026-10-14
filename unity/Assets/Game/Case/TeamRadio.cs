@@ -27,12 +27,25 @@ namespace HollowLaws.Game.Case
         private float _warnQuietUntil;
         private Text _text;
         private CanvasGroup _group;
+        private static TeamRadio _live;
+        private static readonly Vector3[] Corners = new Vector3[4];
+
+        /// <summary>Where the radio line is on screen (pixels) while it shows, so markers can keep off it.</summary>
+        public static bool TryShownBand(out Rect band)
+        {
+            band = default;
+            if (_live == null || _live._group == null || _live._group.alpha < 0.05f) return false;
+            ((RectTransform)_live._group.transform).GetWorldCorners(Corners);       // overlay canvas: world = screen pixels
+            band = Rect.MinMaxRect(Corners[0].x, Corners[0].y, Corners[2].x, Corners[2].y);
+            return true;
+        }
         private float _until;
         private string _chasedSaid = "";
         private float _chaseQuietUntil;
 
         private void Start()
         {
+            _live = this;
             if (runner != null) runner.EventRaised += OnEvent;
         }
 
