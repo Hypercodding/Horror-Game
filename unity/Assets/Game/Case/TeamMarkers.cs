@@ -46,8 +46,9 @@ namespace HollowLaws.Game.Case
                 if (p.Id == runner.LocalPlayerId || !p.IsBot) continue;
                 if (p.Life == LifeState.Downed)
                 {
-                    if (down < Max) Downed(down++, m, p);
-                    if (me != null && me.Active && HollowLaws.Sim.Core.Vec2.Distance(me.Pos, p.Pos) < 1.5f) helping = p;
+                    bool beside = me != null && me.Active && HollowLaws.Sim.Core.Vec2.Distance(me.Pos, p.Pos) < 1.5f;
+                    if (beside) helping = p;                                    // the revive banner says it all; no marker under it
+                    else if (down < Max) Downed(down++, m, p);
                 }
                 else if (p.Active && p.HiddenIn == null && tags < Max) NameTag(tags++, m, p);
             }

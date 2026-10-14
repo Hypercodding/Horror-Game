@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
@@ -5,41 +6,49 @@ using UnityEngine.Rendering.Universal;
 namespace HollowLaws.Game.Presentation
 {
     /// <summary>
-    /// The Settings brightness, applied so it always shows (it did not: the slider changed whichever volume Unity found
-    /// first, often a room's darkness volume, so nothing moved). One global volume above every other carries only the
-    /// exposure: the scene's own exposure (its main global volume) plus the player's offset.
+    /// The Settings brightness. It shifts every volume's own exposure by the player's offset: the scene's look, and each
+    /// room's lights-out darkness, all move together, so a dark room stays darker than a lit one at any setting and
+    /// nothing can out-vote the slider (owner QA 2026-10-14: -1 / 0 / +1.5 rendered the same frame). A global volume at
+    /// the lowest priority carries the offset where no volume sets exposure at all.
     /// </summary>
     public static class PlayerBrightness
     {
-        private static Volume _volume;
-        private static ColorAdjustments _grade;
-        private static float _sceneExposure;
+        private static float _offset;
+        private static Volume _floor;
+        private static ColorAdjustments _floorGrade;
+        private static readonly Dictionary<ColorAdjustments, float> _base = new Dictionary<ColorAdjustments, float>();
+        private static readonly List<ColorAdjustments> _dead = new List<ColorAdjustments>();
+
+        public static float Offset => _offset;
 
         public static void Apply(float offset)
         {
-            if (_volume == null) Build();
-            _grade.postExposure.value = _sceneExposure + offset;
+            _offset = offset;
+            if (_floor == null) BuildFloor();
+            _floorGrade.postExposure.value = offset;
+            foreach (var v in Object.FindObjectsByType<Volume>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (v == _floor || (v.sharedProfile == null && !v.HasInstantiatedProfile())) continue;
+                var profile = v.profile;                                   // this volume's runtime copy; the asset stays untouched
+                if (!profile.TryGet(out ColorAdjustments ca) || !ca.postExposure.overrideState) continue;
+                if (!_base.TryGetValue(ca, out var b)) _base[ca] = b = ca.postExposure.value;
+                ca.postExposure.value = b + offset;
+            }
+            foreach (var k in _base.Keys) if (k == null) _dead.Add(k);     // volumes of scenes since unloaded
+            foreach (var k in _dead) _base.Remove(k);
+            _dead.Clear();
         }
 
-        private static void Build()
+        private static void BuildFloor()
         {
-            // the scene's own look: the main global volume (highest priority global one that sets exposure)
-            _sceneExposure = 0f;
-            float best = float.MinValue;
-            foreach (var v in Object.FindObjectsByType<Volume>(FindObjectsSortMode.None))
-            {
-                if (!v.isGlobal || v.sharedProfile == null || v.priority <= best) continue;
-                if (v.sharedProfile.TryGet(out ColorAdjustments ca) && ca.postExposure.overrideState) { best = v.priority; _sceneExposure = ca.postExposure.value; }
-            }
             var go = new GameObject("PlayerBrightness");
-            _volume = go.AddComponent<Volume>();
-            _volume.isGlobal = true;
-            _volume.priority = 1000f;
-            _volume.weight = 1f;
+            _floor = go.AddComponent<Volume>();
+            _floor.isGlobal = true;
+            _floor.priority = -1000f;
             var profile = ScriptableObject.CreateInstance<VolumeProfile>();
-            _grade = profile.Add<ColorAdjustments>(false);
-            _grade.postExposure.overrideState = true;
-            _volume.profile = profile;
+            _floorGrade = profile.Add<ColorAdjustments>(false);
+            _floorGrade.postExposure.overrideState = true;
+            _floor.profile = profile;
         }
     }
 }

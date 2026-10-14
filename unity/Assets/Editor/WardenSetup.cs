@@ -22,6 +22,8 @@ namespace HollowLaws.EditorTools
         /// <summary>The night shift's bodies (no clones): each a prefab sharing the rig and the animator.</summary>
         public static readonly string[] Variants = { "SK_Warden", "SK_WardenF", "SK_WardenB" };
         public static string PrefabFor(string variant) => Folder + "/" + variant.Replace("SK_", "") + ".prefab";
+        public const string ArmsPath = Folder + "/SK_FPArms.fbx";
+        public const string ArmsPrefabPath = Folder + "/FPArms.prefab";
         private const string Tex = Folder + "/Textures/";
         private static readonly string[] Looping = { "Warden_Idle", "Warden_Walk", "Warden_Run", "Warden_Crouch", "Warden_Downed", "Warden_Revive", "Warden_LookAround" };
 
@@ -38,7 +40,15 @@ namespace HollowLaws.EditorTools
             }
             var controller = BuildController();
             foreach (var v in Variants)
-                if (File.Exists(Folder + "/" + v + ".fbx")) BuildPrefab(controller, Folder + "/" + v + ".fbx", PrefabFor(v));
+            {
+                string fbx = Folder + "/" + v + ".fbx";
+                if (!File.Exists(fbx)) continue;
+                // each body plays the clips baked on its own skeleton (the warden's would impose his bone lengths)
+                RuntimeAnimatorController ctl = controller;
+                if (v != "SK_Warden") ctl = Override(controller, fbx, Folder + "/" + v.Replace("SK_", "") + ".overrideController");
+                BuildPrefab(ctl, fbx, PrefabFor(v));
+            }
+            if (File.Exists(ArmsPath)) BuildArms();
             AssetDatabase.SaveAssets();
             Debug.Log("[WardenSetup] done: " + PrefabPath);
         }
@@ -117,7 +127,7 @@ namespace HollowLaws.EditorTools
             var ctree = new BlendTree { name = "Crouch", blendType = BlendTreeType.Simple1D, blendParameter = "Speed", useAutomaticThresholds = false };
             AssetDatabase.AddObjectToAsset(ctree, ac);
             ctree.AddChild(Clip("Warden_Crouch"), 0f);
-            ctree.AddChild(Clip("Warden_Crouch"), 1.5f);
+            ctree.AddChild(Clip("Warden_Crouch"), 1.2f);
             var kids = ctree.children;
             kids[0].timeScale = 0.12f;                          // crouched and still: the crouch-walk almost frozen
             ctree.children = kids;
@@ -155,7 +165,73 @@ namespace HollowLaws.EditorTools
             return ac;
         }
 
-        private static void BuildPrefab(AnimatorController controller, string modelPath, string prefabPath)
+        private static AnimatorOverrideController Override(AnimatorController baseController, string fbx, string path)
+        {
+            AssetDatabase.DeleteAsset(path);
+            var ov = new AnimatorOverrideController(baseController) { name = Path.GetFileNameWithoutExtension(path) };
+            var own = AssetDatabase.LoadAllAssetsAtPath(fbx).OfType<AnimationClip>().Where(c => !c.name.StartsWith("__preview")).ToDictionary(c => c.name);
+            var pairs = new System.Collections.Generic.List<System.Collections.Generic.KeyValuePair<AnimationClip, AnimationClip>>();
+            ov.GetOverrides(pairs);
+            for (int i = 0; i < pairs.Count; i++)
+                if (own.TryGetValue(pairs[i].Key.name, out var mine)) pairs[i] = new System.Collections.Generic.KeyValuePair<AnimationClip, AnimationClip>(pairs[i].Key, mine);
+            ov.ApplyOverrides(pairs);
+            AssetDatabase.CreateAsset(ov, path);
+            Debug.Log($"[WardenSetup] {ov.name}: {pairs.Count(p => p.Value != null)} of {pairs.Count} clips from its own skeleton");
+            return ov;
+        }
+
+        /// <summary>The player's arms: clips, material, a speed/crouch controller and the prefab FirstPersonArms uses.</summary>
+        private static void BuildArms()
+        {
+            var imp = (ModelImporter)AssetImporter.GetAtPath(ArmsPath);
+            imp.animationType = ModelImporterAnimationType.Generic;
+            imp.importAnimation = true;
+            imp.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
+            imp.SaveAndReimport();
+            var clips = imp.defaultClipAnimations;
+            foreach (var c in clips)
+            {
+                c.name = c.takeName.Contains("|") ? c.takeName.Substring(c.takeName.LastIndexOf('|') + 1) : c.takeName;
+                c.loopTime = true;
+            }
+            imp.clipAnimations = clips;
+            imp.SaveAndReimport();
+            Mat("M_FPArms", "T_FPArms_A", "T_FPArms_N", 0.2f, true);
+            imp.SearchAndRemapMaterials(ModelImporterMaterialName.BasedOnMaterialName, ModelImporterMaterialSearch.Everywhere);
+            imp.SaveAndReimport();
+            AnimationClip C(string n) => AssetDatabase.LoadAllAssetsAtPath(ArmsPath).OfType<AnimationClip>().First(c => c.name == n);
+            string ctlPath = Folder + "/FPArms.controller";
+            AssetDatabase.DeleteAsset(ctlPath);
+            var ac = AnimatorController.CreateAnimatorControllerAtPath(ctlPath);
+            ac.AddParameter("Speed", AnimatorControllerParameterType.Float);
+            ac.AddParameter("Crouch", AnimatorControllerParameterType.Bool);
+            var sm = ac.layers[0].stateMachine;
+            var loco = sm.AddState("Locomotion");
+            var tree = new BlendTree { name = "Locomotion", blendType = BlendTreeType.Simple1D, blendParameter = "Speed", useAutomaticThresholds = false };
+            AssetDatabase.AddObjectToAsset(tree, ac);
+            tree.AddChild(C("FP_Idle"), 0f);
+            tree.AddChild(C("FP_Walk"), 3.0f);           // the player's walk (data/controller)
+            tree.AddChild(C("FP_Run"), 4.0f);
+            loco.motion = tree;
+            sm.defaultState = loco;
+            var crouch = sm.AddState("Crouch");
+            crouch.motion = C("FP_Crouch");
+            var tc = loco.AddTransition(crouch); tc.AddCondition(AnimatorConditionMode.If, 0, "Crouch"); tc.duration = 0.2f;
+            var ts = crouch.AddTransition(loco); ts.AddCondition(AnimatorConditionMode.IfNot, 0, "Crouch"); ts.duration = 0.2f;
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(ArmsPath);
+            var root = new GameObject("FPArms");
+            var inst = (GameObject)PrefabUtility.InstantiatePrefab(model, root.transform);
+            var anim = inst.GetComponent<Animator>();
+            if (anim == null) anim = inst.AddComponent<Animator>();
+            anim.runtimeAnimatorController = ac;
+            anim.applyRootMotion = false;
+            anim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            PrefabUtility.SaveAsPrefabAsset(root, ArmsPrefabPath);
+            UnityEngine.Object.DestroyImmediate(root);
+            Debug.Log("[WardenSetup] first-person arms: " + ArmsPrefabPath);
+        }
+
+        private static void BuildPrefab(RuntimeAnimatorController controller, string modelPath, string prefabPath)
         {
             var model = AssetDatabase.LoadAssetAtPath<GameObject>(modelPath);
             var root = new GameObject(Path.GetFileNameWithoutExtension(prefabPath));

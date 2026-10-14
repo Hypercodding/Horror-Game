@@ -179,8 +179,12 @@ namespace HollowLaws.Game.Case
 
 /// <summary>-endtest: the end screen comes up (TAKEN); the taps on TRY AGAIN / OFFICE come from adb (owner: both
         /// just kept loading).</summary>
+        private static bool _endShown;
+
         private IEnumerator EndTest()
         {
+            if (_endShown) { Log("end: the next case is playing"); yield break; }   // once per run: TRY AGAIN must show a live case
+            _endShown = true;
             yield return new WaitForSeconds(3f);
             var end = FindAnyObjectByType<CaseEnd>();
             if (end == null) { Log("end: no CaseEnd"); yield break; }
@@ -390,6 +394,8 @@ namespace HollowLaws.Game.Case
             {
                 HollowLaws.Game.Presentation.PlayerBrightness.Apply(b);
                 for (float t = 0; t < 0.6f; t += Time.deltaTime) { cam.localRotation = Quaternion.Euler(-4f, 0f, 0f); yield return null; }
+                var stack = UnityEngine.Rendering.VolumeManager.instance.stack.GetComponent<UnityEngine.Rendering.Universal.ColorAdjustments>();
+                Log($"brightness {b:+0.0;-0.0}: rendered exposure {stack.postExposure.value:0.00}");
                 yield return Shot("look_brightness_" + b.ToString("+0.0;-0.0", System.Globalization.CultureInfo.InvariantCulture));
             }
             HollowLaws.Game.Presentation.PlayerBrightness.Apply(0f);

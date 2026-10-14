@@ -80,7 +80,8 @@ namespace HollowLaws.Game.Case
             foreach (var c in m.Components) if (c.Delivered) delivered++;
             var me = m.PlayerById(runner.LocalPlayerId);
             int key = found * 7919 + m.MarkedLaws.Count * 104729 + (m.AnchorFound ? 1 : 0) * 13 + delivered * 1009 + m.BindStep * 31 +
-                      (m.Entity.Bound ? 1 : 0) * 17 + (me != null ? me.VisitedRooms.Count * 3 + (int)me.Life * 101 : 0) + (m.HiddenLawRevealed ? 99991 : 0);
+                      (m.Entity.Bound ? 1 : 0) * 17 + (me != null && me.Life == LifeState.Escaped ? 101 : 0) + (m.HiddenLawRevealed ? 99991 : 0);
+            // only real progress changes the list (rooms you walk into do not: the list kept popping back up)
             if (key != _lastKey) { _lastKey = key; _version++; }
         }
     }

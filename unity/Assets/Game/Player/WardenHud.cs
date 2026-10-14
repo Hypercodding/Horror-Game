@@ -48,8 +48,7 @@ namespace HollowLaws.Game.Player
         private Text _promptLabel, _status;
         private readonly List<RectTransform> _buttons = new List<RectTransform>();
         private GameObject _settings;
-        private ColorAdjustments _grade;
-        private float _baseExposure, _fps = 30f, _nextStatus, _promptAlpha, _staminaAlpha;
+        private float _fps = 30f, _nextStatus, _promptAlpha, _staminaAlpha;
         private int _shownAction = -1, _shownCrouch = -1, _shownSprint = -1;
         private bool _showStatus;
 
@@ -75,8 +74,6 @@ namespace HollowLaws.Game.Player
         {
             _showStatus = WardenInput.StateLogging || HollowLaws.Game.Perf.LaunchOptions.Has("-overlay");
             BuildCanvas();
-            var volume = FindAnyObjectByType<Volume>();
-            if (volume != null && volume.profile.TryGet(out _grade)) _baseExposure = _grade.postExposure.value;
             ApplyVisualSettings(input != null ? input.Settings : GameSettings.Load());
         }
 

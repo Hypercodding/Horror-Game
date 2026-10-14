@@ -83,6 +83,8 @@ namespace HollowLaws.EditorTools
 
         // ---------------- render pipeline assets ----------------
 
+        private const string PostProcessDataPath = "Packages/com.unity.render-pipelines.universal/Runtime/Data/PostProcessData.asset";
+
         private static UniversalRenderPipelineAsset[] CreateRenderAssets()
         {
             Directory.CreateDirectory(RenderFolder);
@@ -100,6 +102,9 @@ namespace HollowLaws.EditorTools
                     AssetDatabase.CreateAsset(renderer, rendererPath);
                 }
                 renderer.renderingMode = RenderingMode.ForwardPlus;
+                // without this URP silently skips ALL post-processing (tonemapping, bloom, grain, exposure): found
+                // 2026-10-14 when the brightness setting changed the volume stack but never the picture
+                renderer.postProcessData = AssetDatabase.LoadAssetAtPath<PostProcessData>(PostProcessDataPath);
                 ConfigureSsao(renderer, t.Ssao);
                 EditorUtility.SetDirty(renderer);
 
@@ -260,6 +265,7 @@ namespace HollowLaws.EditorTools
                 Check($"{t.Name}: shadow distance", asset.shadowDistance, t.ShadowDistance);
                 var renderer = AssetDatabase.LoadAssetAtPath<UniversalRendererData>($"{RenderFolder}/URP_{t.Name}_Renderer.asset");
                 Check($"{t.Name}: rendering path", renderer != null ? renderer.renderingMode.ToString() : "none", RenderingMode.ForwardPlus.ToString());
+                Check($"{t.Name}: post-processing data", renderer != null && renderer.postProcessData != null, true);
             }
             Check("default pipeline", GraphicsSettings.defaultRenderPipeline != null ? GraphicsSettings.defaultRenderPipeline.name : "none", "URP_Mid");
             Check("color space", PlayerSettings.colorSpace.ToString(), "Linear");

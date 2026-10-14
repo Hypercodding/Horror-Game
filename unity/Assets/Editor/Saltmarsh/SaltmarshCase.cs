@@ -93,6 +93,13 @@ namespace HollowLaws.EditorTools.Saltmarsh
             inspect.source = paper; inspect.pickUp = Clip("sfx_ui_paper"); inspect.tapeHiss = Clip("sfx_inc_radio_static");
             board.inspect = inspect;
 
+            // your own arms and the torch in your fist
+            var arms = cam.gameObject.AddComponent<FirstPersonArms>();
+            arms.playerCamera = cam; arms.warden = warden.GetComponent<WardenController>(); arms.body = warden.GetComponent<CharacterController>();
+            arms.armsPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(HollowLaws.EditorTools.WardenSetup.ArmsPrefabPath);
+            arms.torchPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/Environment/SM_HandTorch.fbx");
+            arms.torchLight = torch;
+
             var marks = caseRoot.AddComponent<TeamMarkers>();        // a fallen teammate shows through walls
             marks.runner = runner; marks.hud = hud; marks.playerCamera = cam;
 

@@ -40,8 +40,6 @@ namespace HollowLaws.Game.Office
         private CanvasGroup _home;
         private GameObject _play, _cases, _settings;
         private GameSettings _s;
-        private ColorAdjustments _grade;
-        private float _baseExposure;
         private Vector2 _pressAt;
         private bool _going;
         private readonly List<RaycastResult> _hits = new List<RaycastResult>();
@@ -61,8 +59,6 @@ namespace HollowLaws.Game.Office
         private void Start()
         {
             _s = GameSettings.Load();
-            var volume = FindAnyObjectByType<Volume>();
-            if (volume != null && volume.profile.TryGet(out _grade)) _baseExposure = _grade.postExposure.value;
             Build();
             ApplyVisualSettings(_s);
         }

@@ -66,7 +66,9 @@ namespace HollowLaws.EditorTools.Saltmarsh
             SaltmarshCounters.Build(_map, _root, runner, warden.transform);
             ExportObstacles();
             torch.intensity = 20f; torch.range = 24f; torch.spotAngle = 52f; torch.innerSpotAngle = 24f;   // the ward's hero torch
-            if (torch.GetComponent<HollowLaws.Game.Presentation.TorchNearDim>() == null) torch.gameObject.AddComponent<HollowLaws.Game.Presentation.TorchNearDim>();
+            var nearDim = torch.GetComponent<HollowLaws.Game.Presentation.TorchNearDim>();
+            if (nearDim == null) nearDim = torch.gameObject.AddComponent<HollowLaws.Game.Presentation.TorchNearDim>();
+            nearDim.fullAtM = 4f;
             var budget = new GameObject("TierLightBudget").AddComponent<TierLightBudget>();
             budget.flashlights = new[] { torch };
             var team = new GameObject("Teammates").AddComponent<TeammateView>();    // the night shift (AI wardens), when any come
@@ -252,7 +254,7 @@ namespace HollowLaws.EditorTools.Saltmarsh
             var m = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (m == null) { m = new Material(Shader.Find("Universal Render Pipeline/Unlit")); AssetDatabase.CreateAsset(m, path); }
             m.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/Environment/Textures/" + tex + ".png"));
-            m.SetColor("_BaseColor", new Color(0.55f, 0.6f, 0.66f));      // night: the sky is the faintest thing in the room
+            m.SetColor("_BaseColor", new Color(1.7f, 1.8f, 2.0f));        // the night outside reads through the glass, faint, never a black panel
             EditorUtility.SetDirty(m);
             return m;
         }
