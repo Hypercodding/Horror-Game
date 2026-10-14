@@ -23,6 +23,7 @@
     <type fullname="HollowLaws.Game.Player.WardenInput" preserve="all" />
     <type fullname="HollowLaws.Game.Presentation.DoorView" preserve="all" />
     <type fullname="HollowLaws.Game.Presentation.FlickerLight" preserve="all" />
+    <type fullname="HollowLaws.Game.Presentation.IncidentView" preserve="all" />
     <type fullname="HollowLaws.Game.Presentation.MatronDoors" preserve="all" />
     <type fullname="HollowLaws.Game.Presentation.MatronView" preserve="all" />
     <type fullname="HollowLaws.Game.Presentation.SimDoorTag" preserve="all" />

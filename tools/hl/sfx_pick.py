@@ -267,6 +267,44 @@ def recipes():
                             "her hand slamming the wall where you were")
     quiet = f"{ZS}/CREAHmn_Test Subject 3 10_344 Audio_Zombie Specimens Vol 2.flac"
     R["sfx_capture_quiet"] = (peak_to(fade(pitch(trim(load(quiet))[::-1], 0.75), 0.2, 0.4), -6), [quiet], "sonniss", "reversed, slowed creature breath: the rare silent capture")
+    # ---- the scare director's incidents (research/29): sharp, physical, loud; each one a real event in the building
+    rng = np.random.default_rng(29)
+    def synth_zap(dur=0.35, f=90.0):
+        t = np.arange(int(dur * SR)) / SR
+        crackle = rng.standard_normal(len(t)) * (rng.random(len(t)) < 0.06)
+        hum = np.sign(np.sin(2 * np.pi * f * t)) * 0.4
+        return hp(crackle * 3 + hum, 120) * np.exp(-t / (dur * 0.5))
+    rattle = f"{SON}/Justsoundeffects - Metal Movements/METLMvmt_Metal Rattle 11_JSE_MM_Mono.flac"
+    crash = mix((trim(load(f"{KEN_I}/impactMetal_heavy_001.ogg")), 0, 0), (trim(load(f"{KEN_I}/impactPlate_heavy_002.ogg")), 0.04, -2),
+                (trim(load(rattle))[: int(1.4 * SR)], 0.06, -3), (lp(pitch(load(squeal, 0.4, 1.2), 0.9), 3000), 0.0, -9))
+    R["sfx_inc_gurney_crash"] = (loud(fade(room(crash, 1.6, 0.35), 0.001, 0.4), -0.5, 1.6), [f"{KEN_I}/impactMetal_heavy_001.ogg", f"{KEN_I}/impactPlate_heavy_002.ogg", rattle, squeal],
+                                 "kenney+sonniss", "a gurney smashing into a wall: metal impacts, plate crash, rattle, squeal")
+    slam = mix((trim(load(f"{KEN_R}/doorClose_4.ogg")), 0, 0), (trim(load(f"{KEN_I}/impactWood_heavy_003.ogg")), 0, -1), (lp(trim(load(f"{KEN_I}/impactPunch_heavy_000.ogg")), 200), 0, -2))
+    R["sfx_inc_door_slam"] = (loud(fade(room(slam, 1.8, 0.4), 0.001, 0.5), -0.5, 1.5), [f"{KEN_R}/doorClose_4.ogg", f"{KEN_I}/impactWood_heavy_003.ogg", f"{KEN_I}/impactPunch_heavy_000.ogg"],
+                              "kenney", "a door slammed hard enough to shake the frame")
+    R["sfx_omen_door_far"] = (peak_to(fade(room(lp(slam, 900), 2.4, 0.6), 0.01, 0.8), -9), [f"{KEN_R}/doorClose_4.ogg", f"{KEN_I}/impactWood_heavy_003.ogg"],
+                              "kenney", "the same slam far away in the building")
+    drawer = mix((trim(load(f"{KEN_I}/impactWood_medium_001.ogg")), 0, 0), (trim(load(f"{KEN_I}/impactPlank_medium_002.ogg")), 0.09, -2),
+                 (trim(load(f"{KEN_R}/metalLatch.ogg")), 0.0, -4), (trim(load(f"{KEN_R}/bookFlip2.ogg")), 0.25, -6), (trim(load(f"{KEN_R}/bookPlace1.ogg")), 0.4, -6),
+                 (trim(load(f"{KEN_I}/impactWood_light_003.ogg")), 0.55, -6))
+    R["sfx_inc_drawer_burst"] = (loud(fade(room(drawer, 1.2, 0.3), 0.001, 0.3), -1, 1.3), [f"{KEN_I}/impactWood_medium_001.ogg", f"{KEN_I}/impactPlank_medium_002.ogg", f"{KEN_R}/metalLatch.ogg", f"{KEN_R}/bookFlip2.ogg", f"{KEN_R}/bookPlace1.ogg"],
+                                 "kenney", "a drawer shooting open, its files spilling")
+    dist = f"{SON}/344 Audio - Jump Scares/Radioactive Distortion  19.flac"
+    t = np.arange(int(2.2 * SR)) / SR
+    fb = np.tanh(6 * np.sin(2 * np.pi * (2600 + 500 * t) * t)) * np.minimum(1, t / 0.15) * np.exp(-np.maximum(0, t - 1.6) / 0.2)
+    R["sfx_inc_pa_shriek"] = (loud(fade(mix((fb, 0, -4), (trim(load(dist))[: int(2.2 * SR)], 0.0, 0)), 0.005, 0.2), -0.5, 1.4), [dist],
+                              "sonniss+own", "PA feedback shriek: synthesised feedback over 344 Audio radioactive distortion")
+    burst = mix((trim(load(f"{KEN_I}/impactGlass_heavy_002.ogg")), 0, 0), (synth_zap(0.25, 120), 0, -6),
+                (trim(load(f"{KEN_I}/impactGlass_light_001.ogg")), 0.35, -8), (trim(load(f"{KEN_I}/impactGlass_light_003.ogg")), 0.6, -10))
+    R["sfx_inc_bulb_burst"] = (loud(fade(room(burst, 1.0, 0.25), 0.001, 0.3), -1, 1.3), [f"{KEN_I}/impactGlass_heavy_002.ogg", f"{KEN_I}/impactGlass_light_001.ogg", f"{KEN_I}/impactGlass_light_003.ogg"],
+                               "kenney+own", "a bulb exploding (glass) with an electric pop, glass raining down")
+    fuse = mix((synth_zap(0.6, 60), 0, 0), (trim(load(f"{KEN_I}/impactMetal_medium_002.ogg")), 0.02, -3), (lp(synth_zap(1.2, 50), 400), 0.1, -12))
+    R["sfx_inc_fuse_blows"] = (loud(fade(room(fuse, 1.2, 0.3), 0.001, 0.4), -1, 1.6), [f"{KEN_I}/impactMetal_medium_002.ogg"],
+                               "kenney+own", "a fuse box cracking and sparking (synthesised arc + metal impact)")
+    t = np.arange(int(1.8 * SR)) / SR
+    gate = (np.sin(2 * np.pi * 7 * t + 3 * np.sin(2 * np.pi * 1.3 * t)) > -0.2).astype(float)
+    static = signal.sosfilt(signal.butter(2, [500, 4500], "bandpass", fs=SR, output="sos"), rng.standard_normal(len(t))) * (0.4 + 0.6 * gate)
+    R["sfx_inc_radio_static"] = (loud(fade(static, 0.002, 0.15), -2, 1.8), [], "own", "your radio bursting into static (synthesised)")
     t = np.arange(int(2.6 * SR)) / SR
     tin = (np.sin(2 * np.pi * 6150 * t) + 0.3 * np.sin(2 * np.pi * 6230 * t)) * np.exp(-t / 1.4) * np.minimum(1, t / 0.08)
     R["sfx_tinnitus"] = (peak_to(tin, -14), [], "own", "synthesised ear ring after the cut (two close sines, slow decay)")

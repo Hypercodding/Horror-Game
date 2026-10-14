@@ -601,7 +601,11 @@ namespace HollowLaws.Sim
             var p = PlayerById(playerId);
             if (p == null || !p.Active || clueIndex < 0 || clueIndex >= Clues.Count) return false;
             var c = Clues[clueIndex];
-            if (c.Found || c.NeedsWitness || !c.AvailableFromStart || RoomOf(p.Pos).Id != c.RoomId) return false;
+            if (c.Found || c.NeedsWitness || !c.AvailableFromStart) return false;
+            // in the clue's room, or within a metre of it (a doorway, a wall): a player looking at the note must be able to read it
+            var room = Map.Room(c.RoomId);
+            bool near = p.Pos.Floor == room.Floor && p.Pos.X > room.X - 1f && p.Pos.X < room.X + room.W + 1f && p.Pos.Y > room.Y - 1f && p.Pos.Y < room.Y + room.D + 1f;
+            if (RoomOf(p.Pos).Id != c.RoomId && !near) return false;
             if (c.Clue.LoneOnly && !IsAlone(p)) return false;
             CreditClue(c, p, c.Decoy ? " (decoy)" : "");
             return true;

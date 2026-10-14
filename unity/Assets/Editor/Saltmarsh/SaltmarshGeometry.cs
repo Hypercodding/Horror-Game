@@ -148,8 +148,12 @@ namespace HollowLaws.EditorTools.Saltmarsh
 
         private struct Edge { public bool Horizontal; public float C, A, B; public Room Room; public int Side; }   // Side: which side of the line the room is on (+1 / -1)
 
+        private static float _wallTop = WallH;
+
         private static void Walls(WorldMap map, int floor, Transform root, Result res)
         {
+            // ground-floor walls run up to the floor above (the band above the ceiling closes the gap between storeys)
+            _wallTop = floor < map.Rooms.Max(r => r.Floor) ? FloorH : WallH;
             var edges = new List<Edge>();
             foreach (var r in map.Rooms.Where(r => r.Floor == floor))
             {
@@ -263,11 +267,11 @@ namespace HollowLaws.EditorTools.Saltmarsh
                 if (e - s < 0.005f) continue;
                 float m = (s + e) / 2f;
                 var g = gaps.FirstOrDefault(x => x.A < m && x.B > m);
-                if (g == null) Slab(mb, horiz, c, s, e, y0, y0 + WallH, facePlus, faceMinus, y0);
+                if (g == null) Slab(mb, horiz, c, s, e, y0, y0 + _wallTop, facePlus, faceMinus, y0);
                 else
                 {
                     if (g.Bottom > y0 + 0.01f) Slab(mb, horiz, c, s, e, y0, g.Bottom, facePlus, faceMinus, y0);
-                    if (g.Top < y0 + WallH - 0.01f) Slab(mb, horiz, c, s, e, g.Top, y0 + WallH, facePlus, faceMinus, y0);
+                    if (g.Top < y0 + _wallTop - 0.01f) Slab(mb, horiz, c, s, e, g.Top, y0 + _wallTop, facePlus, faceMinus, y0);
                     // reveals: the wall's thickness inside the opening (sill, head, and the two jambs)
                     Reveal(mb, horiz, c, s, e, g, y0);
                 }
@@ -330,7 +334,7 @@ namespace HollowLaws.EditorTools.Saltmarsh
             Vector2 UV(Vector3 p) => new Vector2((horiz ? p.x : p.z) + (horiz ? p.z : p.x), p.y);
             // sill (window/vent bottom) facing up, head facing down
             if (g.Bottom > y0 + 0.01f) mb.Quad("Plaster", A(s, g.Bottom, -h), A(s, g.Bottom, h), A(e, g.Bottom, h), A(e, g.Bottom, -h), Vector3.up, UV);
-            if (g.Top < y0 + WallH - 0.01f) mb.Quad("Plaster", A(s, g.Top, -h), A(e, g.Top, -h), A(e, g.Top, h), A(s, g.Top, h), Vector3.down, UV);
+            if (g.Top < y0 + _wallTop - 0.01f) mb.Quad("Plaster", A(s, g.Top, -h), A(e, g.Top, -h), A(e, g.Top, h), A(s, g.Top, h), Vector3.down, UV);
             // jambs at the gap's own edges
             if (Mathf.Abs(s - g.A) < 0.01f) Jamb(mb, horiz, c, s, g, +1);
             if (Mathf.Abs(e - g.B) < 0.01f) Jamb(mb, horiz, c, e, g, -1);
@@ -365,6 +369,11 @@ namespace HollowLaws.EditorTools.Saltmarsh
             // landing at the top, to the north wall
             mb.Quad("PaintedWood", P(x0, SaltmarshStairs.Rise, y1), P(x0, SaltmarshStairs.Rise, SaltmarshStairs.TopY), P(45f, SaltmarshStairs.Rise, SaltmarshStairs.TopY), P(45f, SaltmarshStairs.Rise, y1), Vector3.up, p => new Vector2(p.x, p.z));
             mb.Quad("Plaster", P(x1, 0f, y1), P(x1, SaltmarshStairs.Rise, y1), P(45f, SaltmarshStairs.Rise, y1), P(45f, 0f, y1), Vector3.back, p => new Vector2(p.x, p.y));
+            // the shaft above the landing gets a ceiling; the stairwell opening gets its edges between the storeys
+            mb.Quad("Ceiling", P(40f, FloorH + WallH, 8f), P(45f, FloorH + WallH, 8f), P(45f, FloorH + WallH, SaltmarshStairs.TopY), P(40f, FloorH + WallH, SaltmarshStairs.TopY), Vector3.down, p => new Vector2(p.x, p.z));
+            float hx = x1 + 0.05f;
+            mb.Quad("Plaster", P(hx, WallH, y0), P(hx, FloorH, y0), P(hx, FloorH, 8.6f), P(hx, WallH, 8.6f), Vector3.left, p => new Vector2(p.z, p.y));
+            mb.Quad("Plaster", P(x0 - 0.1f, WallH, y0), P(x0 - 0.1f, FloorH, y0), P(hx, FloorH, y0), P(hx, WallH, y0), Vector3.forward, p => new Vector2(p.x, p.y));
             // a rail along the open side, and along the edge of the office floor's stairwell opening
             foreach (var (a, b) in new[] { (P(x1 + 0.03f, 1f, y0), P(x1 + 0.03f, SaltmarshStairs.Rise + 1f, y1)), (P(x1 + 0.05f, FloorH + 1f, y0), P(x1 + 0.05f, FloorH + 1f, 8f)), (P(x0, FloorH + 1f, y0 - 0.02f), P(x1, FloorH + 1f, y0 - 0.02f)) })
                 Rail(mb, a, b);

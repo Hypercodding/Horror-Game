@@ -32,6 +32,52 @@ namespace HollowLaws.EditorTools.Saltmarsh
             Grime(room);
         }
 
+        /// <summary>
+        /// Every doorway and opening keeps a clear walkway on both sides (owner: a gurney blocked a door). Anything with
+        /// collision inside a 1.4 m wide, 1.6 m deep box either side of the gap is removed. Walls, floors, doors and the
+        /// stair are never touched. Run after all rooms are dressed.
+        /// </summary>
+        public static int KeepDoorwaysClear(WorldMap map, Transform root, List<GameObject> statics)
+        {
+            Physics.SyncTransforms();
+            int removed = 0;
+            foreach (var d in map.Doors.Where(d => !d.Backstage))
+            {
+                var a = d.A;
+                float px = d.Def.Pos[0], py = d.Def.Pos[1];
+                bool horiz = Mathf.Abs(py - a.Y) < 0.3f || Mathf.Abs(py - (a.Y + a.D)) < 0.3f;
+                Vector3 normal = horiz ? Vector3.forward : Vector3.right;
+                int floor = d.Stairs ? Mathf.Max(d.A.Floor, d.B.Floor) : d.A.Floor;
+                var at = SaltmarshBuilder.U(px, py, floor, 1.0f);
+                foreach (float side in new[] { -1f, 1f })
+                {
+                    var centre = at + normal * side * 0.95f;
+                    var half = horiz ? new Vector3(0.7f, 0.9f, 0.8f) : new Vector3(0.8f, 0.9f, 0.7f);
+                    foreach (var col in Physics.OverlapBox(centre, half))
+                    {
+                        var prop = PropRoot(col.transform, root);
+                        if (prop == null) continue;
+                        statics.Remove(prop);
+                        Object.DestroyImmediate(prop);
+                        removed++;
+                    }
+                    Physics.SyncTransforms();
+                }
+            }
+            return removed;
+        }
+
+        /// <summary>The placed prop a collider belongs to, or null for the building itself (walls, floors, doors, stair).</summary>
+        private static GameObject PropRoot(Transform t, Transform root)
+        {
+            while (t != null && t.parent != root) t = t.parent;
+            if (t == null) return null;
+            string n = t.name;
+            bool building = n.StartsWith("Walls_") || n.StartsWith("Shell_") || n.StartsWith("WardStair") || n.StartsWith("Door_")
+                            || n.StartsWith("SM_Wall") || n.StartsWith("SM_Floor") || n.StartsWith("SM_Ceiling") || n.StartsWith("SM_DoorFrame") || n == "Radiator";
+            return building ? null : t.gameObject;
+        }
+
         // ---------------------------------------------------------------- placement helpers
 
         // scanned props face -Z: against the north wall use yaw 0, south 180, east wall 90, west wall -90

@@ -23,7 +23,7 @@ namespace HollowLaws.Game.Case
         [Header("Models (scanned props) per clue type")]
         public GameObject documentModel, photoModel, physicalModel, recordingModel, itemModel;
         public Sprite icRead, icTake;
-        public float reach = 2.4f;
+        public float reach = 3.2f;
 
         private sealed class Marker { public int Index; public bool IsClue; public GameObject Go; public Vector3 Focus; }
         private readonly List<Marker> _markers = new List<Marker>();
@@ -118,19 +118,30 @@ namespace HollowLaws.Game.Case
             }
         }
 
+        /// <summary>Test only: where the first readable clue lies (for -readtest).</summary>
+        public bool TryFirstClue(out Vector3 at)
+        {
+            foreach (var mk in _markers) if (mk.IsClue && mk.Go != null && mk.Go.activeSelf) { at = mk.Focus; return true; }
+            at = Vector3.zero;
+            return false;
+        }
+
         // ---------------------------------------------------------------- the button on the object
 
         private void BuildButton()
         {
             _button = Ui.Img("CasePrompt", hud.Canvas, hud.DiscSprite, WardenHud.Glass);
-            _button.sizeDelta = new Vector2(132, 132);
+            _button.sizeDelta = new Vector2(170, 170);
+            // a fixed place, right of centre, clear of every other control (owner: READ could not be tapped when it floated on
+            // the object: it landed on the stick or the crouch button)
+            Ui.Anchor(_button, new Vector2(1f, 0.5f), new Vector2(-330f, 60f), new Vector2(170, 170));
             _group = _button.gameObject.AddComponent<CanvasGroup>();
             _group.alpha = 0f;
             _group.blocksRaycasts = false;
             Ui.Img("Ring", _button, hud.RingSprite, new Color(1, 1, 1, 0.75f), stretch: true);
             _icon = Ui.Img("Icon", _button, icRead, WardenHud.Line, inset: 0.26f).GetComponent<Image>();
-            _label = Ui.Label("Label", _button, hud.font, "READ", 24, TextAnchor.UpperCenter, new Color(1, 1, 1, 0.85f));
-            Ui.Anchor((RectTransform)_label.transform, new Vector2(0.5f, 0f), new Vector2(0, -26), new Vector2(240, 34));
+            _label = Ui.Label("Label", _button, hud.font, "READ", 30, TextAnchor.UpperCenter, WardenHud.Amber);
+            Ui.Anchor((RectTransform)_label.transform, new Vector2(0.5f, 0f), new Vector2(0, -30), new Vector2(260, 40));
             Ui.AddButton(_button, Use);
             hud.RegisterButton(_button);
         }
@@ -146,7 +157,7 @@ namespace HollowLaws.Game.Case
                 if (mk.Go == null || !mk.Go.activeSelf) continue;
                 var to = mk.Focus - cam.position;
                 float d = to.magnitude;
-                if (d > reach || Vector3.Angle(cam.forward, to) > 38f) continue;
+                if (d > reach || Vector3.Angle(cam.forward, to) > 50f) continue;
                 if (d < best) { best = d; _focus = mk; }
             }
             bool show = _focus != null && !hud.SettingsOpen;
@@ -156,7 +167,6 @@ namespace HollowLaws.Game.Case
             _group.alpha = _alpha;
             _group.blocksRaycasts = _alpha > 0.5f;
             if (!show) return;
-            _button.position = new Vector2(Mathf.Clamp(sp.x, Screen.width * 0.12f, Screen.width * 0.88f), Mathf.Clamp(sp.y, Screen.height * 0.3f, Screen.height * 0.85f));
             _icon.sprite = _focus.IsClue ? icRead : icTake;
             _label.text = _focus.IsClue ? "READ" : "TAKE";
         }
@@ -170,7 +180,8 @@ namespace HollowLaws.Game.Case
             if (mk.IsClue)
             {
                 int index = mk.Index;
-                runner.Queue(match => match.Inspect(me, index));
+                runner.Queue(match => Debug.Log($"[Case] read clue {index}: {(match.Inspect(me, index) ? "found" : "refused")}"));
+                Haptics.Tap();
             }
             else if (m.MarkedLaws.Count == 0 && !m.HiddenLawRevealed)
                 Hint?.Invoke("You don't know what this is for yet. Mark a Law on the case board first.");

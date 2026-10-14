@@ -24,6 +24,7 @@ namespace HollowLaws.Game.Case
         private void Start()
         {
             if (LaunchOptions.Has("-tour") && runner != null) { StartCoroutine(Tour()); return; }
+            if (LaunchOptions.Has("-readtest") && runner != null) { StartCoroutine(ReadTest()); return; }
             if (!LaunchOptions.Has("-casetest") || runner == null) { enabled = false; return; }
             runner.Configure("map.saltmarsh_slice", new string[0], 1, 0, 7UL, "director.casetest");
             runner.Restart(7UL);
@@ -64,6 +65,27 @@ namespace HollowLaws.Game.Case
                 yield return Shot("tour_" + room.Id.Replace("room.", ""));
             }
             Log("tour done");
+        }
+
+/// <summary>-readtest: stand 1.8 m from the first clue, looking at it, and wait (the tap comes from adb).</summary>
+        private IEnumerator ReadTest()
+        {
+            yield return new WaitForSeconds(2f);
+            runner.Queue(x => x.PlayerById(runner.LocalPlayerId).Invulnerable = true);
+            var view = FindAnyObjectByType<CaseView>();
+            yield return new WaitForSeconds(0.5f);
+            if (view == null || !view.TryFirstClue(out var at)) { Log("no clue"); yield break; }
+            var m = runner.Match;
+            var room = m.RoomOf(SimSpace.ToSim(at));
+            var dir = SimSpace.ToUnity(room.Center) - at; dir.y = 0f; dir.Normalize();
+            var stand = at + dir * 1.8f; stand.y = at.y - 0.25f + 0.05f;
+            float yaw = Quaternion.LookRotation(-dir).eulerAngles.y;
+            player.Respawn(stand, yaw);
+            var target = SimSpace.ToSim(stand);
+            runner.Queue(x => { var p = x.PlayerById(runner.LocalPlayerId); p.Pos = p.PrevPos = target; });
+            var cam = Camera.main.transform;
+            for (float t = 0; t < 1f; t += Time.deltaTime) { cam.localRotation = Quaternion.Euler(28f, 0f, 0f); yield return null; }
+            Log("in front of a clue: tap READ now");
         }
 
         private IEnumerator Run()

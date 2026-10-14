@@ -64,6 +64,35 @@ namespace HollowLaws.Game.Presentation
             return true;
         }
 
+        private float _speed = 1f;
+
+        /// <summary>Slammed by the building (a scare-director incident): an open door shuts in a fifth of the time; a shut
+        /// one bangs in its frame. The incident plays its own loud sound, so this one stays quiet.</summary>
+        public void Slam()
+        {
+            if (!IsOpen) { _rattle = 0.6f; return; }
+            IsOpen = false;
+            _shutPending = false;
+            _from = _angle;
+            _to = 0f;
+            _t = 0f;
+            _speed = 5f;
+            _rattle = 0.5f;
+        }
+
+        /// <summary>Thrown open from the other side (a gurney crashing through): wide open in a blink.</summary>
+        public void Burst()
+        {
+            if (IsOpen || locked) return;
+            IsOpen = true;
+            _shutPending = false;
+            _from = _angle;
+            _to = openAngle;
+            _t = 0f;
+            _speed = 7f;
+            _rattle = 0.4f;
+        }
+
         private void Update()
         {
             if (!Moving) return;
@@ -75,7 +104,8 @@ namespace HollowLaws.Game.Presentation
             }
             if (_t < 1f)
             {
-                _t = Mathf.Min(1f, _t + Time.deltaTime / Mathf.Max(0.05f, seconds));
+                _t = Mathf.Min(1f, _t + Time.deltaTime * _speed / Mathf.Max(0.05f, seconds));
+                if (_t >= 1f) _speed = 1f;
                 // heavy door: slow to start, eases into place
                 float e = _t * _t * (3f - 2f * _t);
                 e = e * e * (2f - e);

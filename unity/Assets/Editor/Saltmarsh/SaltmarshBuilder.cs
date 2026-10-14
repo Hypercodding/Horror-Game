@@ -37,6 +37,7 @@ namespace HollowLaws.EditorTools.Saltmarsh
             KitMaterials.Ensure();
             Static.Clear();
             Probes.Clear();
+            _roomLights.Clear();
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             _root = new GameObject("Saltmarsh").transform;
             var content = SimContent.Load();
@@ -48,6 +49,8 @@ namespace HollowLaws.EditorTools.Saltmarsh
             foreach (var w in shell.Windows) Window(w);
             foreach (var v in shell.Vents) Vent(v.pos, v.yaw);
             foreach (var room in _map.Rooms) { Lights(room); SaltmarshDressing.Dress(room, _map, shell, _root, Static); ProbesFor(room); }
+            int cleared = SaltmarshDressing.KeepDoorwaysClear(_map, _root, Static);
+            Debug.Log($"[Saltmarsh] doorways kept clear: {cleared} props removed");
 
             var runner = new GameObject("Sim").AddComponent<SimRunner>();
             runner.Configure(MapId, new string[0], 1, 0, 0UL, "director.default");     // seed 0: a new case every match
@@ -56,6 +59,8 @@ namespace HollowLaws.EditorTools.Saltmarsh
             var entry = _map.Entry;
             warden.transform.SetPositionAndRotation(new Vector3(entry.X + 2f, 0.05f, entry.Y + entry.D / 2f), Quaternion.Euler(0, 90f, 0));
             SaltmarshCase.Wire(runner, warden, entity, torch, _map, _root);
+            foreach (var rl in _roomLights) rl.runner = runner;
+            SaltmarshIncidents.Wire(runner, warden, _root);
             torch.intensity = 20f; torch.range = 24f; torch.spotAngle = 52f; torch.innerSpotAngle = 24f;   // the ward's hero torch
             var budget = new GameObject("TierLightBudget").AddComponent<TierLightBudget>();
             budget.flashlights = new[] { torch };
@@ -214,6 +219,11 @@ namespace HollowLaws.EditorTools.Saltmarsh
             float cx = room.X + room.W / 2f, cy = room.Y + room.D / 2f;
             int count = room.Def.Light == "lit" ? 2 : room.Def.Light == "dim" ? 1 : 0;
             bool along = room.W >= room.D;
+            var view = new GameObject("RoomLights_" + room.Id.Replace("room.", "")).AddComponent<RoomLights>();
+            view.transform.SetParent(_root, false);
+            view.roomId = room.Id;
+            view.bounds = new Bounds(U(room.X + room.W / 2f, room.Y + room.D / 2f, room.Floor, SaltmarshGeometry.WallH / 2f), new Vector3(room.W, SaltmarshGeometry.WallH, room.D));
+            _roomLights.Add(view);
             for (int i = 0; i < count; i++)
             {
                 float t = count == 1 ? 0.5f : (i + 1f) / (count + 1f);
@@ -224,6 +234,7 @@ namespace HollowLaws.EditorTools.Saltmarsh
                 bool failing = room.Id == "room.annexe_hall" || (room.Id == "room.ward_upper" && i == 0);   // 2 + the torch: within Low's 3 realtime lights
                 var l = MakeLight(failing ? "FailingLamp" : "Lamp", pos + Vector3.down * 0.1f, LightType.Point, color, count == 2 ? 1.6f : 1.1f, 7f);
                 var bulb = Bulb(pos + Vector3.down * 0.07f, color, 5f);
+                view.bulbs.Add(bulb.GetComponent<MeshRenderer>());
                 if (failing)
                 {
                     l.shadows = LightShadows.None;
@@ -236,11 +247,40 @@ namespace HollowLaws.EditorTools.Saltmarsh
                     f.buzzClip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Art/Audio/amb_sodium_buzz.wav");
                 }
                 else l.lightmapBakeType = LightmapBakeType.Baked;
+                if (failing) view.lamps.Add(l);
             }
+            // the dark when its lights die: a local volume over the room that drops the exposure while you are inside
+            var vol = new GameObject("Darkness").AddComponent<Volume>();
+            vol.transform.SetParent(view.transform, false);
+            vol.transform.position = U(room.X + room.W / 2f, room.Y + room.D / 2f, room.Floor, SaltmarshGeometry.WallH / 2f);
+            vol.isGlobal = false;
+            vol.priority = 10f;
+            vol.blendDistance = 0.8f;
+            vol.sharedProfile = DarkProfile();
+            vol.weight = 0f;
+            var box = vol.gameObject.AddComponent<BoxCollider>();
+            box.isTrigger = true;
+            box.size = new Vector3(room.W, SaltmarshGeometry.WallH, room.D);
+            view.darkness = vol;
             // a faint baked bounce under every ceiling, so upper walls and ceilings read as surfaces (never pure black)
             var fill = MakeLight("CeilingBounce", U(cx, cy, room.Floor, SaltmarshGeometry.WallH - 0.3f), LightType.Point, new Color(0.55f, 0.62f, 0.66f),
                 room.Def.Light == "dark" ? 0.12f : 0.3f, Mathf.Max(room.W, room.D) * 0.7f);
             fill.lightmapBakeType = LightmapBakeType.Baked;
+        }
+
+        private static readonly List<RoomLights> _roomLights = new List<RoomLights>();
+
+        private static VolumeProfile DarkProfile()
+        {
+            string path = Folder + "/RoomDarkVolume.asset";
+            var p = AssetDatabase.LoadAssetAtPath<VolumeProfile>(path);
+            if (p != null) return p;
+            p = ScriptableObject.CreateInstance<VolumeProfile>();
+            AssetDatabase.CreateAsset(p, path);
+            var adj = p.Add<ColorAdjustments>(true); adj.postExposure.Override(-1.9f); adj.saturation.Override(-25f);
+            foreach (var c in p.components) AssetDatabase.AddObjectToAsset(c, p);
+            EditorUtility.SetDirty(p);
+            return p;
         }
 
         private static void ProbesFor(Room room)
