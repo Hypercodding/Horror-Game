@@ -22,7 +22,7 @@ namespace HollowLaws.Game.Player
         private Light _spill;
         private Animator _anim;
         private Vector3 _lightLocalPos;
-        private float _lower, _speed;
+        private float _lower, _speed, _away;
         private static readonly int SpeedId = Animator.StringToHash("Speed");
         private static readonly int CrouchId = Animator.StringToHash("Crouch");
 
@@ -95,7 +95,13 @@ namespace HollowLaws.Game.Player
             _lower = Mathf.MoveTowards(_lower, close ? 1f : 0f, Time.deltaTime * 4f);
             // straight down only: pitching the rig round the eye (and pulling it back) swung the cuffs, which sit beside
             // and behind the eye, up into the lens and blacked out the screen next to walls (QA 2026-10-14)
-            _arms.localPosition = new Vector3(0f, -0.4f * _lower, 0f);
+            // a clue, the case board or the briefing in front of you: the hands go down out of the way (0.25 s, eased)
+            // and come back when it is put away
+            bool overlay = HollowLaws.Game.Case.ClueInspect.Open || HollowLaws.Game.Case.CaseBoard.Open
+                           || HollowLaws.Game.Case.CaseBriefing.Open || HudPanels.AnyOpen;
+            _away = Mathf.MoveTowards(_away, overlay ? 1f : 0f, Time.deltaTime / 0.25f);
+            float away = _away * _away * (3f - 2f * _away);
+            _arms.localPosition = new Vector3(0f, -0.4f * Mathf.Max(_lower, away), 0f);
             _arms.localRotation = Quaternion.identity;
 
             if (_spill != null && torchLight != null) _spill.enabled = torchLight.enabled && torchLight.intensity > 0.01f;

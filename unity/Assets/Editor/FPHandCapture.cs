@@ -166,11 +166,40 @@ namespace HollowLaws.EditorTools
                 Place(Spots[2].pos, Spots[2].look);
                 arms.gameObject.SetActive(false);
                 var lone = UnityEngine.Object.Instantiate(torchPrefab);
-                lone.transform.SetPositionAndRotation(player.TransformPoint(new Vector3(0.05f, -0.12f, 0.45f)),
-                    player.rotation * Quaternion.Euler(-10f, 60f, 0f));
                 if (light != null) { light.transform.position = player.position + player.up * 0.1f; light.transform.rotation = player.rotation; }
+                // in the edge of the beam (how you see a teammate's torch), then in its hot spot
+                lone.transform.SetPositionAndRotation(player.TransformPoint(new Vector3(0.22f, -0.2f, 0.7f)),
+                    player.rotation * Quaternion.Euler(-10f, 140f, 0f));                // lens half toward you
                 Shot("torch_close");
+                lone.transform.SetPositionAndRotation(player.TransformPoint(new Vector3(0.0f, -0.05f, 0.9f)),
+                    player.rotation * Quaternion.Euler(-10f, 60f, 0f));
+                Shot("torch_in_beam");
                 UnityEngine.Object.DestroyImmediate(lone);
+                arms.gameObject.SetActive(true);
+            }
+            // a teammate holding the same torch, as TeammateView puts it on their torch_socket.R
+            {
+                Place(Spots[0].pos, Spots[0].look);
+                arms.gameObject.SetActive(false);
+                var mate = UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(WardenSetup.PrefabPath));
+                var fwd = Vector3.ProjectOnPlane(player.forward, Vector3.up).normalized;
+                var at = player.position + fwd * 1.6f + Vector3.Cross(Vector3.up, fwd) * 0.35f;
+                at.y = player.position.y - 1.62f;
+                mate.transform.SetPositionAndRotation(at, Quaternion.LookRotation(Quaternion.Euler(0, -60f, 0) * -fwd));
+                var manim = mate.GetComponentInChildren<Animator>();
+                var mclip = AssetDatabase.LoadAllAssetsAtPath(WardenSetup.ModelPath).OfType<AnimationClip>().FirstOrDefault(c => c.name == "Warden_Idle");
+                if (mclip != null) mclip.SampleAnimation(manim.gameObject, 0.3f);
+                var msock = mate.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "torch_socket.R");
+                if (msock != null)
+                {
+                    var mt = UnityEngine.Object.Instantiate(torchPrefab, msock, false).transform;
+                    mt.localPosition = new Vector3(0f, -0.034f, 0f);
+                    mt.localRotation = Quaternion.identity;
+                }
+                if (light != null) { light.transform.position = player.position; light.transform.rotation = Quaternion.LookRotation((at + Vector3.up * 1.0f) - player.position); }
+                player.rotation = Quaternion.LookRotation((at + Vector3.up * 1.1f) - player.position);
+                Shot("teammate_torch");
+                UnityEngine.Object.DestroyImmediate(mate);
                 arms.gameObject.SetActive(true);
             }
             Debug.Log("[FPHandCapture] wrote unity_*.png to " + dir);
