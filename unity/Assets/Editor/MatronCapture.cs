@@ -41,7 +41,8 @@ namespace HollowLaws.EditorTools
             EditorApplication.Exit(code);
         }
 
-        /// <summary>Re-import the Matron (materials, prefab) first, then capture.</summary>
+        /// <summary>Re-import the Matron (materials, prefab) first, then capture. NB: clips sampled in the same session as
+        /// the re-import do not pose her (she stays upright); for poses, run RunFromCommandLine in a second session.</summary>
         public static void ImportAndCaptureFromCommandLine()
         {
             int code = 0;
@@ -50,7 +51,7 @@ namespace HollowLaws.EditorTools
                 AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
                 MatronSetup.Run();
                 AssetDatabase.SaveAssets();
-                Run("after");
+                Run(Environment.GetEnvironmentVariable("HL_TAG") ?? "after");
             }
             catch (Exception e) { Debug.LogException(e); code = 1; }
             EditorApplication.Exit(code);
@@ -85,6 +86,7 @@ namespace HollowLaws.EditorTools
 
             void Shot(string name)
             {
+                if (Environment.GetEnvironmentVariable("HL_CROWN_ONLY") == "1" && !name.Contains("crown")) return;
                 var rt = new RenderTexture(W, H, 24, RenderTextureFormat.ARGB32) { antiAliasing = Mathf.Max(1, QualitySettings.antiAliasing == 0 ? 4 : QualitySettings.antiAliasing) };   // High: MSAA 4x, as on device (alpha-to-coverage needs it)
                 cam.targetTexture = rt;
                 cam.Render();
@@ -102,16 +104,20 @@ namespace HollowLaws.EditorTools
             foreach (var (room, eye, look) in Rooms)
             {
                 var fwd = Vector3.ProjectOnPlane(look - eye, Vector3.up).normalized;
-                var m = UnityEngine.Object.Instantiate(prefab);
-                var anim = m.GetComponentInChildren<Animator>();
-                var hide = Environment.GetEnvironmentVariable("HL_HIDE");
-                if (!string.IsNullOrEmpty(hide))                 // debugging: which part makes a shape
-                    foreach (var r in m.GetComponentsInChildren<Renderer>(true)) if (r.name.Contains(hide)) r.enabled = false;
-                if (anim != null) anim.enabled = false;
+                GameObject m = null;
+                Animator anim = null;
                 Transform Head() => m.GetComponentsInChildren<Transform>().FirstOrDefault(t => t.name == "head");
 
                 void Stage(float dist, string clip, float at)
                 {
+                    // a fresh Matron for every pose: once she has been rendered, SampleAnimation no longer poses her
+                    if (m != null) UnityEngine.Object.DestroyImmediate(m);
+                    m = UnityEngine.Object.Instantiate(prefab);
+                    anim = m.GetComponentInChildren<Animator>();
+                    if (anim != null) anim.enabled = false;
+                    var hide = Environment.GetEnvironmentVariable("HL_HIDE");
+                    if (!string.IsNullOrEmpty(hide))
+                        foreach (var r in m.GetComponentsInChildren<Renderer>(true)) if (r.name.Contains(hide)) r.enabled = false;
                     m.transform.SetPositionAndRotation(new Vector3(eye.x, 0f, eye.z) + fwd * dist, Quaternion.LookRotation(-fwd));
                     if (clips.TryGetValue(clip, out var c) && anim != null) c.SampleAnimation(anim.gameObject, at * c.length);
                 }
@@ -149,6 +155,23 @@ namespace HollowLaws.EditorTools
                 Shot($"{room}_caught_stare");
                 Aim(face + toMe * 0.58f - Vector3.up * 0.22f, face);
                 Shot($"{room}_caught_glimpse");
+                // the binding seen from above: she bows, MatronView keeps her HEAD 1.1 m+ from the camera, so the
+                // player looks down on her crown (3/4 from above at 1.1 and 1.3 m head distance, and a steeper view)
+                foreach (var (hd, lift, clip, at) in new[] { (1.1f, 0f, "Matron_Strike", 0.8f), (1.3f, 0f, "Matron_Strike", 0.8f),
+                                                             (1.1f, 0.25f, "Matron_Strike", 0.8f), (1.1f, 0f, "Matron_Recover", 0.15f) })
+                {
+                    Stage(1.0f, clip, at);
+                    h = Head();
+                    var hp = h != null ? h.position : eye + fwd;
+                    var cam0 = eye + Vector3.up * lift;
+                    var flat = Vector3.ProjectOnPlane(hp - cam0, Vector3.up);
+                    float dy = hp.y - cam0.y;
+                    float horiz = Mathf.Sqrt(Mathf.Max(0.01f, hd * hd - dy * dy));
+                    m.transform.position += fwd * (horiz - flat.magnitude);              // head exactly hd from the eye
+                    h = Head();
+                    Aim(cam0, h != null ? h.position : hp);
+                    Shot($"{room}_crown_{hd:0.0}m" + (lift > 0 ? "_above" : "") + (clip == "Matron_Recover" ? "_recover" : ""));
+                }
                 UnityEngine.Object.DestroyImmediate(m);
             }
             Debug.Log("[MatronCapture] wrote " + tag + "_*.png to " + dir);

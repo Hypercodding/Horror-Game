@@ -114,6 +114,8 @@ namespace HollowLaws.EditorTools
             var veil = Lit("M_MatronVeil");
             veil.SetTexture("_BaseMap", CombineAlpha("T_MatronVeil_A", "T_MatronVeil_Mask", "T_MatronVeil_AM"));
             veil.SetFloat("_Smoothness", 0.2f);
+            // old gauze soaked and grimed to a dark grey: a pale veil on her crown read as a painted cap from above
+            veil.SetColor("_BaseColor", new Color(0.36f, 0.34f, 0.31f));
             Cutout(veil, 0.35f);
 
             // hair cards (blender/scripts/matron/hair_build.py): strand atlas with tapered, anti-aliased strands; colour
