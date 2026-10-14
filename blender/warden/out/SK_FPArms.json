@@ -1,0 +1,63 @@
+{
+  "triangles": 2383,
+  "clips": {
+    "FP_Idle": {
+      "frames": 96,
+      "seconds": 3.2,
+      "loop": true
+    },
+    "FP_Walk": {
+      "frames": 24,
+      "seconds": 0.8,
+      "loop": true
+    },
+    "FP_Run": {
+      "frames": 20,
+      "seconds": 0.667,
+      "loop": true
+    },
+    "FP_Crouch": {
+      "frames": 32,
+      "seconds": 1.067,
+      "loop": true
+    }
+  },
+  "bones": [
+    "root",
+    "clavicle.L",
+    "upper_arm.L",
+    "forearm.L",
+    "hand.L",
+    "fingers.L",
+    "fingertips.L",
+    "thumb.L",
+    "thumb_tip.L",
+    "clavicle.R",
+    "upper_arm.R",
+    "forearm.R",
+    "hand.R",
+    "fingers.R",
+    "fingertips.R",
+    "thumb.R",
+    "thumb_tip.R",
+    "torch_socket.R"
+  ],
+  "camera": "FBX root = camera (Blender origin looking -Y = Unity origin looking +Z); identity local transform",
+  "idle_frame1_blender": {
+    "hand.R_head": [
+      -0.2,
+      -0.38,
+      -0.215
+    ],
+    "torch_socket.R_pos": [
+      -0.223,
+      -0.44,
+      -0.164
+    ],
+    "beam": [
+      0.052,
+      -0.986,
+      -0.156
+    ]
+  }
+}

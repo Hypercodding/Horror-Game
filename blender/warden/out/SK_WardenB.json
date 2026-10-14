@@ -1,0 +1,143 @@
+{
+  "character": "wardenB",
+  "height_m": 1.795,
+  "triangles": {
+    "SK_WardenB_LOD0": 11320,
+    "SK_WardenB_LOD1": 5660,
+    "SK_WardenB_LOD2": 2830
+  },
+  "clips": {
+    "Warden_Idle": {
+      "frames": 96,
+      "seconds": 3.2,
+      "loop": true
+    },
+    "Warden_Walk": {
+      "frames": 34,
+      "seconds": 1.133,
+      "loop": true,
+      "speed_m_s": 1.4,
+      "step_m": 0.793
+    },
+    "Warden_Run": {
+      "frames": 21,
+      "seconds": 0.7,
+      "loop": true,
+      "speed_m_s": 4.0,
+      "step_m": 1.4
+    },
+    "Warden_Crouch": {
+      "frames": 34,
+      "seconds": 1.133,
+      "loop": true,
+      "speed_m_s": 1.2,
+      "step_m": 0.68
+    },
+    "Warden_Downed": {
+      "frames": 120,
+      "seconds": 4.0,
+      "loop": true
+    },
+    "Warden_Revive": {
+      "frames": 60,
+      "seconds": 2.0,
+      "loop": true
+    },
+    "Warden_LookAround": {
+      "frames": 120,
+      "seconds": 4.0,
+      "loop": true
+    }
+  },
+  "foot_drift_mm_per_frame": {
+    "Warden_Walk": {
+      "max": 14.9,
+      "mean": 2.3
+    },
+    "Warden_Run": {
+      "max": 11.2,
+      "mean": 5.7
+    },
+    "Warden_Crouch": {
+      "max": 4.1,
+      "mean": 1.3
+    }
+  },
+  "max_reach": {
+    "Warden_Walk": 0.999,
+    "Warden_Run": 1.022,
+    "Warden_Crouch": 0.801
+  },
+  "bones": [
+    "root",
+    "hips",
+    "spine",
+    "chest",
+    "neck",
+    "head",
+    "clavicle.L",
+    "upper_arm.L",
+    "forearm.L",
+    "hand.L",
+    "fingers.L",
+    "fingertips.L",
+    "thumb.L",
+    "thumb_tip.L",
+    "clavicle.R",
+    "upper_arm.R",
+    "forearm.R",
+    "hand.R",
+    "fingers.R",
+    "fingertips.R",
+    "thumb.R",
+    "thumb_tip.R",
+    "torch_socket.R",
+    "thigh.L",
+    "shin.L",
+    "foot.L",
+    "toe.L",
+    "thigh.R",
+    "shin.R",
+    "foot.R",
+    "toe.R"
+  ],
+  "torch_socket": {
+    "parent": "hand.R",
+    "blender_local_pos": [
+      -0.0285,
+      0.0773,
+      -0.0101
+    ],
+    "blender_local_beam_axis": [
+      -0.3591,
+      0.6157,
+      0.7014
+    ],
+    "blender_local_up_axis": [
+      -0.2806,
+      -0.788,
+      0.548
+    ],
+    "unity_local_pos": [
+      0.0285,
+      0.0773,
+      -0.0101
+    ],
+    "unity_local_forward": [
+      0.3591,
+      0.6157,
+      0.7014
+    ],
+    "unity_local_up": [
+      0.2806,
+      -0.788,
+      0.548
+    ],
+    "unity_local_rotation_xyzw": [
+      -0.22162,
+      -0.3165,
+      -0.91918,
+      0.07631
+    ]
+  }
+}
