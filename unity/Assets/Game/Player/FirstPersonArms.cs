@@ -19,6 +19,7 @@ namespace HollowLaws.Game.Player
         public Light torchLight;
 
         private Transform _arms, _socket, _lens;
+        private Light _spill;
         private Animator _anim;
         private Vector3 _lightLocalPos;
         private float _lower, _speed;
@@ -49,8 +50,29 @@ namespace HollowLaws.Game.Player
                 _lens = new GameObject("Lens").transform;
                 _lens.SetParent(torch, false);
                 _lens.localPosition = new Vector3(0f, 0.034f, 0.13f);
+                _spill = MakeSpill(playerCamera.transform, torchLight);
             }
             if (torchLight != null) _lightLocalPos = torchLight.transform.localPosition;
+        }
+
+        /// <summary>
+        /// The light your torch throws back onto your own hands: spill round the bezel and the glow off whatever the
+        /// beam lands on. A soft, short-range point light just above and ahead of the hands (no shadows, 0.9 m), so
+        /// it lights them, and what they are about to touch, never the room. Without it your hands are black shapes
+        /// against the beam. Follows the main torch on and off.
+        /// </summary>
+        public static Light MakeSpill(Transform camera, Light main)
+        {
+            var l = new GameObject("HandFill").AddComponent<Light>();
+            l.transform.SetParent(camera, false);
+            l.transform.localPosition = new Vector3(0f, 0.12f, 0.30f);
+            l.type = LightType.Point;
+            l.range = 0.9f;
+            l.intensity = 0.035f;
+            l.color = main != null ? Color.Lerp(main.color, new Color(0.85f, 0.88f, 0.95f), 0.4f) : new Color(1f, 0.92f, 0.82f);
+            l.shadows = LightShadows.None;
+            l.renderMode = LightRenderMode.ForcePixel;
+            return l;
         }
 
         private void LateUpdate()
@@ -76,6 +98,7 @@ namespace HollowLaws.Game.Player
             _arms.localPosition = new Vector3(0f, -0.4f * _lower, 0f);
             _arms.localRotation = Quaternion.identity;
 
+            if (_spill != null && torchLight != null) _spill.enabled = torchLight.enabled && torchLight.intensity > 0.01f;
             if (torchLight != null && _lens != null)
             {
                 // the beam leaves the lens but goes where you look (a real torch follows the eyes, not the wrist)

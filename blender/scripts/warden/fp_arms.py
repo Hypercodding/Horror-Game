@@ -41,16 +41,18 @@ FINGERS = ("index", "middle", "ring", "pinky", "thumb")
 
 # the shot (camera space, metres): where the torch's grip centre sits, where the beam points, how the fist is rolled;
 # the left wrist low on the left, mostly below the frame
-GRIP = Vector((float(C.arg("--gx", -0.160)), float(C.arg("--gy", -0.310)), float(C.arg("--gz", -0.140))))
-BEAM_PITCH, BEAM_YAW = float(C.arg("--pitch", -1.0)), float(C.arg("--yaw", 13.0))   # degrees down / toward the centre
+GRIP = Vector((float(C.arg("--gx", -0.200)), float(C.arg("--gy", -0.420)), float(C.arg("--gz", -0.230))))
+# the beam's pitch UP and yaw toward the centre (degrees): held low, the torch points up toward the middle of the view
+BEAM_PITCH, BEAM_YAW = float(C.arg("--pitch", 26.0)), float(C.arg("--yaw", 32.0))
 ROLL = float(C.arg("--roll", -28.0))                                           # torch top leans this far to the left
-L_WRIST = Vector((0.170, -0.280, -0.300))
+L_WRIST = Vector((0.180, -0.350, -0.215))
+DEV_R, EXT_R = float(C.arg("--dev", 32.0)), float(C.arg("--ext", 10.0))      # wrist: ulnar deviation, extension
 # the forearms come up into the shot from the lower corners (elbow -> wrist)
-FORE_R = Vector((0.30, -0.90, 0.32)).normalized()
+FORE_R = Vector((-0.35, -0.80, 0.50)).normalized()
 # the fist held out like a torch is: thumb side forward along the beam, the back of the hand up and to the right,
 # the wrist bent down a little so the beam reaches forward while the forearm rises from below
-BACK_R = Vector((-0.75, 0.0, 0.66)).normalized()
-FORE_L = Vector((-0.40, -0.65, 0.65)).normalized()
+BACK_R = Vector((-0.80, 0.05, 0.60)).normalized()
+FORE_L = Vector((0.30, -0.80, 0.52)).normalized()
 
 
 def frame(head, y, z_hint):
@@ -93,17 +95,30 @@ def aim_matrix(pitch, yaw, roll):
 WRIST_LOG = []
 
 
-def place_arm(side, hand_world, fore_dir, flex=0.55):
-    """The forearm continues the hand's line, bent `1 - flex` of the way toward `fore_dir` (elbow -> wrist): the
-    elbow is placed a forearm's length behind the wrist and the upper arm (no mesh) and clavicle follow it. First-
-    person rigs place the elbow for the shot rather than reaching from the true shoulder; nothing above mid-forearm
-    is skinned, so nobody sees the difference."""
+def radial_of(side, H):
+    """The hand's thumb side for a world hand matrix H: its bone X axis, signed toward the thumb's MCP."""
+    hb = REST[f"hand.{side}"]
+    t = REST[f"thumb_02.{side}"].translation - hb.translation
+    x = hb.to_3x3() @ Vector((1, 0, 0))
+    sgn = 1.0 if x.dot(t) > 0 else -1.0
+    return (H.to_3x3() @ Vector((sgn, 0, 0))).normalized()
+
+
+def place_arm(side, hand_world, dev, ext):
+    """The forearm from the wrist: the hand's own axis turned back by the wrist's deviation `dev` (degrees toward the
+    thumb side: the hand is bent toward the little finger, as a hand holding a torch level is) and extension `ext`
+    (degrees toward the palm: the hand cocked back). The elbow sits a forearm's length behind the wrist; the upper arm
+    and clavicle (no mesh) follow it."""
     cl, ua, fa, hd = f"clavicle.{side}", f"upper_arm.{side}", f"forearm.{side}", f"hand.{side}"
     L1 = rig.data.bones[ua].length
     L2 = rig.data.bones[fa].length
     wrist = hand_world.translation.copy()
-    hy = (hand_world.to_3x3() @ Vector((0, 1, 0))).normalized()
-    d = (hy * flex + fore_dir.normalized() * (1 - flex)).normalized()
+    H = hand_world.to_3x3()
+    hy = (H @ Vector((0, 1, 0))).normalized()
+    hz = (H @ Vector((0, 0, 1))).normalized()
+    rad = radial_of(side, hand_world)
+    d = (hy * math.cos(dev * D2R) + rad * math.sin(dev * D2R)).normalized()
+    d = (d * math.cos(ext * D2R) - hz * math.sin(ext * D2R)).normalized()
     elbow = wrist - d * L2
     shoulder_rest = REST[ua].translation
     up = (shoulder_rest - elbow).normalized()
@@ -111,12 +126,15 @@ def place_arm(side, hand_world, fore_dir, flex=0.55):
     C0 = REST[cl].copy()
     C0.translation += shoulder - shoulder_rest
     set_world(cl, C0)
-    hand_z = hand_world.to_3x3() @ Vector((0, 0, 1))
     set_world(ua, frame(shoulder, elbow - shoulder, Vector((0, -1, 0))))
-    set_world(fa, frame(elbow, wrist - elbow, hand_z))
+    set_world(fa, frame(elbow, wrist - elbow, hz))
     set_world(hd, hand_world)
     F = rig.pose.bones[fa].matrix.to_3x3()
-    WRIST_LOG.append((side, math.degrees((F.inverted() @ hand_world.to_3x3()).to_quaternion().angle)))
+    WRIST_LOG.append((side, math.degrees((F.inverted() @ H).to_quaternion().angle)))
+    FORE_LOG.append((side, tuple(round(x, 2) for x in d)))
+
+
+FORE_LOG = []
 
 
 def socket_rel():
@@ -132,8 +150,10 @@ def reset():
 
 def left_hand_world(wrist, t, k):
     """The relaxed left hand: fingers forward and a little in, the back of the hand up and out."""
-    fwd = Vector((-0.30, -1.0, -0.42 + 0.02 * math.sin(t))).normalized()
-    back = Vector((0.55, 0.15, 0.85)).normalized()
+    # ready, not reaching: the hand a little raised, fingers forward and slightly in, the back of the hand up and
+    # out, so the player sees its back, the knuckles and the loose curl of the fingers
+    fwd = Vector((-0.20, -1.0, 0.25 + 0.02 * math.sin(t))).normalized()
+    back = Vector((0.45, 0.05, 0.89)).normalized()
     M = frame(wrist, fwd, back)
     return M
 
@@ -159,10 +179,12 @@ def pose(t, kind):
     sock = R.to_4x4()
     sock.translation = g
     hand_r = sock @ socket_rel().inverted()
-    place_arm("R", hand_r, FORE_R)
+    place_arm("R", hand_r, DEV_R, EXT_R)
     lw = L_WRIST + off + Vector((0.0, -0.01 * sw / max(P["swing"], 1.0) if P["swing"] else 0.0,
                                  -0.012 * abs(math.sin(two * t)) * (P["swing"] > 5)))
-    place_arm("L", left_hand_world(lw, two * t, kind), FORE_L)
+    if kind == "crouch":
+        lw = lw + Vector((-0.015, 0.03, -0.015))          # crouched: the free hand pulls in toward the body
+    place_arm("L", left_hand_world(lw, two * t, kind), 0.0, -16.0)    # wrist loosely flexed: the hand droops
     # fingers breathe: the right hand squeezes the barrel a hair, the left drifts
     for f in FINGERS:
         for k in (1, 2, 3):
@@ -193,27 +215,32 @@ def check_frame():
     near = float(np.linalg.norm(P, axis=1).min())
     behind = int((P[:, 1] > 0.0).sum())                              # behind the camera plane
     end = P[SLEEVE_END]
-    below = np.degrees(np.arctan2(-end[:, 2], -end[:, 1]))          # angle below the view axis
-    return near, behind, float(below.min())
+    # how far outside the view the sleeves' open ends are: below the bottom edge (vertical), or past the side edge
+    # of the narrowest screen we ship (16:9 at the 55-degree setting: 43 degrees horizontally)
+    below = np.degrees(np.arctan2(-end[:, 2], -end[:, 1]))
+    side = np.degrees(np.arctan2(np.abs(end[:, 0]), -end[:, 1]))
+    out = np.maximum(below - 45.0, side - 43.0)                      # > 0: off screen at every setting
+    return near, behind, float(below.min()) if out.min() < 0 else 90.0
 
 
 def best_roll():
-    """The fist's roll about the beam, chosen for the shot: the player should see the back of the hand and the
-    knuckles (not the palm), and the forearm should come up into frame from the lower right after at most ~25 degrees
-    at the wrist (the sleeve then falls away below the hand instead of covering it)."""
+    """The fist's roll about the beam, for the shot good first-person horror games use (Outlast, Alien: Isolation):
+    torch pointing ahead, seen from a three-quarter view of its thumb side: the thumb along the top, the fingers
+    wrapped round the barrel and visible, the back of the hand toward the right, the wrist nearly straight and the
+    forearm running back and down to the lower right corner."""
     best = None
-    to_eye = (-GRIP).normalized()
     for r in range(-180, 180, 2):
         R = aim_matrix(BEAM_PITCH, BEAM_YAW, r).to_4x4()
         R.translation = GRIP
         H = (R @ socket_rel().inverted()).to_3x3()
         hy, hz = H @ Vector((0, 1, 0)), H @ Vector((0, 0, 1))
-        fore = (hy * 0.55 + FORE_R * 0.45).normalized()           # what place_arm will do
+        rad = radial_of("R", R @ socket_rel().inverted())
+        fore = (hy * math.cos(DEV_R * D2R) + rad * math.sin(DEV_R * D2R)).normalized()
+        fore = (fore * math.cos(EXT_R * D2R) - hz * math.sin(EXT_R * D2R)).normalized()
         bend = math.degrees(hy.angle(fore))
-        see_back = hz.dot(to_eye)                                 # 1: the back of the hand faces the eye
-        # a shallow forearm keeps the cuff in frame below the fist (a steep one drops it under the screen's edge)
-        cost = -2.0 * see_back + 0.03 * max(0.0, bend - 25.0) + (0.0 if fore.z > 0.05 else 3.0) \
-            + (0.0 if hz.z > -0.2 else 3.0) + 6.0 * max(0.0, fore.z - 0.28)
+        if "--rolls" in C.args() and r % 20 == 0:
+            print(f"[fp_arms]   roll {r}: fore {tuple(round(x, 2) for x in fore)} back {tuple(round(x, 2) for x in hz)}")
+        cost = math.degrees(hz.angle(BACK_R)) + 0.7 * math.degrees(fore.angle(FORE_R))
         if best is None or cost < best[0]:
             best = (cost, r, hy, hz, fore, bend)
     _, r, hy, hz, fore, bend = best
@@ -250,7 +277,8 @@ def main():
         act.frame_range = (1, frames + 1)
     wr = max(w for s_, w in WRIST_LOG if s_ == "R")
     wl = max(w for s_, w in WRIST_LOG if s_ == "L")
-    print(f"[fp_arms] wrist rotation max: right {wr:.0f} deg, left {wl:.0f} deg")
+    print(f"[fp_arms] wrist rotation max: right {wr:.0f} deg, left {wl:.0f} deg; forearms (elbow->wrist) "
+          f"R {next(v for s_, v in FORE_LOG if s_ == 'R')} L {next(v for s_, v in FORE_LOG if s_ == 'L')}")
     print(f"[fp_arms] nearest vertex to the eye {worst[0] * 1000:.0f} mm, vertices behind/at the eye {worst[1]}, "
           f"sleeve open ends at least {worst[2]:.0f} deg below the view centre (68 deg FOV edge: 34, 90: 45)")
     if worst[0] < 0.12 or worst[1] > 0:

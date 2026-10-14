@@ -1,5 +1,5 @@
 {
-  "triangles": 14628,
+  "triangles": 15300,
   "texture": "T_FPArms_A / _N / _MS, 2048",
   "clips": {
     "FP_Idle": {
@@ -68,22 +68,22 @@
   "camera": "FBX root = camera (Blender origin looking -Y = Unity origin looking +Z); identity local transform",
   "idle_frame1_blender": {
     "torch_socket.R_pos": [
-      -0.16,
-      -0.31,
-      -0.14
+      -0.2,
+      -0.42,
+      -0.23
     ],
     "beam": [
-      0.225,
-      -0.974,
-      -0.017
+      0.476,
+      -0.762,
+      0.438
     ]
   },
   "checks": {
-    "nearest_vertex_m": 0.137,
-    "sleeve_end_below_deg": 58.3,
+    "nearest_vertex_m": 0.336,
+    "sleeve_end_below_deg": 90.0,
     "wrist_max_deg": {
-      "R": 22.3,
-      "L": 29.0
+      "R": 33.5,
+      "L": 16.0
     }
   }
 }

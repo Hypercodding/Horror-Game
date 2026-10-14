@@ -193,9 +193,15 @@ def close_finger(f, a, c, steps=(1.0, 1.25, 0.8), press=0.0008, limit=(95, 110, 
 START = {"index": (48, 62, 40), "middle": (54, 64, 42), "ring": (58, 64, 42), "pinky": (63, 60, 40)}
 
 
+def finger_rots(ang):
+    """Flexion of the three joints; a fourth value is the knuckle's sideways spread (abduction)."""
+    abd = ang[3] if len(ang) > 3 else 0.0
+    return [rotm(-ang[0], 0.0, abd), rotm(-ang[1]), rotm(-ang[2])]
+
+
 def posed_points(f, ang):
     names, idx = finger_idx(f)
-    P = skin(idx, chain_pose(names, [rotm(-t) for t in ang]))
+    P = skin(idx, chain_pose(names, finger_rots(ang)))
     return [P[W[idx, BI[n]] > 0.45] for n in names]
 
 
@@ -250,25 +256,27 @@ def refine_finger(f, ang, a, c, span=27.0, step=3.0):
         return (contact_cost(posed_points(f, t), a, c, (1.0, 1.0, 1.0))
                 + 0.004 * sum((x - y) ** 2 for x, y in zip(t, s0)) + 0.003 * (t[2] - 0.65 * t[1]) ** 2)
 
-    best = (cost(ang), list(ang))
+    best = (cost(list(ang)[:3] + [0.0]), list(ang)[:3] + [0.0])
     rng = np.arange(-span, span + 0.1, step)
-    for d1 in rng:
-        for d2 in rng:
-            for d3 in rng:
-                t = [ang[0] + d1, ang[1] + d2, ang[2] + d3]
-                if min(t) < 0 or t[0] > 95 or t[1] > 110 or t[2] > 85:
-                    continue
-                cst = cost(t)
-                if cst < best[0]:
-                    best = (cst, t)
+    for ab in (-12.0, -6.0, 0.0, 6.0, 12.0):
+        for d1 in rng:
+            for d2 in rng:
+                for d3 in rng:
+                    t = [ang[0] + d1, ang[1] + d2, ang[2] + d3, ab]
+                    if min(t[:3]) < 0 or t[0] > 95 or t[1] > 110 or t[2] > 85:
+                        continue
+                    cst = cost(t) + 0.01 * ab ** 2
+                    if cst < best[0]:
+                        best = (cst, t)
     b0 = best[1]
     for d1 in np.arange(-2, 2.1, 1.0):
         for d2 in np.arange(-2, 2.1, 1.0):
             for d3 in np.arange(-2, 2.1, 1.0):
-                t = [b0[0] + d1, b0[1] + d2, b0[2] + d3]
-                cst = cost(t)
-                if cst < best[0]:
-                    best = (cst, t)
+                for da in (-2.0, 0.0, 2.0):
+                    t = [b0[0] + d1, b0[1] + d2, b0[2] + d3, b0[3] + da]
+                    cst = cost(t) + 0.01 * t[3] ** 2
+                    if cst < best[0]:
+                        best = (cst, t)
     return best[1]
 
 
@@ -333,7 +341,7 @@ def solve_thumb(a, c, finger_rot):
 
 
 # the left hand at ease: a little more curl than the scan's rest, cascading toward the little finger
-LEFT = {"index": (6, 12, 8), "middle": (10, 16, 10), "ring": (14, 18, 11), "pinky": (18, 20, 12)}
+LEFT = {"index": (14, 22, 12), "middle": (18, 26, 14), "ring": (22, 28, 15), "pinky": (27, 30, 16)}
 
 
 def apply_pose_as_rest():
@@ -419,14 +427,42 @@ def finger_clearance():
     return out
 
 
+TILT = (float(C.arg("--tilt-min", 50)), float(C.arg("--tilt-max", 72)))
+
+
+def barrel_at(theta, along, lateral, press=0.0015):
+    """A barrel `theta` degrees off the knuckle line (toward the fingers on the thumb side), its centre `along` metres
+    from the middle knuckle toward the wrist and `lateral` toward the thumb, pressed into the palm."""
+    a = r_rad * math.cos(theta * D2R) + d_ax * math.sin(theta * D2R)
+    a /= np.linalg.norm(a)
+    mid = mcp["middle"] - d_ax * along + r_rad * lateral
+    palm_idx = np.where((W[:, BI["hand.R"]] > 0.4) & ((CO - wrist) @ n_dor < 0) & (np.sign(CO[:, 0]) < 0))[0]
+    out = -n_dor - a * (-n_dor @ a)
+    out /= np.linalg.norm(out)
+
+    def clearance(h):
+        dist, on = barrel_dist(CO[palm_idx], a, mid + out * h)
+        return dist[on].min() if on.any() else 1.0
+
+    lo, hi = -0.02, 0.08
+    for _ in range(40):
+        m = 0.5 * (lo + hi)
+        if clearance(m) < -press:
+            lo = m
+        else:
+            hi = m
+    return a, mid + out * hi
+
+
 def main():
     best = None
     # a torch is held in the diagonal grip: the barrel from the heel of the hand to the web between thumb and index,
     # 35-55 degrees off the knuckle line, so the beam runs out ahead of the forearm (the 20-degree hammer grip
     # would point it across the body)
-    for back, hyp_t, web in [(b, h, w) for b in (0.0, 0.01, 0.02) for h in (0.45, 0.6, 0.75) for w in (0.008, 0.016)]:
+    for back, hyp_t, web in [(t, al, la) for t in (46.0, 50.0, 54.0) for al in (0.005, 0.01, 0.015)
+                             for la in (-0.015, -0.01, -0.005)]:
         if True:
-            a, c = barrel(back, hyp_t, web)
+            a, c = barrel_at(back, hyp_t, web)
             if a is None:
                 continue
             ang = {f: close_finger(f, a, c) for f in FINGERS}
@@ -434,26 +470,29 @@ def main():
             sc = sum(abs(g) if g == g else 20.0 for gs in gaps.values() for g in gs)
             sc += sum(10.0 for v in ang.values() for t, L in zip(v, (95, 110, 85)) if t >= L - 0.5)
             tilt = math.degrees(math.acos(abs(float(a @ r_rad))))
-            if not 35 <= tilt <= 58:
+            if not TILT[0] <= tilt <= TILT[1]:
                 continue
             print(f"[fp_grip] back {back * 1000:.0f} web {web * 1000:.0f} hyp {hyp_t:.2f} tilt {tilt:.0f}: score {sc:.1f}  " + "  ".join(
                 f"{f} {v[0]:.0f}/{v[1]:.0f}/{v[2]:.0f} ({'/'.join(f'{g:.0f}' for g in gaps[f])})" for f, v in ang.items()))
             if best is None or sc < best[0]:
                 best = (sc, a, c, ang)
     _, a, c, ang = best
+    for f, v in ang.items():
+        if sum(v) < 30:          # stuck at the start (the relaxed finger already lies where the barrel goes): wrap it
+            v[:] = [45.0, 70.0, 45.0]
     START.update({f: tuple(v) for f, v in ang.items()})
     ang = {f: refine_finger(f, ang[f], a, c) for f in FINGERS}
     print("[fp_grip] refined: " + "  ".join(
-        f"{f} {v[0]:.0f}/{v[1]:.0f}/{v[2]:.0f} gaps {'/'.join(f'{g:.1f}' for g in gaps_of(f, v, a, c))}"
+        f"{f} {v[0]:.0f}/{v[1]:.0f}/{v[2]:.0f} abd {v[3]:.0f} gaps {'/'.join(f'{g:.1f}' for g in gaps_of(f, v, a, c))}"
         for f, v in ang.items()))
-    rot = {f: [rotm(-t) for t in v] for f, v in ang.items()}
+    rot = {f: finger_rots(v) for f, v in ang.items()}
     sol = {f: (0.0, *v) for f, v in ang.items()}
     th = solve_thumb(a, c, rot)
     print(f"[fp_grip] thumb: cost {th[0]:.1f} CMC x {th[1]:.0f} z {th[2]:.0f}, MCP {th[3]:.0f}, IP {th[4]:.0f}")
     pose = {}
     for f, s in sol.items():
         for k in range(3):
-            pose[f"{f}_0{k + 1}.R"] = (-s[k + 1], 0.0, 0.0)
+            pose[f"{f}_0{k + 1}.R"] = (-s[k + 1], 0.0, (s[4] if k == 0 else 0.0))
     pose["thumb_01.R"] = (th[1], 0.0, th[2])
     pose["thumb_02.R"] = (-th[3], 0.0, 0.0)
     pose["thumb_03.R"] = (-th[4], 0.0, 0.0)

@@ -19,7 +19,7 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
 SEG = 28
-S_CUT = -0.150          # the sleeve's open end, toward the elbow (off screen, checked by fp_arms.py)
+S_CUT = -0.210          # the sleeve's open end, toward the elbow (off screen, checked by fp_arms.py)
 S_EDGE = -0.024         # the cuff's edge, about 2.5 cm above the wrist pivot
 S_BAND = -0.066         # the cuff band's upper seam
 S_SKIN = -0.046         # skin is kept from here down (hidden under the cuff, so the wrist never shows a gap)
