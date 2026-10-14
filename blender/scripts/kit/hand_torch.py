@@ -122,6 +122,9 @@ def build(name="SM_HandTorch_LOD0"):
             for loop, (ii, kk) in zip(f.loops, ((i, k), (i, k + 1), (i + 1, k + 1), (i + 1, k))):
                 loop[uv].uv = (ii / n * 0.039, kk / 6 * 0.007)          # ring: 39 mm round, 7 mm across
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-6)
+    # every part is a closed shell: point the faces outward (the lathe was wound inward; Unity culls back faces, so the
+    # barrel vanished and only the inside of the far bezel showed)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     bm.normal_update()
     # crisp profile corners, smooth curvature elsewhere (split normals at > 38 degrees)
     sharp = [e for e in bm.edges if len(e.link_faces) == 2 and e.calc_face_angle(0) > math.radians(38)]

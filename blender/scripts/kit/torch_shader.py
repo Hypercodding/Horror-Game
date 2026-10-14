@@ -109,7 +109,7 @@ def torch_shader(s, srgb):
     edge = s.ss(0.5, 0.56, s.geo.outputs["Pointiness"])      # convex edges
     groove = s.ss(0.47, 0.42, s.geo.outputs["Pointiness"])   # concave
     # enamel: bottle green, uneven, chipped to steel on edges and where the hand rubs, scratched round the barrel
-    green = s.mix(srgb("#2F4636"), srgb("#3B5543"), s.noise(60.0, pos, 5, 0.6))
+    green = s.mix(srgb("#3F5A45"), srgb("#4D6A52"), s.noise(60.0, pos, 5, 0.6))
     chips = s.m("MULTIPLY", s.ss(0.60, 0.66, s.noise(260.0, pos, 6, 0.7)), s.m("ADD", s.m("MULTIPLY", edge, 1.2), 0.06),
                 clamp=True)
     rub = s.m("MULTIPLY", s.ss(0.0, 0.03, s.m("ABSOLUTE", s.m("SUBTRACT", y, -0.055))), 1.0)
@@ -158,8 +158,9 @@ def torch_shader(s, srgb):
     s.L(bump.outputs["Normal"], s.bsdf.inputs["Normal"])
     # metallic / smoothness
     metal = s.m("ADD", s.m("ADD", chrome, knurl), s.m("MULTIPLY", paint, s.m("MINIMUM", 1.0, s.m("ADD", chips, scratches))))
-    smooth = s.m("ADD", s.m("MULTIPLY", paint, 0.55), s.m("MULTIPLY", chrome, s.m("SUBTRACT", 0.82, s.m("MULTIPLY", pits, 0.45))))
-    smooth = s.m("ADD", smooth, s.m("MULTIPLY", knurl, 0.42))
+    # enamel 0.42 and dielectric (only the chips are steel), chrome 0.75, knurl rough steel 0.3
+    smooth = s.m("ADD", s.m("MULTIPLY", paint, 0.42), s.m("MULTIPLY", chrome, s.m("SUBTRACT", 0.75, s.m("MULTIPLY", pits, 0.4))))
+    smooth = s.m("ADD", smooth, s.m("MULTIPLY", knurl, 0.30))
     smooth = s.m("ADD", smooth, s.m("MULTIPLY", glass, 0.95))
     smooth = s.m("ADD", smooth, s.m("MULTIPLY", bakelite, 0.5))
     smooth = s.m("SUBTRACT", smooth, s.m("MULTIPLY", groove, 0.25))

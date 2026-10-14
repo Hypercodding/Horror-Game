@@ -13,9 +13,9 @@
     "texture": {
       "SM_HandTorch_LOD0": "T_HandTorch_A.png"
     },
-    "texel_density_px_per_m": 4903.8,
+    "texel_density_px_per_m": 4929.4,
     "provenance": "{\"tool\": \"Blender 4.2.23 LTS (procedural, scripted by Claude: blender/scripts/kit)\", \"plan\": \"n/a\", \"licence\": \"own work\", \"prompt\": \"none (no AI generation)\", \"human_edits\": \"none yet\"}"
   },
-  "seconds": 0.05,
+  "seconds": 0.06,
   "blender": "4.2.23 LTS"
 }
