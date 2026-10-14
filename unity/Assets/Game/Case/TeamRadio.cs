@@ -68,7 +68,7 @@ namespace HollowLaws.Game.Case
                 case "valve_opened": if (bot) Say(who, "Water's running in the baths."); break;
                 case "hid": if (bot) Say(who, "Hiding. She's close. Don't talk."); break;
                 case "downed":
-                    if (bot) Say(who, $"{who} is down! The {Room(m, m.RoomOf(actor.Pos).Id)}!");
+                    if (bot) Say("", $"{who} is down! The {Room(m, m.RoomOf(actor.Pos).Id)}!");     // the radio, not the fallen one
                     break;
                 case "revived":
                     string helperId = e.Detail != null && e.Detail.StartsWith("by ") ? e.Detail.Substring(3) : null;

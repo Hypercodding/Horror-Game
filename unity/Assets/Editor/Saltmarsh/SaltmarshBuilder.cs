@@ -72,6 +72,7 @@ namespace HollowLaws.EditorTools.Saltmarsh
             team.transform.SetParent(_root, false);
             team.runner = runner; team.lightBudget = budget;
             team.standInMaterial = Mat("M_WardenStandIn", new Color(0.16f, 0.18f, 0.16f), 0.2f);
+            team.model = AssetDatabase.LoadAssetAtPath<GameObject>(HollowLaws.EditorTools.WardenSetup.PrefabPath);   // null: stand-ins
             team.steps = Enumerable.Range(0, 6).Select(i => AssetDatabase.LoadAssetAtPath<AudioClip>($"Assets/Art/Audio/sfx_step_tile_{i}.wav")).Where(c => c != null).ToArray();
             budget.fogCards = new GameObject[0];
             budget.beams = new GameObject[0];
