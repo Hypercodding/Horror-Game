@@ -74,20 +74,21 @@
       "unity_folder": "Characters"
     },
     "fp_arms": {
-      "desc": "first-person arms",
+      "desc": "first-person arms (hero: fills the lower screen all game)",
       "lod": [
-        6000
+        16000
       ],
       "materials": 1,
       "texel_density": [
         800,
-        1600
+        8000
       ],
       "skinned": true,
       "max_bones": 60,
       "max_influences": 4,
-      "atlas_px": 1024,
-      "unity_folder": "Characters"
+      "atlas_px": 2048,
+      "unity_folder": "Characters",
+      "pivot": "camera"
     },
     "npc": {
       "desc": "named NPCs (hub, tapes)",
@@ -175,6 +176,23 @@
       "atlas_px": 512,
       "unity_folder": "Environment",
       "unique_uvs": false
+    },
+    "kit_hero_prop": {
+      "desc": "kit props held in the hand on screen (the torch): own unique atlas",
+      "lod": [
+        3000,
+        1500,
+        750
+      ],
+      "materials": 1,
+      "texel_density": [
+        1500,
+        6000
+      ],
+      "skinned": false,
+      "atlas_px": 1024,
+      "unity_folder": "Environment",
+      "unique_uvs": true
     }
   },
   "lod_ratio": 0.5,

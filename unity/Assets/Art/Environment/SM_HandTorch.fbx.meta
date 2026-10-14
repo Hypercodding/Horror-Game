@@ -3,11 +3,16 @@ guid: 9db9b24cda7384214a7d8391c41ed57a
 ModelImporter:
   serializedVersion: 24300
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_HandTorch
+    second: {fileID: 2100000, guid: dc900dd7c678e46519b5f00703a7dc2a, type: 2}
   materials:
     materialImportMode: 1
-    materialName: 0
-    materialSearch: 1
+    materialName: 1
+    materialSearch: 2
     materialLocation: 1
     searchTexturesGlobally: 0
   animations:

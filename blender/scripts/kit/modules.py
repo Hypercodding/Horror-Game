@@ -513,25 +513,20 @@ def salt_bin():
 
 
 def hand_torch():
-    """A 1970s hospital porter's torch: a ribbed metal barrel, a wider reflector head and a glass lens, a thumb switch.
-    The beam points along -Y (kit front); origin at the grip (where the hand holds it)."""
-    b = Builder("SM_HandTorch")
-    b.cylinder(0.019, 0.17, (0, 0.02, 0), "y", "Rust", segments=14)                # barrel
-    for y in (0.07, 0.04, 0.01, -0.02):
-        b.cylinder(0.0205, 0.006, (0, y, 0), "y", "Rust", segments=14)            # grip ribs
-    b.cylinder(0.021, 0.012, (0, 0.11, 0), "y", "Rust", segments=14)              # tail cap
-    mi = b.mat("Rust")
-    res = bmesh.ops.create_cone(b.bm, cap_ends=False, segments=16, radius1=0.02, radius2=0.033, depth=0.045)
-    from mathutils import Matrix
-    bmesh.ops.rotate(b.bm, verts=res["verts"], cent=(0, 0, 0), matrix=Matrix.Rotation(math.radians(90), 3, "X"))
-    bmesh.ops.translate(b.bm, verts=res["verts"], vec=Vector((0, -0.0875, 0)))
-    for f in {f for v in res["verts"] for f in v.link_faces}:
-        f.material_index = mi
-    b.cylinder(0.034, 0.012, (0, -0.114, 0), "y", "Rust", segments=16)             # head bezel
-    b.cylinder(0.029, 0.002, (0, -0.121, 0), "y", "Enamel", segments=16)          # lens (pale glass)
-    b.box((-0.006, 0.0, 0.017), (0.006, 0.03, 0.024), "Rust")                      # thumb switch
-    floor_origin(b)                                                              # kit rule; the grip is 0.034 m above it
-    return b.finish(smooth=True)
+    """A 1960s-70s hospital night-watch torch: chromed tail cap and bezel, enamelled barrel worn to steel, a knurled
+    grip, a slide switch under the thumb, glass over a faceted reflector (blender/scripts/kit/hand_torch.py, its own
+    baked atlas T_HandTorch_*; sizes shared with the first-person grip). Beam -Y; origin at its lowest point, the
+    grip axis 0.034 m above it (the game's offset)."""
+    reset()
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import hand_torch as HT
+    obj = HT.build("SM_HandTorch_LOD0")
+    obj.data.materials.append(HT.material(TEX))
+    bpy.context.scene["hl_provenance"] = PROVENANCE
+    path = OUT / "SM_HandTorch.blend"
+    bpy.ops.wm.save_as_mainfile(filepath=str(path))
+    print(f"[modules] {path.name}: {sum(len(p.vertices) - 2 for p in obj.data.polygons)} tris, materials ['HandTorch']")
+    return obj
 
 
 MODULES = {
@@ -546,7 +541,8 @@ MODULES = {
 CLASSES = {n: "kit_prop" for n in ("SM_Pipe2m", "SM_LampPendant", "SM_Radiator", "SM_Gurney", "SM_DoorLeaf", "SM_WindowBars",
                                     "SM_Desk", "SM_DeskLamp", "SM_Cabinet", "SM_CaseBoardFrame",
                                     "SM_Bathtub", "SM_Mattress", "SM_Wardrobe", "SM_Screen",
-                                    "SM_CallBell", "SM_ValveWheel", "SM_SaltBin", "SM_HandTorch")}
+                                    "SM_CallBell", "SM_ValveWheel", "SM_SaltBin")}
+CLASSES["SM_HandTorch"] = "kit_hero_prop"    # held in the player's fist: its own 1024 atlas
 CLASSES["SM_EntityStandIn"] = "standin"   # made by entity_standin.py
 
 if __name__ == "__main__":

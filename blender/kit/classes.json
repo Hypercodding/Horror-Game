@@ -23,6 +23,6 @@
   "SM_CallBell": "kit_prop",
   "SM_ValveWheel": "kit_prop",
   "SM_SaltBin": "kit_prop",
-  "SM_HandTorch": "kit_prop",
+  "SM_HandTorch": "kit_hero_prop",
   "SM_EntityStandIn": "standin"
 }

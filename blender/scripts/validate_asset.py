@@ -212,7 +212,7 @@ def check(cls_name: str, allow_missing_lods: bool) -> Result:
             r.error("materials", f"{o.name}: {len(mats)} materials > {cls['materials']}")
         if not mats:
             r.warn("materials", f"{o.name}: no material")
-    for o in lod0:
+    for o in (lod0 if cls.get("pivot") != "camera" else []):     # first-person arms: the origin is the eye
         corners = [o.matrix_world @ Vector(c) for c in o.bound_box]
         zmin = min(c.z for c in corners)
         origin = o.matrix_world.translation

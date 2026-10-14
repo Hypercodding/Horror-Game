@@ -37,6 +37,15 @@ namespace HollowLaws.EditorTools
                     mat.SetFloat("_Smoothness", 1f);          // smoothness comes from the map's alpha
                     mat.EnableKeyword("_METALLICSPECGLOSSMAP");
                 }
+                var emission = AssetDatabase.LoadAssetAtPath<Texture2D>($"{TextureFolder}/T_{set}_E.png");
+                if (emission != null)
+                {
+                    // a lit part (the torch's lens): glows without lighting itself
+                    mat.SetTexture("_EmissionMap", emission);
+                    mat.SetColor("_EmissionColor", Color.white * 1.5f);
+                    mat.EnableKeyword("_EMISSION");
+                    mat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+                }
                 mat.SetFloat("_EnvironmentReflections", 1f);
                 mat.enableInstancing = true;
                 EditorUtility.SetDirty(mat);
