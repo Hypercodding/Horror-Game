@@ -1,5 +1,5 @@
 {
-  "triangles": 15300,
+  "triangles": 15136,
   "texture": "T_FPArms_A / _N / _MS, 2048",
   "clips": {
     "FP_Idle": {
@@ -69,21 +69,21 @@
   "idle_frame1_blender": {
     "torch_socket.R_pos": [
       -0.2,
-      -0.42,
-      -0.23
+      -0.44,
+      -0.24
     ],
     "beam": [
-      0.476,
-      -0.762,
-      0.438
+      0.369,
+      -0.913,
+      0.174
     ]
   },
   "checks": {
-    "nearest_vertex_m": 0.336,
+    "nearest_vertex_m": 0.339,
     "sleeve_end_below_deg": 90.0,
     "wrist_max_deg": {
-      "R": 33.5,
-      "L": 16.0
+      "R": 3.9,
+      "L": 0.7
     }
   }
 }

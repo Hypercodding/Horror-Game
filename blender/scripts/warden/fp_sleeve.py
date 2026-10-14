@@ -20,9 +20,9 @@ from mathutils.bvhtree import BVHTree
 
 SEG = 28
 S_CUT = -0.210          # the sleeve's open end, toward the elbow (off screen, checked by fp_arms.py)
-S_EDGE = -0.024         # the cuff's edge, about 2.5 cm above the wrist pivot
-S_BAND = -0.066         # the cuff band's upper seam
-S_SKIN = -0.046         # skin is kept from here down (hidden under the cuff, so the wrist never shows a gap)
+S_EDGE = 0.004          # the cuff's edge: just past the wrist pivot, so the cuff meets the hand (no bare wrist)
+S_BAND = -0.040         # the cuff band's upper seam
+S_SKIN = -0.022         # skin is kept from here down (hidden under the cuff, so the wrist never shows a gap)
 HEM = 0.003             # hem thickness
 
 
@@ -87,7 +87,7 @@ def build(low_obj, rig, side, seed=0.0):
     def ease(s, th):
         if s < S_BAND - 0.012:                               # loose forearm sleeve with a few diagonal folds
             u = (s - S_CUT) / (S_BAND - 0.012 - S_CUT)
-            e = 0.0095 - 0.001 * u
+            e = 0.0068 - 0.0008 * u
             w = math.sin(math.pi * min(1.0, u * 1.4)) ** 2
             e += w * (0.0016 * math.sin(2 * math.pi * s / 0.031 + 2 * th + 0.7 + seed)
                       + 0.0011 * math.sin(2 * math.pi * s / 0.019 - 3 * th + 2.1 + seed)

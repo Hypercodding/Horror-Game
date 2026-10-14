@@ -30,6 +30,10 @@ from mathutils import Matrix, Quaternion, Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import common as C  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "kit"))
+import hand_torch_dims as TD  # noqa: E402
+
+PEN = []
 
 OUT, FBX = Path(C.arg("--out")), Path(C.arg("--fbx"))
 scene = bpy.context.scene
@@ -41,17 +45,19 @@ FINGERS = ("index", "middle", "ring", "pinky", "thumb")
 
 # the shot (camera space, metres): where the torch's grip centre sits, where the beam points, how the fist is rolled;
 # the left wrist low on the left, mostly below the frame
-GRIP = Vector((float(C.arg("--gx", -0.200)), float(C.arg("--gy", -0.420)), float(C.arg("--gz", -0.230))))
+GRIP = Vector((float(C.arg("--gx", -0.200)), float(C.arg("--gy", -0.440)), float(C.arg("--gz", -0.240))))
 # the beam's pitch UP and yaw toward the centre (degrees): held low, the torch points up toward the middle of the view
-BEAM_PITCH, BEAM_YAW = float(C.arg("--pitch", 26.0)), float(C.arg("--yaw", 32.0))
+BEAM_PITCH, BEAM_YAW = float(C.arg("--pitch", 10.0)), float(C.arg("--yaw", 22.0))
 ROLL = float(C.arg("--roll", -28.0))                                           # torch top leans this far to the left
 L_WRIST = Vector((0.180, -0.350, -0.215))
-DEV_R, EXT_R = float(C.arg("--dev", 32.0)), float(C.arg("--ext", 10.0))      # wrist: ulnar deviation, extension
+_W = json.loads(scene["fp_grip"]).get("wrist", {}) if "fp_grip" in scene else {}
+DEV_R, EXT_R = _W.get("R", (32.0, 10.0))
+DEV_L, EXT_L = _W.get("L", (0.0, -16.0))      # wrist: ulnar deviation, extension
 # the forearms come up into the shot from the lower corners (elbow -> wrist)
 FORE_R = Vector((-0.35, -0.80, 0.50)).normalized()
 # the fist held out like a torch is: thumb side forward along the beam, the back of the hand up and to the right,
 # the wrist bent down a little so the beam reaches forward while the forearm rises from below
-BACK_R = Vector((-0.80, 0.05, 0.60)).normalized()
+BACK_R = Vector((-0.90, -0.35, -0.10)).normalized()
 FORE_L = Vector((0.30, -0.80, 0.52)).normalized()
 
 
@@ -95,6 +101,16 @@ def aim_matrix(pitch, yaw, roll):
 WRIST_LOG = []
 
 
+def wrist_local(side, dev, ext):
+    """Hand-local forearm direction (elbow -> wrist) for a wrist bent `dev` toward the little finger and `ext` back;
+    the same formula fp_grip.py baked into the rest pose."""
+    hb = REST[f"hand.{side}"]
+    t = REST[f"index_01.{side}"].translation - REST[f"pinky_01.{side}"].translation     # toward the thumb side
+    sgn = 1.0 if (hb.to_3x3() @ Vector((1, 0, 0))).dot(t) > 0 else -1.0
+    return Vector((sgn * math.sin(dev * D2R) * math.cos(ext * D2R), math.cos(dev * D2R) * math.cos(ext * D2R),
+                   -math.sin(ext * D2R)))
+
+
 def radial_of(side, H):
     """The hand's thumb side for a world hand matrix H: its bone X axis, signed toward the thumb's MCP."""
     hb = REST[f"hand.{side}"]
@@ -116,9 +132,7 @@ def place_arm(side, hand_world, dev, ext):
     H = hand_world.to_3x3()
     hy = (H @ Vector((0, 1, 0))).normalized()
     hz = (H @ Vector((0, 0, 1))).normalized()
-    rad = radial_of(side, hand_world)
-    d = (hy * math.cos(dev * D2R) + rad * math.sin(dev * D2R)).normalized()
-    d = (d * math.cos(ext * D2R) - hz * math.sin(ext * D2R)).normalized()
+    d = (H @ wrist_local(side, dev, ext)).normalized()
     elbow = wrist - d * L2
     shoulder_rest = REST[ua].translation
     up = (shoulder_rest - elbow).normalized()
@@ -130,7 +144,8 @@ def place_arm(side, hand_world, dev, ext):
     set_world(fa, frame(elbow, wrist - elbow, hz))
     set_world(hd, hand_world)
     F = rig.pose.bones[fa].matrix.to_3x3()
-    WRIST_LOG.append((side, math.degrees((F.inverted() @ H).to_quaternion().angle)))
+    rest = REST[fa].to_3x3().inverted() @ REST[hd].to_3x3()
+    WRIST_LOG.append((side, math.degrees((rest.inverted() @ F.inverted() @ H).to_quaternion().angle)))
     FORE_LOG.append((side, tuple(round(x, 2) for x in d)))
 
 
@@ -184,7 +199,7 @@ def pose(t, kind):
                                  -0.012 * abs(math.sin(two * t)) * (P["swing"] > 5)))
     if kind == "crouch":
         lw = lw + Vector((-0.015, 0.03, -0.015))          # crouched: the free hand pulls in toward the body
-    place_arm("L", left_hand_world(lw, two * t, kind), 0.0, -16.0)    # wrist loosely flexed: the hand droops
+    place_arm("L", left_hand_world(lw, two * t, kind), DEV_L, EXT_L)    # wrist loosely flexed: the hand droops
     # fingers breathe: the right hand squeezes the barrel a hair, the left drifts
     for f in FINGERS:
         for k in (1, 2, 3):
@@ -213,6 +228,15 @@ def check_frame():
     M = np.array(mesh.matrix_world)
     P = P @ M[:3, :3].T + M[:3, 3]
     near = float(np.linalg.norm(P, axis=1).min())
+    # skin inside the torch: vertices in the socket's frame (z = beam, y = top, origin on the axis) against the
+    # barrel's real radius profile
+    S = np.array(rig.matrix_world @ rig.pose.bones["torch_socket.R"].matrix)
+    L = (P - S[:3, 3]) @ S[:3, :3]
+    rho = np.hypot(L[:, 0], L[:, 1])
+    prof = sorted(TD.PROFILE)
+    r = np.interp(-L[:, 2], [q[0] for q in prof], [q[1] for q in prof], left=0, right=0)
+    inside = (r > 0) & (rho < r - 0.001)
+    PEN.append(int(inside.sum()))
     behind = int((P[:, 1] > 0.0).sum())                              # behind the camera plane
     end = P[SLEEVE_END]
     # how far outside the view the sleeves' open ends are: below the bottom edge (vertical), or past the side edge
@@ -234,9 +258,7 @@ def best_roll():
         R.translation = GRIP
         H = (R @ socket_rel().inverted()).to_3x3()
         hy, hz = H @ Vector((0, 1, 0)), H @ Vector((0, 0, 1))
-        rad = radial_of("R", R @ socket_rel().inverted())
-        fore = (hy * math.cos(DEV_R * D2R) + rad * math.sin(DEV_R * D2R)).normalized()
-        fore = (fore * math.cos(EXT_R * D2R) - hz * math.sin(EXT_R * D2R)).normalized()
+        fore = (H @ wrist_local("R", DEV_R, EXT_R)).normalized()
         bend = math.degrees(hy.angle(fore))
         if "--rolls" in C.args() and r % 20 == 0:
             print(f"[fp_arms]   roll {r}: fore {tuple(round(x, 2) for x in fore)} back {tuple(round(x, 2) for x in hz)}")
@@ -281,6 +303,7 @@ def main():
           f"R {next(v for s_, v in FORE_LOG if s_ == 'R')} L {next(v for s_, v in FORE_LOG if s_ == 'L')}")
     print(f"[fp_arms] nearest vertex to the eye {worst[0] * 1000:.0f} mm, vertices behind/at the eye {worst[1]}, "
           f"sleeve open ends at least {worst[2]:.0f} deg below the view centre (68 deg FOV edge: 34, 90: 45)")
+    print(f"[fp_arms] skin vertices more than 1 mm inside the torch: max {max(PEN)} over {len(PEN)} sampled frames")
     if worst[0] < 0.12 or worst[1] > 0:
         print("[fp_arms] FAIL: the arms come within 0.12 m of the camera")
         if "--force" not in C.args():

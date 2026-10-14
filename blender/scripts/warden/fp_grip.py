@@ -340,8 +340,21 @@ def solve_thumb(a, c, finger_rot):
     return cand[0]
 
 
+WRIST = {"R": (float(C.arg("--dev", 35.0)), float(C.arg("--ext", 12.0))), "L": (0.0, -16.0)}
+
+
+def wrist_local(side, dev, ext):
+    """Hand-local direction of the forearm (elbow -> wrist) for a wrist bent `dev` degrees toward the little finger
+    and `ext` degrees back (negative: flexed toward the palm). Shared with fp_arms.py."""
+    hb = REST[f"hand.{side}"]
+    t = REST[f"index_01.{side}"][:3, 3] - REST[f"pinky_01.{side}"][:3, 3]      # toward the thumb side
+    sgn = 1.0 if hb[:3, 0] @ t > 0 else -1.0
+    return Vector((sgn * math.sin(dev * D2R) * math.cos(ext * D2R), math.cos(dev * D2R) * math.cos(ext * D2R),
+                   -math.sin(ext * D2R)))
+
+
 # the left hand at ease: a little more curl than the scan's rest, cascading toward the little finger
-LEFT = {"index": (14, 22, 12), "middle": (18, 26, 14), "ring": (22, 28, 15), "pinky": (27, 30, 16)}
+LEFT = {"index": (3, 7, 5), "middle": (10, 16, 9), "ring": (17, 23, 12), "pinky": (24, 30, 16)}
 
 
 def apply_pose_as_rest():
@@ -427,7 +440,10 @@ def finger_clearance():
     return out
 
 
-TILT = (float(C.arg("--tilt-min", 50)), float(C.arg("--tilt-max", 72)))
+TILT = (float(C.arg("--tilt-min", 40)), float(C.arg("--tilt-max", 72)))
+# the barrel's angle off the knuckle line: the diagonal from the heel of the hand to the web of the thumb (steeper
+# angles run the barrel through the index and middle fingers)
+TILTS = tuple(float(x) for x in C.arg("--tilts", "46,50,54").split(","))
 
 
 def barrel_at(theta, along, lateral, press=0.0015):
@@ -459,7 +475,7 @@ def main():
     # a torch is held in the diagonal grip: the barrel from the heel of the hand to the web between thumb and index,
     # 35-55 degrees off the knuckle line, so the beam runs out ahead of the forearm (the 20-degree hammer grip
     # would point it across the body)
-    for back, hyp_t, web in [(t, al, la) for t in (46.0, 50.0, 54.0) for al in (0.005, 0.01, 0.015)
+    for back, hyp_t, web in [(t, al, la) for t in TILTS for al in (0.005, 0.01, 0.015)
                              for la in (-0.015, -0.01, -0.005)]:
         if True:
             a, c = barrel_at(back, hyp_t, web)
@@ -499,14 +515,30 @@ def main():
     for f, (m, p_, d_) in LEFT.items():
         for k, t in enumerate((m, p_, d_)):
             pose[f"{f}_0{k + 1}.L"] = (-t, 0.0, 0.0)
-    pose["thumb_01.L"] = (0.0, 0.0, 0.0)
-    pose["thumb_02.L"] = (-6.0, 0.0, 0.0)
-    pose["thumb_03.L"] = (-10.0, 0.0, 0.0)
+    pose["thumb_01.L"] = (10.0, 0.0, 0.0)          # a little away from the index (no pinch)
+    pose["thumb_02.L"] = (-3.0, 0.0, 0.0)          # the thumb lies relaxed beside the index, not against it
+    pose["thumb_03.L"] = (-5.0, 0.0, 0.0)
     for n, e in pose.items():
         pb = rig.pose.bones[n]
         pb.rotation_mode = "XYZ"
         pb.rotation_euler = tuple(x * D2R for x in e)
     bpy.context.view_layer.update()
+    # the wrists too: the right bent toward the little finger and cocked back (how a torch is held level), the left
+    # loosely flexed. Baked into the rest pose, the sleeves are then built round the bent wrist and the clips barely
+    # turn it (fp_arms.py reads the same angles from scene["fp_grip"]["wrist"])
+    for side, (dev, ext) in WRIST.items():
+        pb = rig.pose.bones[f"hand.{side}"]
+        H0 = pb.matrix.copy()
+        F = (rig.pose.bones[f"forearm.{side}"].tail - rig.pose.bones[f"forearm.{side}"].head).normalized()
+        Q = (H0.to_3x3() @ wrist_local(side, dev, ext)).normalized().rotation_difference(F)
+        pb.matrix = Matrix.Translation(H0.translation) @ (Q.to_matrix() @ H0.to_3x3()).to_4x4()
+        bpy.context.view_layer.update()
+        if side == "R":                      # the barrel turns with the hand
+            piv = np.array(H0.translation)
+            Qm = np.array(Q.to_matrix())
+            a = Qm @ a
+            c = piv + Qm @ (c - piv)
+        print(f"[fp_grip] wrist {side}: deviation {dev:.0f}, extension {ext:.0f} deg baked into the rest pose")
     # the bake keeps an A-pose copy (same topology) so the level-3 sculpt still lines up with it
     ap = low.copy()
     ap.data = low.data.copy()
@@ -521,7 +553,8 @@ def main():
     clear = finger_clearance()
     print(f"[fp_grip] contact: {pushed} skin vertices pressed onto the barrel; closest neighbouring fingers "
           + ", ".join(f"{k} {v:.1f} mm" for k, v in clear.items()))
-    bpy.context.scene["fp_grip"] = json.dumps({"pose": pose, "axis": list(a), "centre": list(c), "up": list(up)})
+    bpy.context.scene["fp_grip"] = json.dumps({"pose": pose, "axis": list(a), "centre": list(c), "up": list(up),
+                                               "wrist": WRIST})
     bpy.ops.wm.save_as_mainfile(filepath=str(OUT))
     print(f"[fp_grip] -> {OUT}")
 
