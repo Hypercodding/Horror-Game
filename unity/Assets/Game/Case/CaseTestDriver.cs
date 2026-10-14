@@ -105,7 +105,7 @@ namespace HollowLaws.Game.Case
             foreach (var c in m.Clues)
             {
                 if (inspect == null || c.NeedsWitness || !seen.Add(c.Clue.Type)) continue;
-                inspect.Show(c, m.Map.Room(c.RoomId).Def.Name);
+                inspect.Show(c, m.Map.Room(c.RoomId).Def.Name, m.Content.Laws.TryGetValue(c.LawId, out var law) ? law.TestHint : null);
                 yield return new WaitForSeconds(c.Clue.Type == "recording" || c.Clue.Type == "radio" ? 4f : 1.2f);
                 yield return Shot("inspect_" + c.Clue.Type);
                 inspect.TurnOver();

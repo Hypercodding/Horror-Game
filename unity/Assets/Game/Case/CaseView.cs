@@ -132,8 +132,8 @@ namespace HollowLaws.Game.Case
         {
             _button = Ui.Img("CasePrompt", hud.Canvas, hud.DiscSprite, WardenHud.Glass);
             _button.sizeDelta = new Vector2(170, 170);
-            // a fixed place, right of centre, clear of every other control (owner: READ could not be tapped when it floated on
-            // the object: it landed on the stick or the crouch button)
+            // it sits on the object (WorldPrompt), kept in the middle band of the screen: when it floated freely it once
+            // landed on the stick or the crouch button and could not be tapped
             Ui.Anchor(_button, new Vector2(1f, 0.5f), new Vector2(-330f, 60f), new Vector2(170, 170));
             _group = _button.gameObject.AddComponent<CanvasGroup>();
             _group.alpha = 0f;
@@ -157,12 +157,11 @@ namespace HollowLaws.Game.Case
                 if (mk.Go == null || !mk.Go.activeSelf) continue;
                 var to = mk.Focus - cam.position;
                 float d = to.magnitude;
-                if (d > reach || Vector3.Angle(cam.forward, to) > 50f) continue;
+                if (d > reach || !WorldPrompt.Sees(playerCamera, mk.Focus, reach, 50f, 0.5f)) continue;   // not through walls
                 if (d < best) { best = d; _focus = mk; }
             }
             bool show = _focus != null && !hud.SettingsOpen;
-            Vector3 sp = Vector3.zero;
-            if (show) { sp = playerCamera.WorldToScreenPoint(_focus.Focus); show = sp.z > 0.2f; }
+            if (show) show = WorldPrompt.Place(_button, playerCamera, _focus.Focus, hud.DoorPrompt);   // on the thing, clear of the thumbs
             _alpha = Mathf.MoveTowards(_alpha, show ? 1f : 0f, Time.unscaledDeltaTime * 6f);
             _group.alpha = _alpha;
             _group.blocksRaycasts = _alpha > 0.5f;

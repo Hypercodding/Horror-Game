@@ -23,7 +23,7 @@ namespace HollowLaws.Game.Case
         public sealed class Fixture
         {
             public string kind = "", target = "";
-            public Transform at;
+            public Transform at;                              // the point you look at (the button sits on it)
             public float reach = 1.8f;
         }
 
@@ -41,6 +41,7 @@ namespace HollowLaws.Game.Case
         public WardenHud hud;
         public CaseBoard board;
         public Transform player;
+        public Camera playerCamera;
         public Sprite icon;
         public List<Fixture> fixtures = new List<Fixture>();
         public List<Visual> visuals = new List<Visual>();
@@ -79,23 +80,22 @@ namespace HollowLaws.Game.Case
             var me = m.PlayerById(runner.LocalPlayerId);
             _near = null;
             string label = "";
-            if (me != null && me.Active && me.HiddenIn == null && !ClueInspect.Open && !CaseBoard.Open)
+            if (me != null && me.Active && me.HiddenIn == null && !ClueInspect.Open && !CaseBoard.Open && !CaseBriefing.Open)
             {
+                // only what you face and can actually see (owner: RING BELL showed through the wall)
                 float best = float.MaxValue;
                 foreach (var f in fixtures)
                 {
                     if (f.at == null) continue;
-                    var d = f.at.position - player.position;
-                    if (Mathf.Abs(d.y) > 1.6f) continue;
-                    d.y = 0f;
-                    float dist = d.magnitude;
-                    if (dist > f.reach || dist >= best) continue;
+                    var focus = f.at.position;
+                    float dist = Vector3.Distance(playerCamera.transform.position, focus);
+                    if (dist >= best || !WorldPrompt.Sees(playerCamera, focus, f.reach + 0.9f)) continue;
                     string l = Label(m, me, f);
                     if (l == null) continue;
                     best = dist; _near = f; label = l;
                 }
             }
-            bool show = _near != null && !hud.SettingsOpen;
+            bool show = _near != null && !hud.SettingsOpen && WorldPrompt.Place(_button, playerCamera, _near.at.position, hud.DoorPrompt);
             _alpha = Mathf.MoveTowards(_alpha, show ? 1f : 0f, Time.unscaledDeltaTime * 6f);
             _group.alpha = _alpha;
             _group.blocksRaycasts = _alpha > 0.5f;

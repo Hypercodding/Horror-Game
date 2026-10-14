@@ -29,6 +29,7 @@ namespace HollowLaws.EditorTools.Saltmarsh
             view.hud = Object.FindAnyObjectByType<WardenHud>();
             view.board = Object.FindAnyObjectByType<CaseBoard>();
             view.player = player;
+            view.playerCamera = player.GetComponentInChildren<Camera>();
             view.icon = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/UI/Icons/ic_take.png");
             view.bellClip = Clip("sfx_tool_bell"); view.pourClip = Clip("sfx_tool_salt_pour"); view.scoopClip = Clip("sfx_tool_salt_scoop");
             view.matchClip = Clip("sfx_tool_match"); view.valveClip = Clip("sfx_tool_valve");
@@ -36,7 +37,7 @@ namespace HollowLaws.EditorTools.Saltmarsh
             // the salt bin: linen store, against the west wall, facing into the room
             var bin = SaltmarshBuilder.Kitted("SM_SaltBin", SaltmarshBuilder.U(24.45f, 12.8f, 0), 90f, _root, collider: true);
             bin.name = "Counter_SaltBin";
-            Fix(view, "salt_take", "room.linen_store", bin.transform, 1.9f);
+            Fix(view, "salt_take", "room.linen_store", Point("BinFocus", bin.transform.position + Vector3.up * 0.75f), 1.9f);
             SignOver(bin.transform.position + Vector3.up * 1.15f + Vector3.right * 0.02f, -90f, "ROCK SALT");   // canvas front faces -Z: turned to read from the room
 
             // the call bell: rotunda, north wall, rope down to hand height
@@ -61,7 +62,7 @@ namespace HollowLaws.EditorTools.Saltmarsh
                 float yaw = AlongWall(d) ? 90f : 0f;                 // the line lies across the opening
                 if (d.Def.SaltSocket)
                 {
-                    Fix(view, "salt", d.Id, Point("SaltSocket_" + d.Id, at), 1.8f);
+                    Fix(view, "salt", d.Id, Point("SaltSocket_" + d.Id, at + Vector3.up * 0.25f), 1.8f);
                     var line = Flat("SaltLine_" + d.Id, at + Vector3.up * 0.008f, yaw, new Vector2(1.4f, 0.32f), SaltMat());
                     view.visuals.Add(new CounterView.Visual { kind = "salt_line", id = d.Id, go = line });
                 }
@@ -148,7 +149,7 @@ namespace HollowLaws.EditorTools.Saltmarsh
             l.transform.localPosition = Vector3.up * 0.22f;
             l.type = LightType.Point; l.range = 3.5f; l.intensity = 1.6f; l.color = new Color(1f, 0.66f, 0.32f);
             l.shadows = LightShadows.None; l.lightmapBakeType = LightmapBakeType.Realtime;
-            Fix(view, "candles", roomId, group.transform, 1.9f);
+            Fix(view, "candles", roomId, Point("CandleFocus_" + roomId + n, top + Vector3.up * 0.12f), 1.9f);
             view.visuals.Add(new CounterView.Visual { kind = "candles", id = roomId, go = flames, glow = l });
         }
 
@@ -156,7 +157,7 @@ namespace HollowLaws.EditorTools.Saltmarsh
         {
             var go = SaltmarshBuilder.Kitted("SM_ValveWheel", pos, yaw, _root, collider: false);
             go.name = "Counter_" + valveId;
-            Fix(view, "valve", valveId, go.transform, 1.8f);
+            Fix(view, "valve", valveId, Point("ValveFocus_" + valveId, pos + Vector3.up * 0.315f + go.transform.forward * 0.3f), 1.8f);
         }
 
         /// <summary>A stencilled paper label on the wall above the bin, so the salt is found by reading, not by guessing.</summary>

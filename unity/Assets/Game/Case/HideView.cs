@@ -67,14 +67,19 @@ namespace HollowLaws.Game.Case
             _near = null;
             if (_in == null)
             {
-                float best = 1.6f;
+                // only a hiding place you face and can see (owner: prompts showed through walls)
+                float best = float.MaxValue;
                 foreach (var s in _spots)
                 {
                     var d = s.Pos - player.position; d.y = 0f;
-                    if (Mathf.Abs(s.Pos.y - player.position.y) < 1.5f && d.magnitude < best) { best = d.magnitude; _near = s; }
+                    if (Mathf.Abs(s.Pos.y - player.position.y) > 1.5f || d.magnitude > 1.7f || d.magnitude >= best) continue;
+                    if (!WorldPrompt.Sees(playerCamera, Focus(s), 2.8f, 45f, 0.8f)) continue;
+                    best = d.magnitude; _near = s;
                 }
             }
             bool show = (_near != null || _in != null) && !hud.SettingsOpen;
+            if (_in != null) Ui.Anchor(_button, new Vector2(1f, 0.5f), new Vector2(-330f, -170f), new Vector2(150, 150));   // LEAVE: a fixed place
+            else if (_near != null) show &= WorldPrompt.Place(_button, playerCamera, Focus(_near), hud.DoorPrompt);
             _alpha = Mathf.MoveTowards(_alpha, show ? 1f : 0f, Time.unscaledDeltaTime * 6f);
             _group.alpha = _alpha;
             _group.blocksRaycasts = _alpha > 0.5f;
@@ -131,6 +136,9 @@ namespace HollowLaws.Game.Case
             if (source != null && enterClip != null) source.PlayOneShot(enterClip, 0.8f);
             if (IsBox(s.Type)) Slits(true);
         }
+
+        /// <summary>Where the HIDE button sits on the thing: the bed's edge, the wardrobe door, the tub's rim, the screen.</summary>
+        private static Vector3 Focus(Spot s) => s.Pos + Vector3.up * (s.Type == "bed" ? 0.55f : s.Type == "tub" ? 0.6f : 1.1f) + s.Out * 0.45f;
 
         private static bool IsBox(string type) => type == "closet" || type == "cabinet";
 

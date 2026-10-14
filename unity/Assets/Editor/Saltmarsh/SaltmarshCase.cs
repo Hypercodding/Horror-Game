@@ -93,6 +93,10 @@ namespace HollowLaws.EditorTools.Saltmarsh
             inspect.source = paper; inspect.pickUp = Clip("sfx_ui_paper"); inspect.tapeHiss = Clip("sfx_inc_radio_static");
             board.inspect = inspect;
 
+            var brief = caseRoot.AddComponent<CaseBriefing>();       // the six steps, read before going in
+            brief.runner = runner; brief.hud = hud; brief.typed = inspect.typed; brief.handwriting = inspect.handwriting;
+            brief.paper = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/UI/Clues/T_PaperBack_A.png");
+
             var binding = caseRoot.AddComponent<BindingView>();
             binding.runner = runner; binding.hud = hud;
             binding.candleMat = AssetDatabase.LoadAssetAtPath<Material>(KitMaterials.MaterialFolder + "/M_Plaster.mat");

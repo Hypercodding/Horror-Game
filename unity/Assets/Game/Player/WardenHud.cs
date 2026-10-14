@@ -33,6 +33,8 @@ namespace HollowLaws.Game.Player
         public int InteractCount { get; private set; }
         /// <summary>The HUD canvas (other HUD parts attach here).</summary>
         public RectTransform Canvas => _canvas;
+        /// <summary>The door button while it shows (other prompts step aside from it).</summary>
+        public RectTransform DoorPrompt => _promptGroup != null && _promptGroup.alpha > 0.3f ? _prompt : null;
         /// <summary>The group that the controls-opacity setting fades.</summary>
         public RectTransform ControlsRoot { get; private set; }
 
@@ -143,7 +145,7 @@ namespace HollowLaws.Game.Player
                 if (b != null && b.gameObject.activeInHierarchy && RectTransformUtility.RectangleContainsScreenPoint(b, screen, null))
                     return true;
             if (_promptGroup != null && _promptGroup.blocksRaycasts && RectTransformUtility.RectangleContainsScreenPoint(_prompt, screen, null)) return true;
-            return SettingsOpen || HudPanels.AnyOpen || HollowLaws.Game.Case.CaseBoard.Open || HollowLaws.Game.Case.ClueInspect.Open;
+            return SettingsOpen || HudPanels.AnyOpen || HollowLaws.Game.Case.CaseBoard.Open || HollowLaws.Game.Case.ClueInspect.Open || HollowLaws.Game.Case.CaseBriefing.Open;
         }
 
         /// <summary>Registers a control built by another HUD part so touches on it are left to it.</summary>

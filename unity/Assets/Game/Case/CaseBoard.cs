@@ -79,7 +79,8 @@ namespace HollowLaws.Game.Case
                     _found.Add(placed.Clue.Text);
                     string where = m.Map.Room(placed.RoomId).Def.Name;
                     string title = placed.NeedsWitness ? "YOU SAW IT  ·  in the " + where : Heading(placed.Clue.Type) + "  ·  found in the " + where;
-                    if (e.Actor == me && !placed.NeedsWitness && inspect != null) inspect.Show(placed, where);   // the thing itself, in your hands
+                    if (e.Actor == me && !placed.NeedsWitness && inspect != null)
+                        inspect.Show(placed, where, m.Content.Laws.TryGetValue(placed.LawId, out var law) ? law.TestHint : null);   // the thing itself, in your hands
                     else if (e.Actor == me || placed.NeedsWitness) ShowCard(title, placed.Clue.Text);
                     else Toast("A teammate found something. It is on the case board.");
                     break;

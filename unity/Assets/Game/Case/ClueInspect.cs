@@ -57,7 +57,7 @@ namespace HollowLaws.Game.Case
             foreach (var t in _root.GetComponentsInChildren<Text>(true)) if (t.font == f) t.SetAllDirty();
         }
 
-        public void Show(PlacedClue c, string where)
+        public void Show(PlacedClue c, string where, string testHint = null)
         {
             Close();
             Open = true;
@@ -74,7 +74,7 @@ namespace HollowLaws.Game.Case
             foreach (var r in _root.GetComponentsInChildren<Renderer>(true)) SelfLit(r);
             Studio(type == "recording" || type == "radio" ? 0.3f : type == "photo" ? 0.21f : type == "physical" ? 0.22f : 0.31f);
             foreach (var t in _root.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = Layer;
-            BuildUi(Heading(type) + "  ·  found in the " + where, type == "photo" ? "Drag to turn it.  Something is written on the back." : "Drag to turn it");
+            BuildUi(Heading(type) + "  ·  found in the " + where, type == "photo" ? "Drag to turn it.  Something is written on the back." : "Drag to turn it", testHint);
         }
 
         private static readonly int BaseMapId = Shader.PropertyToID("_BaseMap"), BaseColorId = Shader.PropertyToID("_BaseColor"),
@@ -214,7 +214,7 @@ namespace HollowLaws.Game.Case
 
         // ---------------------------------------------------------------- the screen around it
 
-        private void BuildUi(string title, string hint)
+        private void BuildUi(string title, string hint, string testHint)
         {
             _ui = new GameObject("InspectUI", typeof(RectTransform));
             _ui.transform.SetParent(hud.Canvas, false);
@@ -246,6 +246,17 @@ namespace HollowLaws.Game.Case
             _subtitle = Ui.Label("Subtitle", root, typed, "", 32, TextAnchor.MiddleCenter, new Color(0.95f, 0.93f, 0.85f));
             Ui.Anchor((RectTransform)_subtitle.transform, new Vector2(0.5f, 0f), new Vector2(0, 230), new Vector2(1500, 140));
             _subtitle.horizontalOverflow = HorizontalWrapMode.Wrap;
+            if (!string.IsNullOrEmpty(testHint))
+            {
+                // what this clue means you can do (owner: "salt on a door, but what do I do with it?")
+                var card = Ui.Img("TestIt", root, hud.RoundedSprite, new Color(0.05f, 0.05f, 0.05f, 0.8f), sliced: true);
+                Ui.Anchor(card, new Vector2(1f, 0.5f), new Vector2(-290, -40), new Vector2(500, 200));
+                var head2 = Ui.Label("Head", card, hud.font, "IF THIS IS TRUE, TEST IT", 24, TextAnchor.UpperLeft, WardenHud.Amber);
+                Ui.Anchor((RectTransform)head2.transform, new Vector2(0, 1), new Vector2(250, -34), new Vector2(440, 34));
+                var body = Ui.Label("Body", card, hud.font, testHint, 25, TextAnchor.UpperLeft, new Color(1, 1, 1, 0.9f));
+                Ui.Anchor((RectTransform)body.transform, new Vector2(0, 1), new Vector2(250, -120), new Vector2(440, 130));
+                body.horizontalOverflow = HorizontalWrapMode.Wrap;
+            }
         }
 
         public void TurnOver()
