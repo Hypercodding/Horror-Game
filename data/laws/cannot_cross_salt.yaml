@@ -1,6 +1,7 @@
 id: law.cannot_cross_salt
 name: It cannot cross an unbroken line of salt.
 summary: A salt line across a doorway seals it to the entity until the line is broken.
+test_hint: "Take salt from the bin in the linen store and pour a line across a doorway. If she will not cross it, this is her Law."
 module: cannot_cross_salt
 visibility: either
 tags: [movement, item]

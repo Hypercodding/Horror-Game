@@ -1,6 +1,7 @@
 id: law.counts_before_striking
 name: It counts aloud before it strikes.
 summary: Every attack is preceded by a slow count; the count is your warning and your window.
+test_hint: "Listen when she is close. If you hear her counting before she strikes, this is her Law."
 module: counts_before_striking
 visibility: either
 tags: [attack, sound]

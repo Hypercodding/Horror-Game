@@ -177,7 +177,7 @@ namespace HollowLaws.Game.Player
                 // protected from) is a hit you survive
                 var me = runner.Match.PlayerById(runner.LocalPlayerId);
                 if (me != null && me.Life == LifeState.Downed) StartCoroutine(Taken());
-                else StartCoroutine(Swiped());
+                else { StartCoroutine(Swiped()); StartCoroutine(Stagger()); }
             }
         }
 
@@ -366,6 +366,38 @@ namespace HollowLaws.Game.Player
 
             if (!restartAfterCapture)
             {
+                var me = runner.Match.PlayerById(runner.LocalPlayerId);
+                if (me != null && me.WakeAtTick >= 0)
+                {
+                    // alone, not the end yet (Granny-style): you come round at the entry, hurt, with a night gone
+                    while (me.Life == LifeState.Downed) yield return null;
+                    int night = runner.Match.DirectorDef.SoloWakeUps - me.WakeUpsLeft + 1, nights = runner.Match.DirectorDef.SoloWakeUps + 1;
+                    _caption.text = me.WakeUpsLeft == 0
+                        ? $"You wake up in the ambulance bay. Night {night} of {nights}. She will not let you go again."
+                        : $"You wake up in the ambulance bay. Night {night} of {nights}.";
+                    if (shake != null) { shake.localPosition = camHomeLocal; shake.localRotation = camHomeRot; }
+                    if (playerCamera != null) { playerCamera.fieldOfView = fov0; playerCamera.nearClipPlane = _nearClipBase; }
+                    if (_chroma != null) _chroma.intensity.value = 0f;
+                    if (_grain != null) _grain.intensity.value = _grainBase;
+                    if (_vignette != null) _vignette.intensity.value = _vignetteBase;
+                    if (player != null) player.Respawn(SimSpace.ToUnity(me.Pos) + Vector3.up * 0.05f, 90f);
+                    yield return new WaitForSeconds(2.2f);
+                    if (controller != null) controller.enabled = true;
+                    if (input != null) input.enabled = true;
+                    Holding = false;
+                    if (hud != null && hud.Canvas != null) hud.Canvas.gameObject.SetActive(true);
+                    AudioDuck.To(1f, 2.5f);
+                    for (float t = 0; t < 2f; t += Time.deltaTime)
+                    {
+                        _caption.color = new Color(0.78f, 0.74f, 0.66f, 1f - t / 1f);
+                        _black.color = new Color(0, 0, 0, 1 - t / 2f);
+                        yield return null;
+                    }
+                    _caption.text = "";
+                    _black.color = new Color(0, 0, 0, 0);
+                    _busy = false;
+                    yield break;
+                }
                 Holding = false;
                 _caption.text = "";
                 CaptureFinished?.Invoke();
@@ -423,6 +455,24 @@ namespace HollowLaws.Game.Player
             }
             _flash.color = new Color(0, 0, 0, 0);
             if (_vignette != null) _vignette.intensity.value = _vignetteBase;
+        }
+
+        /// <summary>The stagger the sim applies (StunnedUntilTick): you cannot move until it passes; the view sags.</summary>
+        private IEnumerator Stagger()
+        {
+            var me = runner.Match.PlayerById(runner.LocalPlayerId);
+            var controller = player != null ? player.GetComponent<WardenController>() : null;
+            if (me == null || controller == null) yield break;
+            controller.enabled = false;
+            var rest = shake != null ? shake.localPosition : Vector3.zero;
+            while (runner.Match != null && runner.Match.Tick < me.StunnedUntilTick)
+            {
+                if (shake != null) shake.localPosition = Vector3.Lerp(shake.localPosition, rest + Vector3.down * 0.35f, Time.deltaTime * 6f);
+                yield return null;
+            }
+            for (float t = 0; t < 0.4f && shake != null; t += Time.deltaTime) { shake.localPosition = Vector3.Lerp(shake.localPosition, rest, t / 0.4f); yield return null; }
+            if (shake != null) shake.localPosition = rest;
+            if (!_busy) controller.enabled = true;
         }
 
         private void Update()

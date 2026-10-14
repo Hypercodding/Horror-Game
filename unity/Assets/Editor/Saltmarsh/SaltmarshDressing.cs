@@ -28,8 +28,52 @@ namespace HollowLaws.EditorTools.Saltmarsh
             _root = root; _static = statics; _map = map; _shell = shell;
             _rng = new System.Random(room.Id.Aggregate(17, (h, c) => h * 31 + c));
             Layout(room);
+            Hides(room);
             UnderWindows(room);
             Grime(room);
+        }
+
+        // things hung on walls or ceilings stay where they are put; everything else set "on" something must rest on it
+        private static readonly HashSet<string> WallMounted = new HashSet<string> { "SM_Mirror", "SM_CagedSconce", "SM_WallClock", "SM_FluorescentTwin", "SM_Chalkboard" };
+        private static readonly List<GameObject> OnSomething = new List<GameObject>();
+
+        /// <summary>Clears the settle list (call once before dressing the rooms).</summary>
+        public static void BeginBuild() => OnSomething.Clear();
+
+        /// <summary>
+        /// Gravity for set dressing (owner 2026-10-14: boxes and bottles floated in the air beside a shelf). Everything put
+        /// on a shelf, desk or table is dropped onto the first surface below its base: the real shelf board, the desk top,
+        /// or the floor when its support was removed (KeepDoorwaysClear). Run after all rooms are dressed and cleared.
+        /// </summary>
+        public static int Settle()
+        {
+            Physics.SyncTransforms();
+            int moved = 0;
+            foreach (var go in OnSomething)
+            {
+                if (go == null) continue;
+                var rs = go.GetComponentsInChildren<Renderer>();
+                if (rs.Length == 0) continue;
+                var b = rs[0].bounds; foreach (var r in rs) b.Encapsulate(r.bounds);
+                var own = go.GetComponentsInChildren<Collider>();
+                foreach (var c in own) c.enabled = false;
+                float best = float.NegativeInfinity;
+                // sample the footprint (centre and four inset corners): the highest support under the base wins
+                var ex = b.extents * 0.6f;
+                foreach (var o in new[] { Vector3.zero, new Vector3(ex.x, 0, ex.z), new Vector3(-ex.x, 0, ex.z), new Vector3(ex.x, 0, -ex.z), new Vector3(-ex.x, 0, -ex.z) })
+                {
+                    var from = new Vector3(b.center.x + o.x, b.min.y + 0.12f, b.center.z + o.z);
+                    if (Physics.Raycast(from, Vector3.down, out var hit, 4f, ~0, QueryTriggerInteraction.Ignore)) best = Mathf.Max(best, hit.point.y);
+                }
+                foreach (var c in own) c.enabled = true;
+                if (float.IsNegativeInfinity(best)) continue;
+                float dy = best + 0.002f - b.min.y;
+                if (Mathf.Abs(dy) < 0.004f) continue;
+                go.transform.position += Vector3.up * dy;
+                moved++;
+            }
+            Physics.SyncTransforms();
+            return moved;
         }
 
         /// <summary>
@@ -73,7 +117,7 @@ namespace HollowLaws.EditorTools.Saltmarsh
             while (t != null && t.parent != root) t = t.parent;
             if (t == null) return null;
             string n = t.name;
-            bool building = n.StartsWith("Walls_") || n.StartsWith("Shell_") || n.StartsWith("WardStair") || n.StartsWith("Door_")
+            bool building = n.StartsWith("Hide_") || n.StartsWith("Walls_") || n.StartsWith("Shell_") || n.StartsWith("WardStair") || n.StartsWith("Door_")
                             || n.StartsWith("SM_Wall") || n.StartsWith("SM_Floor") || n.StartsWith("SM_Ceiling") || n.StartsWith("SM_DoorFrame") || n == "Radiator";
             return building ? null : t.gameObject;
         }
@@ -92,6 +136,7 @@ namespace HollowLaws.EditorTools.Saltmarsh
             if (!PropKit.Has(name) || (!force && !Clear(room, x, y))) return null;
             var go = PropKit.Place(name, SaltmarshBuilder.U(x, y, room.Floor, up), yaw, _root, col);
             _static.Add(go);
+            if (up > 0.01f && !WallMounted.Contains(name)) OnSomething.Add(go);
             return go;
         }
 
@@ -149,9 +194,9 @@ namespace HollowLaws.EditorTools.Saltmarsh
                     Scatter(room, 5, "SM_RustedCan", "SM_OfficePapers", "SM_BleachBottle");
                     break;
                 case "room.rotunda":
-                    P(room, "SM_OfficeDesk", 17f, 4.2f, 0f); P(room, "SM_SchoolChair", 17f, 2.9f, 0f);
-                    P(room, "SM_BinderClosed", 17.5f, 4.2f, 10f, Top("SM_OfficeDesk"), false); P(room, "SM_Clipboard", 16.3f, 4.1f, -20f, Top("SM_OfficeDesk"), false);
-                    P(room, "SM_OilLamp", 18.2f, 4.3f, 0f, Top("SM_OfficeDesk"), false);
+                    P(room, "SM_OfficeDesk", 17f, 3.0f, 0f, force: true).name = "Hide_rotunda_desk_prop"; P(room, "SM_SchoolChair", 17f, 1.7f, 0f);
+                    P(room, "SM_BinderClosed", 17.5f, 3.0f, 10f, Top("SM_OfficeDesk"), false, true); P(room, "SM_Clipboard", 16.3f, 2.9f, -20f, Top("SM_OfficeDesk"), false, true);
+                    P(room, "SM_OilLamp", 18.2f, 3.1f, 0f, Top("SM_OfficeDesk"), false, true);
                     for (int i = 0; i < 4; i++) P(room, "SM_WoodBench", x0 + 0.45f, y0 + 4f + i * 2.2f, -90f);
                     P(room, "SM_GrandfatherClock", x1 - 0.33f, y1 - 2f, 90f);
                     P(room, "SM_Mirror", cx + 2f, y1 - 0.113f, 0f, 1.25f, col: false, force: true);
@@ -253,6 +298,38 @@ namespace HollowLaws.EditorTools.Saltmarsh
             }
         }
 
+        /// <summary>The hiding places in the map data, made real: a bed to lie under, a wardrobe or locker to stand in, a
+        /// tub, a ward screen (the rotunda's is the reception desk, placed over its spot in Layout).</summary>
+        private static void Hides(Room room)
+        {
+            foreach (var h in room.Def.Hides)
+            {
+                float x = h.Pos[0], y = h.Pos[1];
+                var toCentre = new Vector3(room.X + room.W / 2f - x, 0f, room.Y + room.D / 2f - y);
+                float face = Mathf.Atan2(toCentre.x, toCentre.z) * Mathf.Rad2Deg;      // kit front (+Z) toward the room
+                GameObject go = null;
+                switch (h.Type)
+                {
+                    case "bed":
+                        go = PropKit.Has("SM_BedFrame") ? PropKit.Place("SM_BedFrame", SaltmarshBuilder.U(x, y, room.Floor), Mathf.Abs(toCentre.x) > Mathf.Abs(toCentre.z) ? 0f : 90f, _root, true) : null;
+                        if (go != null) { _static.Add(go); KU(room, "SM_Mattress", x, y, go.transform.eulerAngles.y, 0.43f); }
+                        break;
+                    case "closet":
+                    case "cabinet":
+                        if (h.Id.Contains("desk")) continue;
+                        go = SaltmarshBuilder.Kitted("SM_Wardrobe", SaltmarshBuilder.U(x, y, room.Floor), face, collider: true);
+                        break;
+                    case "tub":
+                        go = SaltmarshBuilder.Kitted("SM_Bathtub", SaltmarshBuilder.U(x, y, room.Floor), Mathf.Abs(toCentre.x) > Mathf.Abs(toCentre.z) ? 0f : 90f, collider: true);
+                        break;
+                    case "curtain":
+                        go = SaltmarshBuilder.Kitted("SM_Screen", SaltmarshBuilder.U(x, y, room.Floor) + toCentre.normalized * 0.45f, face, collider: true);
+                        break;
+                }
+                if (go != null) go.name = "Hide_" + h.Id.Replace("hide.", "");
+            }
+        }
+
         /// <summary>A cast-iron radiator under every window of a room people lived in.</summary>
         private static void UnderWindows(Room room)
         {
@@ -287,7 +364,7 @@ namespace HollowLaws.EditorTools.Saltmarsh
 
         private static readonly Dictionary<string, Material> Mats = new Dictionary<string, Material>();
 
-        private static Material DecalMat(string name, float smoothness)
+        internal static Material DecalMat(string name, float smoothness)
         {
             if (Mats.TryGetValue(name, out var m) && m != null) return m;
             string path = $"{KitMaterials.MaterialFolder}/M_Decal_{name}.mat";

@@ -1,6 +1,7 @@
 id: law.flees_bell
 name: It flees the sound of the bell.
 summary: The nurses' call bell drives it away for a few seconds.
+test_hint: "Ring the call bell in the rotunda while she is near. If she runs from it, this is her Law. If not, she heard you."
 module: flees_bell
 visibility: either
 tags: [sound, item]

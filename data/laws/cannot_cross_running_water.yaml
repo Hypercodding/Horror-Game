@@ -1,6 +1,7 @@
 id: law.cannot_cross_running_water
 name: It cannot cross running water.
 summary: Moving water is a wall to it. Still water is not.
+test_hint: "Open a valve in the hydro baths. If she will not cross the running water at the doorway, this is her Law."
 module: cannot_cross_running_water
 visibility: either
 tags: [movement, environment]

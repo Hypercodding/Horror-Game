@@ -169,8 +169,29 @@ def hand():
     save(im, "take")
 
 
+def hide():
+    """Hide: a figure ducking behind a half-closed door."""
+    im, d = canvas()
+    line(d, [(0.62, 0.12), (0.62, 0.88)])
+    line(d, [(0.62, 0.12), (0.86, 0.2), (0.86, 0.8), (0.62, 0.88)])
+    d.ellipse([p(0.3, 0.26), p(0.46, 0.42)], fill="white")
+    line(d, [(0.38, 0.44), (0.38, 0.66), (0.26, 0.86)])
+    line(d, [(0.38, 0.66), (0.5, 0.86)])
+    line(d, [(0.22, 0.54), (0.38, 0.5), (0.54, 0.56)])
+    save(im, "hide")
+
+
+def leave():
+    """Leave the hiding place: an arrow out of a door frame."""
+    im, d = canvas()
+    line(d, [(0.4, 0.14), (0.14, 0.14), (0.14, 0.86), (0.4, 0.86)])
+    line(d, [(0.36, 0.5), (0.86, 0.5)])
+    line(d, [(0.68, 0.32), (0.86, 0.5), (0.68, 0.68)])
+    save(im, "leave")
+
+
 def main():
-    headphones(); back(); board(); read(); hand()
+    headphones(); back(); board(); read(); hand(); hide(); leave()
     door_open(); door_closed(); figure(True); figure(False); sprint(); lock(); gear(); map_icon(); arrow(); check(); close()
     print(f"icons -> {OUT}: {sorted(x.name for x in OUT.glob('ic_*.png'))}")
 

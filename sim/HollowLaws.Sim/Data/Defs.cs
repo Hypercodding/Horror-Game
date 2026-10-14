@@ -39,6 +39,8 @@ namespace HollowLaws.Sim.Data
         public string Id { get; set; } = "";
         public string Name { get; set; } = "";
         public string? Summary { get; set; }
+        /// <summary>How a Warden tests a hunch about this Law (shown on its clues).</summary>
+        public string? TestHint { get; set; }
         public string Module { get; set; } = "";
         public string Visibility { get; set; } = "either";
         public List<string> Tags { get; set; } = new List<string>();

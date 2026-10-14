@@ -32,7 +32,16 @@ namespace HollowLaws.Sim.AI
             if (E.Bound) return;
             if (E.State == EntityState.Dormant)
             {
-                if (_m.Time >= _m.DirectorDef.Timeline.SafeUntilS) ChangeTo(EntityState.Patrol, "arrival grace period over");
+                if (_m.Time >= _m.DirectorDef.Timeline.SafeUntilS) { ChangeTo(EntityState.Patrol, "arrival grace period over"); return; }
+                // asleep in her lair, but not deaf: walk up to her and she wakes (owner 2026-10-14: "it won't attack even
+                // if I pass in front of it"; a ghost that ignores you at arm's length reads as broken, not safe)
+                foreach (var p in _m.Players)
+                    if (p.Present && p.HiddenIn == null && Vec2.Distance(p.Pos, E.Pos) <= E.Body.Senses.CloseRadiusM)
+                    {
+                        ChangeTo(EntityState.Patrol, "disturbed in her sleep");
+                        _m.Emit("woken", p.Id);
+                        break;
+                    }
                 return;
             }
             Perceive();

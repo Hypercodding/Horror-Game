@@ -1,6 +1,7 @@
 id: law.bolder_in_darkness
 name: It grows bolder in the dark.
 summary: In unlit rooms it sees better and presses harder.
+test_hint: "Watch her where the lights have died. If she is faster and sharper in the dark, this is her Law."
 module: bolder_in_darkness
 visibility: either
 tags: [light, director]

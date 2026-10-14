@@ -16,7 +16,12 @@
   "SM_DeskLamp": "kit_prop",
   "SM_Bathtub": "kit_prop",
   "SM_Mattress": "kit_prop",
+  "SM_Wardrobe": "kit_prop",
+  "SM_Screen": "kit_prop",
   "SM_Cabinet": "kit_prop",
   "SM_CaseBoardFrame": "kit_prop",
+  "SM_CallBell": "kit_prop",
+  "SM_ValveWheel": "kit_prop",
+  "SM_SaltBin": "kit_prop",
   "SM_EntityStandIn": "standin"
 }

@@ -1,6 +1,7 @@
 id: law.hunts_last_speaker_of_name
 name: It hunts whoever last spoke its name.
 summary: Saying the name from the records marks you as its target.
+test_hint: "Say her name, then hide. If she comes for whoever said it, this is her Law."
 module: hunts_last_speaker_of_name
 visibility: discoverable
 tags: [voice, targeting]

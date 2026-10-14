@@ -1,6 +1,7 @@
 id: law.mimics_last_voice
 name: It speaks with the last voice it heard.
 summary: It plays back a teammate-like line to lure Wardens. Synthetic lines only, never real player audio.
+test_hint: "Listen for a teammate calling from the wrong place. If a voice lies to you, this is her Law."
 module: mimics_last_voice
 visibility: either
 tags: [voice, ability, deception]

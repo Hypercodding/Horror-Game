@@ -1,6 +1,7 @@
 id: law.blind_to_candlelight
 name: It cannot see you by candlelight.
 summary: Within a lit candle's glow you are invisible to its eyes, not its ears.
+test_hint: "Light the candles in the matron's office or the solarium and stand by them. If she looks straight through you, this is her Law."
 module: blind_to_candlelight
 visibility: either
 tags: [vision, light]

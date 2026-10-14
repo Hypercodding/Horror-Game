@@ -10,6 +10,9 @@
     <type fullname="HollowLaws.Game.Case.CaseObjectives" preserve="all" />
     <type fullname="HollowLaws.Game.Case.CaseTestDriver" preserve="all" />
     <type fullname="HollowLaws.Game.Case.CaseView" preserve="all" />
+    <type fullname="HollowLaws.Game.Case.ClueInspect" preserve="all" />
+    <type fullname="HollowLaws.Game.Case.CounterView" preserve="all" />
+    <type fullname="HollowLaws.Game.Case.HideView" preserve="all" />
     <type fullname="HollowLaws.Game.Office.OfficeCamera" preserve="all" />
     <type fullname="HollowLaws.Game.Office.OfficeHotspot" preserve="all" />
     <type fullname="HollowLaws.Game.Office.OfficeIncidents" preserve="all" />
@@ -28,9 +31,12 @@
     <type fullname="HollowLaws.Game.Presentation.MatronView" preserve="all" />
     <type fullname="HollowLaws.Game.Presentation.SimDoorTag" preserve="all" />
     <type fullname="HollowLaws.Game.Presentation.TierLightBudget" preserve="all" />
+    <type fullname="HollowLaws.Game.Presentation.TorchNearDim" preserve="all" />
     <type fullname="HollowLaws.Game.Presentation.WaypointMover" preserve="all" />
     <type fullname="HollowLaws.Game.Sim.LocalPlayerFeed" preserve="all" />
     <type fullname="HollowLaws.Game.Sim.SimRunner" preserve="all" />
+    <type fullname="HollowLaws.Game.Case.CounterView/Fixture" preserve="nothing" serialized="true" />
+    <type fullname="HollowLaws.Game.Case.CounterView/Visual" preserve="nothing" serialized="true" />
   </assembly>
   <assembly fullname="Unity.Addressables, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null" preserve="all">
     <type fullname="UnityEngine.AddressableAssets.Addressables" preserve="all" />
@@ -100,6 +106,7 @@
     <type fullname="UnityEngine.MeshFilter" preserve="all" />
     <type fullname="UnityEngine.MeshRenderer" preserve="all" />
     <type fullname="UnityEngine.Object" preserve="all" />
+    <type fullname="UnityEngine.RectTransform" preserve="all" />
     <type fullname="UnityEngine.ReflectionProbe" preserve="all" />
     <type fullname="UnityEngine.RenderSettings" preserve="all" />
     <type fullname="UnityEngine.Shader" preserve="all" />
@@ -108,6 +115,7 @@
     <type fullname="UnityEngine.Texture2D" preserve="all" />
     <type fullname="UnityEngine.Transform" preserve="all" />
     <type fullname="UnityEngine.RenderingLayerMask" preserve="nothing" serialized="true" />
+    <type fullname="UnityEngine.Events.PersistentCallGroup" preserve="nothing" serialized="true" />
   </assembly>
   <assembly fullname="UnityEngine.PhysicsModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null">
     <type fullname="UnityEngine.BoxCollider" preserve="all" />
@@ -117,5 +125,15 @@
   </assembly>
   <assembly fullname="UnityEngine.TextRenderingModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null">
     <type fullname="UnityEngine.Font" preserve="all" />
+  </assembly>
+  <assembly fullname="UnityEngine.UI, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null">
+    <type fullname="UnityEngine.UI.RawImage" preserve="all" />
+    <type fullname="UnityEngine.UI.Text" preserve="all" />
+    <type fullname="UnityEngine.UI.FontData" preserve="nothing" serialized="true" />
+    <type fullname="UnityEngine.UI.MaskableGraphic/CullStateChangedEvent" preserve="nothing" serialized="true" />
+  </assembly>
+  <assembly fullname="UnityEngine.UIModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null">
+    <type fullname="UnityEngine.Canvas" preserve="all" />
+    <type fullname="UnityEngine.CanvasRenderer" preserve="all" />
   </assembly>
 </linker>

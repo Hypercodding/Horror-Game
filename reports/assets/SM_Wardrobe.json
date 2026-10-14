@@ -1,0 +1,26 @@
+{
+  "file": "/Users/latif/Documents/horror-game/builds/assets/SM_Wardrobe.blend",
+  "class": "kit_prop",
+  "passed": true,
+  "errors": [],
+  "warnings": [
+    {
+      "rule": "lods",
+      "message": "LOD2 keeps 97% of LOD1 (target ~50%)"
+    }
+  ],
+  "stats": {
+    "triangles": {
+      "LOD0": 436,
+      "LOD1": 218,
+      "LOD2": 212
+    },
+    "texture": {
+      "SM_Wardrobe_LOD0": "T_PaintedWood_A.png"
+    },
+    "texel_density_px_per_m": 1342.5,
+    "provenance": "{\"tool\": \"Blender 4.2.23 LTS (procedural, scripted by Claude: blender/scripts/kit)\", \"plan\": \"n/a\", \"licence\": \"own work\", \"prompt\": \"none (no AI generation)\", \"human_edits\": \"none yet\"}"
+  },
+  "seconds": 0.02,
+  "blender": "4.2.23 LTS"
+}

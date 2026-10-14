@@ -10,6 +10,7 @@ namespace HollowLaws.EditorTools
     /// imported under Assets/Art, so nobody has to remember the settings. Android and iOS both get ASTC.
     ///
     /// Classes come from the folder; the map kind comes from the file-name suffix:
+    ///   Art/UI/Clues/**                  clue paper and prints (3D inspect): 4x4, mipmaps, max 1024
     ///   Art/UI/**                        UI: 4x4, no mipmaps, max 2048
     ///   Art/Characters/**  *_Face*       faces: 4x4 (read up close in the hub)
     ///   Art/Characters/**                characters: 6x6, max 1024
@@ -48,6 +49,8 @@ namespace HollowLaws.EditorTools
                 : Kind.Color;
 
             Rule r;
+            if (rel.StartsWith("UI/Clues/", StringComparison.Ordinal))   // paper and prints held up to the eye: sharp, mipmapped surfaces
+                return new Rule { Class = "clue", Kind = Kind.Color, Format = TextureImporterFormat.ASTC_4x4, MaxSize = 1024, Mipmaps = true };
             switch (folder)
             {
                 case "UI": return new Rule { Class = "ui", Kind = Kind.Color, Format = TextureImporterFormat.ASTC_4x4, MaxSize = 2048, Mipmaps = false, Sprite = true };

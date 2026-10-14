@@ -25,6 +25,12 @@ namespace HollowLaws.Game.Case
         {
             if (LaunchOptions.Has("-tour") && runner != null) { StartCoroutine(Tour()); return; }
             if (LaunchOptions.Has("-readtest") && runner != null) { StartCoroutine(ReadTest()); return; }
+            if (LaunchOptions.Has("-hidetest") && runner != null) { StartCoroutine(HideTest()); return; }
+            if (LaunchOptions.Has("-inspecttest") && runner != null) { StartCoroutine(InspectTest()); return; }
+            if (LaunchOptions.Has("-stairtest") && runner != null) { StartCoroutine(StairTest()); return; }
+            if (LaunchOptions.Has("-endtest") && runner != null) { StartCoroutine(EndTest()); return; }
+            if (LaunchOptions.Has("-takentest") && runner != null) { StartCoroutine(TakenTest()); return; }
+            if (LaunchOptions.Has("-countertest") && runner != null) { StartCoroutine(CounterTest()); return; }
             if (!LaunchOptions.Has("-casetest") || runner == null) { enabled = false; return; }
             runner.Configure("map.saltmarsh_slice", new string[0], 1, 0, 7UL, "director.casetest");
             runner.Restart(7UL);
@@ -88,6 +94,180 @@ namespace HollowLaws.Game.Case
             Log("in front of a clue: tap READ now");
         }
 
+/// <summary>-inspecttest: hold up one clue of each kind, front and back, and take a picture of each.</summary>
+        private IEnumerator InspectTest()
+        {
+            yield return new WaitForSeconds(2f);
+            runner.Queue(x => x.PlayerById(runner.LocalPlayerId).Invulnerable = true);
+            var inspect = FindAnyObjectByType<ClueInspect>();
+            var m = runner.Match;
+            var seen = new System.Collections.Generic.HashSet<string>();
+            foreach (var c in m.Clues)
+            {
+                if (inspect == null || c.NeedsWitness || !seen.Add(c.Clue.Type)) continue;
+                inspect.Show(c, m.Map.Room(c.RoomId).Def.Name);
+                yield return new WaitForSeconds(c.Clue.Type == "recording" || c.Clue.Type == "radio" ? 4f : 1.2f);
+                yield return Shot("inspect_" + c.Clue.Type);
+                inspect.TurnOver();
+                yield return new WaitForSeconds(0.8f);
+                yield return Shot("inspect_" + c.Clue.Type + "_back");
+                inspect.Close();
+            }
+            Log("inspect done: " + string.Join(", ", seen));
+        }
+
+/// <summary>-stairtest: walk up the ward stair through the character controller (steps, slope, landing, as a thumb
+        /// would), then look ahead, right, left and back down from the top (owner: "when I go up and look right it is
+        /// glitchy").</summary>
+        private IEnumerator StairTest()
+        {
+            yield return new WaitForSeconds(2f);
+            runner.Queue(x => x.PlayerById(runner.LocalPlayerId).Invulnerable = true);
+            var body = player.transform;
+            var cc = body.GetComponent<CharacterController>();
+            float midX = (HollowLaws.Game.Presentation.SaltmarshStairs.X0 + HollowLaws.Game.Presentation.SaltmarshStairs.X1) / 2f;
+            var foot = SimSpace.ToUnity(new HollowLaws.Sim.Core.Vec2(midX, 1.9f, 0));
+            var head = SimSpace.ToUnity(new HollowLaws.Sim.Core.Vec2(midX, 9.4f, 1));
+            player.Respawn(foot + Vector3.up * 0.05f, Quaternion.LookRotation(head - foot, Vector3.up).eulerAngles.y);
+            Camera.main.transform.localRotation = Quaternion.identity;
+            yield return new WaitForSeconds(1f);
+            yield return Shot("stair_foot");
+            float vy = 0f; bool mid = false;
+            for (float t = 0f; t < 12f; t += Time.deltaTime)
+            {
+                var flat = head - body.position; flat.y = 0f;
+                if (flat.magnitude < 0.15f) break;
+                vy = cc.isGrounded ? -1f : vy - 9.81f * Time.deltaTime;
+                cc.Move(flat.normalized * 1.6f * Time.deltaTime + Vector3.up * vy * Time.deltaTime);
+                if (!mid && body.position.y > foot.y + 2f) { mid = true; yield return Shot("stair_mid"); }
+                yield return null;
+            }
+            Log($"stair: reached y={body.position.y:0.00} (landing {head.y:0.00}) at {body.position}");
+            yield return new WaitForSeconds(0.5f);
+            var me = runner.Match.PlayerById(runner.LocalPlayerId);
+            Log($"stair: sim floor {me.Pos.Floor}, room {runner.Match.RoomOf(me.Pos).Id}");
+            float baseYaw = body.eulerAngles.y;
+            foreach (var (name, yaw) in new[] { ("ahead", 0f), ("right", 90f), ("left", -90f), ("down", 180f) })
+            {
+                body.rotation = Quaternion.Euler(0f, baseYaw + yaw, 0f);
+                Camera.main.transform.localRotation = Quaternion.Euler(name == "down" ? 30f : 0f, 0f, 0f);
+                yield return new WaitForSeconds(0.6f);
+                yield return Shot("stair_top_" + name);
+            }
+            // upstairs actions (owner: READ and HIDE did nothing on the first floor): hide in the upper ward's first spot
+            foreach (var room in runner.Match.Map.Rooms)
+            {
+                if (room.Floor != 1 || room.Def.Hides.Count == 0) continue;
+                var h = room.Def.Hides[0];
+                var at = new HollowLaws.Sim.Core.Vec2(h.Pos[0] + 1.1f, h.Pos[1], 1);
+                player.Respawn(SimSpace.ToUnity(at) + Vector3.up * 0.05f, 0f);
+                runner.Queue(x => { var p = x.PlayerById(runner.LocalPlayerId); p.Pos = p.PrevPos = at; });   // a teleport, not a walk
+                yield return new WaitForSeconds(1f);
+                string id = h.Id;
+                runner.Queue(x => Log($"stair: upstairs hide {id}: {(x.Hide(runner.LocalPlayerId, id) ? "hidden" : "REFUSED")} (sim floor {x.PlayerById(runner.LocalPlayerId).Pos.Floor})"));
+                yield return new WaitForSeconds(1f);
+                yield return Shot("upstairs_hidden");
+                runner.Queue(x => x.Unhide(runner.LocalPlayerId));
+                break;
+            }
+            Log("stair done");
+        }
+
+/// <summary>-endtest: the end screen comes up (TAKEN); the taps on TRY AGAIN / OFFICE come from adb (owner: both
+        /// just kept loading).</summary>
+        private IEnumerator EndTest()
+        {
+            yield return new WaitForSeconds(3f);
+            var end = FindAnyObjectByType<CaseEnd>();
+            if (end == null) { Log("end: no CaseEnd"); yield break; }
+            end.TestShow();
+            Log("end: shown, tap a button now");
+        }
+
+/// <summary>-takentest: no wake-ups left, put in front of her: the real capture, then the TAKEN screen (the taps come
+        /// from adb). Only once per app run, so the next case after TRY AGAIN plays normally.</summary>
+        private static bool _takenDone;
+
+        private IEnumerator TakenTest()
+        {
+            if (_takenDone) yield break;
+            _takenDone = true;
+            yield return new WaitForSeconds(3f);
+            var m = runner.Match;
+            var e = m.Entity.Pos;
+            var at = new HollowLaws.Sim.Core.Vec2(e.X + 1.2f, e.Y, e.Floor);
+            player.Respawn(SimSpace.ToUnity(at) + Vector3.up * 0.05f, Quaternion.LookRotation(SimSpace.ToUnity(e) - SimSpace.ToUnity(at)).eulerAngles.y);
+            runner.Queue(x =>
+            {
+                var p = x.PlayerById(runner.LocalPlayerId);
+                p.WakeUpsLeft = 0; p.Invulnerable = false; p.Pos = p.PrevPos = at;
+                x.Entity.TargetId = p.Id;
+            });
+            Log("taken: standing in front of her");
+            for (float t = 0; t < 120f && !CaseEndShown(); t += 0.5f) yield return new WaitForSeconds(0.5f);
+            Log("taken: end screen " + (CaseEndShown() ? "shown" : "NOT shown"));
+        }
+
+        private static bool CaseEndShown() => GameObject.Find("CaseEnd") != null && GameObject.Find("CaseEnd").GetComponent<Canvas>() != null;
+
+/// <summary>-countertest: a Warden's counters, one after another, with a picture of each (salt from the bin, a line
+        /// across the ward door, the bell, the office candles, a valve and its running water). She is kept off you.</summary>
+        private IEnumerator CounterTest()
+        {
+            yield return new WaitForSeconds(2f);
+            runner.Queue(x => { x.PlayerById(runner.LocalPlayerId).Invulnerable = true; x.Entity.HoldPosition = true; });
+            yield return Act(25.6f, 12.8f, 0, -90f, 20f, "bin", "salt_take", "room.linen_store");
+            yield return Act(28f, 12.6f, 0, 180f, 40f, "saltline", "salt", "door.ward_linen");
+            yield return Act(14.5f, 12.2f, 0, 0f, 0f, "bell", "bell", "room.rotunda");
+            yield return Act(44.3f, 4.7f, 1, 180f, 25f, "candles", "candles", "room.matron_office");
+            yield return Act(8.6f, 18.6f, 0, 60f, 25f, "valve", "valve", "valve.channel_north");
+            yield return Look(7.6f, 17f, 0, 90f, 30f, "water");
+            Log("counters done");
+        }
+
+        private IEnumerator Look(float x, float y, int floor, float yaw, float pitch, string shot)
+        {
+            var at = new HollowLaws.Sim.Core.Vec2(x, y, floor);
+            player.Respawn(SimSpace.ToUnity(at) + Vector3.up * 0.05f, yaw);
+            runner.Queue(m => { var p = m.PlayerById(runner.LocalPlayerId); p.Pos = p.PrevPos = at; });
+            var cam = Camera.main.transform;
+            for (float t = 0; t < 1.2f; t += Time.deltaTime) { cam.localRotation = Quaternion.Euler(pitch, 0f, 0f); yield return null; }
+            yield return Shot("counter_" + shot);
+        }
+
+        private IEnumerator Act(float x, float y, int floor, float yaw, float pitch, string shot, string kind, string target)
+        {
+            var at = new HollowLaws.Sim.Core.Vec2(x, y, floor);
+            player.Respawn(SimSpace.ToUnity(at) + Vector3.up * 0.05f, yaw);
+            runner.Queue(m => { var p = m.PlayerById(runner.LocalPlayerId); p.Pos = p.PrevPos = at; });
+            var cam = Camera.main.transform;
+            for (float t = 0; t < 1.2f; t += Time.deltaTime) { cam.localRotation = Quaternion.Euler(pitch, 0f, 0f); yield return null; }
+            yield return Shot("counter_" + shot + "_before");
+            string me = runner.LocalPlayerId;
+            runner.Queue(m => Log($"counter {kind} {target}: {(m.UseCounter(me, kind, target) ? "done" : "REFUSED")}"));
+            for (float t = 0; t < 2.2f; t += Time.deltaTime) { cam.localRotation = Quaternion.Euler(pitch, 0f, 0f); yield return null; }
+            yield return Shot("counter_" + shot + "_after");
+        }
+
+/// <summary>-hidetest: stand beside the ward's bed hiding place (the taps come from adb).</summary>
+        private IEnumerator HideTest()
+        {
+            yield return new WaitForSeconds(2f);
+            runner.Queue(x => x.PlayerById(runner.LocalPlayerId).Invulnerable = true);
+            var m = runner.Match;
+            foreach (var room in m.Map.Rooms)
+                foreach (var h in room.Def.Hides)
+                {
+                    if (h.Type != (LaunchOptions.Has("-wardrobe") ? "closet" : "bed")) continue;
+                    var at = new HollowLaws.Sim.Core.Vec2(h.Pos[0] + 1.1f, h.Pos[1] + 0.3f, room.Floor);
+                    player.Respawn(SimSpace.ToUnity(at) + Vector3.up * 0.05f, -90f);
+                    runner.Queue(x => { var p = x.PlayerById(runner.LocalPlayerId); p.Pos = p.PrevPos = at; });
+                    yield return new WaitForSeconds(1f);
+                    Log("beside a hiding place: " + h.Id);
+                    yield break;
+                }
+        }
+
         private IEnumerator Run()
         {
             yield return new WaitForSeconds(2f);
@@ -107,6 +287,8 @@ namespace HollowLaws.Game.Case
                 runner.Queue(x => x.Inspect(runner.LocalPlayerId, index));
                 yield return new WaitForSeconds(1.2f);
                 if (_shot < 4) yield return Shot("clue_" + c.Clue.Type);
+                var inspect = FindAnyObjectByType<ClueInspect>();
+                if (inspect != null) inspect.Close();
                 Log($"read {c.Clue.Id} in {c.RoomId}: found={c.Found}");
             }
 

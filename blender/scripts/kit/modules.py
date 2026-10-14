@@ -37,7 +37,7 @@ T = 0.2          # wall thickness
 # real-world size (metres) of each photoscan set (tools/hl/scans.py prints them); tiles are ~15 cm, so 1 m of scan
 TEX_SIZE = {"TileWall": (1.0, 1.0), "Plaster": (1.8, 1.8), "FloorTerrazzo": (3.0, 3.0), "Ceiling": (2.0, 2.0),
             "Rust": (1.0, 1.0), "PaintedWood": (0.76, 0.76), "Skin": (1.0, 1.0), "Shroud": (1.0, 1.0),
-            "Enamel": (0.45, 0.45), "Mattress": (1.0, 1.0)}
+            "Enamel": (0.45, 0.45), "Mattress": (1.0, 1.0), "Salt": (0.5, 0.5)}
 PROVENANCE = json.dumps({"tool": f"Blender {bpy.app.version_string} (procedural, scripted by Claude: blender/scripts/kit)",
                          "plan": "n/a", "licence": "own work", "prompt": "none (no AI generation)", "human_edits": "none yet"})
 
@@ -369,17 +369,161 @@ def mattress():
     return b.finish(bevel=0.025)
 
 
+def wardrobe():
+    """A tall staff wardrobe you can hide in: hollow inside (you stand in it), a door with slatted vents you look out
+    through. Front faces -Y (kit convention); origin at the floor, centred. Open at the back is never seen (against a wall)."""
+    b = Builder("SM_Wardrobe")
+    W, D, H, T = 0.5, 0.32, 2.0, 0.025
+    b.box((-W, -D, 0), (W, D, T), "PaintedWood")                                   # floor
+    b.box((-W, -D, H - T), (W, D, H), "PaintedWood")                               # top
+    b.box((-W, -D, 0), (-W + T, D, H), "PaintedWood")                              # sides
+    b.box((W - T, -D, 0), (W, D, H), "PaintedWood")
+    b.box((-W, D - T, 0), (W, D, H), "PaintedWood")                                # back
+    # the door: solid panels with three horizontal vent slots at eye height (you see out through them)
+    y0, y1 = -D, -D + T
+    for z0, z1 in ((0.0, 1.38), (1.42, 1.5), (1.54, 1.62), (1.66, H)):
+        b.box((-W + T, y0, z0), (W - T, y1, z1), "PaintedWood")
+    b.box((0.36, y0 - 0.02, 1.0), (0.4, y0, 1.1), "Rust")                          # handle
+    return b.finish(bevel=0.004)
+
+
+def privacy_screen():
+    """A three-panel hospital privacy screen: tube frames with stained fabric, folded in a shallow zig-zag."""
+    b = Builder("SM_Screen")
+    for i, (x0, x1) in enumerate(((-0.95, -0.33), (-0.31, 0.31), (0.33, 0.95))):
+        off = 0.08 if i != 1 else 0.0
+        b.box((x0, off - 0.012, 0.25), (x1, off + 0.012, 1.75), "Mattress")         # fabric panel
+        for x in (x0, x1):
+            b.cylinder(0.014, 1.8, (x, off, 0.9), "z", "Rust", segments=8)
+        b.cylinder(0.012, x1 - x0, ((x0 + x1) / 2, off, 1.78), "x", "Rust", segments=8)
+    return b.finish()
+
+
+# ------------------------------------------------------------------ a Warden's counters (owner 2026-10-14: "there is no salt
+# and I can't spread it"): things in the building you can use to test a hunch
+
+def lathe(b, profile, mat, segments=24, centre=(0, 0, 0)):
+    """A surface of revolution about +Z from (radius, z) pairs (open at both ends)."""
+    mi = b.mat(mat)
+    rings = []
+    for r, z in profile:
+        rings.append([b.bm.verts.new((centre[0] + r * math.cos(2 * math.pi * k / segments),
+                                      centre[1] + r * math.sin(2 * math.pi * k / segments), centre[2] + z)) for k in range(segments)])
+    for lo, hi in zip(rings, rings[1:]):
+        for k in range(segments):
+            f = b.bm.faces.new((lo[k], lo[(k + 1) % segments], hi[(k + 1) % segments], hi[k]))
+            f.material_index = mi
+    return rings
+
+
+def floor_origin(b):
+    """Moves the mesh up so its lowest point sits on the origin (wall-mounted parts: mount height = origin height)."""
+    zmin = min(v.co.z for v in b.bm.verts)
+    bmesh.ops.translate(b.bm, verts=list(b.bm.verts), vec=Vector((0, 0, -zmin)))
+    print(f"[modules] {b.name}: origin moved {-zmin:+.3f} m to the bottom")
+
+
+def torus(b, R, r, centre, mat, seg=28, sides=8):
+    """A ring of radius R and tube radius r in the XZ plane (axis along Y)."""
+    mi = b.mat(mat)
+    rings = []
+    for i in range(seg):
+        a = 2 * math.pi * i / seg
+        ring = []
+        for j in range(sides):
+            t = 2 * math.pi * j / sides
+            d = R + r * math.cos(t)
+            ring.append(b.bm.verts.new((centre[0] + d * math.cos(a), centre[1] + r * math.sin(t), centre[2] + d * math.sin(a))))
+        rings.append(ring)
+    for i in range(seg):
+        A, B = rings[i], rings[(i + 1) % seg]
+        for j in range(sides):
+            f = b.bm.faces.new((A[j], A[(j + 1) % sides], B[(j + 1) % sides], B[j]))
+            f.material_index = mi
+
+
+def call_bell():
+    """The nurses' call bell: a cast-iron bell on a wall bracket with a pull rope. Back plate on the wall (+Y), the bell
+    hangs 0.32 m out (-Y, the kit front); origin at the wall, at the bell's crown height (mount it about 2.2 m up)."""
+    b = Builder("SM_CallBell")
+    b.box((-0.09, -0.02, -0.16), (0.09, 0.0, 0.12), "Rust")                       # wall plate
+    b.box((-0.025, -0.36, 0.02), (0.025, -0.02, 0.07), "Rust")                    # bracket arm
+    b.box((-0.02, -0.12, -0.12), (0.02, -0.02, 0.02), "Rust")                     # brace
+    # bell: flared rim, waisted body, crown (open mouth faces down; inside surface too, it is seen from below)
+    out = [(0.155, -0.24), (0.15, -0.22), (0.12, -0.17), (0.1, -0.1), (0.095, -0.04), (0.085, -0.01), (0.05, 0.015), (0.0, 0.02)]
+    lathe(b, out[::-1], "Rust", centre=(0, -0.32, 0))
+    inner = [(0.145, -0.24), (0.09, -0.1), (0.075, -0.03), (0.0, -0.005)]
+    lathe(b, inner, "Rust", centre=(0, -0.32, 0))
+    b.cylinder(0.012, 0.2, (0, -0.32, -0.12), "z", "Rust", segments=8)          # clapper rod
+    b.cylinder(0.028, 0.05, (0, -0.32, -0.22), "z", "Rust", segments=10)        # clapper ball
+    b.cylinder(0.006, 0.95, (0.0, -0.32, -0.7), "z", "Mattress", segments=6)    # pull rope down to hand height
+    floor_origin(b)                                                              # kit rule: origin at the bottom (the rope's end)
+    return b.finish(smooth=True)
+
+
+def valve_wheel():
+    """A cast-iron gate valve on the wall: the pipe stub, the bonnet, a five-spoke handwheel (front -Y). Origin at the
+    wall, at the wheel's centre height (mount it about 1.1 m up)."""
+    b = Builder("SM_ValveWheel")
+    b.cylinder(0.05, 0.6, (0, -0.07, 0), "z", "Rust", segments=14)               # vertical supply pipe
+    for z in (-0.3, 0.3):
+        b.cylinder(0.065, 0.03, (0, -0.07, z), "z", "Rust", segments=14)          # flanges
+    b.cylinder(0.075, 0.12, (0, -0.12, 0), "y", "Rust", segments=14)            # valve body
+    b.cylinder(0.022, 0.16, (0, -0.24, 0), "y", "Rust", segments=8)             # stem
+    from mathutils import Matrix
+    torus(b, 0.16, 0.016, (0, -0.32, 0), "Rust")                                 # rim (in the XZ plane, facing -Y)
+    for k in range(5):                                                           # spokes
+        a0 = 2 * math.pi * k / 5
+        c = Vector((0.08 * math.cos(a0), -0.32, 0.08 * math.sin(a0)))
+        v = b.cylinder(0.01, 0.16, tuple(c), "x", "Rust", segments=6)
+        bmesh.ops.rotate(b.bm, verts=v, cent=c, matrix=Matrix.Rotation(-a0, 3, "Y"))
+    b.cylinder(0.03, 0.05, (0, -0.32, 0), "y", "Rust", segments=10)             # hub
+    floor_origin(b)
+    return b.finish(smooth=True)
+
+
+def salt_bin():
+    """A wooden bin of rock salt for the laundry coppers, lid propped open, a heap of grey-white salt inside and an iron
+    scoop (wood: two materials). Front -Y; origin at the floor, centred."""
+    b = Builder("SM_SaltBin")
+    W, D, H, T = 0.45, 0.3, 0.7, 0.025
+    b.box((-W, -D, 0.04), (W, D, 0.04 + T), "PaintedWood")                        # floor
+    b.box((-W, -D, 0.04), (-W + T, D, H), "PaintedWood")                          # sides
+    b.box((W - T, -D, 0.04), (W, D, H), "PaintedWood")
+    b.box((-W, D - T, 0.04), (W, D, H + 0.1), "PaintedWood")                      # back (taller)
+    b.box((-W, -D, 0.04), (W, -D + T, H - 0.06), "PaintedWood")                   # front (lower lip)
+    for x in (-W + 0.04, W - 0.04):
+        b.box((x - 0.03, -D + 0.03, 0), (x + 0.03, D - 0.03, 0.04), "PaintedWood")   # skids
+    # the lid, hinged at the back and leaning against the wall
+    b.box((-W, D, H + 0.05), (W, D + 0.03, H + 0.05 + 0.62), "PaintedWood")
+    # the salt: a low mound filling the bin (grid displaced into a dome)
+    mi = b.mat("Salt")
+    n = 10
+    grid = [[b.bm.verts.new((-W + T + (2 * (W - T)) * i / n, -D + T + (2 * (D - T)) * j / n,
+                             H - 0.14 + 0.1 * (1 - ((2 * i / n - 1) ** 2)) * (1 - ((2 * j / n - 1) ** 2)) + 0.012 * math.sin(i * 2.1 + j * 1.3)))
+             for j in range(n + 1)] for i in range(n + 1)]
+    for i in range(n):
+        for j in range(n):
+            f = b.bm.faces.new((grid[i][j], grid[i + 1][j], grid[i + 1][j + 1], grid[i][j + 1]))
+            f.material_index = mi
+    b.cylinder(0.06, 0.09, (0.18, -0.05, H - 0.06), "z", "PaintedWood", segments=12, caps=False)   # wooden scoop, half sunk
+    b.box((0.17, -0.17, H - 0.03), (0.19, -0.1, H - 0.01), "PaintedWood")        # its handle
+    return b.finish(bevel=0.003)
+
+
 MODULES = {
     "SM_WallStraight2m": lambda: wall_straight(2), "SM_WallStraight4m": lambda: wall_straight(4),
     "SM_WallDoor2m": wall_door, "SM_WallWindow2m": wall_window, "SM_DoorFrame": door_frame, "SM_DoorLeaf": door_leaf,
     "SM_WindowBars": window_bars, "SM_Floor2m": floor2m, "SM_Ceiling2m": ceiling2m,
     "SM_Pipe2m": pipe2m, "SM_LampPendant": lamp, "SM_Radiator": radiator, "SM_Gurney": gurney,
-    "SM_Desk": desk, "SM_DeskLamp": desk_lamp, "SM_Bathtub": bathtub, "SM_Mattress": mattress, "SM_Cabinet": cabinet, "SM_CaseBoardFrame": case_board_frame,
+    "SM_Desk": desk, "SM_DeskLamp": desk_lamp, "SM_Bathtub": bathtub, "SM_Mattress": mattress, "SM_Wardrobe": wardrobe, "SM_Screen": privacy_screen, "SM_Cabinet": cabinet, "SM_CaseBoardFrame": case_board_frame,
+    "SM_CallBell": call_bell, "SM_ValveWheel": valve_wheel, "SM_SaltBin": salt_bin,
 }
 # validation class per module (blender/config/asset_budgets.json)
 CLASSES = {n: "kit_prop" for n in ("SM_Pipe2m", "SM_LampPendant", "SM_Radiator", "SM_Gurney", "SM_DoorLeaf", "SM_WindowBars",
                                     "SM_Desk", "SM_DeskLamp", "SM_Cabinet", "SM_CaseBoardFrame",
-                                    "SM_Bathtub", "SM_Mattress")}
+                                    "SM_Bathtub", "SM_Mattress", "SM_Wardrobe", "SM_Screen",
+                                    "SM_CallBell", "SM_ValveWheel", "SM_SaltBin")}
 CLASSES["SM_EntityStandIn"] = "standin"   # made by entity_standin.py
 
 if __name__ == "__main__":

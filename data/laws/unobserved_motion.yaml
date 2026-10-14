@@ -1,6 +1,7 @@
 id: law.unobserved_motion
 name: It moves only when no one is watching.
 summary: While any Warden can see it, it cannot take a single step.
+test_hint: "Keep your eyes on her. If she cannot move while you watch, this is her Law."
 module: unobserved_motion
 visibility: discoverable
 tags: [vision, movement]

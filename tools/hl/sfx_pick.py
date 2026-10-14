@@ -308,6 +308,63 @@ def recipes():
     t = np.arange(int(2.6 * SR)) / SR
     tin = (np.sin(2 * np.pi * 6150 * t) + 0.3 * np.sin(2 * np.pi * 6230 * t)) * np.exp(-t / 1.4) * np.minimum(1, t / 0.08)
     R["sfx_tinnitus"] = (peak_to(tin, -14), [], "own", "synthesised ear ring after the cut (two close sines, slow decay)")
+
+    # ---- a Warden's counters (owner 2026-10-14: salt, candles, the bell, the valves must be usable, and heard)
+    trng = np.random.default_rng(41)
+
+    def bell_strike(f0=392.0, dur=4.5):
+        t = np.arange(int(dur * SR)) / SR
+        # an iron call bell: inharmonic partials (hum, prime, tierce, quint, nominal, upper), higher ones die faster
+        parts = [(0.5, 0.5, 1.1), (1.0, 1.0, 1.6), (1.19, 0.6, 2.2), (1.5, 0.45, 2.8), (2.0, 0.7, 3.5), (2.74, 0.3, 5.0), (3.4, 0.2, 7.0)]
+        x = sum(a * np.sin(2 * np.pi * f0 * r * t * (1 + 0.0008 * np.sin(2 * np.pi * 0.9 * t))) * np.exp(-d * t) for r, a, d in parts)
+        return x * (1 - np.exp(-t * 900))
+
+    clang = trim(load(f"{KEN_I}/impactBell_heavy_001.ogg"))
+    bell = mix((bell_strike(), 0, 0), (clang, 0, -8), (bell_strike(), 0.62, -2), (clang, 0.62, -10), (bell_strike(), 1.3, -5))
+    R["sfx_tool_bell"] = (peak_to(fade(room(bell, 2.5, 0.35), 0.001, 0.8), -1), [f"{KEN_I}/impactBell_heavy_001.ogg"],
+                          "kenney+own", "the iron call bell rung three times by its rope (synthesised bell partials + Kenney bell clang), hall tail")
+
+    def grains(dur, rate, env):
+        n = int(dur * SR)
+        x = np.zeros(n)
+        k = trng.poisson(rate * dur)
+        for at in trng.integers(0, n - 200, k):
+            g = trng.standard_normal(80) * np.exp(-np.arange(80) / (8 + 20 * trng.random()))
+            x[at:at + 80] += g * (0.3 + trng.random())
+        t = np.arange(n) / n
+        return hp(lp(x * env(t), 9000), 1800)
+
+    pour = mix((grains(1.7, 2600, lambda t: np.minimum(t * 6, 1) * np.minimum((1 - t) * 4, 1)), 0, 0),
+               (lp(trng.standard_normal(int(1.7 * SR)), 900) * 0.04, 0, -6))
+    R["sfx_tool_salt_pour"] = (peak_to(fade(room(pour, 0.5, 0.1), 0.01, 0.2), -6), [], "own",
+                               "rock salt poured in a line across a floor (synthesised grains)")
+    scoop = mix((trim(load(f"{KEN_I}/impactMetal_light_002.ogg")), 0, -10), (grains(0.6, 3500, lambda t: np.exp(-t * 4)), 0.03, 0))
+    R["sfx_tool_salt_scoop"] = (peak_to(fade(room(scoop, 0.4, 0.1)), -6), [f"{KEN_I}/impactMetal_light_002.ogg"],
+                                "kenney+own", "an iron scoop into a bin of rock salt")
+
+    n = int(1.6 * SR); t = np.arange(n) / SR
+    strike = signal.sosfilt(signal.butter(2, [1500, 7000], "bandpass", fs=SR, output="sos"), trng.standard_normal(n)) * np.exp(-((t - 0.08) / 0.05) ** 2)
+    flare = lp(trng.standard_normal(n), 700) * np.clip((t - 0.1) / 0.08, 0, 1) * np.exp(-np.clip(t - 0.18, 0, None) * 3) * 0.8
+    flutter = lp(trng.standard_normal(n), 300) * (0.15 + 0.1 * np.sin(2 * np.pi * 5.5 * t)) * np.clip((t - 0.4) / 0.3, 0, 1)
+    R["sfx_tool_match"] = (peak_to(fade(strike + flare + flutter, 0.002, 0.3), -4), [], "own",
+                           "a match struck, its flare, candle wicks catching (synthesised)")
+
+    squeak = load(f"{SON}/Justsoundeffects - Metal Movements/DOORHdwr_Big Metal Gate Pushbar Squeak 02_JSE_MM_Stereo.flac")
+    squeak = fade(trim(squeak)[: int(1.4 * SR)], 0.01, 0.3)
+    n = int(3.0 * SR); t = np.arange(n) / SR
+    rush = lp(trng.standard_normal(n), 2500) * np.clip((t - 1.0) / 1.2, 0, 1) * 0.5
+    valve = mix((pitch(squeak, 0.8), 0, 0), (trim(load(f"{KEN_I}/impactMetal_heavy_003.ogg")), 1.1, -4), (rush, 0, -6))
+    R["sfx_tool_valve"] = (peak_to(fade(room(valve, 1.2, 0.3), 0.01, 0.6), -2),
+                           [f"{SON}/Justsoundeffects - Metal Movements/DOORHdwr_Big Metal Gate Pushbar Squeak 02_JSE_MM_Stereo.flac", f"{KEN_I}/impactMetal_heavy_003.ogg"],
+                           "sonniss+kenney+own", "a seized valve wheel forced round (pitched-down gate squeak), a clunk, then water starting to run")
+
+    n = int(8.0 * SR); t = np.arange(n) / SR
+    water = signal.sosfilt(signal.butter(2, [200, 3200], "bandpass", fs=SR, output="sos"), trng.standard_normal(n)) * (0.6 + 0.4 * lp(trng.standard_normal(n), 3) * 8)
+    for at in trng.uniform(0, 7.8, 70):                            # bubbles and gurgles: short rising chirps
+        m = int(0.03 * SR); tt = np.arange(m) / SR; f = trng.uniform(300, 900)
+        i = int(at * SR)
+        water[i:i + m] += np.sin(2 * np.pi * (f * tt + 4000 * tt ** 2)) * np.hanning(m) * trng.uniform(0.3, 1.0)
+    R["amb_water_run"] = (rms_to(loop(water, 1.0), -24), [], "own", "water running fast along a floor channel, looped (synthesised)")
     return R
 
 

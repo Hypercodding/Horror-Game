@@ -44,6 +44,9 @@ namespace HollowLaws.Game.Case
                 Show("DAWN", "The light came and she was still there. The case stays open.", m, false);
         }
 
+        /// <summary>Test only (-endtest): show the end screen as if she had taken you.</summary>
+        public void TestShow() => OnTaken();
+
         private void OnTaken()
         {
             if (_shown) return;

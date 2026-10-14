@@ -1,6 +1,7 @@
 id: law.hides_among_ordinary
 name: It hides among ordinary things.
 summary: When nobody is near, it stands still and passes for furniture or a coat on a hook.
+test_hint: "Look twice at the things in a room. If something ordinary is not what it was, this is her Law."
 module: hides_among_ordinary
 visibility: hidden_late
 tags: [vision, deception, ability]

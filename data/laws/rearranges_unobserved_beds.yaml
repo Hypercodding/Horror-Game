@@ -1,6 +1,7 @@
 id: law.rearranges_unobserved_beds
 name: It rearranges the beds when no one is looking.
 summary: Unwatched wards change shape; beds block old routes and open new ones.
+test_hint: "Leave a ward and come back. If the beds have moved and a doorway is blocked, this is her Law."
 module: rearranges_unobserved_beds
 visibility: either
 tags: [environment, ability]

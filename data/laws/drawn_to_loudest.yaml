@@ -1,6 +1,7 @@
 id: law.drawn_to_loudest
 name: It always goes to the loudest sound.
 summary: Its hearing is sharp and it chooses noise over sight.
+test_hint: "Make a noise far from you (throw something, slam a door). If she goes to the noise instead of you, this is her Law."
 module: drawn_to_loudest
 visibility: either
 tags: [hearing, targeting, voice]

@@ -48,8 +48,10 @@ namespace HollowLaws.EditorTools.Saltmarsh
             foreach (var d in shell.Doors) Door(d);
             foreach (var w in shell.Windows) Window(w);
             foreach (var v in shell.Vents) Vent(v.pos, v.yaw);
+            SaltmarshDressing.BeginBuild();
             foreach (var room in _map.Rooms) { Lights(room); SaltmarshDressing.Dress(room, _map, shell, _root, Static); ProbesFor(room); }
             int cleared = SaltmarshDressing.KeepDoorwaysClear(_map, _root, Static);
+            Debug.Log($"[Saltmarsh] settled {SaltmarshDressing.Settle()} props onto what they stand on");
             Debug.Log($"[Saltmarsh] doorways kept clear: {cleared} props removed");
 
             var runner = new GameObject("Sim").AddComponent<SimRunner>();
@@ -61,7 +63,9 @@ namespace HollowLaws.EditorTools.Saltmarsh
             SaltmarshCase.Wire(runner, warden, entity, torch, _map, _root);
             foreach (var rl in _roomLights) rl.runner = runner;
             SaltmarshIncidents.Wire(runner, warden, _root);
+            SaltmarshCounters.Build(_map, _root, runner, warden.transform);
             torch.intensity = 20f; torch.range = 24f; torch.spotAngle = 52f; torch.innerSpotAngle = 24f;   // the ward's hero torch
+            if (torch.GetComponent<HollowLaws.Game.Presentation.TorchNearDim>() == null) torch.gameObject.AddComponent<HollowLaws.Game.Presentation.TorchNearDim>();
             var budget = new GameObject("TierLightBudget").AddComponent<TierLightBudget>();
             budget.flashlights = new[] { torch };
             budget.fogCards = new GameObject[0];

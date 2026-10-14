@@ -127,5 +127,20 @@ namespace HollowLaws.Sim.Tests
                 }
             Assert.Fail("no hiding place on floor 1");
         }
+
+        [Fact]
+        public void WalkingUpToHerWhileSheSleepsWakesHer()
+        {
+            var m = Solo();
+            var p = m.Players[0];
+            m.Step();
+            Assert.Equal(EntityState.Dormant, m.Entity.State);
+            var e = m.Entity.Pos;
+            p.Pos = p.PrevPos = new Vec2(e.X + 1.2f, e.Y, e.Floor);
+            m.SetInput(p.Id, new PlayerInput { Pos = p.Pos });
+            m.Step();
+            Assert.NotEqual(EntityState.Dormant, m.Entity.State);
+            Assert.Contains(m.Events, x => x.Kind == "woken");
+        }
     }
 }

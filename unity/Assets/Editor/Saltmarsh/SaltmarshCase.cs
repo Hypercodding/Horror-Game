@@ -14,6 +14,20 @@ namespace HollowLaws.EditorTools.Saltmarsh
         private static Sprite Icon(string n) => AssetDatabase.LoadAssetAtPath<Sprite>($"Assets/Art/UI/Icons/ic_{n}.png");
         private static GameObject Model(string n) => AssetDatabase.LoadAssetAtPath<GameObject>($"{PropMaterials.Folder}/{n}.fbx");
 
+        /// <summary>A clue's paper or print: lit (it turns under the inspect lamp), matte, double-sided.</summary>
+        private static Material ClueMat(string name, string texture, Color tint)
+        {
+            string path = KitMaterials.MaterialFolder + "/M_Clue" + name + ".mat";
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (mat == null) { mat = new Material(Shader.Find("Universal Render Pipeline/Lit")); AssetDatabase.CreateAsset(mat, path); }
+            mat.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/UI/Clues/" + texture + ".png"));
+            mat.SetColor("_BaseColor", tint);
+            mat.SetFloat("_Smoothness", 0.12f);
+            mat.SetFloat("_Cull", 2f);
+            EditorUtility.SetDirty(mat);
+            return mat;
+        }
+
         public static void Wire(SimRunner runner, GameObject warden, GameObject matron, Light torch, WorldMap map, Transform root)
         {
             var cam = warden.GetComponentInChildren<Camera>();
@@ -67,6 +81,18 @@ namespace HollowLaws.EditorTools.Saltmarsh
             board.icBoard = Icon("board"); board.icClose = Icon("close"); board.icCheck = Icon("check");
             board.paperSource = paper; board.paperClip = Clip("sfx_ui_paper"); board.wrongClip = Clip("sfx_sting_spotted");
 
+            var inspect = caseRoot.AddComponent<ClueInspect>();      // READ: the note, photo or tape itself, in your hands
+            inspect.hud = hud; inspect.playerCamera = cam;
+            inspect.handwriting = AssetDatabase.LoadAssetAtPath<Font>("Assets/Art/UI/Fonts/Caveat.ttf");
+            inspect.typed = AssetDatabase.LoadAssetAtPath<Font>("Assets/Art/UI/Fonts/SpecialElite-Regular.ttf");
+            inspect.paper = ClueMat("Paper", "T_Paper_A", Color.white);
+            inspect.paperBack = ClueMat("PaperBack", "T_PaperBack_A", Color.white);
+            inspect.manila = ClueMat("Manila", "T_PaperBack_A", new Color(0.93f, 0.78f, 0.55f));
+            inspect.photos = new[] { ClueMat("Photo1", "T_Photo1_A", Color.white), ClueMat("Photo2", "T_Photo2_A", Color.white), ClueMat("Photo3", "T_Photo3_A", Color.white) };
+            inspect.cassette = view.recordingModel;
+            inspect.source = paper; inspect.pickUp = Clip("sfx_ui_paper"); inspect.tapeHiss = Clip("sfx_inc_radio_static");
+            board.inspect = inspect;
+
             var binding = caseRoot.AddComponent<BindingView>();
             binding.runner = runner; binding.hud = hud;
             binding.candleMat = AssetDatabase.LoadAssetAtPath<Material>(KitMaterials.MaterialFolder + "/M_Plaster.mat");
@@ -79,6 +105,10 @@ namespace HollowLaws.EditorTools.Saltmarsh
 
             var driver = caseRoot.AddComponent<CaseTestDriver>();     // inert unless launched with -casetest
             driver.runner = runner; driver.player = feed;
+            var hide = caseRoot.AddComponent<HideView>();
+            hide.runner = runner; hide.hud = hud; hide.player = warden.transform; hide.playerCamera = cam;
+            hide.icHide = Icon("hide"); hide.icLeave = Icon("leave");
+            hide.source = paper; hide.enterClip = Clip("sfx_door_creak_close"); hide.pulledOutClip = Clip("sfx_capture_grab");
             var end = caseRoot.AddComponent<CaseEnd>();
             end.runner = runner; end.font = font; end.fontBold = bold;
         }

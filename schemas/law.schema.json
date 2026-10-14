@@ -10,6 +10,7 @@
     "id": {"type": "string", "pattern": "^law\\.[a-z0-9_]+$"},
     "name": {"type": "string", "minLength": 8, "description": "How the Law reads in the notebook."},
     "summary": {"type": "string"},
+    "test_hint": {"type": "string", "minLength": 20, "description": "How a Warden can test a hunch about this Law in the building (shown on its clues)."},
     "module": {"type": "string", "pattern": "^[a-z0-9_]+$", "description": "C# module key in HollowLaws.Sim.Laws."},
     "visibility": {"enum": ["discoverable", "hidden_late", "either"]},
     "tags": {"type": "array", "items": {"type": "string"}},

@@ -23,6 +23,7 @@ namespace HollowLaws.Game.Case
         public SimRunner runner;
         public WardenHud hud;
         public CaseView view;
+        public ClueInspect inspect;
         public Sprite icBoard, icClose, icCheck;
         public AudioSource paperSource;
         public AudioClip paperClip, wrongClip;
@@ -78,7 +79,8 @@ namespace HollowLaws.Game.Case
                     _found.Add(placed.Clue.Text);
                     string where = m.Map.Room(placed.RoomId).Def.Name;
                     string title = placed.NeedsWitness ? "YOU SAW IT  ·  in the " + where : Heading(placed.Clue.Type) + "  ·  found in the " + where;
-                    if (e.Actor == me || placed.NeedsWitness) ShowCard(title, placed.Clue.Text);
+                    if (e.Actor == me && !placed.NeedsWitness && inspect != null) inspect.Show(placed, where);   // the thing itself, in your hands
+                    else if (e.Actor == me || placed.NeedsWitness) ShowCard(title, placed.Clue.Text);
                     else Toast("A teammate found something. It is on the case board.");
                     break;
                 case "law_marked": Toast("Marked on the board: " + LawName(m, e.Detail)); Refresh(); break;
@@ -93,7 +95,8 @@ namespace HollowLaws.Game.Case
                 case "anchor_found": Toast("This is where she sleeps. Her lair: " + m.Map.Room(m.LairRoomId).Def.Name + "."); break;
                 case "binding_started": Toast("The binding has begun. Stay in the room."); break;
                 case "escaped": if (e.Actor == me) CloseAll(); break;
-                case "injured": if (e.Actor == me) Toast("You are hurt. Another hit and she has you."); break;
+                case "injured": if (e.Actor == me) { if (inspect != null) inspect.Close(); Toast("You are hurt. Another hit and she has you."); } break;
+                case "downed": if (e.Actor == me && inspect != null) inspect.Close(); break;
             }
         }
 
@@ -149,6 +152,7 @@ namespace HollowLaws.Game.Case
 
         private void CloseAll()
         {
+            if (inspect != null) inspect.Close();
             if (_card != null) _card.gameObject.SetActive(false);
             if (_panel != null) _panel.gameObject.SetActive(false);
             if (_toastGroup != null) _toastGroup.alpha = 0f;
