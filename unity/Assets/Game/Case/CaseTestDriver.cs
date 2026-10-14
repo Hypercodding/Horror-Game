@@ -558,6 +558,8 @@ namespace HollowLaws.Game.Case
                 int index = i;
                 runner.Queue(x => x.Inspect(runner.LocalPlayerId, index));
                 yield return new WaitForSeconds(0.8f);
+                var open = FindAnyObjectByType<ClueInspect>();
+                if (open != null) open.Close();                                  // PUT AWAY, as a player would
             }
             foreach (var l in m.Laws) { string id = l.Def.Id; runner.Queue(x => x.MarkLaw(id, runner.LocalPlayerId)); }
             yield return new WaitForSeconds(1f);
