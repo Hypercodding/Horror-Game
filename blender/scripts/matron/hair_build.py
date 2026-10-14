@@ -1,0 +1,311 @@
+"""The Matron's hair as cards a phone can draw, built from the hero hair curves (shared by hair_cards.py in the
+Matron pipeline and hair_update.py, which swaps new cards into the finished game asset).
+
+Up close (the binding at 1.3 m, the capture scare at 0.6 m) long hair reads real only if no card edge and no repeat
+shows. So:
+  * three layers of cards from the 6,000 hero strands: an inner layer of wide, dense clumps just over the scalp and
+    shoulders (it hides the head and gives the mass), an outer layer of narrower clumps (the wet, matted locks), and
+    single flyaway strands that break the silhouette;
+  * every card is a curved ribbon along its clump's mean strand, rooted 5 mm inside the scalp, turned a little about
+    its own length (no two cards face the same way, so no flat sheets) and narrowing to the tip;
+  * one 2048 atlas of eight strand-clump variants (own work, drawn here): strands 1-2 px wide with anti-aliased
+    edges and tapered tips, clumping toward wet points, a few flyaways; nothing within 12 % of a variant's border, so a
+    card's edge is never visible; cards pick a variant and a mirror at random;
+  * colour darkens toward the roots; a strand-cylinder normal map gives highlights that run along the hair, and a
+    smoothness map makes the wet clumps shine and the dry ends dull.
+"""
+from __future__ import annotations
+
+import math
+
+import bmesh
+import bpy
+import numpy as np
+from mathutils import Vector
+
+VARIANTS = 8
+SEG = 9
+
+
+def kmeans(feat, k, iters=10, seed=1979):
+    rng = np.random.default_rng(seed)
+    cent = feat[rng.choice(len(feat), k, replace=False)].copy()
+    lab = np.zeros(len(feat), dtype=np.int64)
+    for _ in range(iters):
+        for a in range(0, len(feat), 1000):
+            d = ((feat[a:a + 1000, None, :] - cent[None, :, :]) ** 2).sum(-1)
+            lab[a:a + 1000] = np.argmin(d, axis=1)
+        for j in range(k):
+            m = lab == j
+            if m.any():
+                cent[j] = feat[m].mean(0)
+    return lab
+
+
+def resample(line, n):
+    seg = np.linalg.norm(np.diff(line, axis=0), axis=1)
+    s = np.concatenate([[0], np.cumsum(seg)])
+    t = np.linspace(0, s[-1], n)
+    return np.stack([np.interp(t, s, line[:, i]) for i in range(3)], axis=1)
+
+
+def strands_of(hair_obj):
+    pts = np.array([hair_obj.matrix_world @ p.position for p in hair_obj.data.points])
+    n = len(hair_obj.data.curves[0].points)
+    return pts.reshape(-1, n, 3)
+
+
+def over_face(line, head_c):
+    """Does a card's line pass in front of her face (she faces -Y)?"""
+    rel = line - head_c
+    return bool(((rel[:, 1] < -0.07) & (np.abs(rel[:, 0]) < 0.05) & (rel[:, 2] > -0.13) & (rel[:, 2] < 0.04)).any())
+
+
+def card_specs(strands, rng, head_c):
+    """[(line (SEG+1, 3), width, layer, variant, offset)] for the three layers. Locks that fall in front of her face
+    use the sparse variants and stay narrow: the face shows through strands, it is never behind a curtain."""
+    n = strands.shape[1]
+    specs = []
+    root, mid, tip = strands[:, 0], strands[:, n // 2], strands[:, -1]
+    for layer, k, feat, wclip, offset, variants in (
+            ("inner", 260, np.concatenate([root, mid * 1.5], 1), (0.014, 0.030), -0.002, (0, 1)),
+            ("outer", 520, np.concatenate([root, mid * 1.5, tip * 0.6], 1), (0.007, 0.016), 0.0015, (2, 3, 4, 5, 6))):
+        lab = kmeans(feat, k, seed=1979 + len(specs))
+        for j in range(k):
+            members = strands[lab == j]
+            if len(members) == 0:
+                continue
+            line = resample(members.mean(0), SEG + 1)
+            spread = np.linalg.norm(members[:, n // 2] - members.mean(0)[n // 2], axis=1)
+            width = float(np.clip(2.0 * np.percentile(spread, 70), *wclip))
+            variant = int(rng.choice(variants))
+            if over_face(line, head_c):
+                if rng.random() > 0.3:
+                    continue                    # her face stays visible through a parting (the glimpse needs it)
+                variant, width, offset = 7, min(width, 0.006), 0.0
+            specs.append((line, width, layer, variant, offset))
+    for i in rng.choice(len(strands), 140, replace=False):            # flyaways: single strands, lifted off the mass
+        line = resample(strands[i], SEG + 1)
+        specs.append((line, float(rng.uniform(0.0035, 0.006)), "fly", 7, 0.004))
+    return specs
+
+
+def build_cards(specs, head_c, name, keep=lambda spec, i: True, seed=1979):
+    """One mesh of ribbons; returns (object, tip fraction per vertex)."""
+    rng = np.random.default_rng(seed)
+    bm = bmesh.new()
+    uv = bm.loops.layers.uv.new("UVMap")
+    tips = []
+    for ci, spec in enumerate(specs):
+        if not keep(spec, ci):
+            continue
+        line, width, layer, variant, offset = spec
+        twist0 = rng.uniform(-0.45, 0.45)
+        curl = rng.uniform(-0.3, 0.3)
+        flip = rng.random() < 0.5
+        u0, u1 = variant / VARIANTS, (variant + 1) / VARIANTS
+        if flip:
+            u0, u1 = u1, u0
+        # bury the root: one point 5 mm back into the scalp
+        out0 = line[0] - head_c
+        out0 /= np.linalg.norm(out0) + 1e-9
+        pts = np.vstack([line[0] - out0 * 0.005, line])
+        npt = len(pts)
+        rows = []
+        for i, p in enumerate(pts):
+            t = i / (npt - 1)
+            tang = pts[min(i + 1, npt - 1)] - pts[max(i - 1, 0)]
+            tang /= np.linalg.norm(tang) + 1e-9
+            out = p - head_c
+            out -= tang * out.dot(tang)
+            out /= np.linalg.norm(out) + 1e-9
+            side = np.cross(tang, out)
+            a = twist0 + curl * t
+            side = side * math.cos(a) + out * math.sin(a)
+            w = width * (0.75 + 0.25 * min(1.0, t * 4)) * (1.0 - 0.55 * t)        # narrow at the scalp and the tip
+            c = p + out * offset * min(1.0, t * 3)
+            rows.append((bm.verts.new(c - side * w / 2), bm.verts.new(c + side * w / 2)))
+            tips += [t, t]
+        for i in range(npt - 1):
+            (a0, b0), (a1, b1) = rows[i], rows[i + 1]
+            f = bm.faces.new((a0, b0, b1, a1))
+            v0, v1 = 1.0 - i / (npt - 1), 1.0 - (i + 1) / (npt - 1)
+            for loop, (uu, vv) in zip(f.loops, ((u0, v0), (u1, v0), (u1, v1), (u0, v1))):
+                loop[uv].uv = (uu, vv)
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    for p in me.polygons:
+        p.use_smooth = True
+    obj = bpy.data.objects.new(name, me)
+    bpy.context.scene.collection.objects.link(obj)
+    return obj, tips
+
+
+def skin_cards(obj, tips, rig, names=("head", "neck_upper", "chest")):
+    """Roots ride the head; the ends lag toward the neck and chest so long hair swings with the body."""
+    for n in names:
+        obj.vertex_groups.new(name=n)
+    for v, t in zip(obj.data.vertices, tips):
+        obj.vertex_groups[names[0]].add([v.index], 1.0 - 0.85 * t, "REPLACE")
+        obj.vertex_groups[names[1]].add([v.index], 0.25 * t, "REPLACE")
+        obj.vertex_groups[names[2]].add([v.index], 0.6 * t, "REPLACE")
+    m = obj.modifiers.new("Armature", "ARMATURE")
+    m.object = rig
+    obj.parent = rig
+
+
+# ------------------------------------------------------------------ the strand atlas
+
+def _srgb_to_lin(c):
+    c = np.asarray(c, dtype=np.float64)
+    return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+
+
+def strand_textures(size=2048, seed=1979):
+    """RGBA albedo, tangent normal and metallic/smoothness, eight variants side by side; row 0 = tips (v = 0)."""
+    rng = np.random.default_rng(seed)
+    H, Wt = size, size
+    cw = Wt // VARIANTS
+    alpha = np.zeros((H, Wt))
+    col = np.zeros((H, Wt, 3))
+    nx = np.zeros((H, Wt))
+    smooth = np.zeros((H, Wt))
+    ys = np.linspace(0.0, 1.0, H)                  # 0 = tip, 1 = root
+    off = np.arange(-4, 5)
+    dark = _srgb_to_lin([0.055, 0.045, 0.038])
+    brown = _srgb_to_lin([0.11, 0.085, 0.066])
+    grey = _srgb_to_lin([0.16, 0.15, 0.14])
+    plan = {0: (150, 0.35, 1.6), 1: (150, 0.35, 1.6), 2: (90, 0.7, 1.3), 3: (90, 0.75, 1.3), 4: (75, 0.8, 1.2),
+            5: (75, 0.75, 1.2), 6: (40, 0.6, 1.0), 7: (4, 0.0, 0.9)}
+    for v in range(VARIANTS):
+        count, clump, wmax = plan[v]
+        x0 = v * cw
+        lo, hi = x0 + 0.16 * cw, x0 + 0.84 * cw
+        centres = rng.uniform(lo + 0.08 * cw, hi - 0.08 * cw, size=max(1, int(rng.integers(2, 5))))
+        for _ in range(count):
+            xr = lo + (hi - lo) * rng.beta(2.2, 2.2)       # thinner toward the card's sides
+            length = rng.uniform(0.55, 1.0) if v != 7 else rng.uniform(0.7, 1.0)
+            end = 1.0 - length                                       # the strand runs from the root down to here
+            cc = centres[int(rng.integers(len(centres)))]
+            k = clump * rng.uniform(0.6, 1.0)
+            w_amp = rng.uniform(1.0, 4.0) if v != 7 else rng.uniform(6.0, 14.0)
+            w_freq = rng.uniform(2.0, 7.0)
+            ph = rng.uniform(0, 6.28)
+            to_tip = np.clip((1.0 - ys) / max(length, 1e-3), 0, 1)  # 0 at the root, 1 at this strand's end
+            xc = xr + (cc - xr) * k * to_tip ** 1.5 + w_amp * np.sin(ys * w_freq * 6.28 + ph) * to_tip
+            xc = np.clip(xc, x0 + 6, x0 + cw - 7)          # only a guard: strands start inside and clump inward
+            half = rng.uniform(0.5, 1.0) * wmax * (1.0 - 0.85 * np.clip((to_tip - 0.8) / 0.2, 0, 1))   # tapered tip
+            live = ys >= end
+            tone = rng.uniform(0.0, 1.0)
+            base = dark * (1 - tone) + brown * tone
+            gloss = rng.uniform(0.32, 0.55)
+            xi = np.floor(xc).astype(int)
+            for o in off:
+                px = np.clip(xi + o, x0, x0 + cw - 1)
+                d = np.abs(px + 0.5 - xc)
+                a = np.clip(half + 0.5 - d, 0.0, 1.0) * live
+                rows = np.arange(H)
+                cur = alpha[rows, px]
+                take = a > cur
+                alpha[rows, px] = np.maximum(cur, a)
+                rootdark = 0.55 + 0.45 * to_tip                       # roots darker, ends a touch lighter/greyer
+                c = base[None, :] * rootdark[:, None] + grey[None, :] * (0.25 * to_tip ** 2)[:, None]
+                col[rows[take], px[take]] = c[take]
+                u = np.clip((px + 0.5 - xc) / np.maximum(half, 0.3), -1, 1)
+                nx[rows[take], px[take]] = u[take]
+                smooth[rows[take], px[take]] = (gloss * (1.0 - 0.35 * to_tip))[take]
+    alpha = np.clip(alpha, 0, 1)
+    nz = np.sqrt(np.clip(1 - nx ** 2, 0, 1))
+    normal = np.dstack([nx * 0.5 + 0.5, np.full_like(nx, 0.5), nz * 0.5 + 0.5])
+    normal[alpha < 0.01] = (0.5, 0.5, 1.0)
+    # under the strands, keep the colour of the nearest strand (no dark halo where alpha is partial)
+    for _ in range(3):
+        empty = alpha < 0.01
+        for sh in (1, -1):
+            nb = np.roll(col, sh, axis=1)
+            col = np.where(empty[..., None] & (col.sum(-1, keepdims=True) == 0), nb, col)
+    col[col.sum(-1) == 0] = dark
+    return alpha, col, normal, smooth
+
+
+def save_textures(tex_dir, size=2048):
+    alpha, col, normal, smooth = strand_textures(size)
+
+    def lin_to_srgb(x):
+        x = np.clip(x, 0, 1)
+        return np.where(x <= 0.0031308, x * 12.92, 1.055 * np.power(x, 1 / 2.4) - 0.055)
+
+    def save(name, rgba, srgb):
+        img = bpy.data.images.new(name, size, size, alpha=True)
+        img.colorspace_settings.name = "sRGB" if srgb else "Non-Color"
+        img.pixels = rgba.astype(np.float32).ravel()
+        img.filepath_raw = str(tex_dir / f"{name}.png")
+        img.file_format = "PNG"
+        img.save()
+
+    save("T_MatronHair_A", np.dstack([lin_to_srgb(col), alpha]), True)
+    save("T_MatronHair_N", np.dstack([normal, np.ones_like(alpha)]), False)
+    z = np.zeros_like(alpha)
+    save("T_MatronHair_MS", np.dstack([z, z, z, smooth]), False)
+    print(f"[matron/hair] strand atlas {size}: T_MatronHair_A/_N/_MS -> {tex_dir}")
+
+
+def scalp_cap(body, roots, rig, head_c, lift=0.003, reach=0.012):
+    """A shell over the scalp, 3 mm off the skin, textured from the dense root area of the atlas: up close the scalp
+    never shows between the cards' roots."""
+    from mathutils.kdtree import KDTree
+    kd = KDTree(len(roots))
+    for i, p in enumerate(roots):
+        kd.insert(Vector(p), i)
+    kd.balance()
+    deps = bpy.context.evaluated_depsgraph_get()
+    me = bpy.data.meshes.new_from_object(body.evaluated_get(deps))
+    me.transform(body.matrix_world)
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    near = {v.index for v in bm.verts if kd.find(v.co)[2] < reach}
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if not all(v.index in near for v in f.verts)], context="FACES")
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
+    bm.normal_update()
+    for v in bm.verts:
+        v.co += v.normal * lift
+    uv = bm.loops.layers.uv.new("UVMap")
+    for f in bm.faces:
+        for loop in f.loops:
+            rel = np.array(loop.vert.co) - head_c
+            ang = math.atan2(rel[0], -rel[1])                      # round the head
+            loop[uv].uv = (0.045 + 0.04 * (0.5 + 0.5 * math.sin(ang * 3.0)), 0.84 + 0.10 * np.clip(rel[2] / 0.12, 0, 1))
+    cme = bpy.data.meshes.new("scalp_cap")
+    bm.to_mesh(cme)
+    bm.free()
+    bpy.data.meshes.remove(me)
+    for p in cme.polygons:
+        p.use_smooth = True
+    return cme
+
+
+def build_all(hair_obj, rig, head_bone, name="GEO-Matron_hair", names=("head", "neck_upper", "chest"), body=None):
+    """LOD0 (all three layers), LOD1 (inner + half the outer locks), LOD2 (inner layer): [(obj, tris)]."""
+    rng = np.random.default_rng(1979)
+    strands = strands_of(hair_obj)
+    head_c = np.array(rig.matrix_world @ rig.pose.bones[head_bone].head)
+    specs = card_specs(strands, rng, head_c)
+    out = []
+    for lod, keep in ((0, lambda s, i: True), (1, lambda s, i: s[2] == "inner" or (s[2] == "outer" and i % 2 == 0)),
+                      (2, lambda s, i: s[2] == "inner")):
+        obj, tips = build_cards(specs, head_c, name if lod == 0 else f"{name}_LOD{lod}", keep)
+        if body is not None:
+            cap = scalp_cap(body, strands[:, 0], rig, head_c)
+            nverts = len(obj.data.vertices)
+            bm = bmesh.new()
+            bm.from_mesh(obj.data)
+            bm.from_mesh(cap)
+            bm.to_mesh(obj.data)
+            bm.free()
+            tips += [0.0] * (len(obj.data.vertices) - nverts)    # rides the head
+            bpy.data.meshes.remove(cap)
+        skin_cards(obj, tips, rig, names)
+        out.append((obj, sum(len(p.vertices) - 2 for p in obj.data.polygons)))
+    print(f"[matron/hair] {len(specs)} cards: " + ", ".join(f"LOD{i} {t} tris" for i, (_, t) in enumerate(out)))
+    return out

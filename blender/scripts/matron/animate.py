@@ -179,6 +179,12 @@ for src, (part, mat) in PARTS.items():
     lod0.append(o)
 for lod, ratio in ((1, 0.5), (2, 0.25)):
     for o in lod0:
+        if "Hair" in o.name and f"GEO-Matron_hair_LOD{lod}" in bpy.data.objects:
+            c = bpy.data.objects[f"GEO-Matron_hair_LOD{lod}"]      # hair_cards.py made fewer cards for this LOD
+            c.name = c.data.name = o.name.replace("_LOD0", f"_LOD{lod}")
+            c.data.materials.clear()
+            c.data.materials.append(o.data.materials[0])
+            continue
         c = o.copy()
         c.data = o.data.copy()
         c.name = c.data.name = o.name.replace("_LOD0", f"_LOD{lod}")
