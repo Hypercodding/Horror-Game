@@ -27,6 +27,7 @@ namespace HollowLaws.Game.Presentation
         private static readonly int StrikeId = Animator.StringToHash("Strike");
 
         private const float MinCameraGap = 1.3f;
+        private const float MinHeadGap = 1.1f;
         private Vector3 _prevPos, _curPos;
         private float _prevYaw, _curYaw;
         private int _lastTick = -1;
@@ -77,6 +78,19 @@ namespace HollowLaws.Game.Presentation
                     pos = cam.transform.position + d.normalized * MinCameraGap + Vector3.up * (pos.y - cam.transform.position.y);
             }
             transform.SetPositionAndRotation(pos, Quaternion.Euler(0f, Mathf.LerpAngle(_prevYaw, _curYaw, a) + modelYawOffset, 0f));
+            // the gap above is from her feet; when she bows (binding, windup) her head leans in well under a metre and
+            // fills the screen. Keep the head itself back too (the capture's close-up is CaughtView's, above).
+            if (cam != null)
+            {
+                if (_head == null) foreach (var t in GetComponentsInChildren<Transform>()) if (t.name == "head") { _head = t; break; }
+                if (_head != null)
+                {
+                    var h = _head.position - cam.transform.position;
+                    h.y = 0f;
+                    if (h.sqrMagnitude < MinHeadGap * MinHeadGap && h.sqrMagnitude > 1e-6f)
+                        transform.position += h.normalized * (MinHeadGap - h.magnitude);
+                }
+            }
             if (animator != null)
             {
                 float speed = (_curPos - _prevPos).magnitude / SimTime.Dt;
