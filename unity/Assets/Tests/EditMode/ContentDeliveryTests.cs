@@ -16,6 +16,8 @@ namespace HollowLaws.Tests
         [TestCase("Assets/Art/UI/hud_icons.png", "ui", TextureImporterFormat.ASTC_4x4, 2048)]
         [TestCase("Assets/Art/Characters/warden_body.png", "character", TextureImporterFormat.ASTC_6x6, 1024)]
         [TestCase("Assets/Art/Characters/warden_Face_albedo.png", "face", TextureImporterFormat.ASTC_4x4, 1024)]
+        [TestCase("Assets/Art/Characters/Textures/T_FPArms_A.png", "fp_arms", TextureImporterFormat.ASTC_5x5, 2048)]
+        [TestCase("Assets/Art/Characters/Textures/T_FPArms_N.png", "fp_arms", TextureImporterFormat.ASTC_4x4, 2048)]
         [TestCase("Assets/Art/Monsters/matron_albedo.png", "monster", TextureImporterFormat.ASTC_6x6, 2048)]
         [TestCase("Assets/Art/Monsters/matron_N.png", "monster", TextureImporterFormat.ASTC_5x5, 2048)]
         [TestCase("Assets/Art/Props/bucket_ORM.tga", "prop", TextureImporterFormat.ASTC_6x6, 1024)]

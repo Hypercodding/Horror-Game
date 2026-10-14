@@ -1,5 +1,6 @@
 {
-  "triangles": 2383,
+  "triangles": 14628,
+  "texture": "T_FPArms_A / _N / _MS, 2048",
   "clips": {
     "FP_Idle": {
       "frames": 96,
@@ -28,36 +29,61 @@
     "upper_arm.L",
     "forearm.L",
     "hand.L",
-    "fingers.L",
-    "fingertips.L",
-    "thumb.L",
-    "thumb_tip.L",
+    "index_01.L",
+    "index_02.L",
+    "index_03.L",
+    "middle_01.L",
+    "middle_02.L",
+    "middle_03.L",
+    "ring_01.L",
+    "ring_02.L",
+    "ring_03.L",
+    "pinky_01.L",
+    "pinky_02.L",
+    "pinky_03.L",
+    "thumb_01.L",
+    "thumb_02.L",
+    "thumb_03.L",
     "clavicle.R",
     "upper_arm.R",
     "forearm.R",
     "hand.R",
-    "fingers.R",
-    "fingertips.R",
-    "thumb.R",
-    "thumb_tip.R",
+    "index_01.R",
+    "index_02.R",
+    "index_03.R",
+    "middle_01.R",
+    "middle_02.R",
+    "middle_03.R",
+    "ring_01.R",
+    "ring_02.R",
+    "ring_03.R",
+    "pinky_01.R",
+    "pinky_02.R",
+    "pinky_03.R",
+    "thumb_01.R",
+    "thumb_02.R",
+    "thumb_03.R",
     "torch_socket.R"
   ],
   "camera": "FBX root = camera (Blender origin looking -Y = Unity origin looking +Z); identity local transform",
   "idle_frame1_blender": {
-    "hand.R_head": [
-      -0.2,
-      -0.38,
-      -0.215
-    ],
     "torch_socket.R_pos": [
-      -0.223,
-      -0.44,
-      -0.164
+      -0.16,
+      -0.31,
+      -0.14
     ],
     "beam": [
-      0.052,
-      -0.986,
-      -0.156
+      0.225,
+      -0.974,
+      -0.017
     ]
+  },
+  "checks": {
+    "nearest_vertex_m": 0.137,
+    "sleeve_end_below_deg": 58.3,
+    "wrist_max_deg": {
+      "R": 22.3,
+      "L": 29.0
+    }
   }
 }

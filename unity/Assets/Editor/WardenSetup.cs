@@ -75,7 +75,7 @@ namespace HollowLaws.EditorTools
 
         private static Texture2D T(string name) => AssetDatabase.LoadAssetAtPath<Texture2D>(Tex + name + ".png");
 
-        private static Material Mat(string name, string albedo, string normal, float smooth, bool twoSided)
+        private static Material Mat(string name, string albedo, string normal, float smooth, bool twoSided, string ms = null)
         {
             string path = KitMaterials.MaterialFolder + "/" + name + ".mat";
             var m = AssetDatabase.LoadAssetAtPath<Material>(path);
@@ -85,6 +85,15 @@ namespace HollowLaws.EditorTools
             var n = T(normal);
             if (n != null) { m.SetTexture("_BumpMap", n); m.SetFloat("_BumpScale", 1f); m.EnableKeyword("_NORMALMAP"); }
             m.SetFloat("_Smoothness", smooth);
+            var msMap = ms != null ? T(ms) : null;
+            if (msMap != null)
+            {
+                // metallic (R) / smoothness (A): glossier nails and finger pads, matt cloth
+                m.SetTexture("_MetallicGlossMap", msMap);
+                m.SetFloat("_Smoothness", 1f);
+                m.SetFloat("_SmoothnessTextureChannel", 0f);
+                m.EnableKeyword("_METALLICSPECGLOSSMAP");
+            }
             m.SetFloat("_Cull", twoSided ? 0f : 2f);                   // turned-in hems and cuffs show their inside
             EditorUtility.SetDirty(m);
             return m;
@@ -196,7 +205,7 @@ namespace HollowLaws.EditorTools
             }
             imp.clipAnimations = clips;
             imp.SaveAndReimport();
-            Mat("M_FPArms", "T_FPArms_A", "T_FPArms_N", 0.2f, true);
+            Mat("M_FPArms", "T_FPArms_A", "T_FPArms_N", 0.36f, true, "T_FPArms_MS");
             imp.SearchAndRemapMaterials(ModelImporterMaterialName.BasedOnMaterialName, ModelImporterMaterialSearch.Everywhere);
             imp.SaveAndReimport();
             AnimationClip C(string n) => AssetDatabase.LoadAllAssetsAtPath(ArmsPath).OfType<AnimationClip>().First(c => c.name == n);

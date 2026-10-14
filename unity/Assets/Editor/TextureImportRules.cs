@@ -13,6 +13,7 @@ namespace HollowLaws.EditorTools
     ///   Art/UI/Clues/**                  clue paper and prints (3D inspect): 4x4, mipmaps, max 1024
     ///   Art/UI/**                        UI: 4x4, no mipmaps, max 2048
     ///   Art/Characters/**  *_Face*       faces: 4x4 (read up close in the hub)
+    ///   Art/Characters/**  T_FPArms*     first-person arms (hero, always on screen): 5x5, max 2048
     ///   Art/Characters/**                characters: 6x6, max 1024
     ///   Art/Monsters/**                  monsters: 6x6, max 2048 (the silhouette is the game)
     ///   Art/Environment/**               environment: 6x6, max 1024
@@ -57,7 +58,9 @@ namespace HollowLaws.EditorTools
                 case "Characters":
                     r = name.IndexOf("_Face", StringComparison.Ordinal) >= 0
                         ? new Rule { Class = "face", Format = TextureImporterFormat.ASTC_4x4, MaxSize = 1024 }
-                        : new Rule { Class = "character", Format = TextureImporterFormat.ASTC_6x6, MaxSize = 1024 };
+                        : name.StartsWith("T_FPArms", StringComparison.Ordinal)        // your own hands fill the screen all game
+                            ? new Rule { Class = "fp_arms", Format = TextureImporterFormat.ASTC_5x5, MaxSize = 2048 }
+                            : new Rule { Class = "character", Format = TextureImporterFormat.ASTC_6x6, MaxSize = 1024 };
                     break;
                 case "Monsters": r = new Rule { Class = "monster", Format = TextureImporterFormat.ASTC_6x6, MaxSize = 2048 }; break;
                 case "Environment": r = new Rule { Class = "environment", Format = TextureImporterFormat.ASTC_6x6, MaxSize = 2048 }; break;   // 2K photoscans (Low quality halves it: globalTextureMipmapLimit 1)

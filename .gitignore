@@ -41,3 +41,8 @@ unity/.utmp/
 vendor_downloads/
 audio_incoming/
 blender/matron/gown_base.png
+
+# first-person arms intermediate stages (rebuilt by scripts/fp_arms.sh)
+blender/warden/fp_src.blend
+blender/warden/fp_grip.blend
+blender/warden/fp_skin.blend
