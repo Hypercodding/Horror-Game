@@ -28,7 +28,10 @@
         "peripheral": {"$ref": "#/$defs/cone"},
         "hearing_range_m": {"type": "number", "minimum": 0},
         "door_occlusion_db": {"type": "number", "minimum": 0},
-        "memory_s": {"type": "number", "minimum": 0}
+        "memory_s": {"type": "number", "minimum": 0},
+        "stalk_from_m": {"type": "number", "minimum": 0, "description": "In calm phases she stalks only targets farther than this; nearer, she comes."},
+        "stalk_max_s": {"type": "number", "minimum": 0, "description": "Longest she stalks a target she can see before she commits."},
+        "search_s": {"type": "number", "minimum": 0, "description": "How long she searches where she lost someone."}
       }
     },
     "attacks": {
@@ -40,7 +43,8 @@
           "windup_s": {"type": "number", "minimum": 0.6, "description": "Hard rule: at least 0.6 s so dodging is fair on mobile latency."},
           "range_m": {"type": "number", "exclusiveMinimum": 0},
           "effect": {"enum": ["down", "injure"]},
-          "cooldown_s": {"type": "number", "minimum": 0}
+          "cooldown_s": {"type": "number", "minimum": 0},
+          "stun_s": {"type": "number", "minimum": 0, "description": "A survivable hit staggers the player this long (they cannot move)."}
         }
       }
     },

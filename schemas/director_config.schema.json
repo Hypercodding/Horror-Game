@@ -63,6 +63,7 @@
         }
       }
     },
+    "solo_wake_ups": {"type": "integer", "minimum": 0, "description": "Alone, a capture is not the end this many times: you wake up at the entry (Granny-style)."},
     "timeline": {
       "type": "object", "additionalProperties": false,
       "required": ["safe_until_s", "hidden_law_reveal_s", "finale_from_s", "overtime_from_s"],

@@ -1,0 +1,131 @@
+using System.Linq;
+using HollowLaws.Sim.Core;
+using HollowLaws.Sim.Model;
+using Xunit;
+
+namespace HollowLaws.Sim.Tests
+{
+    /// <summary>Owner 2026-10-14: she must be hard to shake once she sees you, there must be places to hide, a hit should
+    /// stop you for a moment, and being taken alone should not end the case at once (Granny-style wake-ups).</summary>
+    public class HideAndWakeTests
+    {
+        private static Match Solo(ulong seed = 5) =>
+            new Match(TestContent.Get(), new MatchOptions { Seed = seed, Humans = 1, Bots = 0, MapId = "map.saltmarsh_slice" });
+
+        private static (string id, Vec2 at) FirstHide(Match m)
+        {
+            foreach (var r in m.Map.Rooms)
+                foreach (var h in r.Def.Hides) return (h.Id, new Vec2(h.Pos[0], h.Pos[1], r.Floor));
+            throw new System.Exception("no hides");
+        }
+
+        [Fact]
+        public void HidingNeedsTheSpotAndHidesYourBody()
+        {
+            var m = Solo();
+            var p = m.Players[0];
+            var (id, at) = FirstHide(m);
+            Assert.False(m.Hide(p.Id, id));                               // too far away
+            p.Pos = new Vec2(at.X + 1f, at.Y, at.Floor);
+            Assert.True(m.Hide(p.Id, id));
+            Assert.Equal(id, p.HiddenIn);
+            Assert.Equal(0f, m.Brain.SightRate(p));                       // hidden: she cannot see you
+            m.SetInput(p.Id, new PlayerInput { Pos = new Vec2(at.X + 3f, at.Y, at.Floor) });
+            m.Step();
+            Assert.Equal(at.X, p.Pos.X, 3);                              // input does not move a hidden body
+            Assert.True(m.Unhide(p.Id));
+            Assert.Null(p.HiddenIn);
+        }
+
+        [Fact]
+        public void IfSheSawYouHideSheOpensThatPlace()
+        {
+            var m = Solo();
+            var p = m.Players[0];
+            var (id, at) = FirstHide(m);
+            p.Pos = at;
+            m.Entity.Pos = new Vec2(at.X + 1.2f, at.Y, at.Floor);
+            m.Entity.State = EntityState.Chase;
+            m.Entity.TargetId = p.Id;
+            var mem = m.Entity.MemoryOf(p.Id);
+            mem.SeenNow = true; mem.LastSeenTick = m.Tick; mem.LastSeenPos = at;
+            Assert.True(m.Hide(p.Id, id));
+            Assert.Contains(id, m.Entity.SawHide);
+            for (int i = 0; i < SimTime.Seconds(3) && p.HiddenIn != null; i++) m.Step();
+            Assert.Null(p.HiddenIn);
+            Assert.Contains(m.Events, e => e.Kind == "hide_checked" && e.Detail == id);
+        }
+
+        [Fact]
+        public void ASurvivableHitStaggersYou()
+        {
+            var m = Solo();
+            var p = m.Players[0];
+            var start = p.Pos;
+            m.HitPlayer(p, "injure", 1.2f);
+            Assert.Equal(LifeState.Injured, p.Life);
+            for (int i = 0; i < SimTime.Seconds(1); i++)
+            {
+                m.SetInput(p.Id, new PlayerInput { Pos = new Vec2(p.Pos.X + 0.2f, p.Pos.Y, p.Pos.Floor) });
+                m.Step();
+            }
+            Assert.Equal(start.X, p.Pos.X, 3);                           // could not move while staggered
+        }
+
+        [Fact]
+        public void AloneYouWakeAtTheEntryTwiceThenItIsOver()
+        {
+            var m = Solo();
+            var p = m.Players[0];
+            Assert.Equal(2, p.WakeUpsLeft);
+            for (int round = 0; round < 2; round++)
+            {
+                p.Pos = new Vec2(30, 5, 0);
+                m.HitPlayer(p, "down");
+                Assert.Equal(LifeState.Downed, p.Life);
+                for (int i = 0; i < SimTime.Seconds(7); i++) m.Step();
+                Assert.Equal(LifeState.Injured, p.Life);
+                Assert.Equal(m.Map.Entry.Id, m.RoomOf(p.Pos).Id);
+            }
+            Assert.Equal(2, m.Events.Count(e => e.Kind == "woke_up"));
+            m.HitPlayer(p, "down");
+            for (int i = 0; i < SimTime.Seconds(7); i++) m.Step();
+            Assert.Equal(LifeState.Downed, p.Life);                      // the third time she keeps you
+        }
+
+        [Fact]
+        public void ClimbingTheStairPutsYouOnTheFirstFloor()
+        {
+            // owner 2026-10-14: upstairs, READ and HIDE did nothing; the floor change was refused as a 4 m "step"
+            var m = Solo();
+            var p = m.Players[0];
+            p.Pos = p.PrevPos = new Vec2(40.9f, 8.5f, 0);
+            m.SetInput(p.Id, new PlayerInput { Pos = new Vec2(40.9f, 8.6f, 1) });
+            m.Step();
+            Assert.Equal(1, p.Pos.Floor);
+            Assert.Equal(40.9f, p.Pos.X, 3);                              // not shoved sideways
+            Assert.Equal(1, m.RoomOf(p.Pos).Floor);
+            m.SetInput(p.Id, new PlayerInput { Pos = new Vec2(40.9f, 8.6f, 3) });   // no jumping two storeys
+            m.Step();
+            Assert.Equal(1, p.Pos.Floor);
+        }
+
+        [Fact]
+        public void UpstairsYouCanHide()
+        {
+            var m = Solo();
+            var p = m.Players[0];
+            foreach (var r in m.Map.Rooms)
+                foreach (var h in r.Def.Hides)
+                {
+                    if (r.Floor != 1) continue;
+                    p.Pos = p.PrevPos = new Vec2(h.Pos[0] + 1f, h.Pos[1], 0);   // arrives by the stair, from floor 0
+                    m.SetInput(p.Id, new PlayerInput { Pos = new Vec2(h.Pos[0] + 1f, h.Pos[1], 1) });
+                    m.Step();
+                    Assert.True(m.Hide(p.Id, h.Id));
+                    return;
+                }
+            Assert.Fail("no hiding place on floor 1");
+        }
+    }
+}

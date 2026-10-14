@@ -28,7 +28,7 @@
           "lair_candidate": {"type": "boolean"},
           "features": {
             "type": "object", "additionalProperties": {"type": "integer", "minimum": 1},
-            "propertyNames": {"enum": ["mirror", "salt_socket", "candle_sconce", "water_valve", "bell", "pa_speaker", "bed"]}
+            "propertyNames": {"enum": ["mirror", "salt_socket", "candle_sconce", "water_valve", "bell", "pa_speaker", "bed", "salt_bin"]}
           },
           "hides": {
             "type": "array",

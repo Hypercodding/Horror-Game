@@ -48,10 +48,17 @@ namespace HollowLaws.Sim.Model
         public bool Exhausted;
         public const float MaxStamina = 6f;
         public List<string> Inventory { get; } = new List<string>();
+        /// <summary>Salt lines left in the pouch taken from a salt bin (Match.UseCounter).</summary>
+        public int SaltLeft;
         public int BleedOutTicks;
         public int Downs;
         public int ProtectedUntilTick;
         public int ReviveProgressTicks;
+        /// <summary>A survivable hit staggered them: no movement until this tick.</summary>
+        public int StunnedUntilTick;
+        /// <summary>Alone and taken: they wake at the entry at this tick (-1: not waking).</summary>
+        public int WakeAtTick = -1;
+        public int WakeUpsLeft;
         public HashSet<string> VisitedRooms { get; } = new HashSet<string>();
 
         public Player(string id, int index) { Id = id; Index = index; }
@@ -103,6 +110,8 @@ namespace HollowLaws.Sim.Model
         public int LastWindupTick = -100000;
         public bool Bound;
         public HashSet<string> Unlocked { get; } = new HashSet<string>();
+        /// <summary>Hiding places she saw someone go into: she will come and open them.</summary>
+        public HashSet<string> SawHide { get; } = new HashSet<string>();
 
         public Entity(BodyDef body) { Body = body; }
 

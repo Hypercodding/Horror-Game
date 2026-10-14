@@ -47,6 +47,7 @@ rooms:
     kind: flavour
     wing: ward
     light: dark
+    features: {salt_bin: 1}   # rock salt for the laundry coppers: where a Warden fills a pouch
     hides:
       - {id: hide.linen_closet, type: closet, pos: [28, 13]}
     component_sockets: 1

@@ -86,6 +86,9 @@ namespace HollowLaws.Sim.Data
         public float HearingRangeM { get; set; } = 25f;
         public float DoorOcclusionDb { get; set; } = 6f;
         public float MemoryS { get; set; } = 20f;
+        public float StalkFromM { get; set; } = 9f;
+        public float StalkMaxS { get; set; } = 5f;
+        public float SearchS { get; set; } = 8f;
     }
 
     public sealed class SpeedsDef
@@ -104,6 +107,7 @@ namespace HollowLaws.Sim.Data
         public float RangeM { get; set; }
         public string Effect { get; set; } = "down";
         public float CooldownS { get; set; }
+        public float StunS { get; set; }
     }
 
     public sealed class BodyTellsDef
@@ -240,6 +244,7 @@ namespace HollowLaws.Sim.Data
         public IncidentRulesDef Incidents { get; set; } = new IncidentRulesDef();
         public List<UnlockDef> Unlocks { get; set; } = new List<UnlockDef>();
         public TimelineDef Timeline { get; set; } = new TimelineDef();
+        public int SoloWakeUps { get; set; }
     }
 
     /// <summary>Sudden incidents (research/29): rare, never repeated, always with a consequence.</summary>

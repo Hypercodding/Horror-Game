@@ -39,7 +39,7 @@ namespace HollowLaws.Sim.Tests
         [Fact]
         public void BlindBehindBeyondCloseRadius()
         {
-            var m = Bare(); var p = Add(m, new Vec2(9, 4), flashlight: true); // 3 m behind
+            var m = Bare(); var p = Add(m, new Vec2(8, 4), flashlight: true); // 4 m behind (beyond her 3 m touch range)
             Assert.Equal(0f, m.Brain.SightRate(p));
         }
 

@@ -32,6 +32,7 @@ unlocks:
   - {behaviour: check_hides, after: "hide_escapes>=2"}
   - {behaviour: ambush, after: "components>=1"}
   - {behaviour: tight_search, after: "escapes>=3"}
+solo_wake_ups: 2       # alone, the first two captures wake you at the entry (owner 2026-10-14; research: Granny)
 timeline:
   safe_until_s: 45
   hidden_law_reveal_s: 600

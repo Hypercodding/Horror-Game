@@ -132,7 +132,7 @@ namespace HollowLaws.Sim
                 SetupObjectives();
                 for (int i = 0; i < options.Humans + options.Bots; i++)
                 {
-                    var p = new Player("p" + (i + 1), i) { IsBot = i >= options.Humans };
+                    var p = new Player("p" + (i + 1), i) { IsBot = i >= options.Humans, WakeUpsLeft = DirectorDef.SoloWakeUps };
                     p.Pos = p.PrevPos = Jitter(Map.Entry.Center, i);
                     Players.Add(p);
                 }
@@ -403,10 +403,16 @@ namespace HollowLaws.Sim
                 var p = PlayerById(kv.Key);
                 if (p == null || p.IsBot || !p.Active) continue;
                 var i = kv.Value;
+                p.Facing = i.Facing;
+                // staggered by a hit, or hiding: the body stays where it is (the view may still turn)
+                if (Tick < p.StunnedUntilTick || p.HiddenIn != null) continue;
+                // speed is checked on the ground plan only: the floor is not distance (owner 2026-10-14: upstairs, READ and
+                // HIDE did nothing because the 4 m floor step counted as movement, so the sim never let anyone reach floor 1)
                 var step = i.Pos - p.Pos;
                 float max = MaxHumanSpeed * SimTime.Dt;
-                float len = Vec2.Distance(i.Pos, p.Pos);
-                p.Pos = len > max && len > 0 ? p.Pos + step.Normalized() * max : new Vec2(i.Pos.X, i.Pos.Y, p.Pos.Floor == i.Pos.Floor || len <= 2f ? i.Pos.Floor : p.Pos.Floor);
+                float len = step.Length;
+                int floor = Math.Abs(i.Pos.Floor - p.Pos.Floor) <= 1 ? i.Pos.Floor : p.Pos.Floor;   // one storey at a time (a stair)
+                p.Pos = len > max ? new Vec2(p.Pos.X + step.X / len * max, p.Pos.Y + step.Y / len * max, floor) : new Vec2(i.Pos.X, i.Pos.Y, floor);
                 p.Facing = i.Facing;
                 p.Crouching = i.Crouching && !i.Sprinting;
                 p.Sprinting = Rules.Stamina.Step(ref p.Stamina, ref p.Exhausted, i.Sprinting && !i.Crouching, SimTime.Dt, Controller.Stamina);
@@ -461,9 +467,10 @@ namespace HollowLaws.Sim
 
         // ---------------- damage, downed, revive, echo ----------------
 
-        public void HitPlayer(Player p, string effect)
+        public void HitPlayer(Player p, string effect, float stunS = 0f)
         {
             if (p.Invulnerable || !p.Active) return;
+            if (stunS > 0f) p.StunnedUntilTick = Tick + SimTime.Seconds(stunS);
             if (effect == "injure" && p.Life == LifeState.Healthy)
             {
                 p.Life = LifeState.Injured;
@@ -477,6 +484,9 @@ namespace HollowLaws.Sim
             // drop carried components where they fell
             foreach (var c in Components.Where(c => c.CarriedBy == p.Id)) { c.CarriedBy = null; c.RoomId = RoomOf(p.Pos).Id; }
             Emit("downed", p.Id, $"downs={p.Downs}");
+            // alone, a capture is not the end yet: you wake at the entry (Granny-style), until the wake-ups run out
+            bool alone = !Players.Any(o => o != p && o.Active);
+            if (alone && p.WakeUpsLeft > 0) p.WakeAtTick = Tick + SimTime.Seconds(6);
             Director.OnPlayerDowned(p);
         }
 
@@ -485,6 +495,19 @@ namespace HollowLaws.Sim
             foreach (var p in Players)
             {
                 if (p.Life != LifeState.Downed) continue;
+                if (p.WakeAtTick >= 0 && Tick >= p.WakeAtTick)
+                {
+                    p.WakeAtTick = -1;
+                    p.WakeUpsLeft--;
+                    p.Life = LifeState.Injured;
+                    p.Pos = p.PrevPos = Jitter(Map.Entry.Center, 0);
+                    p.ProtectedUntilTick = Tick + SimTime.Seconds(15);
+                    p.Stamina = Player.MaxStamina;
+                    p.Exhausted = false;
+                    Emit("woke_up", p.Id, $"{p.WakeUpsLeft} left");
+                    continue;
+                }
+                if (p.WakeAtTick >= 0) continue;                 // out cold, not bleeding out
                 var helper = Players.FirstOrDefault(o => o != p && o.Active && Vec2.Distance(o.Pos, p.Pos) < 1.5f);
                 if (helper != null)
                 {
@@ -611,6 +634,96 @@ namespace HollowLaws.Sim
             return true;
         }
 
+        /// <summary>
+        /// A player hides (under a bed, in a wardrobe, a tub...): within 1.8 m of the hiding place on the same floor. Hidden,
+        /// she cannot see or reach them; but if she sees them go in, she remembers the place and will open it.
+        /// </summary>
+        public bool Hide(string playerId, string hideId)
+        {
+            var p = PlayerById(playerId);
+            if (p == null || !p.Active || p.HiddenIn != null) return false;
+            foreach (var room in Map.Rooms)
+                foreach (var h in room.Def.Hides)
+                {
+                    if (h.Id != hideId) continue;
+                    var at = new Vec2(h.Pos[0], h.Pos[1], room.Floor);
+                    if (p.Pos.Floor != room.Floor || Vec2.Distance(p.Pos, at) > 1.8f) return false;
+                    p.HiddenIn = hideId;
+                    p.Pos = p.PrevPos = at;
+                    if (Entity.MemoryOf(p.Id).SeenNow) Entity.SawHide.Add(hideId);
+                    Emit("hid", p.Id, hideId);
+                    return true;
+                }
+            return false;
+        }
+
+        /// <summary>Come out of hiding. Slipping away from her this way counts toward her learning to check hiding places.</summary>
+        public bool Unhide(string playerId)
+        {
+            var p = PlayerById(playerId);
+            if (p == null || p.HiddenIn == null) return false;
+            if (Entity.TargetId == null && Entity.LastChasedId == p.Id) HideEscapes++;
+            Emit("unhid", p.Id, p.HiddenIn);
+            p.HiddenIn = null;
+            return true;
+        }
+
+        /// <summary>
+        /// A Warden's own counters (owner 2026-10-14: "salt on a door, but there is no salt and I can't spread it"). Anyone
+        /// can try any of them, whatever the Laws are: that is how a hunch is tested. Each wears off; the bell is loud.
+        ///   salt_take  at a room's salt bin: a pouch, enough for three lines
+        ///   salt       at a doorway with a salt line socket, carrying salt (target = the door)
+        ///   candles    in a room with candle sconces
+        ///   bell       in a room with the call bell, or anywhere carrying the bell clapper
+        ///   valve      in the room that holds that valve (target = the valve)
+        /// </summary>
+        public bool UseCounter(string playerId, string kind, string? target = null)
+        {
+            var p = PlayerById(playerId);
+            if (p == null || !p.Active || p.HiddenIn != null || Tick < p.StunnedUntilTick) return false;
+            var room = RoomOf(p.Pos);
+            switch (kind)
+            {
+                case "salt_take":
+                    if (room.Feature("salt_bin") == 0 || p.SaltLeft > 0) return false;
+                    p.SaltLeft = (int)ItemParam("item.salt_pouch", 3);
+                    Emit("salt_taken", p.Id, room.Id);
+                    return true;
+                case "salt":
+                    if (p.SaltLeft <= 0 && !IsCarrying(p, "item.salt_pouch")) return false;
+                    var door = Map.Doors.FirstOrDefault(d => d.Id == target);
+                    if (door == null || !door.Def.SaltSocket || World.Salted(door)) return false;
+                    if ((door.A.Floor != p.Pos.Floor) || Vec2.Distance(door.PointIn(door.A), p.Pos) > 2f) return false;
+                    World.LaySalt(door.Id, SimTime.Seconds(LawParam("law.cannot_cross_salt", "line_duration_s", 90)));
+                    if (p.SaltLeft > 0) p.SaltLeft--;
+                    Emit("salt_line", p.Id, door.Id);
+                    return true;
+                case "candles":
+                    if (room.Feature("candle_sconce") == 0) return false;
+                    if (!World.LightCandles(room.Id, SimTime.Seconds(LawParam("law.blind_to_candlelight", "candle_burn_s", 60)))) return false;
+                    Emit("candle_lit", p.Id, room.Id);
+                    return true;
+                case "bell":
+                    if (World.BellRinging || (room.Feature("bell") == 0 && !IsCarrying(p, "item.bell_clapper"))) return false;
+                    World.RingBell(SimTime.Seconds(2));
+                    MakeNoise(p.Pos, 0.9f, "bell", p.Id);
+                    Emit("bell_rung", p.Id, room.Id);
+                    return true;
+                case "valve":
+                    if (!Map.Def.Valves.Any(v => v.Id == target && v.Room == room.Id)) return false;
+                    if (!World.OpenValve(target!, SimTime.Seconds(LawParam("law.cannot_cross_running_water", "channel_duration_s", 60)))) return false;
+                    Emit("valve_opened", p.Id, target);
+                    return true;
+            }
+            return false;
+        }
+
+        private float LawParam(string lawId, string key, float fallback) =>
+            Content.Laws.TryGetValue(lawId, out var l) ? l.P(key, fallback) : fallback;
+
+        private float ItemParam(string itemId, float fallback) =>
+            Content.Items.TryGetValue(itemId, out var i) && i.Uses > 0 ? i.Uses : fallback;
+
         /// <summary>Team marks a Law on the case board. Wrong marks cost menace and draw a card.</summary>
         public bool MarkLaw(string lawId, string byPlayer)
         {
@@ -638,7 +751,7 @@ namespace HollowLaws.Sim
                 Emit("match_end", "team", Outcome.ToString());
                 return;
             }
-            if (Players.Count > 0 && Players.All(p => !p.Active && p.Life != LifeState.Escaped))
+            if (Players.Count > 0 && Players.All(p => !p.Active && p.Life != LifeState.Escaped && p.WakeAtTick < 0))   // someone about to wake is still in it
             {
                 Outcome = Escapes > 0 ? MatchOutcome.Bound : MatchOutcome.Wiped;
                 Emit("match_end", "team", Outcome.ToString());

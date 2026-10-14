@@ -203,7 +203,9 @@ namespace HollowLaws.Sim.AI
                     if (tp != null && seen)
                     {
                         float d = Vec2.Distance(E.Pos, tp.Pos);
-                        if (Aggression < 0.5f && !FinaleMode && d > E.Body.Senses.CloseRadiusM + 3f)
+                        // calm phases: she stalks only from afar, and only for a while; nearer, or after that, she comes
+                        bool stalkedEnough = E.State == EntityState.Stalk && tick - E.StateEnteredTick > SimTime.Seconds(E.Body.Senses.StalkMaxS);
+                        if (Aggression < 0.5f && !FinaleMode && d > E.Body.Senses.StalkFromM && !stalkedEnough)
                         {
                             if (E.State != EntityState.Stalk) ChangeTo(EntityState.Stalk, "target seen but director says calm");
                         }
@@ -231,6 +233,29 @@ namespace HollowLaws.Sim.AI
 
                 case EntityState.Chase:
                     if (tp == null) break;
+                    if (tp.HiddenIn != null)
+                    {
+                        // they hid: she goes to where she last saw them; a hiding place she saw them enter, she opens
+                        E.Goal = tp.Pos;
+                        float dh = Vec2.Distance(E.Pos, tp.Pos);
+                        bool knows = E.SawHide.Contains(tp.HiddenIn) || E.Unlocked.Contains("check_hides");
+                        if (dh < 1.6f && knows)
+                        {
+                            _m.Emit("hide_checked", "entity", tp.HiddenIn);
+                            E.SawHide.Remove(tp.HiddenIn);
+                            tp.HiddenIn = null;
+                            E.Suspicion[tp.Id] = 1f;
+                        }
+                        else if (dh < 1.6f || Vec2.Distance(E.Pos, E.MemoryOf(tp.Id).LastSeenPos) < 1.2f)
+                        {
+                            E.LastChasedId = tp.Id;
+                            E.LastChaseEndTick = tick;
+                            E.TargetId = null;
+                            E.SearchCenter = E.Pos;
+                            ChangeTo(EntityState.Search, "lost them: they hid");
+                        }
+                        break;
+                    }
                     var known = seen ? tp.Pos : E.MemoryOf(tp.Id).LastSeenPos;
                     E.Goal = known;
                     float dist = Vec2.Distance(E.Pos, tp.Pos);
@@ -261,7 +286,7 @@ namespace HollowLaws.Sim.AI
             }
             if (E.State == EntityState.Search)
             {
-                if (_m.Tick - E.StateEnteredTick > SimTime.Seconds(8)) { ChangeTo(EntityState.LoseTarget, "search exhausted"); return; }
+                if (_m.Tick - E.StateEnteredTick > SimTime.Seconds(E.Body.Senses.SearchS)) { ChangeTo(EntityState.LoseTarget, "search exhausted"); return; }
                 if (arrived)
                 {
                     E.SearchRadius = Math.Max(3f, E.SearchRadius * 0.8f);
@@ -319,7 +344,7 @@ namespace HollowLaws.Sim.AI
             if (tp != null && tp.Active && tp.HiddenIn == null && Vec2.Distance(E.Pos, tp.Pos) <= a.RangeM + 0.5f)
             {
                 _m.Emit("attack_hit", "entity", $"{a.Id} {tp.Id}");
-                _m.HitPlayer(tp, a.Effect);
+                _m.HitPlayer(tp, a.Effect, a.StunS);
                 if (tp.Life == LifeState.Downed)
                 {
                     E.LastChasedId = tp.Id;
