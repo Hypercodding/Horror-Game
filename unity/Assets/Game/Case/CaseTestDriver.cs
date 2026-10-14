@@ -31,6 +31,7 @@ namespace HollowLaws.Game.Case
             if (LaunchOptions.Has("-endtest") && runner != null) { StartCoroutine(EndTest()); return; }
             if (LaunchOptions.Has("-takentest") && runner != null) { StartCoroutine(TakenTest()); return; }
             if (LaunchOptions.Has("-countertest") && runner != null) { StartCoroutine(CounterTest()); return; }
+            if (LaunchOptions.Has("-teamtest") && runner != null) { StartCoroutine(TeamTest()); return; }
             if (!LaunchOptions.Has("-casetest") || runner == null) { enabled = false; return; }
             runner.Configure("map.saltmarsh_slice", new string[0], 1, 0, 7UL, "director.casetest");
             runner.Restart(7UL);
@@ -208,7 +209,7 @@ namespace HollowLaws.Game.Case
             Log("taken: end screen " + (CaseEndShown() ? "shown" : "NOT shown"));
         }
 
-        private static bool CaseEndShown() => GameObject.Find("CaseEnd") != null && GameObject.Find("CaseEnd").GetComponent<Canvas>() != null;
+        private static bool CaseEndShown() { var end = FindAnyObjectByType<CaseEnd>(); return end != null && end.Shown; }
 
 /// <summary>-countertest: a Warden's counters, one after another, with a picture of each (salt from the bin, a line
         /// across the ward door, the bell, the office candles, a valve and its running water). She is kept off you.</summary>
@@ -247,6 +248,32 @@ namespace HollowLaws.Game.Case
             runner.Queue(m => Log($"counter {kind} {target}: {(m.UseCounter(me, kind, target) ? "done" : "REFUSED")}"));
             for (float t = 0; t < 2.2f; t += Time.deltaTime) { cam.localRotation = Quaternion.Euler(pitch, 0f, 0f); yield return null; }
             yield return Shot("counter_" + shot + "_after");
+        }
+
+/// <summary>-teamtest (with -team): watch the night shift work; every 6 s turn to the nearest warden and take a picture.</summary>
+        private IEnumerator TeamTest()
+        {
+            yield return new WaitForSeconds(2f);
+            runner.Queue(x => x.PlayerById(runner.LocalPlayerId).Invulnerable = true);
+            for (int i = 0; i < 6; i++)
+            {
+                yield return new WaitForSeconds(6f);
+                var m = runner.Match;
+                var me = m.PlayerById(runner.LocalPlayerId);
+                HollowLaws.Sim.Model.Player near = null;
+                foreach (var o in m.Players) if (o.IsBot && o.Active && o.HiddenIn == null && (near == null || HollowLaws.Sim.Core.Vec2.Distance(o.Pos, me.Pos) < HollowLaws.Sim.Core.Vec2.Distance(near.Pos, me.Pos))) near = o;
+                if (near != null)
+                {
+                    // stand 4 m behind them, looking at them
+                    var at = SimSpace.ToUnity(near.Pos) - Quaternion.Euler(0, SimSpace.FacingToYaw(near.Facing), 0) * Vector3.forward * 4f;
+                    var simAt = SimSpace.ToSim(at);
+                    if (m.RoomOf(simAt) == m.RoomOf(near.Pos)) { player.Respawn(at + Vector3.up * 0.05f, SimSpace.FacingToYaw(near.Facing)); runner.Queue(x => { var p = x.PlayerById(runner.LocalPlayerId); p.Pos = p.PrevPos = simAt; }); }
+                    Log($"team: {HollowLaws.Game.Presentation.TeammateView.NameOf(m, near.Id)} in {m.RoomOf(near.Pos).Id} ({near.Life})");
+                }
+                yield return new WaitForSeconds(0.6f);
+                yield return Shot("team_" + i);
+            }
+            Log("team done");
         }
 
 /// <summary>-hidetest: stand beside the ward's bed hiding place (the taps come from adb).</summary>

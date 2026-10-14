@@ -398,6 +398,46 @@ namespace HollowLaws.Game.Player
                     _busy = false;
                     yield break;
                 }
+                if (me != null && System.Linq.Enumerable.Any(runner.Match.Players, o => o != me && o.Active))
+                {
+                    // not alone: you are down, not gone. A teammate can pull you up (Match: 4 s beside you) before you
+                    // bleed out; the screen stays dark and red at the edges, a heartbeat, your teammates' voices
+                    _caption.text = "You are down. Hold on. Someone is coming.";
+                    // on the floor, on your side: the room tilted, her hem leaving
+                    if (shake != null) { shake.localPosition = camHomeLocal + Vector3.down * 1.35f; shake.localRotation = camHomeRot * Quaternion.Euler(-8f, 20f, 78f); }
+                    if (playerCamera != null) { playerCamera.fieldOfView = fov0; playerCamera.nearClipPlane = _nearClipBase; }
+                    for (float t = 0; t < 1.5f; t += Time.deltaTime) { _black.color = new Color(0.12f, 0, 0, 1f - 0.45f * t / 1.5f); yield return null; }
+                    while (me.Life == LifeState.Downed)
+                    {
+                        float left = me.BleedOutTicks * HollowLaws.Sim.Core.SimTime.Dt;
+                        _caption.text = me.ReviveProgressTicks > 0 ? "Someone has you. Stay with them." : $"You are down. Hold on. ({Mathf.CeilToInt(left)})";
+                        yield return null;
+                    }
+                    if (me.Life == LifeState.Injured)
+                    {
+                        _caption.text = "They pulled you up. Move.";
+                        if (shake != null) { shake.localPosition = camHomeLocal; shake.localRotation = camHomeRot; }
+                        if (_chroma != null) _chroma.intensity.value = 0f;
+                        if (_grain != null) _grain.intensity.value = _grainBase;
+                        if (_vignette != null) _vignette.intensity.value = _vignetteBase;
+                        if (controller != null) controller.enabled = true;
+                        if (input != null) input.enabled = true;
+                        Holding = false;
+                        if (hud != null && hud.Canvas != null) hud.Canvas.gameObject.SetActive(true);
+                        AudioDuck.To(1f, 2.0f);
+                        for (float t = 0; t < 1.5f; t += Time.deltaTime)
+                        {
+                            _caption.color = new Color(0.78f, 0.74f, 0.66f, 1f - t / 1.5f);
+                            _black.color = new Color(0, 0, 0, 0.55f * (1 - t / 1.5f));
+                            yield return null;
+                        }
+                        _caption.text = "";
+                        _black.color = new Color(0, 0, 0, 0);
+                        _busy = false;
+                        yield break;
+                    }
+                    _black.color = Color.black;            // bled out: the case is over for you
+                }
                 Holding = false;
                 _caption.text = "";
                 CaptureFinished?.Invoke();

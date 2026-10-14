@@ -47,6 +47,9 @@ namespace HollowLaws.Game.Case
         /// <summary>Test only (-endtest): show the end screen as if she had taken you.</summary>
         public void TestShow() => OnTaken();
 
+        /// <summary>True once the end screen is up.</summary>
+        public bool Shown => _shown;
+
         private void OnTaken()
         {
             if (_shown) return;

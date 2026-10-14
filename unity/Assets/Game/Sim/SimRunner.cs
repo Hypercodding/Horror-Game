@@ -38,6 +38,9 @@ namespace HollowLaws.Game.Sim
 
         private void Awake()
         {
+            // the office's choice: AI teammates come with you (scenes are built with none; tests configure their own)
+            if (humans == 1 && bots == 0 && HollowLaws.Game.Maps.GameSession.Teammates > 0) bots = HollowLaws.Game.Maps.GameSession.Teammates;
+            if (humans == 1 && bots == 0 && HollowLaws.Game.Perf.LaunchOptions.Has("-team")) bots = 3;     // device tests
             if (Match == null) Begin(seed, humans, bots);
         }
 

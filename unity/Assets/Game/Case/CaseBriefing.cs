@@ -41,7 +41,7 @@ namespace HollowLaws.Game.Case
             _shownOnce = true;
             if (LaunchOptions.Has("-casetest") || LaunchOptions.Has("-tour") || LaunchOptions.Has("-readtest") || LaunchOptions.Has("-hidetest")
                 || LaunchOptions.Has("-stairtest") || LaunchOptions.Has("-inspecttest") || LaunchOptions.Has("-countertest")
-                || LaunchOptions.Has("-takentest") || LaunchOptions.Has("-endtest") || LaunchOptions.Has("-incidenttest")) return;
+                || LaunchOptions.Has("-takentest") || LaunchOptions.Has("-endtest") || LaunchOptions.Has("-teamtest") || LaunchOptions.Has("-incidenttest")) return;
             Show();
         }
 

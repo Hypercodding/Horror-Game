@@ -82,7 +82,7 @@ namespace HollowLaws.Game.Case
                     if (e.Actor == me && !placed.NeedsWitness && inspect != null)
                         inspect.Show(placed, where, m.Content.Laws.TryGetValue(placed.LawId, out var law) ? law.TestHint : null);   // the thing itself, in your hands
                     else if (e.Actor == me || placed.NeedsWitness) ShowCard(title, placed.Clue.Text);
-                    else Toast("A teammate found something. It is on the case board.");
+                    // a teammate's find: their radio line says it (TeamRadio)
                     break;
                 case "law_marked": Toast("Marked on the board: " + LawName(m, e.Detail)); Refresh(); break;
                 case "wrong_mark":

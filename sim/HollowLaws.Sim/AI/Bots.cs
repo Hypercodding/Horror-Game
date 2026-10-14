@@ -139,8 +139,12 @@ namespace HollowLaws.Sim.AI
             if (_lureUntil.TryGetValue(p.Id, out var lu) && _m.Tick < lu) { MoveToward(p, _lureGoal[p.Id], false); return; }
 
             // revive a downed teammate
-            var downed = _m.Players.Where(o => o.Life == LifeState.Downed).OrderBy(o => Vec2.Distance(o.Pos, p.Pos)).FirstOrDefault();
-            if (downed != null && Vec2.Distance(downed.Pos, p.Pos) < 30f && Vec2.Distance(e.Pos, downed.Pos) > 6f)
+            // the nearest warden runs to them from anywhere in the building (owner 2026-10-14: nobody came when the
+            // fallen one was far away); the others keep working
+            var downed = _m.Players.Where(o => o.Life == LifeState.Downed && o.WakeAtTick < 0).OrderBy(o => Vec2.Distance(o.Pos, p.Pos)).FirstOrDefault();
+            bool nearestToThem = downed != null && !_m.Players.Any(o => o != p && o.IsBot && o.Active && o.HiddenIn == null
+                                                                       && Vec2.Distance(o.Pos, downed.Pos) < Vec2.Distance(p.Pos, downed.Pos));
+            if (downed != null && nearestToThem && Vec2.Distance(e.Pos, downed.Pos) > 6f)
             {
                 MoveToward(p, downed.Pos, true);
                 return;

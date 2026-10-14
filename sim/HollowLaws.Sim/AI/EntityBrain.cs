@@ -45,8 +45,23 @@ namespace HollowLaws.Sim.AI
                 return;
             }
             Perceive();
+            LeaveTheFallen();
             Think();
             Move();
+        }
+
+        /// <summary>
+        /// She does not stand over a body while others are still in the building: once someone is down near her (and not
+        /// out cold, alone), she slips back into the dark for a while. Owner 2026-10-14 (night shift): teammates could
+        /// never reach a downed warden because she stayed on top of them; this is the window to pull them up.
+        /// </summary>
+        private void LeaveTheFallen()
+        {
+            if (E.State == EntityState.Attack || E.State == EntityState.Retreat) return;
+            bool othersIn = _m.Players.Any(p => p.Active);
+            if (!othersIn) return;
+            if (_m.Players.Any(p => p.Life == LifeState.Downed && p.WakeAtTick < 0 && Vec2.Distance(p.Pos, E.Pos) < 4f))
+                OrderRetreat(10f, "leaves the fallen to the others");
         }
 
         // ---------------- perception ----------------

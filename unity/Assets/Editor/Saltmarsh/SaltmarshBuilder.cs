@@ -68,6 +68,11 @@ namespace HollowLaws.EditorTools.Saltmarsh
             if (torch.GetComponent<HollowLaws.Game.Presentation.TorchNearDim>() == null) torch.gameObject.AddComponent<HollowLaws.Game.Presentation.TorchNearDim>();
             var budget = new GameObject("TierLightBudget").AddComponent<TierLightBudget>();
             budget.flashlights = new[] { torch };
+            var team = new GameObject("Teammates").AddComponent<TeammateView>();    // the night shift (AI wardens), when any come
+            team.transform.SetParent(_root, false);
+            team.runner = runner; team.lightBudget = budget;
+            team.standInMaterial = Mat("M_WardenStandIn", new Color(0.16f, 0.18f, 0.16f), 0.2f);
+            team.steps = Enumerable.Range(0, 6).Select(i => AssetDatabase.LoadAssetAtPath<AudioClip>($"Assets/Art/Audio/sfx_step_tile_{i}.wav")).Where(c => c != null).ToArray();
             budget.fogCards = new GameObject[0];
             budget.beams = new GameObject[0];
             SaltmarshSound.Wire(_map, _root, warden, entity, runner);
@@ -121,6 +126,16 @@ namespace HollowLaws.EditorTools.Saltmarsh
             l.range = range;
             l.shadows = LightShadows.Soft;
             return l;
+        }
+
+        private static Material Mat(string name, Color color, float smooth)
+        {
+            string path = KitMaterials.MaterialFolder + "/" + name + ".mat";
+            var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (m == null) { m = new Material(Shader.Find("Universal Render Pipeline/Lit")); AssetDatabase.CreateAsset(m, path); }
+            m.SetColor("_BaseColor", color); m.SetFloat("_Smoothness", smooth);
+            EditorUtility.SetDirty(m);
+            return m;
         }
 
         internal static Material Emissive(string name, Color color, float strength)

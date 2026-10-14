@@ -142,5 +142,45 @@ namespace HollowLaws.Sim.Tests
             Assert.NotEqual(EntityState.Dormant, m.Entity.State);
             Assert.Contains(m.Events, x => x.Kind == "woken");
         }
+
+        [Fact]
+        public void WithATeammateSheLeavesTheBodyAndTheyPullYouUp()
+        {
+            var m = new Match(TestContent.Get(), new MatchOptions { Seed = 5, Humans = 1, Bots = 1, MapId = "map.saltmarsh_slice" });
+            var me = m.Players.First(p => !p.IsBot);
+            var mate = m.Players.First(p => p.IsBot);
+            while (m.Entity.State == EntityState.Dormant) m.Step();
+            var room = m.Map.Room("room.ward_lower");
+            me.Pos = me.PrevPos = room.Center;
+            mate.Pos = mate.PrevPos = new Vec2(room.Center.X + 6f, room.Center.Y, room.Floor);
+            m.Entity.Pos = new Vec2(room.Center.X - 1f, room.Center.Y, room.Floor);
+            m.HitPlayer(me, "down");
+            Assert.Equal(LifeState.Downed, me.Life);
+            for (int i = 0; i < SimTime.Seconds(28) && me.Life == LifeState.Downed; i++)
+            {
+                m.SetInput(me.Id, new PlayerInput { Pos = me.Pos, Facing = me.Facing });
+                m.Step();
+            }
+            Assert.Equal(LifeState.Injured, me.Life);                        // revived before bleeding out
+            Assert.Contains(m.Events, e => e.Kind == "revived" && e.Actor == me.Id);
+        }
+
+        [Fact]
+        public void TheNearestTeammateComesFromAnotherRoom()
+        {
+            var m = new Match(TestContent.Get(), new MatchOptions { Seed = 5, Humans = 1, Bots = 2, MapId = "map.saltmarsh_slice" });
+            var me = m.Players.First(p => !p.IsBot);
+            while (m.Entity.State == EntityState.Dormant) m.Step();
+            me.Pos = me.PrevPos = m.Map.Room("room.ward_lower").Center;
+            foreach (var b in m.Players.Where(p => p.IsBot)) b.Pos = b.PrevPos = m.Map.Room("room.ambulance_bay").Center;   // far off, other rooms
+            m.Entity.Pos = new Vec2(me.Pos.X - 1f, me.Pos.Y, me.Pos.Floor);
+            m.HitPlayer(me, "down");
+            for (int i = 0; i < SimTime.Seconds(29) && me.Life == LifeState.Downed; i++)
+            {
+                m.SetInput(me.Id, new PlayerInput { Pos = me.Pos, Facing = me.Facing });
+                m.Step();
+            }
+            Assert.Equal(LifeState.Injured, me.Life);
+        }
     }
 }

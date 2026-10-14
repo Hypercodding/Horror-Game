@@ -6,6 +6,8 @@ namespace HollowLaws.Game.Maps
     public static class GameSession
     {
         public static GameMode Mode = GameMode.Solo;
+        /// <summary>AI teammates who come into the next case with you (0 = alone).</summary>
+        public static int Teammates;
         public static string CaseId = "case.saltmarsh_01";
         /// <summary>True once the front end has been shown this launch (the splash plays only once).</summary>
         public static bool SplashShown;
