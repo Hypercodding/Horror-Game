@@ -3,15 +3,17 @@
 #   scripts/build_android.sh               # build + install + launch + 30 s of filtered logcat
 #   scripts/build_android.sh --no-build    # reinstall the last APK
 #   scripts/build_android.sh --development # development build (profiler, script debugging)
+#   scripts/build_android.sh --release     # what players download: no test maps, code stripped hard (test flags that
+#                                          # load a test map, e.g. -selftest, do not work in it)
 # Records build time and APK size in reports/builds.md (research/27 Day 22).
 set -euo pipefail
 source "$(dirname "$0")/android_env.sh"
 apk="$here/builds/hollowlaws.apk"
 mkdir -p "$here/builds" "$here/logs" "$here/reports"
 
-build=1; dev=""
+build=1; dev=""; rel=""
 for a in "$@"; do
-  case "$a" in --no-build) build=0 ;; --development) dev="-development" ;; esac
+  case "$a" in --no-build) build=0 ;; --development) dev="-development" ;; --release) rel="-release" ;; esac
 done
 
 if [ $build -eq 1 ]; then
@@ -19,7 +21,7 @@ if [ $build -eq 1 ]; then
   start=$(date +%s)
   set +e
   "$UNITY" -batchmode -nographics -projectPath "$here/unity" -executeMethod HollowLaws.EditorTools.BuildScript.BuildAndroid \
-    -buildOutput "$apk" $dev -logFile "$here/logs/build_android.log"
+    -buildOutput "$apk" $dev $rel -logFile "$here/logs/build_android.log"
   code=$?
   set -e
   secs=$(( $(date +%s) - start ))
@@ -30,7 +32,7 @@ if [ $build -eq 1 ]; then
   maps_b=$(unzip -l "$apk" | awk '/assets\/aa\/.*\.bundle$/ { s += $1 } END { print s + 0 }')
   maps_mb=$(awk "BEGIN { printf \"%.1f\", $maps_b / 1048576 }")
   base_mb=$(awk "BEGIN { printf \"%.1f\", ($(stat -f %z "$apk") - $maps_b) / 1048576 }")
-  type=$([ -n "$dev" ] && echo development || echo release)
+  type=$([ -n "$dev" ] && echo development || { [ -n "$rel" ] && echo "release (store)" || echo "test"; })
   [ -f "$here/reports/builds.md" ] || printf "# Builds\n\n| Date | Target | Type | Unity | Build time | APK size | Base without maps | Map bundles (uncompressed) | Commit |\n|---|---|---|---|---|---|---|---|---|\n" > "$here/reports/builds.md"
   echo "| $(date '+%Y-%m-%d %H:%M') | Android (ARM64, IL2CPP) | $type | $UNITY_VERSION | ${secs}s | ${size_mb} MB | ${base_mb} MB | ${maps_mb} MB | $(git -C "$here" rev-parse --short HEAD) |" >> "$here/reports/builds.md"
   unzip -l "$apk" | awk '/assets\/aa\/.*\.bundle$/ { printf "  bundle %s %.1f MB\n", $4, $1 / 1048576 }'

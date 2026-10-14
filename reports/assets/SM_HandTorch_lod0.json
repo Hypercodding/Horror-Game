@@ -1,0 +1,28 @@
+{
+  "file": "/Users/latif/Documents/horror-game/builds/assets/SM_HandTorch.blend",
+  "class": "kit_prop",
+  "passed": true,
+  "errors": [],
+  "warnings": [
+    {
+      "rule": "lods",
+      "message": "LOD1 missing (run make_lods.py)"
+    },
+    {
+      "rule": "lods",
+      "message": "LOD2 missing (run make_lods.py)"
+    }
+  ],
+  "stats": {
+    "triangles": {
+      "LOD0": 476
+    },
+    "texture": {
+      "SM_HandTorch_LOD0": "T_Rust_A.png"
+    },
+    "texel_density_px_per_m": 1158.2,
+    "provenance": "{\"tool\": \"Blender 4.2.23 LTS (procedural, scripted by Claude: blender/scripts/kit)\", \"plan\": \"n/a\", \"licence\": \"own work\", \"prompt\": \"none (no AI generation)\", \"human_edits\": \"none yet\"}"
+  },
+  "seconds": 0.02,
+  "blender": "4.2.23 LTS"
+}

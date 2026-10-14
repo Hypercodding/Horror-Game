@@ -271,6 +271,18 @@ namespace HollowLaws.Game.Case
                     if (m.RoomOf(simAt) == m.RoomOf(near.Pos)) { player.Respawn(at + Vector3.up * 0.05f, SimSpace.FacingToYaw(near.Facing)); runner.Queue(x => { var p = x.PlayerById(runner.LocalPlayerId); p.Pos = p.PrevPos = simAt; }); }
                     Log($"team: {HollowLaws.Game.Presentation.TeammateView.NameOf(m, near.Id)} in {m.RoomOf(near.Pos).Id} ({near.Life})");
                 }
+                if (i == 3 && near != null)
+                {
+                    // a teammate goes down: the red marker through walls, the radio call, someone runs to them
+                    string id = near.Id;
+                    runner.Queue(x => { var b = x.PlayerById(id); b.Invulnerable = false; x.HitPlayer(b, "down"); });
+                    yield return new WaitForSeconds(0.8f);
+                    var meU = SimSpace.ToUnity(me.Pos);
+                    player.Respawn(meU + Vector3.up * 0.05f, SimSpace.FacingToYaw(near.Facing) + 180f);    // turned away: the edge arrow
+                    yield return new WaitForSeconds(0.6f);
+                    yield return Shot("team_downed_away");
+                    player.Respawn(meU + Vector3.up * 0.05f, Quaternion.LookRotation(SimSpace.ToUnity(near.Pos) - meU).eulerAngles.y);
+                }
                 yield return new WaitForSeconds(0.6f);
                 yield return Shot("team_" + i);
             }

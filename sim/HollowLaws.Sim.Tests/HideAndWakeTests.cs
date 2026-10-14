@@ -182,5 +182,17 @@ namespace HollowLaws.Sim.Tests
             }
             Assert.Equal(LifeState.Injured, me.Life);
         }
+
+        [Fact]
+        public void TeammatesNeverMarkTheBoardForAPlayerAndSearchSlowly()
+        {
+            var m = new Match(TestContent.Get(), new MatchOptions { Seed = 9, Humans = 1, Bots = 3, MapId = "map.saltmarsh_slice" });
+            var me = m.Players.First(p => !p.IsBot);
+            me.Invulnerable = true;
+            for (int i = 0; i < SimTime.Seconds(180); i++) { m.SetInput(me.Id, new PlayerInput { Pos = me.Pos }); m.Step(); }
+            Assert.Empty(m.MarkedLaws);
+            int found = m.Clues.Count(c => c.Found);
+            Assert.True(found <= 4, $"teammates found {found} clues in 3 minutes");     // at most one each per 2 minutes (+ first)
+        }
     }
 }

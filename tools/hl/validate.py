@@ -24,6 +24,7 @@ FOLDER_SCHEMA = {
     "director": "director_config.schema.json",
     "puzzles": "puzzle_template.schema.json",
     "controller": "controller.schema.json",
+    "obstacles": "obstacles.schema.json",
 }
 
 

@@ -69,6 +69,9 @@ namespace HollowLaws.Sim
         public EntityBrain Brain { get; }
         public Director Director { get; }
         public Bots Bots { get; }
+        /// <summary>True when a person plays (bots then assist instead of solving the case for them).</summary>
+        public bool HasHuman => Players.Exists(p => !p.IsBot);
+        private readonly Dictionary<string, int> _botNextFind = new Dictionary<string, int>();
         public int Tick { get; private set; }
         public float Time => Tick * SimTime.Dt;
         public List<SimEvent> Events { get; } = new List<SimEvent>();
@@ -116,6 +119,7 @@ namespace HollowLaws.Sim
             RngDirector = Rng.For(options.Seed, "director");
             RngBots = Rng.For(options.Seed, "bots");
             Map = new WorldMap(content.Maps[options.MapId]);
+            if (content.Obstacles.TryGetValue(options.MapId, out var obstacles)) Map.SetObstacles(obstacles);
             World = new WorldState(Map);
             World.Expired = (kind, id) => Emit(kind, "world", id);
             Body = content.Bodies[options.BodyId];
@@ -558,8 +562,14 @@ namespace HollowLaws.Sim
                     if (c.Clue.LoneOnly && !IsAlone(p)) continue;
                     // searching takes time: 6 s for a strong clue up to 12 s for a faint one
                     // thresholds in whole ticks: float seconds compare differently on .NET and Mono at the boundary
-                    if (Bots.TicksInRoom(p) < SimTime.Seconds(6f + 6f * (1f - c.Clue.Strength))) continue;
+                    // with a human in the team, teammates are slow and patient (owner 2026-10-14: "they found clues and
+                    // bindings while I was still reading notes"): four times the search, one find per two minutes each
+                    bool assisting = HasHuman;
+                    float searchS = (6f + 6f * (1f - c.Clue.Strength)) * (assisting ? 4f : 1f);
+                    if (Bots.TicksInRoom(p) < SimTime.Seconds(searchS)) continue;
+                    if (assisting && _botNextFind.TryGetValue(p.Id, out var nextFind) && Tick < nextFind) continue;
                     CreditClue(c, p, c.Decoy ? " (decoy)" : "");
+                    if (assisting) _botNextFind[p.Id] = Tick + SimTime.Seconds(120);
                 }
                 // components: pick up
                 foreach (var comp in Components)

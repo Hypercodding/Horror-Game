@@ -492,6 +492,17 @@ namespace HollowLaws.Sim.AI
             {
                 var w = E.Path[0];
                 if (w.Floor != E.Pos.Floor) { E.Pos = w; E.Path.RemoveAt(0); continue; } // stairs/shaft hop
+                var aim = _m.Map.Steer(E.Pos, w);                     // she walks round furniture too
+                if (aim.X != w.X || aim.Y != w.Y)
+                {
+                    var dirA = (aim - E.Pos).Normalized();
+                    float stepA = Math.Min(step, Vec2.Distance(E.Pos, aim));
+                    E.Facing = (float)Math.Atan2(dirA.Y, dirA.X);
+                    E.Pos = new Vec2(E.Pos.X + dirA.X * stepA, E.Pos.Y + dirA.Y * stepA, E.Pos.Floor);
+                    step -= stepA;
+                    if (stepA < 1e-4f) break;
+                    continue;
+                }
                 float d = Vec2.Distance(E.Pos, w);
                 if (d <= step) { E.Pos = w; E.Path.RemoveAt(0); step -= d; continue; }
                 var dir = (w - E.Pos).Normalized();

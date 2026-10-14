@@ -511,19 +511,42 @@ def salt_bin():
     return b.finish(bevel=0.003)
 
 
+
+def hand_torch():
+    """A 1970s hospital porter's torch: a ribbed metal barrel, a wider reflector head and a glass lens, a thumb switch.
+    The beam points along -Y (kit front); origin at the grip (where the hand holds it)."""
+    b = Builder("SM_HandTorch")
+    b.cylinder(0.019, 0.17, (0, 0.02, 0), "y", "Rust", segments=14)                # barrel
+    for y in (0.07, 0.04, 0.01, -0.02):
+        b.cylinder(0.0205, 0.006, (0, y, 0), "y", "Rust", segments=14)            # grip ribs
+    b.cylinder(0.021, 0.012, (0, 0.11, 0), "y", "Rust", segments=14)              # tail cap
+    mi = b.mat("Rust")
+    res = bmesh.ops.create_cone(b.bm, cap_ends=False, segments=16, radius1=0.02, radius2=0.033, depth=0.045)
+    from mathutils import Matrix
+    bmesh.ops.rotate(b.bm, verts=res["verts"], cent=(0, 0, 0), matrix=Matrix.Rotation(math.radians(90), 3, "X"))
+    bmesh.ops.translate(b.bm, verts=res["verts"], vec=Vector((0, -0.0875, 0)))
+    for f in {f for v in res["verts"] for f in v.link_faces}:
+        f.material_index = mi
+    b.cylinder(0.034, 0.012, (0, -0.114, 0), "y", "Rust", segments=16)             # head bezel
+    b.cylinder(0.029, 0.002, (0, -0.121, 0), "y", "Enamel", segments=16)          # lens (pale glass)
+    b.box((-0.006, 0.0, 0.017), (0.006, 0.03, 0.024), "Rust")                      # thumb switch
+    floor_origin(b)                                                              # kit rule; the grip is 0.034 m above it
+    return b.finish(smooth=True)
+
+
 MODULES = {
     "SM_WallStraight2m": lambda: wall_straight(2), "SM_WallStraight4m": lambda: wall_straight(4),
     "SM_WallDoor2m": wall_door, "SM_WallWindow2m": wall_window, "SM_DoorFrame": door_frame, "SM_DoorLeaf": door_leaf,
     "SM_WindowBars": window_bars, "SM_Floor2m": floor2m, "SM_Ceiling2m": ceiling2m,
     "SM_Pipe2m": pipe2m, "SM_LampPendant": lamp, "SM_Radiator": radiator, "SM_Gurney": gurney,
     "SM_Desk": desk, "SM_DeskLamp": desk_lamp, "SM_Bathtub": bathtub, "SM_Mattress": mattress, "SM_Wardrobe": wardrobe, "SM_Screen": privacy_screen, "SM_Cabinet": cabinet, "SM_CaseBoardFrame": case_board_frame,
-    "SM_CallBell": call_bell, "SM_ValveWheel": valve_wheel, "SM_SaltBin": salt_bin,
+    "SM_CallBell": call_bell, "SM_ValveWheel": valve_wheel, "SM_SaltBin": salt_bin, "SM_HandTorch": hand_torch,
 }
 # validation class per module (blender/config/asset_budgets.json)
 CLASSES = {n: "kit_prop" for n in ("SM_Pipe2m", "SM_LampPendant", "SM_Radiator", "SM_Gurney", "SM_DoorLeaf", "SM_WindowBars",
                                     "SM_Desk", "SM_DeskLamp", "SM_Cabinet", "SM_CaseBoardFrame",
                                     "SM_Bathtub", "SM_Mattress", "SM_Wardrobe", "SM_Screen",
-                                    "SM_CallBell", "SM_ValveWheel", "SM_SaltBin")}
+                                    "SM_CallBell", "SM_ValveWheel", "SM_SaltBin", "SM_HandTorch")}
 CLASSES["SM_EntityStandIn"] = "standin"   # made by entity_standin.py
 
 if __name__ == "__main__":

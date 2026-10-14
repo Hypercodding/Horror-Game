@@ -21,6 +21,8 @@ namespace HollowLaws.Game.Presentation
         public GameObject model;
         public RuntimeAnimatorController animator;
         public Material standInMaterial;
+        [Tooltip("The hand torch they carry (SM_HandTorch); the beam comes out of its lens.")]
+        public GameObject torchModel;
         public AudioClip[] steps = new AudioClip[0];
 
         public static readonly string[] Names = { "Mara", "Eli", "Ruth", "Tomas" };
@@ -32,6 +34,7 @@ namespace HollowLaws.Game.Presentation
             public Transform Body;
             public Animator Anim;
             public Light Torch;
+            public Transform HandTorch, Hand, Fingers;
             public AudioSource Feet;
             public Vector3 Prev, Cur;
             public float PrevYaw, CurYaw, StepT;
@@ -90,6 +93,22 @@ namespace HollowLaws.Game.Presentation
                 t.Body.SetParent(transform, false);
                 t.Anim = t.Body.GetComponentInChildren<Animator>();
                 t.Torch = Torch(t.Body);
+                t.Hand = FindBone(t.Body, "hand.R");
+                t.Fingers = FindBone(t.Body, "fingers.R");
+                if (torchModel != null && t.Hand != null)
+                {
+                    // in the right hand; the light rides on its lens, not on the chest (owner: "not holding a torch but
+                    // showing torch light")
+                    t.HandTorch = Instantiate(torchModel, t.Body).transform;
+                    t.HandTorch.name = "HandTorch";
+                    foreach (var col in t.HandTorch.GetComponentsInChildren<Collider>()) Destroy(col);
+                    foreach (var r in t.HandTorch.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                    t.Torch.transform.SetParent(t.HandTorch, false);
+                    t.Torch.transform.localPosition = new Vector3(0f, 0.034f, 0.125f);      // the lens (model origin is its bottom)
+                    t.Torch.transform.localRotation = Quaternion.identity;
+                }
+                var doors = t.Body.gameObject.AddComponent<MatronDoors>();               // they open doors as they reach them
+                doors.reach = 1.8f;
                 t.Feet = t.Body.gameObject.AddComponent<AudioSource>();
                 HollowLaws.Game.Audio.MatronAudio.Spatial(t.Feet, 1.5f, 18f);
                 t.Feet.playOnAwake = false;
@@ -139,6 +158,12 @@ namespace HollowLaws.Game.Presentation
             return go;
         }
 
+        private static Transform FindBone(Transform root, string name)
+        {
+            foreach (var t in root.GetComponentsInChildren<Transform>(true)) if (t.name == name) return t;
+            return null;
+        }
+
         private static Light Torch(Transform body)
         {
             var l = new GameObject("Torch").AddComponent<Light>();
@@ -176,7 +201,14 @@ namespace HollowLaws.Game.Presentation
             }
             else if (downed)
                 t.Body.rotation = Quaternion.Euler(-90f, yaw, 0f) ;         // the stand-in simply lies down
-            if (t.Torch != null) t.Torch.transform.localRotation = Quaternion.Euler(downed ? 60f : 8f, 0f, 0f);
+            if (t.HandTorch != null)
+            {
+                // held at the hand (after the animator has posed it), pointed where he walks, dipping a little to the floor
+                var grip = t.Fingers != null ? Vector3.Lerp(t.Hand.position, t.Fingers.position, 0.6f) : t.Hand.position;   // in the fist
+                var aim = Quaternion.Euler(downed ? 50f : 10f, yaw + Mathf.Sin(Time.time * 1.7f + p.Index) * 4f, 0f);
+                t.HandTorch.SetPositionAndRotation(grip - aim * new Vector3(0f, 0.034f, 0f), aim);
+            }
+            else if (t.Torch != null) t.Torch.transform.localRotation = Quaternion.Euler(downed ? 60f : 8f, 0f, 0f);
             // footsteps: a step every ~0.55 m walked
             if (!downed && speed > 0.3f && steps.Length > 0)
             {

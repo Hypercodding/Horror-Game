@@ -93,6 +93,9 @@ namespace HollowLaws.EditorTools.Saltmarsh
             inspect.source = paper; inspect.pickUp = Clip("sfx_ui_paper"); inspect.tapeHiss = Clip("sfx_inc_radio_static");
             board.inspect = inspect;
 
+            var marks = caseRoot.AddComponent<TeamMarkers>();        // a fallen teammate shows through walls
+            marks.runner = runner; marks.hud = hud; marks.playerCamera = cam;
+
             var radio = caseRoot.AddComponent<TeamRadio>();          // the AI wardens talk on the radio
             radio.runner = runner; radio.hud = hud; radio.source = paper; radio.click = Clip("sfx_inc_radio_static");
 

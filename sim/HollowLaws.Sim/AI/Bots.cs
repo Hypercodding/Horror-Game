@@ -91,6 +91,7 @@ namespace HollowLaws.Sim.AI
         private void TryMark()
         {
             if (_m.Tick % SimTime.Seconds(2) != 0) return;
+            if (_m.HasHuman) return;          // the board is the players' job; teammates never mark for them
             var marker = _m.Players.FirstOrDefault(p => p.Active);
             if (marker == null) return;
             foreach (var kv in _m.BoardConfidence.Where(kv => kv.Value >= 0.9f && !_m.MarkedLaws.Contains(kv.Key)).ToList())
@@ -178,7 +179,7 @@ namespace HollowLaws.Sim.AI
 
             // explore: split up, each bot heads to a different unvisited room
             var target = PickExploreRoom(p);
-            if (target != null) { MoveToward(p, Jitter(target.Center, p.Index), false); return; }
+            if (target != null) { MoveToward(p, target == _m.RoomOf(p.Pos) ? SearchPoint(p, target) : Jitter(target.Center, p.Index), false); return; }
 
             // nothing to do: find the anchor or wait in the hub
             if (!_m.AnchorFound)
@@ -193,7 +194,7 @@ namespace HollowLaws.Sim.AI
             {
                 var rooms = _m.Map.Rooms;
                 var sweep = rooms[(p.Index * 3 + _m.Tick / SimTime.Seconds(20)) % rooms.Count];
-                MoveToward(p, sweep.Center, false);
+                MoveToward(p, sweep == _m.RoomOf(p.Pos) ? SearchPoint(p, sweep) : sweep.Center, false);
                 return;
             }
             MoveToward(p, Jitter(_m.Map.Hub.Center, p.Index), false);
@@ -282,6 +283,18 @@ namespace HollowLaws.Sim.AI
             {
                 var w = path[i];
                 if (w.Floor != pos.Floor) { pos = w; i++; continue; }
+                var aim = _m.Map.Steer(pos, w);                       // around the beds and tubs, not through them
+                if (aim.X != w.X || aim.Y != w.Y)
+                {
+                    float da = Vec2.Distance(pos, aim);
+                    var dirA = (aim - pos).Normalized();
+                    float stepA = Math.Min(step, da);
+                    pos = new Vec2(pos.X + dirA.X * stepA, pos.Y + dirA.Y * stepA, pos.Floor);
+                    p.Facing = (float)Math.Atan2(dirA.Y, dirA.X);
+                    step -= stepA;
+                    if (stepA < 1e-4f) break;
+                    continue;
+                }
                 float d = Vec2.Distance(pos, w);
                 if (d <= step) { pos = w; step -= d; i++; continue; }
                 var dir = (w - pos).Normalized();
@@ -290,6 +303,25 @@ namespace HollowLaws.Sim.AI
                 step = 0;
             }
             p.Pos = pos;
+        }
+
+        /// <summary>
+        /// Searching a room is walking it (owner 2026-10-14: a teammate stood at a door for twelve seconds): round the
+        /// room's corners, 1.2 m in from the walls, a new corner every 4 s, each warden starting at a different one.
+        /// </summary>
+        private Vec2 SearchPoint(Player p, Room r)
+        {
+            int k = (_m.Tick / SimTime.Seconds(4) + p.Index * 2) % 5;
+            float inX = Math.Min(1.2f, r.W * 0.3f), inY = Math.Min(1.2f, r.D * 0.3f);
+            float x0 = r.X + inX, x1 = r.X + r.W - inX, y0 = r.Y + inY, y1 = r.Y + r.D - inY;
+            return k switch
+            {
+                0 => new Vec2(x0, y0, r.Floor),
+                1 => new Vec2(x1, y0, r.Floor),
+                2 => new Vec2(x1, y1, r.Floor),
+                3 => new Vec2(x0, y1, r.Floor),
+                _ => r.Center,
+            };
         }
 
         private static Vec2 Jitter(Vec2 c, int i) => new Vec2(c.X + (i % 2 == 0 ? -1.2f : 1.2f), c.Y + (i < 2 ? -1f : 1f), c.Floor);

@@ -59,6 +59,34 @@ namespace HollowLaws.Sim.World
         private readonly List<Door> _doors = new List<Door>();
         private readonly Dictionary<string, Room> _roomById = new Dictionary<string, Room>();
         private readonly Dictionary<string, Door> _doorById = new Dictionary<string, Door>();
+        private RoomNav[]? _nav;
+
+        /// <summary>Furniture footprints (data/obstacles/): walkers steer around them inside rooms (RoomNav).</summary>
+        public void SetObstacles(ObstacleSetDef set)
+        {
+            _nav = new RoomNav[_rooms.Count];
+            for (int i = 0; i < _rooms.Count; i++) _nav[i] = new RoomNav(_rooms[i]);
+            foreach (var b in set.Boxes)
+            {
+                if (b.Count < 5) continue;
+                int floor = (int)Math.Round(b[0]);
+                foreach (var r in _rooms)
+                    if (r.Floor == floor && b[1] < r.X + r.W && b[3] > r.X && b[2] < r.Y + r.D && b[4] > r.Y)
+                        _nav[r.Index].Add(b[1], b[2], b[3], b[4]);
+            }
+        }
+
+        /// <summary>
+        /// Where a walker at <paramref name="from"/> should head to reach <paramref name="to"/> (the next waypoint of a
+        /// FindPath route) without walking through furniture. Same point when nothing is in the way or no room holds both.
+        /// </summary>
+        public Vec2 Steer(Vec2 from, Vec2 to)
+        {
+            if (_nav == null || from.Floor != to.Floor) return to;
+            foreach (var r in _rooms)
+                if (r.Contains(from) && r.Contains(to) && _nav[r.Index].HasObstacles) return _nav[r.Index].Steer(from, to);
+            return to;
+        }
 
         public WorldMap(MapDef def)
         {

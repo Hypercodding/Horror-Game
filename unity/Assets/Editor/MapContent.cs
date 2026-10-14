@@ -27,15 +27,20 @@ namespace HollowLaws.EditorTools
             public string ScenePath = "";
             public string Key = "";
             public string Group = "";
+            /// <summary>A development map (look test, sandbox, benchmark): left out of release builds.</summary>
+            public bool Dev;
         }
+
+        /// <summary>Release builds ship only the game's maps (scripts/build_android.sh --release).</summary>
+        public static bool Release;
 
         public static readonly Map[] Maps =
         {
             new Map { ScenePath = "Assets/Maps/Office/Office.unity", Key = MapKeys.Office, Group = "Map_Office" },
             new Map { ScenePath = "Assets/Maps/Saltmarsh/Saltmarsh.unity", Key = MapKeys.Playable, Group = "Map_Saltmarsh" },
-            new Map { ScenePath = "Assets/Maps/Saltmarsh/LookTest_Corridor.unity", Key = MapKeys.LookTest, Group = "Map_LookTestCorridor" },
-            new Map { ScenePath = "Assets/Sandbox/TouchCorridor.unity", Key = MapKeys.Sandbox, Group = "Map_TouchCorridor" },
-            new Map { ScenePath = "Assets/Benchmarks/DarkCorridor/DarkCorridor.unity", Key = MapKeys.Benchmark, Group = "Map_DarkCorridor" },
+            new Map { ScenePath = "Assets/Maps/Saltmarsh/LookTest_Corridor.unity", Key = MapKeys.LookTest, Group = "Map_LookTestCorridor", Dev = true },
+            new Map { ScenePath = "Assets/Sandbox/TouchCorridor.unity", Key = MapKeys.Sandbox, Group = "Map_TouchCorridor", Dev = true },
+            new Map { ScenePath = "Assets/Benchmarks/DarkCorridor/DarkCorridor.unity", Key = MapKeys.Benchmark, Group = "Map_DarkCorridor", Dev = true },
         };
 
         /// <summary>Idempotent: creates the Addressables settings, one group per map, the Boot scene, and sets the
@@ -55,7 +60,7 @@ namespace HollowLaws.EditorTools
                 bundled.Compression = BundledAssetGroupSchema.BundleCompressionMode.LZ4;
                 bundled.BuildPath.SetVariableByName(settings, AddressableAssetSettings.kLocalBuildPath);
                 bundled.LoadPath.SetVariableByName(settings, AddressableAssetSettings.kLocalLoadPath);
-                bundled.IncludeInBuild = true;
+                bundled.IncludeInBuild = !(Release && map.Dev);       // test maps stay out of what players download
                 var entry = settings.CreateOrMoveEntry(guid, group, false, false);
                 entry.address = map.Key;
                 EditorUtility.SetDirty(group);
@@ -68,7 +73,7 @@ namespace HollowLaws.EditorTools
             EnsureBootScene();
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(BootScenePath, true) };
             AssetDatabase.SaveAssets();
-            Debug.Log($"[MapContent] {Maps.Length} map groups registered; build scenes: {BootScenePath}");
+            Debug.Log($"[MapContent] {Maps.Length} map groups registered ({(Release ? "release: dev maps left out" : "all maps")}); build scenes: {BootScenePath}");
         }
 
         /// <summary>Creates the Boot scene if missing and (re)sets the splash's font and sting.</summary>
