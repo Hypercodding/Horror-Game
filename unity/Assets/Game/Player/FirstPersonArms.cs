@@ -104,7 +104,8 @@ namespace HollowLaws.Game.Player
             _arms.localPosition = new Vector3(0f, -0.4f * Mathf.Max(_lower, away), 0f);
             _arms.localRotation = Quaternion.identity;
 
-            if (_spill != null && torchLight != null) _spill.enabled = torchLight.enabled && torchLight.intensity > 0.01f;
+            // not on Low: its light budget (research/07) is the torch and the failing lamps; the hands are a touch darker there
+            if (_spill != null && torchLight != null) _spill.enabled = torchLight.enabled && torchLight.intensity > 0.01f && QualitySettings.GetQualityLevel() > 0;
             if (torchLight != null && _lens != null)
             {
                 // the beam leaves the lens but goes where you look (a real torch follows the eyes, not the wrist)

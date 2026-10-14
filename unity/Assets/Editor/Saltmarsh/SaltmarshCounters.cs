@@ -151,6 +151,7 @@ namespace HollowLaws.EditorTools.Saltmarsh
             l.shadows = LightShadows.None; l.lightmapBakeType = LightmapBakeType.Realtime;
             Fix(view, "candles", roomId, Point("CandleFocus_" + roomId + n, top + Vector3.up * 0.12f), 1.9f);
             view.visuals.Add(new CounterView.Visual { kind = "candles", id = roomId, go = flames, glow = l });
+            flames.SetActive(false);                                       // unlit until a player lights them (CounterView)
         }
 
         private static void Valve(CounterView view, string valveId, Vector3 pos, float yaw)

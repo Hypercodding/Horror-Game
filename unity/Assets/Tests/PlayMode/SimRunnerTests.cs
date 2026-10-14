@@ -57,6 +57,8 @@ namespace HollowLaws.Tests
             int count = 0, lastTick = -1;
             bool ordered = true;
             runner.EventRaised += e => { count++; ordered &= e.Tick >= lastTick; lastTick = e.Tick; };
+            // she starts dormant until someone comes close, so an untouched match is quiet: wake her, then let her hunt
+            runner.Queue(m => m.WakeEntity("test"));
             for (int i = 0; i < 200; i++) runner.Advance(0.2f); // 4 steps each: 40 s of sim time
             yield return null;
             Assert.Greater(count, 0);

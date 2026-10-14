@@ -163,7 +163,9 @@ namespace HollowLaws.Game.Case
                     if (on && v.kind == "salt_line") _grow[v.go] = 0f;
                     if (v.loop != null) { if (on) v.loop.Play(); else v.loop.Stop(); }
                 }
-                if (on && v.glow != null)                                   // a candle breathes: slow drift, quick small gutters
+                if (on && v.glow != null)
+                    v.glow.enabled = CandleLightAllowed(v);                    // flame + bloom always; a real light only within budget
+                if (on && v.glow != null && v.glow.enabled)                 // a candle breathes: slow drift, quick small gutters
                 {
                     float t = Time.time * 1.7f + v.id.Length;
                     v.glow.intensity = v.baseIntensity * (0.82f + 0.18f * Mathf.PerlinNoise(t, 0.3f) + 0.06f * Mathf.Sin(t * 13f));
@@ -222,5 +224,23 @@ namespace HollowLaws.Game.Case
             foreach (var f in fixtures) if (f.target == id && f.at != null) { where = f.at.position; break; }
             AudioSource.PlayClipAtPoint(clip, where, volume);
         }
-    }
+    
+        /// <summary>Lit candles cast real light only as the tier's light budget allows (research/07: Low has room for the
+        /// torch and the failing lamps only): none on Low, the nearest one on Mid, three on High and Ultra, and only
+        /// within 14 m. Without a light the flame still glows (emissive, bloom).</summary>
+        private bool CandleLightAllowed(Visual v)
+        {
+            int tier = QualitySettings.GetQualityLevel();
+            int allowed = tier <= 0 ? 0 : tier == 1 ? 1 : 3;
+            var cam = Camera.main;
+            if (allowed == 0 || cam == null) return false;
+            var here = cam.transform.position;
+            float d = (v.go.transform.position - here).sqrMagnitude;
+            if (d > 14f * 14f) return false;
+            int closer = 0;
+            foreach (var o in visuals)
+                if (o != v && o.kind == "candles" && o.go != null && o.go.activeSelf && (o.go.transform.position - here).sqrMagnitude < d) closer++;
+            return closer < allowed;
+        }
+}
 }
