@@ -86,7 +86,13 @@ namespace HollowLaws.Game.Case
             _icon.sprite = _in != null ? icLeave : icHide;
             _label.text = _in != null ? "LEAVE" : "HIDE";
             if (_in != null) HoldView();
+            // the sim is the truth: out of hiding there (pulled out while away, a rejoin that missed the event), out here too
+            var me = runner.Match.PlayerById(runner.LocalPlayerId);
+            if (_in != null && me != null && me.HiddenIn == null) { if ((_outOfSync += Time.unscaledDeltaTime) > 0.75f) Leave(false); }
+            else _outOfSync = 0f;
         }
+
+        private float _outOfSync;
 
         private void BuildButton()
         {

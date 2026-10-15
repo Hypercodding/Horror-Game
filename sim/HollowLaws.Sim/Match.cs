@@ -232,7 +232,12 @@ namespace HollowLaws.Sim
 
         // ---------------- queries used by AI and Laws ----------------
 
-        public Player? PlayerById(string? id) => id == null ? null : Players.FirstOrDefault(p => p.Id == id);
+        public Player? PlayerById(string? id)
+        {
+            if (id == null) return null;
+            for (int i = 0; i < Players.Count; i++) if (Players[i].Id == id) return Players[i];   // no closure: views call this every frame
+            return null;
+        }
         public LawModule? Law(string module) => Laws.FirstOrDefault(l => l.Def.Module == module);
         public bool HasLaw(string module) => Laws.Any(l => l.Def.Module == module);
         public Room RoomOf(Vec2 p) => Map.NearestRoom(p);

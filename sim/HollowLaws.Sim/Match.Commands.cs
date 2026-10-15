@@ -128,7 +128,7 @@ namespace HollowLaws.Sim
                 if (c.CarriedBy == p.Id) { c.CarriedBy = null; c.RoomId = RoomOf(p.Pos).Id; }
             p.Inventory.Clear();
             p.SaltLeft = 0;
-            if (p.HiddenIn != null) p.HiddenIn = null;
+            if (p.HiddenIn != null) { Emit("unhid", p.Id, p.HiddenIn); p.HiddenIn = null; }   // views put the camera back
             p.ReviveProgressTicks = 0;
             p.Sprinting = false;
             p.Crouching = false;
