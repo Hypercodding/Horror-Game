@@ -138,5 +138,18 @@ namespace HollowLaws.Net.Tests
             for (int i = 0; i < 1100; i++) { cloud.Advance(0.01f); b.Poll(); c.Poll(); }
             Assert.Equal(2, c.Peers.Count);
         }
+
+        [Fact]
+        public void WithoutTheSdkTheFusionStubSaysSoInsteadOfCrashing()
+        {
+            var s = new HollowLaws.Net.Fusion.FusionNetSession();
+            JoinResult? got = null;
+            s.JoinCompleted += r => got = r;
+            s.QuickPlay(Who("A"));
+            s.Poll();
+            Assert.Equal(JoinFailure.OnlineUnavailable, got!.Value.Failure);
+            Assert.Equal(NetConnectionState.Failed, s.State);
+            Assert.False(HollowLaws.Net.Fusion.FusionNetSession.SdkPresent);
+        }
     }
 }
