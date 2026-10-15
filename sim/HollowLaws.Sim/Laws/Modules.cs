@@ -192,12 +192,20 @@ namespace HollowLaws.Sim.Laws
             var room = m.RoomOf(e.Pos);
             if (room.Feature("bed") < Def.P("min_beds", 3) || m.RoomObserved(room)) return;
             m.World.BedLayoutVersion[room.Id] = (m.World.BedLayoutVersion.TryGetValue(room.Id, out var v) ? v : 0) + 1;
-            // beds now block one of the ward's doorways for players for a while
+            // beds now block one of the ward's doorways for players for a while, but never one that would shut anyone in
+            // (owner 2026-10-15: "unable to get out of room"): every room a Warden could walk to stays reachable, and a
+            // doorway someone is standing in is never filled
             var doors = room.Doors.Where(d => !d.Backstage).ToList();
             if (doors.Count > 1)
             {
-                var blocked = doors[m.RngEntity.Next(doors.Count)];
-                m.World.BlockForPlayers(blocked.Id, SimTime.Seconds(20));
+                int first = m.RngEntity.Next(doors.Count);
+                for (int k = 0; k < doors.Count; k++)
+                {
+                    var blocked = doors[(first + k) % doors.Count];
+                    if (!m.CanBlockForPlayers(blocked)) continue;
+                    m.World.BlockForPlayers(blocked.Id, SimTime.Seconds(20));
+                    break;
+                }
             }
             m.FireAbility("rearrange_beds", room.Id);
             e.CooldownUntil["ability.beds"] = m.Tick + SimTime.Seconds(Def.P("cooldown_s", 45));

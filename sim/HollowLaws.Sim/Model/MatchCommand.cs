@@ -19,6 +19,8 @@ namespace HollowLaws.Sim.Model
         Return = 7,
         /// <summary>A human joins a running match: they take this AI slot (A = preferred player id, or null for any).</summary>
         ClaimSlot = 8,
+        /// <summary>The player left for good (LEAVE, or quit the app): AI fill takes the Warden over, else it leaves the world.</summary>
+        Leave = 9,
     }
 
     /// <summary>

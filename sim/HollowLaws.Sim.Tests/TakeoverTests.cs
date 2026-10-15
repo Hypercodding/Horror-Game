@@ -7,8 +7,9 @@ using Xunit;
 namespace HollowLaws.Sim.Tests
 {
     /// <summary>
-    /// Up to five humans driven by input, and research/12 rule 6: a backgrounded player's character is driven by an AI
-    /// and the slot is held 120 s; back in time, they take it over with what they carried; later, the slot is freed.
+    /// Up to five humans driven by input, and the owner's seat rule (2026-10-15, superseding research/12 rule 6): a
+    /// backgrounded player's Warden is out of play, never driven by an AI; the seat is held 120 s; back in time, they
+    /// play on empty-handed; after it, they have left.
     /// </summary>
     public class TakeoverTests
     {
@@ -37,44 +38,48 @@ namespace HollowLaws.Sim.Tests
         }
 
         [Fact]
-        public void BackgroundingHandsTheCharacterToAnAiAndIgnoresStaleInput()
+        public void BackgroundingTakesTheWardenOutOfPlayAndNoAiDrivesIt()
         {
             var m = New(2, 2);
             var p = m.Players[0];
-            p.Invulnerable = true;
-            Assert.True(m.Apply(new MatchCommand(CommandKind.Background, p.Id)));
+            Assert.True(m.Apply(new MatchCommand(CommandKind.Background, p.Id, "disconnected")));
             Assert.True(p.Away);
-            Assert.False(p.IsBot);                          // still a person's slot
+            Assert.False(p.IsBot);                          // still a person's seat, and never an AI's (owner 2026-10-15)
+            Assert.False(p.Active);
+            Assert.False(p.Present);
             Assert.True(m.HasHuman);
-            Assert.Contains(m.Events, e => e.Kind == "away" && e.Actor == p.Id);
+            Assert.Contains(m.Events, e => e.Kind == "away" && e.Actor == p.Id && e.Detail == "disconnected");
             Assert.False(m.Background(p.Id));              // once is enough
             var start = p.Pos;
             for (int t = 0; t < SimTime.Seconds(60); t++)
             {
                 Walk(m, p, 5f);                              // a stale client still sending: ignored
                 m.Step();
-                Assert.Equal(0f, p.VoiceLevel);             // the stand-in never talks for them
+                Assert.Equal(0f, p.VoiceLevel);
+                Assert.NotEqual(p.Id, m.Entity.TargetId);    // she never hunts a Warden out of play
             }
             Assert.True(p.Away);
-            Assert.NotEqual(start, p.Pos);                  // the AI walked the character
-            Assert.True(System.Math.Abs(p.Pos.X - start.X) < 150f);
+            Assert.Equal(start, p.Pos);                     // frozen: nobody walked it
         }
 
         [Fact]
-        public void ReturningWithinTheHoldGivesTheCharacterBackWithItsInventory()
+        public void ReturningWithinTheHoldPutsTheWardenBackInPlayEmptyHanded()
         {
             var m = New(2, 2);
             var p = m.Players[1];
-            p.Invulnerable = true;
             p.Inventory.Add("item.bell_clapper");
             p.SaltLeft = 2;
+            m.Components[0].CarriedBy = p.Id;
             m.Background(p.Id);
+            Assert.Null(m.Components[0].CarriedBy);         // dropped where they stood: the team can go on
             m.Run(SimTime.Seconds(60));
             Assert.True(m.Apply(new MatchCommand(CommandKind.Return, p.Id)));
             Assert.False(p.Away);
             Assert.False(p.IsBot);
-            Assert.Contains("item.bell_clapper", p.Inventory);
-            Assert.Equal(2, p.SaltLeft);
+            Assert.True(p.Active);
+            Assert.Empty(p.Inventory);
+            Assert.Equal(0, p.SaltLeft);
+            Assert.True(p.ProtectedUntilTick > m.Tick);
             Assert.Contains(m.Events, e => e.Kind == "returned" && e.Actor == p.Id);
             var at = p.Pos;
             Walk(m, p, 0.1f);
@@ -83,23 +88,23 @@ namespace HollowLaws.Sim.Tests
         }
 
         [Fact]
-        public void AfterTheHoldTheSlotIsFreedAndCanBeClaimedAgain()
+        public void AfterTheHoldThePersonHasLeftAndTheirWardenIsGoneForGood()
         {
-            var m = New(1, 3);
+            var m = New(2, 2);
             var p = m.Players[0];
-            p.Invulnerable = true;
             m.Background(p.Id);
             int due = p.AwayUntilTick;
             Assert.Equal(m.Tick + SimTime.Seconds(Match.AwayHoldSeconds), due);
             while (m.Tick < due) { m.Step(); Assert.True(p.Away); }
             m.Step();
             Assert.False(p.Away);
-            Assert.True(p.IsBot);
-            var freed = m.Events.Single(e => e.Kind == "slot_freed");
-            Assert.Equal(due, freed.Tick);
-            Assert.False(m.Return(p.Id));                  // too late to return...
-            Assert.Equal(p.Id, m.ClaimSlot(p.Id));          // ...but they can come back in as a late joiner
-            Assert.False(p.IsBot);
+            Assert.False(p.IsBot);                          // never replaced by an AI
+            Assert.Equal(LifeState.Left, p.Life);
+            var left = m.Events.Single(e => e.Kind == "left");
+            Assert.Equal(due, left.Tick);
+            Assert.Equal("hold_expired", left.Detail);
+            Assert.False(m.Return(p.Id));                  // too late to return
+            Assert.NotEqual(p.Id, m.ClaimSlot(p.Id));       // and a late joiner never takes a person's seat
         }
 
         [Fact]
@@ -120,6 +125,7 @@ namespace HollowLaws.Sim.Tests
         {
             var a = New(2, 2, seed: 23);
             a.Run(800);
+            a.Components[0].CarriedBy = "p2";
             a.Background("p2");
             a.Run(600);
             var b = MatchSnapshot.Create(TestContent.Get(), MatchSnapshot.Take(a));
@@ -130,7 +136,7 @@ namespace HollowLaws.Sim.Tests
             var evA = a.Events.Skip(ea).Select(e => $"{e.Tick}|{e.Kind}|{e.Actor}|{e.Detail}").ToList();
             var evB = b.Events.Skip(eb).Select(e => $"{e.Tick}|{e.Kind}|{e.Actor}|{e.Detail}").ToList();
             Assert.Equal(evA, evB);
-            Assert.Contains(evA, e => e.Contains("|slot_freed|p2|"));
+            Assert.Contains(evA, e => e.Contains("|left|p2|hold_expired"));
         }
 
         [Fact]

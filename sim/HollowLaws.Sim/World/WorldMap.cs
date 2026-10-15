@@ -147,6 +147,36 @@ namespace HollowLaws.Sim.World
         /// Shortest walking route between two points through doors.
         /// Returns waypoints (door points then the goal) or null if unreachable.
         /// </summary>
+        private bool[]? _seen;
+        private int[]? _queue;
+
+        /// <summary>
+        /// How many rooms can be walked to from <paramref name="from"/> through doors that pass the test (stairs count as
+        /// doors). Allocation-free after the first call. Used to keep every room connected when the world changes.
+        /// </summary>
+        public int ReachableRooms(Room from, Func<Door, bool> passable)
+        {
+            if (_seen == null || _seen.Length != _rooms.Count) { _seen = new bool[_rooms.Count]; _queue = new int[_rooms.Count]; }
+            Array.Clear(_seen, 0, _seen.Length);
+            int head = 0, tail = 0, count = 1;
+            _seen[from.Index] = true;
+            _queue![tail++] = from.Index;
+            while (head < tail)
+            {
+                var r = _rooms[_queue[head++]];
+                foreach (var d in r.Doors)
+                {
+                    if (!passable(d)) continue;
+                    var o = d.Other(r);
+                    if (_seen[o.Index]) continue;
+                    _seen[o.Index] = true;
+                    _queue[tail++] = o.Index;
+                    count++;
+                }
+            }
+            return count;
+        }
+
         public List<Vec2>? FindPath(Vec2 from, Vec2 to, Func<Door, bool> passable)
         {
             // Points on a wall edge or doorway belong to every room they touch; search from all of

@@ -4,7 +4,9 @@ using HollowLaws.Sim.Data;
 
 namespace HollowLaws.Sim.Model
 {
-    public enum LifeState { Healthy, Injured, Downed, Echo, Escaped }
+    /// <summary>Left: the person left the match for good and nobody took their Warden over (friends only, no AI fill):
+    /// the Warden is gone from the world. Appended last so the byte values of the others never change.</summary>
+    public enum LifeState { Healthy, Injured, Downed, Echo, Escaped, Left }
 
     public enum EntityState
     {
@@ -46,8 +48,8 @@ namespace HollowLaws.Sim.Model
         public string? HiddenIn;
         public bool IsBot;
         /// <summary>
-        /// A human whose app went to the background (or lost its connection): an AI drives the character and the slot
-        /// is held until <see cref="AwayUntilTick"/> (research/12 rule 6). Inputs are ignored while away.
+        /// A human whose app went to the background (or lost its connection): the Warden is out of play (nobody drives
+        /// it, she ignores it) and the seat is held until <see cref="AwayUntilTick"/>. Inputs are ignored while away.
         /// </summary>
         public bool Away;
         public int AwayUntilTick = -1;
@@ -74,8 +76,10 @@ namespace HollowLaws.Sim.Model
 
         public Player(string id, int index) { Id = id; Index = index; }
 
-        public bool Active => Life == LifeState.Healthy || Life == LifeState.Injured;
-        public bool Present => Life != LifeState.Escaped && Life != LifeState.Echo;
+        /// <summary>In play and on their feet. A Warden that is away (disconnected) is out of play.</summary>
+        public bool Active => !Away && (Life == LifeState.Healthy || Life == LifeState.Injured);
+        /// <summary>In the building as far as she is concerned (away, escaped, echoes and the departed are not).</summary>
+        public bool Present => !Away && Life != LifeState.Escaped && Life != LifeState.Echo && Life != LifeState.Left;
         public bool Moved => Vec2.Distance(Pos, PrevPos) > 0.01f;
     }
 

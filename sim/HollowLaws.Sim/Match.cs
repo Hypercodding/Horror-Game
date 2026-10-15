@@ -268,6 +268,23 @@ namespace HollowLaws.Sim
 
         public bool PlayerDoorPassable(Door door) => World.DoorOpenForPlayers(door);
 
+        /// <summary>
+        /// The rule for anything that fills a doorway (moved beds, furniture): allowed only if nobody stands in it and
+        /// every room the Wardens can walk to now stays reachable from the entry, so no one is ever shut in or cut off.
+        /// </summary>
+        public bool CanBlockForPlayers(Door door)
+        {
+            if (door.Backstage || !World.DoorOpenForPlayers(door)) return false;
+            foreach (var p in Players)
+            {
+                if (!p.Present) continue;
+                if ((p.Pos.Floor == door.A.Floor || p.Pos.Floor == door.B.Floor) && Vec2.Distance(p.Pos, door.PointIn(door.A)) < 1.6f) return false;
+            }
+            int now = Map.ReachableRooms(Map.Entry, World.DoorOpenForPlayers);
+            int after = Map.ReachableRooms(Map.Entry, d => d != door && World.DoorOpenForPlayers(d));
+            return after == now;
+        }
+
         public bool EntityCanMove()
         {
             foreach (var l in Laws) if (!l.AllowMove(this)) return false;
@@ -407,7 +424,7 @@ namespace HollowLaws.Sim
             foreach (var kv in _input)
             {
                 var p = PlayerById(kv.Key);
-                if (p == null || p.IsBot || p.Away || !p.Active) continue;   // away: the AI has the character
+                if (p == null || p.IsBot || p.Away || !p.Active) continue;   // away: out of play
                 var i = kv.Value;
                 p.Facing = i.Facing;
                 // staggered by a hit, or hiding: the body stays where it is (the view may still turn)
@@ -500,7 +517,7 @@ namespace HollowLaws.Sim
         {
             foreach (var p in Players)
             {
-                if (p.Life != LifeState.Downed) continue;
+                if (p.Life != LifeState.Downed || p.Away) continue;   // away: frozen, out of play
                 if (p.WakeAtTick >= 0 && Tick >= p.WakeAtTick)
                 {
                     p.WakeAtTick = -1;
@@ -559,7 +576,7 @@ namespace HollowLaws.Sim
                 // clues: bots search by lingering in a room; humans find a clue by reading it (Inspect)
                 foreach (var c in Clues)
                 {
-                    if (!p.IsBot && !p.Away) break;     // an AI holding an away player's slot searches like a teammate
+                    if (!p.IsBot) break;                // people read clues (Inspect); AI teammates search by lingering
                     if (c.Found || c.NeedsWitness || !c.AvailableFromStart || c.RoomId != room.Id) continue;
                     if (c.Clue.LoneOnly && !IsAlone(p)) continue;
                     // searching takes time: 6 s for a strong clue up to 12 s for a faint one
@@ -765,13 +782,14 @@ namespace HollowLaws.Sim
 
         private void CheckOutcome()
         {
-            if (Entity.Bound && Players.All(p => p.Life == LifeState.Escaped || p.Life == LifeState.Echo || p.Life == LifeState.Downed))
+            // someone away may come back within the hold: the match waits for them (or for the hold to run out)
+            if (Entity.Bound && Players.All(p => !p.Away && (p.Life == LifeState.Escaped || p.Life == LifeState.Echo || p.Life == LifeState.Downed || p.Life == LifeState.Left)))
             {
                 Outcome = Escapes > 0 ? MatchOutcome.Bound : MatchOutcome.Wiped;
                 Emit("match_end", "team", Outcome.ToString());
                 return;
             }
-            if (Players.Count > 0 && Players.All(p => !p.Active && p.Life != LifeState.Escaped && p.WakeAtTick < 0))   // someone about to wake is still in it
+            if (Players.Count > 0 && Players.All(p => !p.Active && !p.Away && p.Life != LifeState.Escaped && p.WakeAtTick < 0))   // someone about to wake is still in it
             {
                 Outcome = Escapes > 0 ? MatchOutcome.Bound : MatchOutcome.Wiped;
                 Emit("match_end", "team", Outcome.ToString());

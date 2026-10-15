@@ -15,7 +15,7 @@ namespace HollowLaws.Sim.State
     public static class MatchSnapshot
     {
         /// <summary>Bump whenever the layout changes. Older or newer snapshots are refused, never half-read.</summary>
-        public const byte FormatVersion = 1;
+        public const byte FormatVersion = 2;            // 2: LifeState.Left; away Wardens are out of play (owner 2026-10-15)
         private const byte M0 = (byte)'H', M1 = (byte)'L', M2 = (byte)'S';
 
         /// <summary>Write the match into <paramref name="w"/> (which is reset first). Does not allocate once warm.</summary>

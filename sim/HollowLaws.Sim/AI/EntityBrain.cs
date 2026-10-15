@@ -514,6 +514,31 @@ namespace HollowLaws.Sim.AI
 
         private Player? tp0() => _m.PlayerById(E.TargetId);
 
+        /// <summary>
+        /// A Warden left the world (Match.Leave, friends only): she stops hunting them and forgets what she knew of them,
+        /// so nobody is chased toward a place where a person used to be. Her other beliefs are untouched.
+        /// </summary>
+        public void Forget(string playerId)
+        {
+            E.Suspicion.Remove(playerId);
+            var mem = E.MemoryOf(playerId);
+            mem.SeenNow = false;
+            mem.LastSeenTick = -100000;
+            mem.LastHeardTick = -100000;
+            mem.LastHeardLoudness = 0f;
+            if (E.TargetId != playerId) return;
+            E.LastChasedId = playerId;
+            E.LastChaseEndTick = _m.Tick;
+            E.TargetId = null;
+            E.CurrentAttack = null;
+            E.Path = null;
+            if (E.State == EntityState.Chase || E.State == EntityState.Attack || E.State == EntityState.Stalk || E.State == EntityState.Ambush)
+            {
+                E.SearchCenter = E.Pos;
+                ChangeTo(EntityState.Search, "lost the target");
+            }
+        }
+
         public void ChangeTo(EntityState next, string reason)
         {
             if (E.State == next) return;

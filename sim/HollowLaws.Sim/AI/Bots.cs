@@ -60,9 +60,8 @@ namespace HollowLaws.Sim.AI
                 var room = _m.RoomOf(p.Pos).Id;
                 if (!_roomOf.TryGetValue(p.Id, out var prev) || prev != room) { _roomOf[p.Id] = room; _enteredRoomTick[p.Id] = _m.Tick; }
                 if (!p.Active) { p.VoiceLevel = 0; continue; }
-                if (!p.IsBot && !p.Away) continue; // humans are driven by Match.SetInput
-                if (p.IsBot) Talk(p);              // an away player's stand-in never talks for them (it would be a fake voice)
-                else p.VoiceLevel = 0f;
+                if (!p.IsBot) continue;            // people are driven by Match.SetInput, and never by an AI (owner 2026-10-15)
+                Talk(p);
                 Decide(p);
             }
         }
