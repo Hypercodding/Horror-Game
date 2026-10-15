@@ -20,6 +20,9 @@ namespace HollowLaws.Game.Player
 
         private Transform _arms, _socket, _lens;
         private Light _spill;
+        private readonly System.Collections.Generic.List<Material> _lowFill = new System.Collections.Generic.List<Material>();
+        private float _lowGlow = -1f;
+        private const float LowFillGlow = 0.06f;
         private Animator _anim;
         private Vector3 _lightLocalPos;
         private float _lower, _speed, _away;
@@ -37,6 +40,7 @@ namespace HollowLaws.Game.Player
             {
                 r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;      // your own arms never cast into your view
                 r.receiveShadows = false;
+                foreach (var m in r.materials) PrepareLowFill(m);                    // the arms' own copies (not the torch's)
             }
             _anim = _arms.GetComponentInChildren<Animator>();
             foreach (var t in _arms.GetComponentsInChildren<Transform>(true)) if (t.name == "torch_socket.R") _socket = t;
@@ -53,6 +57,27 @@ namespace HollowLaws.Game.Player
                 _spill = MakeSpill(playerCamera.transform, torchLight);
             }
             if (torchLight != null) _lightLocalPos = torchLight.transform.localPosition;
+        }
+
+        /// <summary>On Low there is no hand fill light (its light budget is the torch and the failing lamps), and the
+        /// hands went to grey shapes (owner's A05s plays on Low). Instead the arms glow faintly in their own colours while
+        /// the torch is on: the skin texture as a dim emission, no light, no extra cost.</summary>
+        private void PrepareLowFill(Material m)
+        {
+            if (m == null || !m.HasProperty("_BaseMap") || !m.HasProperty("_EmissionColor")) return;
+            m.SetTexture("_EmissionMap", m.GetTexture("_BaseMap"));
+            m.SetColor("_EmissionColor", Color.black);
+            m.EnableKeyword("_EMISSION");
+            m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+            _lowFill.Add(m);
+        }
+
+        private void SetLowFill(float glow)
+        {
+            if (Mathf.Approximately(glow, _lowGlow)) return;
+            _lowGlow = glow;
+            var c = new Color(glow, glow * 0.97f, glow * 0.92f);                         // the torch's warm white
+            foreach (var m in _lowFill) m.SetColor("_EmissionColor", c);
         }
 
         /// <summary>
@@ -106,6 +131,8 @@ namespace HollowLaws.Game.Player
 
             // not on Low: its light budget (research/07) is the torch and the failing lamps; the hands are a touch darker there
             if (_spill != null && torchLight != null) _spill.enabled = torchLight.enabled && torchLight.intensity > 0.01f && QualitySettings.GetQualityLevel() > 0;
+            bool torchOn = torchLight != null && torchLight.enabled && torchLight.intensity > 0.01f;
+            SetLowFill(torchOn && QualitySettings.GetQualityLevel() == 0 ? LowFillGlow : 0f);
             if (torchLight != null && _lens != null)
             {
                 // the beam leaves the lens but goes where you look (a real torch follows the eyes, not the wrist)
