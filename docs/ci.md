@@ -6,7 +6,7 @@ Workflows live in `.github/workflows/`. The shell scripts they run live in `ci/`
 
 | Job | What runs | Needs secrets |
 |---|---|---|
-| data, sim, tools, licences | `ci/checks.sh`: `tools/validate` → `tools/combos` → `dotnet test sim/` → `pytest tools/tests` → `tools/licences` | no |
+| data, sim, tools, licences | `ci/checks.sh`: `tools/validate` → `tools/combos` → `dotnet test sim/` → `pytest tools/tests` → `tools/licences` → `tools/provenance check --strict` | no |
 | Unity EditMode | `scripts/sync_sim.sh`, then every EditMode test through `game-ci/unity-test-runner` | Unity licence |
 
 The Unity EditMode tests include these CI gates:
@@ -57,3 +57,8 @@ scripts/check_budgets.sh     # light counts (headless Unity) + shader variant ga
 - **game-ci and Unity 6.3:** game-ci publishes Docker editor images per Unity version. If `6000.3.26f1` has no image yet, the Unity jobs fail at "pull image". The fix is to pin `unityVersion` to the nearest 6000.3 image, or to run the jobs on a self-hosted Mac runner, which is the owner's Mac.
 - **Android build time:** the first IL2CPP build takes about 10 minutes on an M1. On a free GitHub runner it may take 40 minutes or more. `unity/Library` is cached between runs.
 - **Disk space:** the Android build image is large. `free-disk-space` clears room on the runner first.
+
+
+## Provenance (CLAUDE.md rule 6)
+
+`tools/provenance check --strict` fails CI when a shipped art file under `unity/Assets/Art` (models, textures, audio) has no line in `provenance/assets.jsonl`, when a line names a banned source (Hunyuan, free-tier AI, GPL/AGPL asset licence, SCP / Weeping Angel), when a required field is empty, or when a file changed after it was logged. Log a new asset with `tools/provenance add …`; after a deliberate re-export run `tools/provenance rehash`. `tools/validate` runs the same check without the hash part.

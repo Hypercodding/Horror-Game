@@ -269,6 +269,12 @@ def validate(data_dir: Path = ROOT / "data") -> list[str]:
 def main() -> int:
     data_dir = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else ROOT / "data"
     errors = validate(data_dir)
+    if len(sys.argv) <= 1:                                   # the real repo: every shipped art file needs a provenance line
+        from tools.hl import provenance
+        problems, stale = provenance.check()
+        errors = errors + [f"provenance: {p}" for p in problems]
+        for w in stale:
+            print(f"provenance warning: {w} (tools/provenance rehash after a deliberate change)")
     for e in errors:
         print(e)
     counts = {f: len(list((data_dir / f).glob("*.yaml"))) for f in FOLDER_SCHEMA}
