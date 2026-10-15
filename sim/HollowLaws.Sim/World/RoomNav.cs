@@ -67,16 +67,19 @@ namespace HollowLaws.Sim.World
             long key = (long)s * 1000003L + g;
             if (_aims.TryGetValue(key, out var cached)) return cached < 0 ? goal : Centre(cached);
             if (_aims.Count > 4096) _aims.Clear();
-            // follow the field down, then aim at the farthest cell on that track still in a straight line of sight
+            // follow the field down, then aim at the farthest cell on that track still in a straight line of sight.
+            // Seen from the start cell's centre, not the walker's exact spot: the cached answer must depend only on its
+            // key, or the match's future would depend on cache history and a restored snapshot would run differently.
+            var at = Centre(s);
             int cur = s, aim = s;
             for (int k = 0; k < 40 && field[cur] > 0; k++)
             {
                 int next = Down(field, cur);
                 if (next < 0) break;
                 cur = next;
-                if (Clear(from, Centre(cur))) aim = cur; else if (k > 6) break;
+                if (Clear(at, Centre(cur))) aim = cur; else if (k > 6) break;
             }
-            if (field[cur] == 0 && Clear(from, goal)) { _aims[key] = -1; return goal; }
+            if (field[cur] == 0 && Clear(at, goal)) { _aims[key] = -1; return goal; }
             int pick = aim == s ? (Down(field, s) < 0 ? -1 : Down(field, s)) : aim;
             // already on the nearest free cell to a goal that sits inside furniture: just go to it (never "stay here")
             if (pick < 0) { _aims[key] = -1; return goal; }

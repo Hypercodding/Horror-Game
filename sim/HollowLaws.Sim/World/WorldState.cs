@@ -4,7 +4,7 @@ using HollowLaws.Sim.Data;
 namespace HollowLaws.Sim.World
 {
     /// <summary>Everything about the map that changes during a match.</summary>
-    public sealed class WorldState
+    public sealed partial class WorldState
     {
         public WorldMap Map { get; }
         public HashSet<string> ValvesOn { get; } = new HashSet<string>();
@@ -50,7 +50,10 @@ namespace HollowLaws.Sim.World
         public bool OpenValve(string valveId, int ticks)
         {
             if (ValvesOn.Contains(valveId)) return false;
-            foreach (var other in new List<string>(ValvesOn))
+            // ordinal order, not hash-set order: a restored snapshot must close them (and raise events) the same way
+            var others = new List<string>(ValvesOn);
+            others.Sort(System.StringComparer.Ordinal);
+            foreach (var other in others)
             {
                 ValvesOn.Remove(other);
                 _valveLeft.Remove(other);
@@ -73,6 +76,7 @@ namespace HollowLaws.Sim.World
             foreach (var key in new List<string>(left.Keys))
                 if (--left[key] <= 0) (done ??= new List<string>()).Add(key);
             if (done == null) return;
+            if (done.Count > 1) done.Sort(System.StringComparer.Ordinal);   // independent of dictionary history (snapshots)
             foreach (var id in done)
             {
                 left.Remove(id);
