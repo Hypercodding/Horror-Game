@@ -4,6 +4,7 @@
     "references": [
         "UnityEngine.TestRunner",
         "HollowLaws.Game",
+        "HollowLaws.Net",
         "Unity.InputSystem",
         "Unity.RenderPipelines.Universal.Runtime",
         "Unity.RenderPipelines.Core.Runtime"
