@@ -11,3 +11,12 @@
 *.unity merge=unityyamlmerge eol=lf
 *.prefab merge=unityyamlmerge eol=lf
 *.asset merge=unityyamlmerge eol=lf
+# Vendored SDK binaries (Photon Fusion/Voice): LFS, like the other large binaries
+unity/Assets/Photon/**/*.dll filter=lfs diff=lfs merge=lfs -text
+unity/Assets/Photon/**/*.pdb filter=lfs diff=lfs merge=lfs -text
+unity/Assets/Photon/**/*.so filter=lfs diff=lfs merge=lfs -text
+unity/Assets/Photon/**/*.a filter=lfs diff=lfs merge=lfs -text
+unity/Assets/Photon/**/*.aar filter=lfs diff=lfs merge=lfs -text
+unity/Assets/Photon/**/*.dylib filter=lfs diff=lfs merge=lfs -text
+unity/Assets/Photon/**/*.bundle/** filter=lfs diff=lfs merge=lfs -text
+unity/Assets/Photon/**/*.ttf filter=lfs diff=lfs merge=lfs -text
