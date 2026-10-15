@@ -1,0 +1,27 @@
+{
+  "file": "/Users/latif/Documents/horror-game/builds/assets/SM_HandLanternLit.blend",
+  "class": "kit_golden",
+  "passed": true,
+  "errors": [],
+  "warnings": [
+    {
+      "rule": "lods",
+      "message": "LOD1 keeps 82% of LOD0 (target ~50%)"
+    }
+  ],
+  "stats": {
+    "triangles": {
+      "LOD0": 4194,
+      "LOD1": 3434,
+      "LOD2": 1717
+    },
+    "texture": {
+      "SM_HandLanternLit_LOD0[0]": "T_HandLantern_A.png",
+      "SM_HandLanternLit_LOD0[1]": "T_HandLanternGlass_A.png"
+    },
+    "texel_density_px_per_m": 1972.3,
+    "provenance": "{\"tool\": \"Blender 4.2 LTS (procedural, scripted by Claude: blender/scripts/kit/golden/lantern.py)\", \"plan\": \"n/a\", \"licence\": \"own work\", \"prompt\": \"none (no AI generation)\", \"human_edits\": \"golden asset (Day 45): generic tubular storm lantern modelled to real dimensions; textures baked from procedural shading\"}"
+  },
+  "seconds": 0.21,
+  "blender": "4.2.23 LTS"
+}
