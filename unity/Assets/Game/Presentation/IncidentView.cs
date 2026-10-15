@@ -164,10 +164,62 @@ namespace HollowLaws.Game.Presentation
                 rb.mass = 60f;
                 rb.linearVelocity = dir * 6.5f;
                 rb.angularVelocity = new Vector3(0, Random.Range(-1.5f, 1.5f), 0);
-                Destroy(rb, 6f);
+                // owner 2026-10-15: "sudden table appears in the door and I can't get out of the room". The gurney kept its
+                // collider for good and could come to rest in a doorway. It is the building's scare, not a wall: it never
+                // pushes or stops a Warden, and once it settles it is scenery (no collider), gone if it ended in a doorway.
+                NeverBlocks(box);
+                StartCoroutine(Settle(g, rb, box));
             }
             Play(gurneyCrash, from + dir * 2.5f, 1f, 6f);
             Impact(from + dir * 2.5f);
+        }
+
+        /// <summary>A thing the building throws never collides with the player's body (it can bounce off walls only).</summary>
+        private void NeverBlocks(Collider c)
+        {
+            if (c == null || player == null) return;
+            foreach (var body in player.GetComponentsInChildren<Collider>()) Physics.IgnoreCollision(c, body, true);
+        }
+
+        /// <summary>Once it stops: scenery without a collider; if it came to rest in or by a doorway, it is taken away.</summary>
+        private System.Collections.IEnumerator Settle(GameObject g, Rigidbody rb, Collider box)
+        {
+            yield return new WaitForSeconds(3.5f);
+            if (g == null) yield break;
+            if (rb != null) Destroy(rb);
+            if (box != null) Destroy(box);
+            if (InADoorway(g.transform.position))
+            {
+                // slide it out of sight quickly (it was a sound and a shape in the dark; nobody watches it vanish)
+                var from = g.transform.position;
+                for (float t = 0; t < 0.6f && g != null; t += Time.deltaTime)
+                {
+                    g.transform.position = from + Vector3.down * (t / 0.6f) * 1.2f;
+                    yield return null;
+                }
+                if (g != null) Destroy(g);
+            }
+        }
+
+        /// <summary>Within 1.6 m (on the ground plan) of any doorway's centre on this level.</summary>
+        public static bool InADoorway(Vector3 at)
+        {
+            foreach (var d in DoorView.All)
+            {
+                var c = d.Centre;
+                if (Mathf.Abs(c.y - 1.1f - at.y) < 2f && new Vector2(c.x - at.x, c.z - at.z).magnitude < 1.6f) return true;
+            }
+            var runner = FindAnyObjectByType<SimRunner>();
+            var m = runner != null ? runner.Match : null;
+            if (m == null) return false;
+            var sim = SimSpace.ToSim(at);
+            foreach (var door in m.Map.Doors)
+            {
+                if (door.Backstage) continue;
+                if (door.A.Floor != sim.Floor && door.B.Floor != sim.Floor) continue;
+                if (HollowLaws.Sim.Core.Vec2.Distance(new HollowLaws.Sim.Core.Vec2(door.Def.Pos[0], door.Def.Pos[1], sim.Floor), sim) < 1.6f) return true;
+            }
+            return false;
         }
 
         /// <summary>The door nearest you in that room slams; if it is already shut, it bangs in its frame as if struck.</summary>
@@ -191,7 +243,9 @@ namespace HollowLaws.Game.Presentation
             {
                 var p = Instantiate(papers[i % papers.Length], wall + Random.insideUnitSphere * 0.2f, Random.rotation);
                 foreach (var col in p.GetComponentsInChildren<Collider>()) Destroy(col);
-                p.AddComponent<BoxCollider>();
+                var paperBox = p.AddComponent<BoxCollider>();
+                NeverBlocks(paperBox);
+                Destroy(paperBox, 5f);
                 var rb = p.AddComponent<Rigidbody>();
                 rb.mass = 0.4f;
                 rb.linearVelocity = (toMe.normalized * Random.Range(2.5f, 4f) + Vector3.up * Random.Range(0.5f, 2f) + Random.insideUnitSphere);
