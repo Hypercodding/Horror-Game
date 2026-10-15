@@ -85,6 +85,22 @@ namespace HollowLaws.Sim.World
             }
         }
 
+        /// <summary>
+        /// Switch a timed counter on or off without a player (a new master merging the last published state): on starts
+        /// it with <paramref name="ticks"/> to run, off removes it and its timer. kind: salt, candles, valve.
+        /// </summary>
+        public void SetTimed(string kind, string id, bool on, int ticks)
+        {
+            var (set, left) = kind switch
+            {
+                "salt" => (SaltLines, _saltLeft),
+                "candles" => (CandlesLit, _candleLeft),
+                _ => (ValvesOn, _valveLeft),
+            };
+            if (on) { if (set.Add(id) && ticks > 0) left[id] = ticks; }
+            else { set.Remove(id); left.Remove(id); }
+        }
+
         /// <summary>Doors temporarily blocked for players (e.g. rearranged beds), with ticks remaining.</summary>
         public Dictionary<string, int> BlockedForPlayers { get; } = new Dictionary<string, int>();
 

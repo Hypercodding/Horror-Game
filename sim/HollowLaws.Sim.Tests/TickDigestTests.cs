@@ -55,23 +55,38 @@ namespace HollowLaws.Sim.Tests
         }
 
         [Fact]
-        public void PosesOnlyOverlayLeavesSetsAndTimersAlone()
+        public void AnOverlayBringsAnOldSnapshotUpToTheLastPublishedState()
         {
-            var master = new Match(TestContent.Get(), new MatchOptions { Seed = 7, Humans = 0, Bots = 4 });
+            var master = new Match(TestContent.Get(), new MatchOptions { Seed = 7, Humans = 1, Bots = 3 });   // with a person, teammates never mark
             master.Run(3000);
             var keyframe = MatchSnapshot.Take(master);
+            // things happen after the keyframe: a salt line, a clue, a mark, and she starts a chase
+            var door = master.Map.Doors.First(d => d.Def.SaltSocket && !master.World.Salted(d));
+            master.World.LaySalt(door.Id, 100);
+            var clue = master.Clues.First(c => !c.Found);
+            clue.Found = true;
+            var law = master.Laws.First(l => !l.IsHidden && !master.MarkedLaws.Contains(l.Def.Id)).Def.Id;
+            master.MarkedLaws.Add(law);
+            master.Entity.State = EntityState.Chase;
+            master.Entity.TargetId = master.Players[1].Id;
             master.Run(15);
             var w = new StateWriter();
             w.Reset(); TickDigest.Write(master, w);
+
             var heir = MatchSnapshot.Create(TestContent.Get(), keyframe);
-            var salt = heir.World.SaltLines.ToList();
             var r = new StateReader();
             r.Begin(w.Segment);
-            TickDigest.Apply(heir, r, posesOnly: true);
+            TickDigest.Apply(heir, r, overlay: true);
             Assert.Equal(master.Tick, heir.Tick);
             Assert.True(Vec2.Distance(master.Entity.Pos, heir.Entity.Pos) < 0.01f);
-            Assert.Equal(salt, heir.World.SaltLines.ToList());
-            heir.Run(200);                                    // and the heir runs on from there
+            Assert.Contains(door.Id, heir.World.SaltLines);
+            Assert.True(heir.Clues[master.Clues.IndexOf(clue)].Found);
+            Assert.Contains(law, heir.MarkedLaws);
+            if (master.Entity.State == EntityState.Chase) Assert.Equal(EntityState.Chase, heir.Entity.State);
+            Assert.NotEqual(EntityState.Dormant, heir.Entity.State);
+            // the salt line laid after the keyframe got a timer: it wears off like any other
+            heir.Run(heir.CounterTicks("salt") + 5);
+            Assert.DoesNotContain(door.Id, heir.World.SaltLines);
         }
 
         [Fact]
