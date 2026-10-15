@@ -20,8 +20,15 @@ namespace HollowLaws.Net
         public MatchOptions BaseOptions = new MatchOptions();
         /// <summary>The match seed when this phone starts a match (crypto in the app, fixed in tests).</summary>
         public Func<ulong> NewSeed = () => 1UL;
-        /// <summary>Humans + AI the team is filled up to at the start (AI companions; late humans replace them).</summary>
+        /// <summary>Humans + AI the team is filled up to at the start when AI fill is on (late humans replace them).</summary>
         public int TeamSize = QuickPlay.TeamSize;
+        /// <summary>
+        /// A room this phone creates starts with AI fill on or off (owner 2026-10-15: friends rooms default off; the host
+        /// can turn it on in the lobby). Quick-play rooms always fill with AI (strangers, a team of four).
+        /// </summary>
+        public bool AiFill;
+        /// <summary>Seconds after a case ends before the master takes the room back to its lobby (the end screen shows meanwhile).</summary>
+        public float BackToLobbySeconds = 4f;
         public int KeyframeEveryTicks = 20;
         public int DigestEveryTicks = 1;
         /// <summary>No digest for this long: the master is presumed stalled; the next in line asks to take over.</summary>
@@ -79,6 +86,15 @@ namespace HollowLaws.Net
         /// <summary>Bumped whenever the seats change (names, looks, who is where): views cache identities by it.</summary>
         public int SlotsVersion { get; private set; }
         public INetTelemetry? Telemetry { get; set; }
+        /// <summary>
+        /// The room fills empty seats with AI Wardens at the start (the host's lobby switch; shown read-only to guests).
+        /// AI never takes the place of a person who drops out or leaves (owner 2026-10-15).
+        /// </summary>
+        public bool AiFill { get; private set; }
+        /// <summary>This phone is leaving the room on purpose (Bye sent; the connection closes in a moment).</summary>
+        public bool Leaving => _leaveAt >= 0;
+        /// <summary>The finished case's room went back to its lobby at least once (a second case can start).</summary>
+        public int CasesPlayed { get; private set; }
 
         // ---- stats for tests, telemetry and the dev overlay
         public int MasterEpoch => _epoch;
@@ -156,6 +172,38 @@ namespace HollowLaws.Net
             Session.Leave();
             Phase = NetPhase.Idle;
             Acting = false;
+            _leaveAt = -1;
+        }
+
+        private double _leaveAt = -1;
+
+        /// <summary>
+        /// Leave on purpose (LEAVE, OFFICE, quitting): in a match the others are told at once that this Warden has left
+        /// for good (a Bye, or the master applies it itself and hands the room over); the connection closes a moment later
+        /// so the message gets out. Keep calling <see cref="Update"/> until <see cref="Phase"/> is Idle.
+        /// </summary>
+        public void LeaveGracefully(float flushSeconds = 0.5f)
+        {
+            if (Leaving) return;
+            if (Phase != NetPhase.Playing || Match == null || LocalPlayerId == null) { Leave(); return; }
+            if (Acting)
+            {
+                Match.Leave(LocalPlayerId, "left");
+                PublishEvents();
+                SendDigest();
+                SendKeyframe(NetTarget.Others);
+                int to = Successor();
+                if (to >= 0) Session.HandOverMaster(to);
+                Note("master_handover", $"leaving the case; to peer {to}");
+            }
+            else
+            {
+                _w.Reset();
+                _w.Byte((byte)NetMsg.Bye);
+                Send(NetTarget.Master, NetChannel.Reliable);
+            }
+            _leaveAt = _now + flushSeconds;
+            Note("leave", "left the case on purpose");
         }
 
         private void OnJoin(JoinResult r)
@@ -171,6 +219,7 @@ namespace HollowLaws.Net
                 Lobby.Clear();
                 Lobby.Add(new LobbyEntry { PeerId = Session.LocalPeerId, Name = MyName(), SeatKey = _myKey, Ready = true, IsMaster = true, Look = MyLook(), PingMs = Session.RttMs });
                 LocalReady = true;
+                AiFill = r.QuickPlay || Settings.AiFill;
                 BroadcastLobby();
             }
             else SendHello();
@@ -258,7 +307,7 @@ namespace HollowLaws.Net
         /// <summary>The master has not yet listed this phone (lobby) or given it a seat (match).</summary>
         private bool NeedsHello()
         {
-            if (_backgrounded) return false;
+            if (_backgrounded || Leaving) return false;
             if (Phase == NetPhase.Lobby)
             {
                 foreach (var e in Lobby) if (e.PeerId == Session.LocalPeerId) return false;
@@ -281,6 +330,17 @@ namespace HollowLaws.Net
             _w.Bool(ready);
             Send(NetTarget.Master, NetChannel.Reliable);
         }
+
+        /// <summary>The host's lobby switch: fill empty seats with AI Wardens at the start. Guests only see it.</summary>
+        public void SetAiFill(bool on)
+        {
+            if (!Session.IsMaster || Phase != NetPhase.Lobby || AiFill == on) return;
+            AiFill = on;
+            BroadcastLobby();
+        }
+
+        /// <summary>Wardens the next case starts with: the people in the lobby, plus AI in the empty seats if AI fill is on.</summary>
+        public int AiSeatsAtStart(int people) => AiFill ? Math.Max(0, Math.Min(Match.MaxPlayers, Settings.TeamSize) - Math.Min(people, Match.MaxPlayers)) : 0;
 
         /// <summary>Everyone in the lobby is ready (the master's START is enabled).</summary>
         public bool AllReady
@@ -305,6 +365,7 @@ namespace HollowLaws.Net
             _w.Reset();
             _w.Byte((byte)NetMsg.Lobby);
             _w.Float(QuickPlayCountdown);
+            _w.Byte((byte)(AiFill ? 1 : 0));
             _w.VarU((ulong)Lobby.Count);
             foreach (var e in Lobby)
             {
@@ -319,7 +380,18 @@ namespace HollowLaws.Net
 
         private void ReadLobby(StateReader r)
         {
+            // a lobby during a case that is still running is stale (a reordered packet): the match goes on
+            if (Phase == NetPhase.Playing && Match != null && Match.Outcome == MatchOutcome.Running) return;
+            if (Phase == NetPhase.Playing)
+            {
+                // the case is over and the host took the room back to its lobby: get ready for the next one
+                Phase = NetPhase.Lobby;
+                Acting = false;
+                LocalReady = false;
+                CasesPlayed++;
+            }
             QuickPlayCountdown = r.Float();
+            AiFill = (r.Byte() & 1) != 0;
             Lobby.Clear();
             for (int n = r.Count(16); n > 0; n--)
             {
@@ -339,12 +411,14 @@ namespace HollowLaws.Net
         public void Update(float dt)
         {
             _now += dt;
+            if (Leaving && _now >= _leaveAt) { Leave(); return; }
             Session.Poll();
             if (Phase == NetPhase.Lobby && Session.IsMaster) LobbyTick(dt);
             if (Phase == NetPhase.Lobby) PingTick();
             if ((Phase == NetPhase.Lobby || Phase == NetPhase.Playing) && !Session.IsMaster && !Acting && NeedsHello() && _now - _lastHelloAt > 1.0)
                 SendHello();                                    // a Hello lost to a leaving or stalled master: say it again
             if (Phase != NetPhase.Playing || Match == null) return;
+            if (Leaving) return;                                // the Bye is out; nothing more from this phone
             if (Acting) MasterUpdate(dt);
             else
             {
@@ -456,10 +530,16 @@ namespace HollowLaws.Net
                     case NetMsg.Lobby: if (!Session.IsMaster && sender == Session.MasterPeerId) ReadLobby(_r); break;
                     case NetMsg.Ready: if (Session.IsMaster) SetLobbyReady(sender, _r.Bool()); break;
                     case NetMsg.Start: OnStart(sender, _r); break;
-                    case NetMsg.Refused: if (sender != Session.MasterPeerId) break; Phase = NetPhase.Failed; LastJoin = new JoinResult { Failure = JoinFailure.Full }; Session.Leave(); JoinCompleted?.Invoke(LastJoin); break;
+                    case NetMsg.Refused:
+                        if (sender != Session.MasterPeerId) break;
+                        var why = _r.Remaining > 0 ? (JoinFailure)_r.Byte() : JoinFailure.Full;
+                        if (why != JoinFailure.LeftThisCase) why = JoinFailure.Full;
+                        Phase = NetPhase.Failed; LastJoin = new JoinResult { Failure = why }; Session.Leave(); JoinCompleted?.Invoke(LastJoin);
+                        break;
                     case NetMsg.Input: if (Acting) OnInput(sender, _r); break;
                     case NetMsg.Command: if (Acting) OnCommand(sender, _r); break;
                     case NetMsg.Away: if (Acting) OnAway(sender); break;
+                    case NetMsg.Bye: if (Acting) OnBye(sender); break;
                     case NetMsg.Profile: OnProfile(sender, _r); break;
                     case NetMsg.Digest: OnDigest(sender, data); break;
                     case NetMsg.Events: OnEvents(sender, _r); break;

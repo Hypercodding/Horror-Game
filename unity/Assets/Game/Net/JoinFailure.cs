@@ -21,6 +21,9 @@ namespace HollowLaws.Net
         OnlineUnavailable,
         /// <summary>Left on purpose, or the room was shut down by the master.</summary>
         Left,
+        /// <summary>Back after leaving this case for good (LEAVE, or away past the 120 s hold): the case goes on without
+        /// you; the next one starts from the room's lobby.</summary>
+        LeftThisCase,
     }
 
     /// <summary>Player-facing text for each failure, and whether to offer the one-tap "create instead".</summary>
@@ -38,6 +41,7 @@ namespace HollowLaws.Net
             JoinFailure.Network => "Can't connect",
             JoinFailure.OnlineUnavailable => "Online play isn't ready",
             JoinFailure.Left => "Left the room",
+            JoinFailure.LeftThisCase => "You left this case",
             _ => "Couldn't join",
         };
 
@@ -56,6 +60,7 @@ namespace HollowLaws.Net
             JoinFailure.Network => "We can't reach the game servers. Check your connection and try again.",
             JoinFailure.OnlineUnavailable => "Online play isn't set up in this build (no Photon App ID). Solo and Night Shift work offline.",
             JoinFailure.Left => "You left the room.",
+            JoinFailure.LeftThisCase => "Your Warden left this case for good. Your crew plays on; join them again when it ends.",
             _ => "Something went wrong joining that room.",
         };
 

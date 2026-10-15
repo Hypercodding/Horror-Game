@@ -135,7 +135,10 @@ namespace HollowLaws.Net.Tests
             rig.Run(4f);
             Assert.All(rig.Phones[0].Driver.Lobby, e => Assert.True(e.PingMs >= 0, e.Name + " has no ping"));
 
-            // the match carries them in its seats, to every phone
+            // the match carries them in its seats, to every phone (the host turned AI fill on: one AI in the fourth seat)
+            rig.Phones[0].Driver.SetAiFill(true);
+            rig.Run(1f);
+            Assert.All(rig.Phones, p => Assert.True(p.Driver.AiFill));
             rig.Phones[0].Driver.StartMatch();
             rig.Run(4f, until: () => rig.Phones.All(p => p.Driver.Match != null && p.Driver.LocalPlayerId != null));
             foreach (var p in rig.Phones)

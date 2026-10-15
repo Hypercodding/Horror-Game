@@ -16,13 +16,14 @@ namespace HollowLaws.Net
     {
         /// <summary>peer -> master, reliable: token, name, look (character, tint). Sent on joining, and again to reclaim a slot.</summary>
         Hello = 1,
-        /// <summary>master -> all, reliable: who is in the lobby (name, look, ready, ping); quick-play countdown.</summary>
+        /// <summary>master -> all, reliable: quick-play countdown, room flags (AI fill), who is in the lobby (name, look,
+        /// ready, ping). Also sent when a finished case returns the room to its lobby.</summary>
         Lobby = 2,
         /// <summary>peer -> master, reliable: ready or not.</summary>
         Ready = 3,
         /// <summary>master -> all, reliable: match options and seats (players see the briefing at once).</summary>
         Start = 4,
-        /// <summary>master -> one peer, reliable: no seat for you (full of people).</summary>
+        /// <summary>master -> one peer, reliable: no seat for you, and why (a JoinFailure byte: Full, LeftThisCase).</summary>
         Refused = 5,
         /// <summary>peer -> master, unreliable, every tick: the last three inputs (seq, pos, facing, gait, voice level 0-15).</summary>
         Input = 6,
@@ -38,6 +39,8 @@ namespace HollowLaws.Net
         Away = 11,
         /// <summary>peer -> master, reliable, lobby only: my name and look changed, or my ping did (every few seconds).</summary>
         Profile = 12,
+        /// <summary>peer -> master, reliable: I am leaving this case for good (LEAVE, or quitting): my Warden leaves.</summary>
+        Bye = 13,
     }
 
     /// <summary>A seat in the match: which player id a person (token) has, and on which peer they are now.</summary>

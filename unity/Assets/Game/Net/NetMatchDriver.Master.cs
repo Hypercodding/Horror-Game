@@ -17,8 +17,9 @@ namespace HollowLaws.Net
         private int _eventCursor;
 
         /// <summary>
-        /// Master: start the match with everyone in the lobby (join order = p1, p2...) and AI up to the team size.
-        /// Quick play calls this itself after the search window.
+        /// Master: start the match with everyone in the lobby (join order = p1, p2...) and, if the room fills with AI, AI
+        /// Wardens in the empty seats up to the team size (at the start only: never later). Quick play calls this itself
+        /// after the search window.
         /// </summary>
         public void StartMatch()
         {
@@ -29,7 +30,7 @@ namespace HollowLaws.Net
                 Seed = Settings.NewSeed(), MapId = o.MapId, BodyId = o.BodyId, DirectorId = o.DirectorId, ControllerId = o.ControllerId,
                 Laws = o.Laws, Humans = Math.Min(Lobby.Count, Match.MaxPlayers), LogTransitions = o.LogTransitions,
             };
-            options.Bots = Math.Max(0, Math.Min(Match.MaxPlayers, Settings.TeamSize) - options.Humans);
+            options.Bots = AiSeatsAtStart(options.Humans);
             Slots.Clear();
             for (int i = 0; i < options.Humans; i++)
                 Slots.Add(new NetSlot { PlayerId = "p" + (i + 1), SeatKey = Lobby[i].SeatKey, Name = Lobby[i].Name, Look = Lobby[i].Look, PeerId = Lobby[i].PeerId });
@@ -37,7 +38,8 @@ namespace HollowLaws.Net
             Match = new Match(Content, options);
             Acting = true;
             _wasMaster = true;
-            _epoch = 1;
+            _epoch++;                                    // a later case in the same room is a new epoch everywhere
+            _endedAt = -1;
             _author = Session.LocalPeerId;
             LocalPlayerId = SlotOfPeer(Session.LocalPeerId)?.PlayerId;
             _eventCursor = 0;
@@ -52,7 +54,7 @@ namespace HollowLaws.Net
             NetCodec.Slots(_w, Slots);
             Send(NetTarget.Others, NetChannel.Reliable);
             SendKeyframe(NetTarget.Others);
-            Note("match_start", $"{options.Humans} humans + {options.Bots} AI, seed {options.Seed}");
+            Note("match_start", $"{options.Humans} humans + {options.Bots} AI (AI fill {(AiFill ? "on" : "off")}), seed {options.Seed}");
             MatchStarted?.Invoke();
         }
 
@@ -120,8 +122,15 @@ namespace HollowLaws.Net
                 slot.Look = look;
                 SlotsVersion++;
                 var p = Match.PlayerById(slot.PlayerId);
+                if (p != null && p.Life == LifeState.Left)
+                {
+                    // they left this case for good (or were away past the hold): never back into it
+                    slot.PeerId = -1;
+                    Refuse(sender, JoinFailure.LeftThisCase);
+                    Note("hello_refused", $"{name} left this case");
+                    return;
+                }
                 if (p != null && p.Away) Match.Return(p.Id);
-                else if (p != null && p.IsBot) Match.ClaimSlot(p.Id);
                 Note("reconnect", $"{name} back as {slot.PlayerId}");
             }
             else
@@ -129,19 +138,21 @@ namespace HollowLaws.Net
                 // one seat per connection: a phone that already has one cannot take another with a new token
                 if (SlotOfPeer(sender) != null) { Note("hello_refused", $"peer {sender} already has a seat"); return; }
                 var id = Match.ClaimSlot(null);
-                if (id == null)
-                {
-                    _w.Reset();
-                    _w.Byte((byte)NetMsg.Refused);
-                    Send(sender, NetChannel.Reliable);
-                    return;
-                }
+                if (id == null) { Refuse(sender, JoinFailure.Full); return; }
                 Slots.Add(new NetSlot { PlayerId = id, SeatKey = key, Name = name, Look = look, PeerId = sender });
                 SlotsVersion++;
                 Note("late_join", $"{name} takes {id}");
             }
             PublishEvents();
             SendKeyframe(NetTarget.Others);
+        }
+
+        private void Refuse(int peer, JoinFailure why)
+        {
+            _w.Reset();
+            _w.Byte((byte)NetMsg.Refused);
+            _w.Byte((byte)why);
+            Send(peer, NetChannel.Reliable);
         }
 
         private void OnInput(int sender, StateReader r)
@@ -180,8 +191,20 @@ namespace HollowLaws.Net
         {
             var slot = SlotOfPeer(sender);
             if (slot == null || Match == null) return;
-            Match.Background(slot.PlayerId);
+            Match.Background(slot.PlayerId, "away");
             slot.PeerId = -1;                 // its connection is going away; the rejoin brings a new one
+            slot.HasPending = false;
+        }
+
+        /// <summary>A person left the case on purpose: their Warden leaves for good (never an AI in their place).</summary>
+        private void OnBye(int sender)
+        {
+            var slot = SlotOfPeer(sender);
+            if (slot == null || Match == null) return;
+            Match.Leave(slot.PlayerId, "left");
+            slot.PeerId = -1;
+            slot.HasPending = false;
+            Note("left", $"{slot.Name} left the case");
         }
 
         private bool PeerHere(int peer)
@@ -190,14 +213,17 @@ namespace HollowLaws.Net
             return false;
         }
 
-        /// <summary>A peer is gone (left, timed out, or the stalled old master): an AI holds their seat (rule 6).</summary>
+        /// <summary>
+        /// A peer is gone without a Bye (timed out, the app killed, the stalled old master): their Warden is out of play and
+        /// the seat is held 120 s (owner 2026-10-15: never an AI in their place).
+        /// </summary>
         private void SeatLost(int peer)
         {
             var slot = SlotOfPeer(peer);
             if (slot == null || Match == null) return;
             slot.PeerId = -1;
             slot.HasPending = false;
-            Match.Background(slot.PlayerId);
+            Match.Background(slot.PlayerId, "disconnected");
         }
 
         private void MasterUpdate(float dt)
@@ -240,6 +266,40 @@ namespace HollowLaws.Net
                 steps++;
             }
             if (steps == Settings.MaxStepsPerUpdate) _accumulator = 0f;   // a long hitch drops sim time rather than spiralling
+            if (m.Outcome != MatchOutcome.Running)
+            {
+                if (_endedAt < 0) _endedAt = _now;
+                else if (_now - _endedAt >= Settings.BackToLobbySeconds) BackToLobby();
+            }
+        }
+
+        private double _endedAt = -1;
+
+        /// <summary>
+        /// The case is over: the room goes back to its lobby with everyone still connected (the host ready, the others to
+        /// tap READY), open again for friends. The finished match stays readable for the end screens.
+        /// </summary>
+        private void BackToLobby()
+        {
+            if (!Session.IsMaster) return;
+            Lobby.Clear();
+            Lobby.Add(new LobbyEntry { PeerId = Session.LocalPeerId, Name = MyName(), SeatKey = _myKey, Ready = true, IsMaster = true, Look = MyLook(), PingMs = Session.RttMs });
+            foreach (var s in Slots)
+            {
+                if (s.PeerId < 0 || s.PeerId == Session.LocalPeerId || !PeerHere(s.PeerId)) continue;
+                var p = Match?.PlayerById(s.PlayerId);
+                if (p != null && p.Life == LifeState.Left) continue;
+                Lobby.Add(new LobbyEntry { PeerId = s.PeerId, Name = s.Name, SeatKey = s.SeatKey, Look = s.Look, PingMs = -1 });
+            }
+            Phase = NetPhase.Lobby;
+            Acting = false;
+            LocalReady = true;
+            QuickPlayCountdown = -1f;
+            _endedAt = -1;
+            CasesPlayed++;
+            Session.SetRoomOpen(true);
+            Note("back_to_lobby", $"{Lobby.Count} in the lobby");
+            BroadcastLobby();
         }
 
         /// <summary>New sim events go out in one reliable batch per tick.</summary>
@@ -361,15 +421,14 @@ namespace HollowLaws.Net
                 {
                     s.PeerId = Session.LocalPeerId;
                     if (Match.PlayerById(s.PlayerId)?.Away == true) Match.Return(s.PlayerId);
-                    else if (Match.PlayerById(s.PlayerId)?.IsBot == true) Match.ClaimSlot(s.PlayerId);
                     LocalPlayerId = s.PlayerId;
                     continue;
                 }
                 bool here = false;
                 foreach (var p in Session.Peers) if (p.Id == s.PeerId) here = true;
                 if (here && s.PeerId != previous) continue;
-                s.PeerId = -1;                                   // gone, or the master that stalled: an AI holds the seat
-                Match.Background(s.PlayerId);
+                s.PeerId = -1;                                   // gone, or the master that stalled: out of play, seat held
+                Match.Background(s.PlayerId, "disconnected");
             }
             // my own actions the state I restored may not hold yet
             var me = LocalPlayerId != null ? SlotOfPlayer(LocalPlayerId) : null;

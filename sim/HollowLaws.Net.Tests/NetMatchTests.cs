@@ -76,11 +76,12 @@ namespace HollowLaws.Net.Tests
         private static LinkProfile Link(float ms, float jitter = 0, float loss = 0) => new LinkProfile(ms, jitter, loss);
 
         /// <summary>A room with <paramref name="phones"/> phones (the first creates it), everyone ready, the match started.</summary>
-        private LoopbackRig Start(int phones, Func<int, LinkProfile> link, ulong seed = 42, int teamSize = 4)
+        private LoopbackRig Start(int phones, Func<int, LinkProfile> link, ulong seed = 42, int teamSize = 4, bool aiFill = true)
         {
             var rig = new LoopbackRig(NetTestContent.Get(), Build, seed);
             var host = rig.AddPhone(link: link(0));
             host.Driver.Settings.TeamSize = teamSize;
+            host.Driver.Settings.AiFill = aiFill;
             host.Driver.CreateRoom("eu");
             rig.Run(2f, until: () => host.Driver.Phase == NetPhase.Lobby);
             Assert.Equal(NetPhase.Lobby, host.Driver.Phase);
@@ -203,7 +204,7 @@ namespace HollowLaws.Net.Tests
         }
 
         [Fact]
-        public void BackgroundedSixtySecondsTheAiHoldsTheSeatAndTheRejoinRestoresIt()
+        public void BackgroundedSixtySecondsTheWardenIsOutOfPlayAndTheRejoinPutsItBack()
         {
             var rig = Start(3, i => Link(50, 5));
             var c = new Checker();
@@ -215,18 +216,22 @@ namespace HollowLaws.Net.Tests
             var name = away.Session.Name;
             var mm = master.Driver.Match!;
             var mine = mm.PlayerById(id)!;
-            mine.Inventory.Add("item.bell_clapper");     // something to come back to (test hook on the master)
             mine.SaltLeft = 2;
-            mine.Invulnerable = true;
+            mm.Components[0].CarriedBy = id;              // something they carried (test hook on the master)
             var code = master.Session.Room;
 
             away.Driver.NotifyBackground();
             rig.Run(0.5f);
             rig.Cloud.Kill(away.Session);                // the OS froze the app: silence
             var heldAt = mine.Pos;
+            Assert.True(mine.Away, "the Warden should be out of play while they are away");
+            Assert.Null(mm.Components[0].CarriedBy);      // dropped: the team can go on
             RunChecked(rig, c, 60f);
-            Assert.True(mine.Away, "an AI should hold the seat while they are away");
-            Assert.NotEqual(heldAt, mine.Pos);           // and actually play it
+            Assert.True(mine.Away);
+            Assert.False(mine.IsBot);                    // never an AI in their place (owner 2026-10-15)
+            Assert.Equal(heldAt, mine.Pos);              // and nobody walked it
+            foreach (var p in rig.Phones.Where(p => p != away && !p.Session.IsDead))
+                Assert.True(p.Driver.Match!.PlayerById(id)!.Away, "every phone sees them away");
 
             // back: tear down, rejoin from scratch with the stored room and token
             var back = rig.AddPhone(name: name + "'", token: token);
@@ -238,9 +243,9 @@ namespace HollowLaws.Net.Tests
             Assert.Equal(id, back.Driver.LocalPlayerId);
             Assert.False(mine.Away);
             Assert.False(mine.IsBot);
-            Assert.Contains("item.bell_clapper", mine.Inventory);
-            Assert.Equal(2, mine.SaltLeft);
+            Assert.Equal(0, mine.SaltLeft);              // empty-handed
             Assert.InRange(rejoin, 0, 10);
+            Assert.Contains(mm.Events, e => e.Kind == "returned" && e.Actor == id);
             var at = mine.Pos;
             RunChecked(rig, c, 10f);
             Assert.Equal(0, c.Mismatches);
