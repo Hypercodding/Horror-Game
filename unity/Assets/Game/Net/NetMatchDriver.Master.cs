@@ -32,7 +32,7 @@ namespace HollowLaws.Net
             options.Bots = Math.Max(0, Math.Min(Match.MaxPlayers, Settings.TeamSize) - options.Humans);
             Slots.Clear();
             for (int i = 0; i < options.Humans; i++)
-                Slots.Add(new NetSlot { PlayerId = "p" + (i + 1), Token = Lobby[i].Token, Name = Lobby[i].Name, PeerId = Lobby[i].PeerId });
+                Slots.Add(new NetSlot { PlayerId = "p" + (i + 1), SeatKey = Lobby[i].SeatKey, Name = Lobby[i].Name, PeerId = Lobby[i].PeerId });
             Match = new Match(Content, options);
             Acting = true;
             _wasMaster = true;
@@ -61,9 +61,9 @@ namespace HollowLaws.Net
             return null;
         }
 
-        private NetSlot? SlotOfToken(string token)
+        private NetSlot? SlotOfKey(string key)
         {
-            foreach (var s in Slots) if (s.Token == token) return s;
+            foreach (var s in Slots) if (s.SeatKey == key) return s;
             return null;
         }
 
@@ -76,19 +76,20 @@ namespace HollowLaws.Net
         private void OnHello(int sender, StateReader r)
         {
             string token = r.StrNotNull(), name = r.StrNotNull();
+            string key = NetCodec.SeatKey(token);            // only the hash is kept and shared
             if (Phase == NetPhase.Lobby && Session.IsMaster)
             {
                 bool known = false;
                 for (int i = 0; i < Lobby.Count; i++)
-                    if (Lobby[i].PeerId == sender) { known = true; var e = Lobby[i]; e.Name = name; e.Token = token; Lobby[i] = e; }
-                if (!known) Lobby.Add(new LobbyEntry { PeerId = sender, Name = name, Token = token });
+                    if (Lobby[i].PeerId == sender) { known = true; var e = Lobby[i]; e.Name = name; e.SeatKey = key; Lobby[i] = e; }
+                if (!known) Lobby.Add(new LobbyEntry { PeerId = sender, Name = name, SeatKey = key });
                 BroadcastLobby();
                 return;
             }
             if (Phase != NetPhase.Playing || !Acting || Match == null) return;
 
             // a seat for someone arriving mid-match: their own (reconnect), else an AI's (late join), else a new one
-            var slot = SlotOfToken(token);
+            var slot = SlotOfKey(key);
             if (slot != null)
             {
                 // a live seat is never taken over by another connection (a stolen token); the owner's own peer may re-hello
@@ -114,7 +115,7 @@ namespace HollowLaws.Net
                     Send(sender, NetChannel.Reliable);
                     return;
                 }
-                Slots.Add(new NetSlot { PlayerId = id, Token = token, Name = name, PeerId = sender });
+                Slots.Add(new NetSlot { PlayerId = id, SeatKey = key, Name = name, PeerId = sender });
                 Note("late_join", $"{name} takes {id}");
             }
             PublishEvents();
@@ -314,6 +315,8 @@ namespace HollowLaws.Net
                 }
             }
             catch (Exception e) { Note("master_declined", e.Message); return; }
+            // never reuse a tick this phone already showed events for: the new timeline starts after the old one
+            if (Match.Tick <= _lastEventTick) Match.SetTickForReplica(_lastEventTick + 1);
             Acting = true;
             _epoch++;
             _author = Session.LocalPeerId;
@@ -323,7 +326,7 @@ namespace HollowLaws.Net
             foreach (var s in Slots)
             {
                 s.HasPending = false;
-                if (s.Token == Settings.Who.PlayerToken)          // my own seat, by token (after a rejoin the peer id is new)
+                if (s.SeatKey == _myKey)                          // my own seat, by key (after a rejoin the peer id is new)
                 {
                     s.PeerId = Session.LocalPeerId;
                     if (Match.PlayerById(s.PlayerId)?.Away == true) Match.Return(s.PlayerId);
@@ -337,7 +340,10 @@ namespace HollowLaws.Net
                 s.PeerId = -1;                                   // gone, or the master that stalled: an AI holds the seat
                 Match.Background(s.PlayerId);
             }
-            foreach (var (seq, c) in _pendingCommands) _commands.Enqueue(c);   // my own unacknowledged actions
+            // my own actions the state I restored may not hold yet
+            var me = LocalPlayerId != null ? SlotOfPlayer(LocalPlayerId) : null;
+            foreach (var (seq, c) in _pendingCommands)
+                if (me == null || seq > me.CommandSeq) { _commands.Enqueue(c); if (me != null) me.CommandSeq = seq; }
             _pendingCommands.Clear();
             Migrations++;
             Note("master_change", $"{previous} -> {Session.LocalPeerId} (this phone) at tick {Match.Tick}");

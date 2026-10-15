@@ -130,13 +130,38 @@ namespace HollowLaws.Net.Tests
             c.MasterChanged += m => masterSeenByC = m;
             for (int i = 0; i < 100; i++) { cloud.Advance(0.01f); b.Poll(); c.Poll(); }
             Assert.Equal(a.LocalPeerId, b.MasterPeerId);     // the cloud does not know yet
-            b.RequestMasterTakeover();
+            b.RequestMasterTakeover();                       // only 1 s of silence: refused (Fusion's 2 s idle rule)
+            for (int i = 0; i < 30; i++) { cloud.Advance(0.01f); b.Poll(); c.Poll(); }
+            Assert.False(b.IsMaster);
+            for (int i = 0; i < 80; i++) { cloud.Advance(0.01f); b.Poll(); c.Poll(); }
+            b.RequestMasterTakeover();                       // 2.1 s: granted
             for (int i = 0; i < 30; i++) { cloud.Advance(0.01f); b.Poll(); c.Poll(); }
             Assert.True(b.IsMaster);
             Assert.Equal(b.LocalPeerId, masterSeenByC);
             Assert.Equal(3, c.Peers.Count);                  // A is still "in" the room until the timeout
-            for (int i = 0; i < 1100; i++) { cloud.Advance(0.01f); b.Poll(); c.Poll(); }
+            for (int i = 0; i < 900; i++) { cloud.Advance(0.01f); b.Poll(); c.Poll(); }
             Assert.Equal(2, c.Peers.Count);
+        }
+
+        [Fact]
+        public void AHealthyMasterCannotBeTakenOver()
+        {
+            var cloud = new LoopbackCloud();
+            var a = cloud.Connect("A");
+            a.CreateRoom("eu", false, Who("A"));
+            var code = Await(cloud, a).Code;
+            var b = cloud.Connect("B");
+            b.JoinRoom(code, Who("B")); Await(cloud, b);
+            // A keeps talking (a digest every tick); B's own link was down and it asks anyway
+            for (int i = 0; i < 300; i++)
+            {
+                cloud.Advance(0.01f);
+                a.Send(NetTarget.Others, NetChannel.Unreliable, new byte[] { 8 }, 0, 1);
+                a.Poll(); b.Poll();
+                if (i % 25 == 0) b.RequestMasterTakeover();
+            }
+            Assert.True(a.IsMaster);
+            Assert.False(b.IsMaster);
         }
     }
 }

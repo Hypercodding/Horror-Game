@@ -22,6 +22,7 @@ namespace HollowLaws.Net
         private float _inputAccumulator;
         private double _lastDigestAt = -1;
         private int _lastEventTick = -1;
+        private int _eventEpoch;
 
         // the newest keyframe and digest, kept to take over as master
         private byte[] _keyframe = new byte[8192];
@@ -31,6 +32,7 @@ namespace HollowLaws.Net
         private int _digestLen, _digestBody;
         private int _digestTick = -1;
         private int _digestEpoch;
+        private uint _digestCommandAck;
         private double _lastResend;
 
         private void OnStart(int sender, StateReader r)
@@ -49,7 +51,7 @@ namespace HollowLaws.Net
 
         private string? MySeat()
         {
-            foreach (var s in Slots) if (s.Token == Settings.Who.PlayerToken) return s.PlayerId;
+            foreach (var s in Slots) if (s.SeatKey == _myKey) return s.PlayerId;
             return null;
         }
 
@@ -71,6 +73,11 @@ namespace HollowLaws.Net
             int epoch = _r.Int();
             if (!FromAuthority(sender, epoch) || Acting) return;
             NetCodec.ReadSlots(_r, Slots);
+            // what the master's snapshot holds of my actions is safe now
+            foreach (var s in Slots)
+                if (s.SeatKey == _myKey)
+                    for (int i = _pendingCommands.Count - 1; i >= 0; i--)
+                        if (_pendingCommands[i].seq <= s.CommandSeq) _pendingCommands.RemoveAt(i);
             int at = _r.Position, len = data.Offset + data.Count - at;
             if (_keyframe.Length < len) _keyframe = new byte[len * 2];
             Buffer.BlockCopy(data.Array!, at, _keyframe, 0, len);
@@ -138,8 +145,9 @@ namespace HollowLaws.Net
             {
                 var me = Match.Players[localIndex];
                 if (!me.Away && !_backgrounded) _reconciler.Acknowledge(inputAck, me.Pos, _inputSeq);
-                for (int i = _pendingCommands.Count - 1; i >= 0; i--)
-                    if (_pendingCommands[i].seq <= commandAck) _pendingCommands.RemoveAt(i);
+                // a digest acknowledgement stops the resending, but the command is kept until a keyframe holds it: a new
+                // master restores from its keyframe and might not have it otherwise
+                if (commandAck > _digestCommandAck) _digestCommandAck = commandAck;
                 // the master thinks we are away but we are here (we stalled as master, or a blip): ask for the seat back
                 if (me.Away && !_backgrounded && _now - _lastHelloAt > 1.0) SendHello();
             }
@@ -150,7 +158,10 @@ namespace HollowLaws.Net
             int epoch = r.Int();
             if (Acting || !FromAuthority(sender, epoch) || Match == null) return;
             int tick = r.Int();
-            if (tick <= _lastEventTick) return;                // a new master replaying a tick we already showed
+            // a new master's events are new even for a tick number the old one used (its timeline replaced the old one's);
+            // within one master, each tick's batch is shown once
+            if (epoch > _eventEpoch) { _eventEpoch = epoch; _lastEventTick = -1; }
+            if (tick <= _lastEventTick) return;
             _lastEventTick = tick;
             for (int n = r.Count(4096); n > 0; n--)
                 Match.Events.Add(new SimEvent { Tick = tick, Kind = r.StrNotNull(), Actor = r.Str(), Detail = r.Str() });
@@ -183,21 +194,25 @@ namespace HollowLaws.Net
             double silent = _now - _lastDigestAt;
             // a handover the cloud started gets a few seconds; if that phone never takes over (no keyframe), ask anyway
             bool handoverUnderWay = Session.MasterPeerId != _author && Session.MasterPeerId >= 0 && _now - _masterChangedAt < Settings.StallSeconds + 1.0;
-            if (_keyframeLen > 0 && !handoverUnderWay && silent > Settings.StallSeconds && _now - _lastTakeoverAsk > Settings.StallSeconds)
+            // The cloud decides: Fusion 2.1 grants the request only once the master has been idle 2 s, so a phone whose own
+            // link dropped (a tunnel) cannot steal it from a healthy master. Ask so the request lands as the threshold
+            // passes (minus half a round trip), then every 0.25 s while it is still silent: recovery ~ threshold + RTT.
+            double oneWay = Session.RttMs > 0 ? Session.RttMs / 2000.0 : 0.05;
+            if (_keyframeLen > 0 && !handoverUnderWay && silent > Settings.StallSeconds - oneWay && _now - _lastTakeoverAsk >= 0.25)
             {
                 int rank = 0;
                 foreach (var p in Session.Peers)
                     if (p.Id != _author && p.Id != Session.MasterPeerId && p.Id < Session.LocalPeerId) rank++;
-                if (silent > Settings.StallSeconds + rank * 0.75)
+                if (silent > Settings.StallSeconds - oneWay + rank * 0.1)
                 {
+                    if (_now - _lastTakeoverAsk > 1.0) Note("master_stall", $"no digest for {silent:0.0} s; asking to take over (rank {rank})");
                     _lastTakeoverAsk = _now;
-                    Note("master_stall", $"no digest for {silent:0.0} s; asking to take over (rank {rank})");
                     Session.RequestMasterTakeover();
                 }
             }
 
             // reliable is reliable only to a master that stays: resend what is still unacknowledged (the master dedupes)
-            if (_pendingCommands.Count > 0 && _now - _lastResend > 1.0) { _lastResend = _now; ResendCommands(); }
+            if (_pendingCommands.Count > 0 && _now - _lastResend > 1.0) { _lastResend = _now; ResendCommands(all: false); }
         }
 
         private double _lastTakeoverAsk = -10;
@@ -211,9 +226,10 @@ namespace HollowLaws.Net
         }
 
         /// <summary>A new master may never have received what we sent the old one: send what is unacknowledged again.</summary>
-        private void ResendCommands()
+        private void ResendCommands(bool all)
         {
-            foreach (var (seq, c) in _pendingCommands) SendCommandMsg(seq, c);
+            foreach (var (seq, c) in _pendingCommands)
+                if (all || seq > _digestCommandAck) SendCommandMsg(seq, c);
         }
     }
 }

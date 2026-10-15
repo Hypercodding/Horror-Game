@@ -42,7 +42,9 @@ namespace HollowLaws.Net
     public sealed class NetSlot
     {
         public string PlayerId = "";
-        public string Token = "";
+        /// <summary>SHA-256 of the player's token (hex, 32 chars). The token itself never goes on the wire to peers:
+        /// it is a reconnect credential, so only the master that receives a Hello ever sees one.</summary>
+        public string SeatKey = "";
         public string Name = "";
         /// <summary>The peer driving this seat now (-1: nobody connected).</summary>
         public int PeerId = -1;
@@ -61,7 +63,7 @@ namespace HollowLaws.Net
             w.VarU((ulong)slots.Count);
             foreach (var s in slots)
             {
-                w.Str(s.PlayerId); w.Str(s.Token); w.Str(s.Name);
+                w.Str(s.PlayerId); w.Str(s.SeatKey); w.Str(s.Name);
                 w.Int(s.PeerId);
                 w.VarU(s.InputSeq); w.VarU(s.CommandSeq);
             }
@@ -75,9 +77,21 @@ namespace HollowLaws.Net
             {
                 if (i == into.Count) into.Add(new NetSlot());
                 var s = into[i];
-                s.PlayerId = r.StrNotNull(); s.Token = r.StrNotNull(); s.Name = r.StrNotNull();
+                s.PlayerId = r.StrNotNull(); s.SeatKey = r.StrNotNull(); s.Name = r.StrNotNull();
                 s.PeerId = r.Int();
                 s.InputSeq = (uint)r.VarU(); s.CommandSeq = (uint)r.VarU();
+            }
+        }
+
+        /// <summary>The public form of a reconnect token: peers can match a seat to it but cannot recover the token.</summary>
+        public static string SeatKey(string token)
+        {
+            using (var sha = System.Security.Cryptography.SHA256.Create())
+            {
+                var h = sha.ComputeHash(System.Text.Encoding.UTF8.GetBytes(token ?? ""));
+                var sb = new System.Text.StringBuilder(32);
+                for (int i = 0; i < 16; i++) sb.Append(h[i].ToString("x2"));
+                return sb.ToString();
             }
         }
 

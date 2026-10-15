@@ -31,6 +31,8 @@ namespace HollowLaws.Net.Loopback
         /// <summary>Seats taken by nobody (dev and test rooms that look full).</summary>
         public int Ghosts;
         public int MasterId = -1;
+        /// <summary>When the master last sent anything (the cloud's view of whether it is alive).</summary>
+        public double MasterActiveAt;
         internal readonly List<LoopbackNetSession> Members = new List<LoopbackNetSession>();
         public int Count => Members.Count + Ghosts;
     }
@@ -47,6 +49,8 @@ namespace HollowLaws.Net.Loopback
         /// <summary>How long a silent peer stays in its room before the cloud drops it (Photon's default is ~10 s).</summary>
         public float DisconnectTimeoutS = 10f;
         public bool Offline;
+        /// <summary>Fusion 2.1's rule: a reassign request is refused unless the master has been silent this long.</summary>
+        public float ReassignThresholdS = 2f;
         public readonly List<RegionPing> RegionPings = new List<RegionPing> { new RegionPing("eu", 30), new RegionPing("us", 110), new RegionPing("asia", 220) };
         public readonly List<LoopbackRoom> Rooms = new List<LoopbackRoom>();
 
@@ -199,7 +203,9 @@ namespace HollowLaws.Net.Loopback
         {
             var room = RoomOf(s);
             if (room == null || s.Dead || room.MasterId == s.Id) return;
+            if (Now - room.MasterActiveAt < ReassignThresholdS) return;   // the master is fine: no false takeover
             room.MasterId = s.Id;
+            room.MasterActiveAt = Now;
             foreach (var m in room.Members) m.DeliverMasterChanged(s.Id);
         }
 
@@ -220,7 +226,7 @@ namespace HollowLaws.Net.Loopback
         private void AddMember(LoopbackRoom room, LoopbackNetSession s, bool created)
         {
             room.Members.Add(s);
-            if (room.MasterId < 0 || created) room.MasterId = s.Id;
+            if (room.MasterId < 0 || created) { room.MasterId = s.Id; room.MasterActiveAt = Now; }
             var peers = new NetPeer[room.Members.Count];
             for (int i = 0; i < peers.Length; i++) peers[i] = new NetPeer(room.Members[i].Id, room.Members[i].Name, false);
             s.DeliverJoin(new JoinResult { Code = room.Code, Created = created, QuickPlay = room.QuickPlay }, room, peers);
@@ -236,6 +242,7 @@ namespace HollowLaws.Net.Loopback
             {
                 room.MasterId = -1;
                 foreach (var m in room.Members) if (room.MasterId < 0 || m.Id < room.MasterId) room.MasterId = m.Id;
+                room.MasterActiveAt = Now;
                 if (room.MasterId >= 0) foreach (var m in room.Members) m.DeliverMasterChanged(room.MasterId);
             }
             if (room.Members.Count == 0 && room.Ghosts == 0) Rooms.Remove(room);
@@ -248,6 +255,7 @@ namespace HollowLaws.Net.Loopback
             if (from.Dead) return;
             var room = RoomOf(from);
             if (room == null) return;
+            if (from.Id == room.MasterId) room.MasterActiveAt = Now;
             if (target == NetTarget.Master) target = room.MasterId;
             foreach (var to in room.Members)
             {

@@ -355,5 +355,87 @@ namespace HollowLaws.Net.Tests
             Assert.Equal(epoch, victim.Driver.MasterEpoch);
             Assert.Equal(NetPhase.Playing, victim.Driver.Phase);
         }
+
+        [Fact]
+        public void NoPhoneEverReceivesAnotherPlayersToken()
+        {
+            var rig = new LoopbackRig(NetTestContent.Get(), Build, 9);
+            var received = new Dictionary<FakePhone, List<byte[]>>();
+            FakePhone Add()
+            {
+                var p = rig.AddPhone(link: Link(30));
+                received[p] = new List<byte[]>();
+                p.Session.MessageReceived += (from, ch, seg) => { var b = new byte[seg.Count]; Buffer.BlockCopy(seg.Array!, seg.Offset, b, 0, seg.Count); received[p].Add(b); };
+                return p;
+            }
+            var host = Add();
+            host.Driver.CreateRoom("eu");
+            rig.Run(2f, until: () => host.Driver.Phase == NetPhase.Lobby);
+            var b = Add(); b.Driver.JoinRoom(host.Session.Room);
+            var c = Add(); c.Driver.JoinRoom(host.Session.Room);
+            rig.Run(4f, until: () => host.Driver.AllReady && host.Driver.Lobby.Count == 3);
+            host.Driver.StartMatch();
+            rig.Run(15f);
+            var late = Add(); late.Driver.JoinRoom(host.Session.Room);
+            rig.Run(5f);
+            foreach (var p in rig.Phones.Where(p => p != host))
+                foreach (var other in rig.Phones.Where(o => o != p))
+                {
+                    var token = System.Text.Encoding.UTF8.GetBytes(other.Driver.Settings.Who.PlayerToken);
+                    Assert.DoesNotContain(received[p], m => IndexOf(m, token) >= 0);
+                }
+            // and the seats still work: everyone has one, matched by its key
+            Assert.All(rig.Phones, p => Assert.NotNull(p.Driver.LocalPlayerId));
+        }
+
+        private static int IndexOf(byte[] hay, byte[] needle)
+        {
+            for (int i = 0; i + needle.Length <= hay.Length; i++)
+            {
+                int k = 0;
+                while (k < needle.Length && hay[i + k] == needle[k]) k++;
+                if (k == needle.Length) return i;
+            }
+            return -1;
+        }
+
+        [Fact]
+        public void EveryEventOfTheNewMasterReachesThePhonesAfterAHandover()
+        {
+            var rig = Start(4, i => Link(80, 15, 0.03f));
+            rig.Run(30f);
+            var first = rig.Master()!;
+            rig.Cloud.Kill(first.Session);
+            rig.Run(4f, until: () => rig.Master() != null && rig.Master() != first);
+            var heir = rig.Master()!;
+            int from = heir.Driver.Match!.Tick;
+            rig.Run(20f);
+            var m = heir.Driver.Match!;
+            var heirEvents = m.Events.Where(e => e.Tick >= from).Select(e => $"{e.Tick}|{e.Kind}|{e.Actor}").ToList();
+            Assert.NotEmpty(heirEvents);
+            foreach (var p in rig.Phones.Where(p => p != first && p != heir))
+            {
+                var mine = p.Driver.Match!.Events.Where(e => e.Tick >= from).Select(e => $"{e.Tick}|{e.Kind}|{e.Actor}").ToList();
+                int upTo = mine.Count == 0 ? 0 : heirEvents.Count(e => int.Parse(e.Split('|')[0]) <= p.Driver.Match.Tick - 1);
+                Assert.Equal(heirEvents.Take(upTo), mine.Take(upTo));
+                Assert.True(mine.Count >= upTo);
+            }
+        }
+
+        [Fact]
+        public void ACommandIsKeptUntilAKeyframeHoldsIt()
+        {
+            var rig = Start(2, i => Link(50));
+            rig.Run(3f);
+            var master = rig.Master()!;
+            var client = rig.Phones.First(p => p != master);
+            var law = master.Driver.Match!.Laws.First(l => !l.IsHidden).Def.Id;
+            client.Driver.SendCommand(new MatchCommand(CommandKind.MarkLaw, "", law));
+            Assert.Equal(1, client.Driver.PendingCommands);
+            rig.Run(0.4f, until: () => client.Driver.Match!.MarkedLaws.Contains(law));
+            Assert.Contains(law, client.Driver.Match!.MarkedLaws);         // acknowledged by a digest...
+            rig.Run(1.2f);
+            Assert.Equal(0, client.Driver.PendingCommands);                 // ...and released once a keyframe holds it
+        }
     }
 }

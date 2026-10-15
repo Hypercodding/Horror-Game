@@ -40,7 +40,8 @@ namespace HollowLaws.Net
     {
         public int PeerId;
         public string Name;
-        public string Token;
+        /// <summary>The hash of the player's token (NetCodec.SeatKey), never the token.</summary>
+        public string SeatKey;
         public bool Ready;
         public bool IsMaster;
     }
@@ -81,6 +82,8 @@ namespace HollowLaws.Net
         public int LastKeyframeBytes { get; private set; }
         public int LastDigestBytes { get; private set; }
         public int CorrectionsApplied => _reconciler.Corrections;
+        /// <summary>Actions sent but not yet in a master keyframe (resent to a new master).</summary>
+        public int PendingCommands => _pendingCommands.Count;
 
         public event Action? MatchStarted;
         public event Action<JoinResult>? JoinCompleted;
@@ -95,6 +98,7 @@ namespace HollowLaws.Net
         private int _epoch;
         private int _author = -1;
         private bool _backgrounded;
+        private readonly string _myKey;
 
         public NetMatchDriver(INetSession session, Content content, NetMatchSettings settings)
         {
@@ -102,6 +106,7 @@ namespace HollowLaws.Net
             Content = content;
             Settings = settings;
             _r = new StateReader(_pool);
+            _myKey = NetCodec.SeatKey(settings.Who.PlayerToken);
             SeedPool();
             session.JoinCompleted += OnJoin;
             session.PeerJoined += OnPeerJoined;
@@ -158,7 +163,7 @@ namespace HollowLaws.Net
             if (Session.IsMaster && Phase == NetPhase.Lobby)
             {
                 Lobby.Clear();
-                Lobby.Add(new LobbyEntry { PeerId = Session.LocalPeerId, Name = Settings.Who.PlayerName, Token = Settings.Who.PlayerToken, Ready = true, IsMaster = true });
+                Lobby.Add(new LobbyEntry { PeerId = Session.LocalPeerId, Name = Settings.Who.PlayerName, SeatKey = _myKey, Ready = true, IsMaster = true });
                 LocalReady = true;
                 BroadcastLobby();
             }
@@ -188,7 +193,7 @@ namespace HollowLaws.Net
                 foreach (var e in Lobby) if (e.PeerId == Session.LocalPeerId) return false;
                 return true;
             }
-            foreach (var s in Slots) if (s.Token == Settings.Who.PlayerToken && s.PeerId == Session.LocalPeerId) return false;
+            foreach (var s in Slots) if (s.SeatKey == _myKey && s.PeerId == Session.LocalPeerId) return false;
             return true;
         }
 
@@ -230,7 +235,7 @@ namespace HollowLaws.Net
             _w.Byte((byte)NetMsg.Lobby);
             _w.Float(QuickPlayCountdown);
             _w.VarU((ulong)Lobby.Count);
-            foreach (var e in Lobby) { _w.Int(e.PeerId); _w.Str(e.Name); _w.Str(e.Token); _w.Bool(e.Ready); }
+            foreach (var e in Lobby) { _w.Int(e.PeerId); _w.Str(e.Name); _w.Str(e.SeatKey); _w.Bool(e.Ready); }
             Send(NetTarget.Others, NetChannel.Reliable);
             LobbyChanged?.Invoke();
         }
@@ -241,7 +246,7 @@ namespace HollowLaws.Net
             Lobby.Clear();
             for (int n = r.Count(16); n > 0; n--)
             {
-                var e = new LobbyEntry { PeerId = r.Int(), Name = r.StrNotNull(), Token = r.StrNotNull(), Ready = r.Bool() };
+                var e = new LobbyEntry { PeerId = r.Int(), Name = r.StrNotNull(), SeatKey = r.StrNotNull(), Ready = r.Bool() };
                 e.IsMaster = e.PeerId == Session.MasterPeerId;
                 Lobby.Add(e);
             }
@@ -391,7 +396,7 @@ namespace HollowLaws.Net
             if (Phase != NetPhase.Playing) return;
             if (master == Session.LocalPeerId && !Acting) BecomeMaster();
             else if (master != Session.LocalPeerId && Acting) StepDown();
-            if (!Acting) ResendCommands();
+            if (!Acting) ResendCommands(all: true);   // the new master dedupes what it already has
         }
 
         /// <summary>Most recent session events for telemetry, e.g. "master 3 -> 5 in 2.2 s".</summary>
