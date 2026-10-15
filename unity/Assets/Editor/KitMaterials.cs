@@ -49,6 +49,10 @@ namespace HollowLaws.EditorTools
                     mat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.BakedEmissive;
                 }
                 mat.SetFloat("_EnvironmentReflections", 1f);
+                if (set.EndsWith("Glass", StringComparison.Ordinal)) Glass(mat, ms != null);
+                else if (set.EndsWith("Cutout", StringComparison.Ordinal)) Cutout(mat);
+                else Opaque(mat);
+                if (emission != null && set == "HandLantern") mat.SetColor("_EmissionColor", new Color(1f, 0.86f, 0.62f) * 4f);   // the lantern's flame blooms
                 mat.enableInstancing = true;
                 EditorUtility.SetDirty(mat);
             }
@@ -56,6 +60,50 @@ namespace HollowLaws.EditorTools
             Plain("M_Skin", lit, new Color(0.55f, 0.57f, 0.55f), 0.55f);
             Plain("M_Shroud", lit, new Color(0.14f, 0.15f, 0.145f), 0.05f);
             AssetDatabase.SaveAssets();
+        }
+
+        /// <summary>Glass (*Glass sets: the ward door's wired glass, the lantern's globe): alpha-blended, both faces lit by
+        /// its own two shells, smoothness from the map (or high without one).</summary>
+        private static void Glass(Material m, bool hasMap)
+        {
+            m.SetFloat("_Surface", 1f);
+            m.SetFloat("_Blend", 0f);
+            m.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            m.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            m.SetFloat("_ZWrite", 0f);
+            m.SetFloat("_AlphaClip", 0f);
+            m.DisableKeyword("_ALPHATEST_ON");
+            if (!hasMap) m.SetFloat("_Smoothness", 0.88f);
+            m.SetOverrideTag("RenderType", "Transparent");
+            m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+        }
+
+        /// <summary>Cut-outs (*Cutout sets: the bed's wire link spring): alpha-tested, drawn from both sides (you see it
+        /// from under the bed).</summary>
+        private static void Cutout(Material m)
+        {
+            Opaque(m);
+            m.SetFloat("_AlphaClip", 1f);
+            m.SetFloat("_Cutoff", 0.5f);
+            m.EnableKeyword("_ALPHATEST_ON");
+            m.SetFloat("_Cull", 0f);
+            m.SetOverrideTag("RenderType", "TransparentCutout");
+            m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest;
+        }
+
+        private static void Opaque(Material m)
+        {
+            if (m.GetFloat("_Surface") < 0.5f && m.GetFloat("_AlphaClip") < 0.5f) return;      // already opaque: leave it untouched
+            m.SetFloat("_Surface", 0f);
+            m.SetFloat("_AlphaClip", 0f);
+            m.SetFloat("_ZWrite", 1f);
+            m.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.One);
+            m.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.Zero);
+            m.DisableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            m.DisableKeyword("_ALPHATEST_ON");
+            m.SetOverrideTag("RenderType", "Opaque");
+            m.renderQueue = -1;
         }
 
         private static Material LoadOrCreate(string name, Shader shader)

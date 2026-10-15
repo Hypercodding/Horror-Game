@@ -56,6 +56,8 @@ namespace HollowLaws.EditorTools.Saltmarsh
             public readonly List<WindowSpot> Windows = new List<WindowSpot>();
             public readonly List<DoorSpot> Doors = new List<DoorSpot>();
             public readonly List<(Vector3 pos, float yaw, string room)> Vents = new List<(Vector3, float, string)>();
+            /// <summary>Every gap cut in a wall line (doors, openings, windows, vents, the stairwell), for the trim.</summary>
+            public readonly List<(int floor, bool horiz, float c, Gap gap)> Gaps = new List<(int, bool, float, Gap)>();
         }
 
         // ---------------------------------------------------------------- mesh writer
@@ -111,7 +113,7 @@ namespace HollowLaws.EditorTools.Saltmarsh
         private static float Base(int floor) => floor * FloorH;
 
         /// <summary>Holes cut out of floors and ceilings for the ward stair (sim x0, y0, x1, y1).</summary>
-        private static IEnumerable<Rect> Holes(Room room, bool ceiling)
+        internal static IEnumerable<Rect> Holes(Room room, bool ceiling)
         {
             var stairHole = Rect.MinMaxRect(SaltmarshStairs.X0 - 0.1f, SaltmarshStairs.Y0, SaltmarshStairs.X1 + 0.05f, SaltmarshStairs.TopY);
             if (room.Id == "room.stairwell" && ceiling) yield return stairHole;
@@ -206,6 +208,9 @@ namespace HollowLaws.EditorTools.Saltmarsh
                     bool exterior = sides.Count == 1;
                     var segGaps = gaps.Where(g => g.B > a && g.A < b).ToList();
                     if (exterior && sides[0].Room != null) segGaps.AddRange(Windows(sides[0].Room, horiz, c, a, b, segGaps, sides[0].Side, floor, res));
+                    foreach (var g in segGaps)
+                        if (!res.Gaps.Any(x => x.floor == floor && x.horiz == horiz && Mathf.Abs(x.c - c) < 0.01f && Mathf.Abs(x.gap.A - g.A) < 0.001f && Mathf.Abs(x.gap.B - g.B) < 0.001f && x.gap.Kind == g.Kind))
+                            res.Gaps.Add((floor, horiz, c, g));
                     WallRun(mb, horiz, c, a, b, Base(floor), segGaps, facePlus, faceMinus);
                 }
             }
@@ -305,12 +310,7 @@ namespace HollowLaws.EditorTools.Saltmarsh
                 if (facePlus) Face(mb, horiz, c + h, s, e, b0, t0, +1, mat, y0);
                 if (faceMinus) Face(mb, horiz, c - h, s, e, b0, t0, -1, mat, y0);
             }
-            // the tiled bullnose rail where the tiles stop (like the kit walls): only where this strip spans the line
-            if (yb <= tileTop - 0.04f && yt >= tileTop + 0.04f)
-            {
-                if (facePlus) Rail(mb, horiz, c + Thick / 2f, s, e, tileTop, +1);
-                if (faceMinus) Rail(mb, horiz, c - Thick / 2f, s, e, tileTop, -1);
-            }
+            // the cap rail where the tiles stop and the skirting are the golden trim, swept per room (SaltmarshTrim)
             // top cap is hidden by the ceiling; ends are covered by the next strip or a reveal
         }
 
@@ -322,17 +322,6 @@ namespace HollowLaws.EditorTools.Saltmarsh
             Slab(mb, true, y - H + Thick / 2f, x - H, x + H, y0, y0 + WallH, false, true, y0);
             Slab(mb, false, x + H - Thick / 2f, y - H, y + H, y0, y0 + WallH, true, false, y0);
             Slab(mb, false, x - H + Thick / 2f, y - H, y + H, y0, y0 + WallH, false, true, y0);
-        }
-
-        private static void Rail(MeshBuild mb, bool horiz, float c, float s, float e, float y, int dir)
-        {
-            const float Out = 0.025f, Half = 0.03f;
-            Vector3 A(float t, float h, float off) => horiz ? new Vector3(t, h, c + dir * off) : new Vector3(c + dir * off, h, t);
-            Vector3 n = horiz ? new Vector3(0, 0, dir) : new Vector3(dir, 0, 0);
-            Vector2 UV(Vector3 p) => new Vector2(horiz ? p.x : p.z, p.y);
-            mb.Quad("TileWall", A(s, y - Half, Out), A(s, y + Half, Out), A(e, y + Half, Out), A(e, y - Half, Out), n, UV);
-            mb.Quad("TileWall", A(s, y + Half, 0f), A(s, y + Half, Out), A(e, y + Half, Out), A(e, y + Half, 0f), Vector3.up, UV);
-            mb.Quad("TileWall", A(s, y - Half, 0f), A(s, y - Half, Out), A(e, y - Half, Out), A(e, y - Half, 0f), Vector3.down, UV);
         }
 
         private static void Face(MeshBuild mb, bool horiz, float c, float s, float e, float yb, float yt, int dir, string mat, float y0)

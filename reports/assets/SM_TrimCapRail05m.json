@@ -1,0 +1,24 @@
+{
+  "file": "/Users/latif/Documents/horror-game/builds/assets/SM_TrimCapRail05m.blend",
+  "class": "env_module",
+  "passed": true,
+  "errors": [],
+  "warnings": [
+    {
+      "rule": "pivot",
+      "message": "SM_TrimCapRail05m_LOD0: origin is off-centre in X/Y"
+    }
+  ],
+  "stats": {
+    "triangles": {
+      "LOD0": 46
+    },
+    "texture": {
+      "SM_TrimCapRail05m_LOD0[0]": "T_WallTrim_A.png"
+    },
+    "texel_density_px_per_m": 1290.2,
+    "provenance": "{\"tool\": \"Blender 4.2 LTS (procedural, scripted by Claude: blender/scripts/kit/golden/trim.py)\", \"plan\": \"n/a\", \"licence\": \"own work\", \"prompt\": \"none (no AI generation)\", \"human_edits\": \"golden asset (Day 44): sanitary cove skirting, dado cap rail and steel corner guard profiles to real 1950s hospital sizes; trim sheet baked from procedural shading\"}"
+  },
+  "seconds": 0.04,
+  "blender": "4.2.23 LTS"
+}
