@@ -6,7 +6,7 @@ using UnityEngine;
 namespace HollowLaws.EditorTools
 {
     /// <summary>
-    /// The Ward Sister (WardenF prefab) as a teammate in the Saltmarsh lower ward, through the player's camera with the
+    /// The night shift (Warden, WardenF, WardenB prefabs; subfolders warden_m / - / warden_b) as teammates in the Saltmarsh lower ward, through the player's camera with the
     /// torch on her: standing (front and back), turning her head, crouched, running and downed, at 1.2-3 m, quality High
     /// and Low. Judges the hair cards where players see them (and that no pose pushes them through the collar or floor).
     ///   scripts/unity_graphics.sh HollowLaws.EditorTools.WardenHairCapture.RunFromCommandLine  (-tag before|after)
@@ -41,28 +41,35 @@ namespace HollowLaws.EditorTools
         public static void Run(string tag)
         {
             var rig = new SaltmarshShots("wardenf_hair");
-            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(WardenSetup.PrefabFor("SK_WardenF")) ?? throw new Exception("no WardenF prefab");
-            string fbx = WardenSetup.Folder + "/SK_WardenF.fbx";
-            var clips = AssetDatabase.LoadAllAssetsAtPath(fbx).OfType<AnimationClip>().Where(c => !c.name.StartsWith("__preview")).ToDictionary(c => c.name);
-            var her = UnityEngine.Object.Instantiate(prefab);
-            var anim = her.GetComponentInChildren<Animator>();
-            foreach (var tier in new[] { "High", "Low" })
+            string only = Environment.GetEnvironmentVariable("HL_CAPTURE_CHARS") ?? "0,1,2";
+            foreach (var (ch, variant, sub) in new[] { (0, "SK_Warden", "warden_m"), (1, "SK_WardenF", ""), (2, "SK_WardenB", "warden_b") })
             {
-                SaltmarshShots.Tier(tier);
-                foreach (var (shot, clip, t, yaw, bone, dir, dist) in Shots)
+                if (!only.Split(',').Contains(ch.ToString())) continue;
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(WardenSetup.PrefabFor(variant)) ?? throw new Exception("no prefab for " + variant);
+                string fbx = WardenSetup.Folder + "/" + variant + ".fbx";
+                var clips = AssetDatabase.LoadAllAssetsAtPath(fbx).OfType<AnimationClip>().Where(c => !c.name.StartsWith("__preview")).ToDictionary(c => c.name);
+                var her = UnityEngine.Object.Instantiate(prefab);
+                var anim = her.GetComponentInChildren<Animator>();
+                string dir = System.IO.Path.Combine(rig.Dir, sub);
+                System.IO.Directory.CreateDirectory(dir);
+                foreach (var tier in new[] { "High", "Low" })
                 {
-                    her.transform.SetPositionAndRotation(Spot, Quaternion.Euler(0f, -90f + yaw, 0f));
-                    if (clips.TryGetValue(clip, out var c)) c.SampleAnimation(anim.gameObject, t);
-                    foreach (var smr in her.GetComponentsInChildren<SkinnedMeshRenderer>()) smr.forceMatrixRecalculationPerRender = true;
-                    var b = her.GetComponentsInChildren<Transform>().First(x => x.name == bone);
-                    var target = b.position + (bone == "head" ? b.up * 0.06f : Vector3.zero);
-                    var from = target + dir.normalized * dist;
-                    from.y = Mathf.Max(1.62f, target.y + 0.05f);
-                    rig.Aim(from, target, true);
-                    rig.Shot($"{tag}_game_{tier.ToLowerInvariant()}_{shot}");
+                    SaltmarshShots.Tier(tier);
+                    foreach (var (shot, clip, t, yaw, bone, dirn, dist) in Shots)
+                    {
+                        her.transform.SetPositionAndRotation(Spot, Quaternion.Euler(0f, -90f + yaw, 0f));
+                        if (clips.TryGetValue(clip, out var c)) c.SampleAnimation(anim.gameObject, t);
+                        foreach (var smr in her.GetComponentsInChildren<SkinnedMeshRenderer>()) smr.forceMatrixRecalculationPerRender = true;
+                        var b = her.GetComponentsInChildren<Transform>().First(x => x.name == bone);
+                        var target = b.position + (bone == "head" ? b.up * 0.06f : Vector3.zero);
+                        var from = target + dirn.normalized * dist;
+                        from.y = Mathf.Max(1.62f, target.y + 0.05f);
+                        rig.Aim(from, target, true);
+                        rig.Shot(System.IO.Path.Combine(sub, $"{tag}_game_{tier.ToLowerInvariant()}_{shot}"));
+                    }
                 }
+                UnityEngine.Object.DestroyImmediate(her);
             }
-            UnityEngine.Object.DestroyImmediate(her);
             Debug.Log("[WardenHairCapture] wrote " + tag + "_game_*.jpg to " + rig.Dir);
         }
     }
