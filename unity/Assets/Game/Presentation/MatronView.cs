@@ -61,6 +61,9 @@ namespace HollowLaws.Game.Presentation
             _holdT = -1f;
             float a = runner.Alpha;
             var pos = Vector3.Lerp(_prevPos, _curPos, a);
+            float yaw = Mathf.LerpAngle(_prevYaw, _curYaw, a);
+            // online on a non-master phone: her pose ~100 ms back, interpolated between digests (never predicted)
+            if (runner.Net != null && runner.Net.EntityPose(out var np, out var nf)) { pos = SimSpace.ToUnity(np); yaw = SimSpace.FacingToYaw(nf); }
             // on Saltmarsh's ward stair she climbs it (the sim switches floors at the doorway; the body follows the steps)
             if (m.Map.Def.Id == "map.saltmarsh_slice" && SaltmarshStairs.OnFlight(pos.x, pos.z) && pos.y < SimSpace.FloorHeight * 1.5f)
             {
@@ -77,7 +80,7 @@ namespace HollowLaws.Game.Presentation
                 if (d.sqrMagnitude < MinCameraGap * MinCameraGap && d.sqrMagnitude > 1e-6f)
                     pos = cam.transform.position + d.normalized * MinCameraGap + Vector3.up * (pos.y - cam.transform.position.y);
             }
-            transform.SetPositionAndRotation(pos, Quaternion.Euler(0f, Mathf.LerpAngle(_prevYaw, _curYaw, a) + modelYawOffset, 0f));
+            transform.SetPositionAndRotation(pos, Quaternion.Euler(0f, yaw + modelYawOffset, 0f));
             // the gap above is from her feet; when she bows (binding, windup) her head leans in well under a metre and
             // fills the screen. Keep the head itself back too (the capture's close-up is CaughtView's, above).
             if (cam != null)

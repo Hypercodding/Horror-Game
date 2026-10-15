@@ -14,6 +14,7 @@ namespace HollowLaws.Net
     {
         private readonly Reconciler _reconciler = new Reconciler();
         private readonly PoseBuffer _entityPoses = new PoseBuffer();
+        private readonly PoseBuffer[] _playerPoses = { new PoseBuffer(), new PoseBuffer(), new PoseBuffer(), new PoseBuffer(), new PoseBuffer(), new PoseBuffer() };
         private readonly List<(uint seq, MatchCommand cmd)> _pendingCommands = new List<(uint, MatchCommand)>();
         private readonly PlayerInput[] _sent = new PlayerInput[3];
         private readonly uint[] _sentSeq = new uint[3];
@@ -66,6 +67,7 @@ namespace HollowLaws.Net
             _digestEpoch = 0;
             _reconciler.Clear();
             _entityPoses.Clear();
+            foreach (var b in _playerPoses) b.Clear();
         }
 
         private void OnKeyframe(int sender, ArraySegment<byte> data)
@@ -140,6 +142,8 @@ namespace HollowLaws.Net
             _r.Begin(_digest, _digestBody, _digestLen - _digestBody);
             TickDigest.Apply(Match, _r);
             _entityPoses.Add(Match.Tick, Match.Entity.Pos, Match.Entity.Facing);
+            for (int i = 0; i < Match.Players.Count && i < _playerPoses.Length; i++)
+                _playerPoses[i].Add(Match.Tick, Match.Players[i].Pos, Match.Players[i].Facing);
 
             if (localIndex >= 0)
             {

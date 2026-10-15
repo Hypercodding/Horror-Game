@@ -437,5 +437,24 @@ namespace HollowLaws.Net.Tests
             rig.Run(1.2f);
             Assert.Equal(0, client.Driver.PendingCommands);                 // ...and released once a keyframe holds it
         }
+
+        [Fact]
+        public void RemotePosesGlideBetweenDigestsInsteadOfJumping()
+        {
+            var rig = Start(2, i => Link(120, 30, 0.05f));
+            rig.Run(25f);
+            var client = rig.Phones.First(p => !p.Driver.Acting);
+            float worst = 0f;
+            Assert.True(client.Driver.EntityPose(out var last, out _));
+            for (int f = 0; f < 600; f++)                     // 10 s at 60 fps
+            {
+                rig.Update(1f / 60f);
+                Assert.True(client.Driver.EntityPose(out var now, out _));
+                if (now.Floor == last.Floor) worst = Math.Max(worst, Vec2.Distance(now, last));
+                last = now;
+            }
+            _out.WriteLine($"largest entity step between frames: {worst:0.000} m");
+            Assert.InRange(worst, 0f, 0.25f);                  // ~ chase speed / 60 fps, never a digest-sized jump
+        }
     }
 }

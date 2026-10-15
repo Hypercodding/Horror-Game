@@ -46,14 +46,36 @@ namespace HollowLaws.Game.Sim
             return new HollowLaws.Sim.Core.Vec2(p.x, p.z, _floor);
         }
 
-        /// <summary>Apply the master's correction (client prediction): shift by the error, onto the authoritative floor.</summary>
+        private Vector3 _blend;
+
+        /// <summary>
+        /// Apply the master's correction (client prediction). A small one blends in over ~0.15 s; a big one (taken, woken
+        /// at the entry, put in a hiding place) or a floor change snaps at once.
+        /// </summary>
         private void Correct(HollowLaws.Sim.Core.Vec2 delta)
         {
+            var d = new Vector3(delta.X, 0f, delta.Y);
+            if (delta.Floor != _floor || d.sqrMagnitude > 4f)
+            {
+                var cc = GetComponent<CharacterController>();
+                if (cc != null) cc.enabled = false;
+                transform.position += new Vector3(d.x + _blend.x, (delta.Floor - _floor) * SimSpace.FloorHeight, d.z + _blend.z);
+                _floor = delta.Floor;
+                _blend = Vector3.zero;
+                if (cc != null) cc.enabled = true;
+                return;
+            }
+            _blend += d;
+        }
+
+        private void LateUpdate()
+        {
+            if (_blend.sqrMagnitude < 1e-6f) return;
+            var step = _blend * Mathf.Min(1f, Time.deltaTime * 12f);
+            _blend -= step;
             var cc = GetComponent<CharacterController>();
-            if (cc != null) cc.enabled = false;
-            transform.position += new Vector3(delta.X, (delta.Floor - _floor) * SimSpace.FloorHeight, delta.Y);
-            _floor = delta.Floor;
-            if (cc != null) cc.enabled = true;
+            if (cc != null && cc.enabled) cc.Move(step);   // through the controller, so the blend never pushes into a wall
+            else transform.position += step;
         }
 
         /// <summary>Puts the player back at a spawn point (after being taken).</summary>

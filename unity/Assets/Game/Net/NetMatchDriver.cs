@@ -265,7 +265,12 @@ namespace HollowLaws.Net
                 SendHello();                                    // a Hello lost to a leaving or stalled master: say it again
             if (Phase != NetPhase.Playing || Match == null) return;
             if (Acting) MasterUpdate(dt);
-            else ClientUpdate(dt);
+            else
+            {
+                ClientUpdate(dt);
+                _entityPoses.Advance(dt);
+                foreach (var b in _playerPoses) b.Advance(dt);
+            }
         }
 
         private void LobbyTick(float dt)
@@ -312,12 +317,19 @@ namespace HollowLaws.Net
         /// <summary>A correction to apply to the local character (client prediction), once.</summary>
         public bool TakeCorrection(out Vec2 delta) => _reconciler.Take(out delta);
 
-        /// <summary>The entity's pose ~100 ms in the past, smoothly interpolated (clients); the live pose on the master.</summary>
-        public bool EntityPose(float dt, out Vec2 pos, out float facing)
+        /// <summary>The entity's pose ~100 ms in the past, smoothly interpolated (non-master phones). False on the master
+        /// (views use the live match there) or before the first digests.</summary>
+        public bool EntityPose(out Vec2 pos, out float facing)
         {
-            if (Match == null) { pos = default; facing = 0; return false; }
-            if (Acting) { pos = Match.Entity.Pos; facing = Match.Entity.Facing; return true; }
-            return _entityPoses.Sample(dt, out pos, out facing);
+            pos = default; facing = 0;
+            return Match != null && !Acting && _entityPoses.Sample(out pos, out facing);
+        }
+
+        /// <summary>A Warden's pose (by index in Match.Players) ~100 ms in the past, as for the entity.</summary>
+        public bool PlayerPose(int index, out Vec2 pos, out float facing)
+        {
+            pos = default; facing = 0;
+            return Match != null && !Acting && index >= 0 && index < _playerPoses.Length && _playerPoses[index].Sample(out pos, out facing);
         }
 
         // ---------------------------------------------------------------- messages

@@ -67,7 +67,15 @@ namespace HollowLaws.Game.Presentation
         {
             if (m == null || id == null) return "Someone";
             var p = m.PlayerById(id);
-            if (p == null || !p.IsBot) return "You";
+            if (p == null) return "Someone";
+            if (!p.IsBot)
+            {
+                var local = _instance != null && _instance.runner != null ? _instance.runner.LocalPlayerId : "p1";
+                if (p.Id == local) return "You";
+                var net = HollowLaws.Game.Online.NetService.Instance != null ? HollowLaws.Game.Online.NetService.Instance.Driver : null;
+                if (net != null) foreach (var s in net.Slots) if (s.PlayerId == id && !string.IsNullOrEmpty(s.Name)) return s.Name;
+                return "Warden " + id.Substring(1);
+            }
             int i = 0;
             foreach (var o in m.Players) { if (o == p) break; if (o.IsBot) i++; }
             return Names[i % Names.Length];
@@ -90,7 +98,7 @@ namespace HollowLaws.Game.Presentation
         {
             var m = runner != null ? runner.Match : null;
             if (m == null) return;
-            if (m != _match) Rebuild(m);
+            if (m != _match || m.Players.Count != _builtFor || BotsChanged(m)) Rebuild(m);   // online: seats come and go
             if (m.Tick != _lastTick)
             {
                 foreach (var t in _mates)
@@ -119,8 +127,21 @@ namespace HollowLaws.Game.Presentation
                               && Vec2.Distance(t.P.Pos, me.Pos) < 24f;
         }
 
+        private int _builtFor = -1;
+        private int _builtBots = -1;
+
+        private bool BotsChanged(Match m)
+        {
+            int bots = 0;
+            foreach (var p in m.Players) if (p.IsBot) bots++;
+            return bots != _builtBots;
+        }
+
         private void Rebuild(Match m)
         {
+            _builtFor = m.Players.Count;
+            _builtBots = 0;
+            foreach (var p in m.Players) if (p.IsBot) _builtBots++;
             foreach (var t in _mates) if (t.Body != null) Destroy(t.Body.gameObject);
             _mates.Clear();
             _match = m;
@@ -130,7 +151,7 @@ namespace HollowLaws.Game.Presentation
             int i = 0;
             foreach (var p in m.Players)
             {
-                if (!p.IsBot) continue;
+                if (p.Id == runner.LocalPlayerId) continue;          // everyone but you: AI teammates and, online, the others
                 var t = new Mate { P = p, Name = NameOf(m, p.Id) };
                 t.Body = new GameObject("Warden_" + t.Name).transform;
                 t.Body.SetParent(transform, false);
@@ -262,6 +283,8 @@ namespace HollowLaws.Game.Presentation
             if (gone) { t.WasDowned = false; return; }
             bool downed = p.Life == LifeState.Downed;
             var target = Vector3.Lerp(t.Prev, t.Cur, a);
+            // online on a non-master phone: their pose ~100 ms back, interpolated between digests
+            if (runner.Net != null && runner.Net.PlayerPose(p.Index, out var pp, out _)) target = SimSpace.ToUnity(pp);
             if (m.Map.Def.Id == "map.saltmarsh_slice" && SaltmarshStairs.OnFlight(target.x, target.z) && target.y < SimSpace.FloorHeight * 1.5f)
             {
                 target.x = Mathf.Max(target.x, SaltmarshStairs.X0 + 0.45f);

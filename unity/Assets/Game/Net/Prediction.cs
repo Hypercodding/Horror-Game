@@ -85,17 +85,23 @@ namespace HollowLaws.Net
             if (_count < Size) _count++;
         }
 
-        /// <summary>Advance the render clock by real seconds and sample. False until two poses exist.</summary>
-        public bool Sample(float dtSeconds, out Vec2 pos, out float facing)
+        /// <summary>Advance the render clock by real seconds (once per frame).</summary>
+        public void Advance(float dtSeconds)
         {
-            pos = default; facing = 0f;
-            if (_count == 0) return false;
+            if (_count == 0) return;
             double latest = LatestTick, target = latest - DelayTicks;
             _renderTick = _renderTick < 0 ? target : _renderTick + dtSeconds * SimTime.TicksPerSecond;
             // stay near the target delay: drift back gently, snap if far off (a hitch or a new master)
             if (Math.Abs(_renderTick - target) > 6) _renderTick = target;
             else _renderTick += (target - _renderTick) * 0.1;
             if (_renderTick > latest) _renderTick = latest;
+        }
+
+        /// <summary>The pose at the render clock. False until a pose exists.</summary>
+        public bool Sample(out Vec2 pos, out float facing)
+        {
+            pos = default; facing = 0f;
+            if (_count == 0 || _renderTick < 0) return false;
             for (int k = _count - 1; k >= 0; k--)
             {
                 int i = (_head + Size - _count + k) % Size;
