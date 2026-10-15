@@ -67,6 +67,8 @@ namespace HollowLaws.Game.Office
             // -flowtest: the player's own path, office -> TUTORIAL, so the office-to-map transition is tested too
             // (every other test starts in the map and missed the loader breaking after the office unloads)
             if (HollowLaws.Game.Perf.LaunchOptions.Has("-flowtest")) Invoke(nameof(GoTutorial), 2f);
+            // -online create | join CODE | quick: straight into a room (two-phone and emulator tests)
+            if (HollowLaws.Game.Perf.LaunchOptions.Has("-online")) Invoke(nameof(GoOnline), 1f);
         }
 
         // ---------------------------------------------------------------- taps on the room
@@ -135,6 +137,12 @@ namespace HollowLaws.Game.Office
             _friends.SetActive(false);
             panel.SetActive(true);
             if (view != null && views != null) views.Show(view);
+        }
+
+        private void GoOnline()
+        {
+            OpenFriends();
+            _friendsPanel.RunLaunchFlags();
         }
 
         /// <summary>Solo: into the ward alone.</summary>

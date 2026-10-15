@@ -253,6 +253,33 @@ namespace HollowLaws.Game.Office
             else _joinError.text = RoomCode.Explain(err);
         }
 
+        // ---------------------------------------------------------------- dev launch flags (-online ...)
+
+        /// <summary>Act on "-online create | join CODE | quick" (the office opens the Friends screens first).</summary>
+        public void RunLaunchFlags()
+        {
+            var what = HollowLaws.Game.Perf.LaunchOptions.Value("-online");
+            Debug.Log("[Net] launch flag -online " + what);
+            switch (what)
+            {
+                case "create": Create(); break;
+                case "quick": QuickMatch(); break;
+                case "join":
+                    Show("join");
+                    TypeCode(HollowLaws.Game.Perf.LaunchOptions.Value("-online", 1) ?? "");
+                    Join();
+                    break;
+            }
+        }
+
+        private void AutoFlags(NetMatchDriver d)
+        {
+            if (d.Phase != NetPhase.Lobby) return;
+            if (!d.Session.IsMaster && !d.LocalReady && HollowLaws.Game.Perf.LaunchOptions.Has("-online-ready")) d.SetReady(true);
+            var n = HollowLaws.Game.Perf.LaunchOptions.Int("-online-start");
+            if (n.HasValue && d.Session.IsMaster && d.Lobby.Count >= n.Value && d.AllReady) d.StartMatch();
+        }
+
         // ---------------------------------------------------------------- following the driver
 
         private void Update()
@@ -260,6 +287,7 @@ namespace HollowLaws.Game.Office
             var svc = NetService.Instance;
             var d = svc != null ? svc.Driver : null;
             if (d == null) return;
+            if (View == "lobby") AutoFlags(d);
             if (View == "busy")
             {
                 if (d.Phase == NetPhase.Lobby) ShowLobby(d);

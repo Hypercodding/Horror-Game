@@ -15,10 +15,22 @@ namespace HollowLaws.Game.Perf
     ///   -selftest    per-second player state in logcat (WardenInput)
     ///   -nogovernor  keep quality fixed (the governor runs in normal play)
     ///   -stress N    add N ms of CPU work every frame (to prove the governor steps down)
+    ///   -online create | join CODE | quick   go straight into a real Photon room from the office (two-phone tests)
+    ///   -online-ready      this phone readies itself in the lobby
+    ///   -online-start N    the host starts the match once N phones are in and ready
+    ///   -loopback    (dev builds) online play on an in-process fake cloud with fake phones
     /// </summary>
     public static class LaunchOptions
     {
         public static bool Has(string flag) => Array.IndexOf(Environment.GetCommandLineArgs(), flag) >= 0;
+
+        /// <summary>The argument after a flag ("-online join EU-K7Q9F" -> Value("-online") = "join"), or null.</summary>
+        public static string Value(string flag, int skip = 0)
+        {
+            var args = Environment.GetCommandLineArgs();
+            int i = Array.IndexOf(args, flag);
+            return i >= 0 && i + 1 + skip < args.Length ? args[i + 1 + skip] : null;
+        }
 
         public static int? Int(string flag)
         {
