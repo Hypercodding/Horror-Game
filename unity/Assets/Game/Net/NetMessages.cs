@@ -1,4 +1,5 @@
 #nullable enable
+using System;
 using System.Collections.Generic;
 using HollowLaws.Sim;
 using HollowLaws.Sim.Core;
@@ -96,11 +97,15 @@ namespace HollowLaws.Net
             float x = r.Float(), y = r.Float();
             i.Pos = new Vec2(x, y, r.Int());
             i.Facing = r.Float();
+            if (!Finite(x) || !Finite(y) || !Finite(i.Facing) || Math.Abs(x) > 1e5f || Math.Abs(y) > 1e5f || i.Pos.Floor < -8 || i.Pos.Floor > 8)
+                throw new StateException("input out of range");
             byte f = r.Byte();
             i.Sprinting = (f & 1) != 0; i.Crouching = (f & 2) != 0; i.SaidName = (f & 4) != 0;
             voice = r.Byte();
             return seq;
         }
+
+        private static bool Finite(float f) => !float.IsNaN(f) && !float.IsInfinity(f);
 
         public static void Command(StateWriter w, uint seq, in MatchCommand c)
         {

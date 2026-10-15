@@ -120,8 +120,17 @@ nothing and the game runs on with level 0 (rule 10). Only a 0–15 level or the 
 - The loopback cloud models latency, jitter, loss, silent kills and the 10 s disconnect timeout; it does not model
   bandwidth limits, NAT, Wi-Fi↔LTE switches or Photon's own retransmit timing. Real phones decide (`docs/net-tests.md`).
 - The 2 s stall threshold dominates recovery after a kill (2.3–2.7 s measured): little margin under 3 s on bad links.
-- Seat tokens are shared with every phone in the room (in keyframes); a cheater could claim a dropped friend's seat.
-  Fine with friends; replace with UGS account ids checked by Cloud Code before public lobbies.
+- Seat tokens are shared with every phone in the room (lobby and keyframes). A live seat cannot be taken by another
+  connection, but a cheater could claim a *dropped* friend's seat with their token. Fine with friends; before public
+  lobbies send only a hash and check UGS account ids with Cloud Code.
+- Stall detection looks only at this phone's own silence: a phone in a 2 s tunnel can ask to take over and resume from
+  its ~2 s old keyframe + digest (the room jumps back ~2 s; the healthy old master steps down and gets its Warden back
+  by re-sending Hello). Real Fusion may refuse the reassign while the master is healthy; check on phones (C4, E).
+- Commands: a new master adopts the acknowledgements in the digest it overlays, so a command is neither lost nor
+  applied twice in the usual case; one acknowledged only in a digest the new master never received can still be lost.
+- Events of the first tick after a handover may be dropped on phones that already showed that tick from the old
+  master (the state is right; a death or found clue may appear without its event sound).
+- No wall check on human movement (only the speed clamp): a modified client could walk through master-owned doors.
 - The client's local Warden is not yet blended on corrections (it jumps), and remote Wardens/the entity use the
   existing tick interpolation (`SimRunner.Alpha` over digests); `PoseBuffer` is ready for a smoother delay buffer.
 - Invite links and the native share sheet are Day 34 (SHARE copies the link today).

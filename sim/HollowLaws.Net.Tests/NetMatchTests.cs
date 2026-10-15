@@ -241,8 +241,11 @@ namespace HollowLaws.Net.Tests
             Assert.Contains("item.bell_clapper", mine.Inventory);
             Assert.Equal(2, mine.SaltLeft);
             Assert.InRange(rejoin, 0, 10);
+            var at = mine.Pos;
             RunChecked(rig, c, 10f);
             Assert.Equal(0, c.Mismatches);
+            Assert.True(Vec2.Distance(at, mine.Pos) > 1f, "the rejoined player's inputs must drive the Warden again");
+            Assert.True(Vec2.Distance(back.Warden.Pos, mine.Pos) < 0.5f);
         }
 
         [Fact]
@@ -309,6 +312,48 @@ namespace HollowLaws.Net.Tests
             rig.Run(8f);
             var heir = rig.Master()!;
             Assert.Contains(other, heir.Driver.Match!.MarkedLaws);
+        }
+
+        [Fact]
+        public void AMasterThatFreezesStepsDownAndGetsItsWardenBack()
+        {
+            var rig = Start(3, i => Link(50, 5));
+            rig.Run(10f);
+            var first = rig.Master()!;
+            string id = first.Driver.LocalPlayerId!;
+            first.Frozen = true;                          // a phone call: silent, but still in the room
+            rig.Run(4f);
+            var heir = rig.Master(first);
+            Assert.NotNull(heir);
+            Assert.True(heir!.Driver.Match!.PlayerById(id)!.Away);
+            first.Frozen = false;                         // the call ends
+            rig.Run(4f, until: () => !first.Driver.Acting && !heir.Driver.Match!.PlayerById(id)!.Away);
+            Assert.False(first.Driver.Acting);
+            var p = heir.Driver.Match!.PlayerById(id)!;
+            Assert.False(p.Away);
+            var at = p.Pos;
+            rig.Run(6f);
+            Assert.True(Vec2.Distance(at, p.Pos) > 1f, "its inputs must count again after stepping down");
+        }
+
+        [Fact]
+        public void APeerCannotClaimAuthorityWithAHigherEpoch()
+        {
+            var rig = Start(3, i => Link(30));
+            rig.Run(3f);
+            var master = rig.Master()!;
+            var liar = rig.Phones.First(p => p != master);
+            var victim = rig.Phones.First(p => p != master && p != liar);
+            int epoch = victim.Driver.MasterEpoch;
+            var w = new HollowLaws.Sim.State.StateWriter();
+            w.Byte((byte)NetMsg.Digest); w.Int(99); w.VarU(0);
+            liar.Session.Send(NetTarget.Others, NetChannel.Reliable, w.Buffer, 0, w.Length);
+            w.Reset(); w.Byte((byte)NetMsg.Refused);
+            liar.Session.Send(victim.Session.LocalPeerId, NetChannel.Reliable, w.Buffer, 0, w.Length);
+            rig.Run(2f);
+            Assert.True(master.Driver.Acting);
+            Assert.Equal(epoch, victim.Driver.MasterEpoch);
+            Assert.Equal(NetPhase.Playing, victim.Driver.Phase);
         }
     }
 }

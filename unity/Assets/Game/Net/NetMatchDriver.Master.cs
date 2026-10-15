@@ -35,6 +35,7 @@ namespace HollowLaws.Net
                 Slots.Add(new NetSlot { PlayerId = "p" + (i + 1), Token = Lobby[i].Token, Name = Lobby[i].Name, PeerId = Lobby[i].PeerId });
             Match = new Match(Content, options);
             Acting = true;
+            _wasMaster = true;
             _epoch = 1;
             _author = Session.LocalPeerId;
             LocalPlayerId = SlotOfPeer(Session.LocalPeerId)?.PlayerId;
@@ -90,8 +91,13 @@ namespace HollowLaws.Net
             var slot = SlotOfToken(token);
             if (slot != null)
             {
+                // a live seat is never taken over by another connection (a stolen token); the owner's own peer may re-hello
+                if (slot.PeerId >= 0 && slot.PeerId != sender && PeerHere(slot.PeerId)) return;
                 foreach (var s in Slots) if (s != slot && s.PeerId == sender) s.PeerId = -1;
+                bool newConnection = slot.PeerId != sender;
                 slot.PeerId = sender;
+                // a new connection counts its inputs and commands from 1 again
+                if (newConnection) { slot.InputSeq = 0; slot.CommandSeq = 0; slot.HasPending = false; }
                 slot.Name = name;
                 var p = Match.PlayerById(slot.PlayerId);
                 if (p != null && p.Away) Match.Return(p.Id);
@@ -150,7 +156,15 @@ namespace HollowLaws.Net
         private void OnAway(int sender)
         {
             var slot = SlotOfPeer(sender);
-            if (slot != null && Match != null) Match.Background(slot.PlayerId);
+            if (slot == null || Match == null) return;
+            Match.Background(slot.PlayerId);
+            slot.PeerId = -1;                 // its connection is going away; the rejoin brings a new one
+        }
+
+        private bool PeerHere(int peer)
+        {
+            foreach (var p in Session.Peers) if (p.Id == peer) return true;
+            return false;
         }
 
         /// <summary>A peer is gone (left, timed out, or the stalled old master): an AI holds their seat (rule 6).</summary>
@@ -255,6 +269,26 @@ namespace HollowLaws.Net
         }
 
         private readonly StateWriter _snap = new StateWriter();
+        private bool _wasMaster;
+
+        /// <summary>
+        /// The digest being overlaid acknowledged inputs and commands later than the keyframe's seats: adopt them, so a
+        /// command the old master applied (and the client stopped resending) is not applied twice, nor one lost.
+        /// </summary>
+        private void SeedAcksFromDigest()
+        {
+            _r.Begin(_digest, 0, _digestLen);
+            _r.Byte(); _r.Int();
+            int n = _r.Count(Match.MaxPlayers * 2);
+            for (int i = 0; i < n && i < Match!.Players.Count; i++)
+            {
+                uint ia = (uint)_r.VarU(), ca = (uint)_r.VarU();
+                var s = SlotOfPlayer(Match.Players[i].Id);
+                if (s == null) continue;
+                if (ia > s.InputSeq) s.InputSeq = ia;
+                if (ca > s.CommandSeq) s.CommandSeq = ca;
+            }
+        }
 
         /// <summary>
         /// The cloud made this phone the master mid-match: restore the newest keyframe, overlay the newest digest (poses
@@ -262,19 +296,24 @@ namespace HollowLaws.Net
         /// </summary>
         private void BecomeMaster()
         {
-            if (_keyframeLen == 0 || Match == null) return;   // nothing to run from yet (just joined): the next in line will
+            // nothing to run from (just joined): stay a replica; the others' handover timeout passes master on
+            if (Match == null || (_keyframeLen == 0 && !_wasMaster)) { Note("master_declined", "no keyframe yet"); return; }
             int previous = _author;
             try
             {
-                _r.Begin(_keyframe, 0, _keyframeLen);
-                MatchSnapshot.Restore(Match, _r);
+                if (_keyframeLen > 0)                         // a host that stepped down and never got a keyframe keeps its own match
+                {
+                    _r.Begin(_keyframe, 0, _keyframeLen);
+                    MatchSnapshot.Restore(Match, _r);
+                }
                 if (_digestLen > 0 && _digestTick > Match.Tick)
                 {
                     _r.Begin(_digest, _digestBody, _digestLen - _digestBody);
                     TickDigest.Apply(Match, _r, overlay: true);
+                    SeedAcksFromDigest();
                 }
             }
-            catch (StateException) { return; }
+            catch (Exception e) { Note("master_declined", e.Message); return; }
             Acting = true;
             _epoch++;
             _author = Session.LocalPeerId;
@@ -284,9 +323,12 @@ namespace HollowLaws.Net
             foreach (var s in Slots)
             {
                 s.HasPending = false;
-                if (s.PeerId == Session.LocalPeerId)
+                if (s.Token == Settings.Who.PlayerToken)          // my own seat, by token (after a rejoin the peer id is new)
                 {
+                    s.PeerId = Session.LocalPeerId;
                     if (Match.PlayerById(s.PlayerId)?.Away == true) Match.Return(s.PlayerId);
+                    else if (Match.PlayerById(s.PlayerId)?.IsBot == true) Match.ClaimSlot(s.PlayerId);
+                    LocalPlayerId = s.PlayerId;
                     continue;
                 }
                 bool here = false;
@@ -309,6 +351,10 @@ namespace HollowLaws.Net
         private void StepDown()
         {
             Acting = false;
+            _wasMaster = true;
+            // carry on numbering from what the new master has for this seat (it saw our master-side counters)
+            var mine = LocalPlayerId != null ? SlotOfPlayer(LocalPlayerId) : null;
+            if (mine != null) { _inputSeq = mine.InputSeq; _commandSeq = mine.CommandSeq; }
             _commands.Clear();
             _lastDigestAt = _now;
             Note("master_step_down", $"peer {Session.MasterPeerId} is master");

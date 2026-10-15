@@ -78,9 +78,12 @@ namespace HollowLaws.Net.Loopback
             driver.MatchStarted += () => Warden.Placed = false;
         }
 
+        /// <summary>Tests: the app is frozen (a phone call): it neither polls nor sends, but the cloud still counts it in.</summary>
+        public bool Frozen;
+
         public void Update(float dt)
         {
-            if (Session.IsDead) return;
+            if (Session.IsDead || Frozen) return;
             var m = Driver.Match;
             if (Scripted && Driver.Phase == NetPhase.Playing && m != null && Driver.LocalPlayerId != null)
             {
@@ -160,9 +163,10 @@ namespace HollowLaws.Net.Loopback
             }
         }
 
-        public FakePhone? Master()
+        /// <summary>The phone running the match (skipping <paramref name="except"/>, e.g. a frozen old master).</summary>
+        public FakePhone? Master(FakePhone? except = null)
         {
-            foreach (var p in Phones) if (!p.Session.IsDead && p.Driver.Acting) return p;
+            foreach (var p in Phones) if (p != except && !p.Session.IsDead && !p.Frozen && p.Driver.Acting) return p;
             return null;
         }
     }

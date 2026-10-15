@@ -181,7 +181,8 @@ namespace HollowLaws.Net
 
             // the master went quiet: the next in line asks the cloud to make it master (Fusion 2.1 reassign request)
             double silent = _now - _lastDigestAt;
-            bool handoverUnderWay = Session.MasterPeerId != _author && Session.MasterPeerId >= 0;
+            // a handover the cloud started gets a few seconds; if that phone never takes over (no keyframe), ask anyway
+            bool handoverUnderWay = Session.MasterPeerId != _author && Session.MasterPeerId >= 0 && _now - _masterChangedAt < Settings.StallSeconds + 1.0;
             if (_keyframeLen > 0 && !handoverUnderWay && silent > Settings.StallSeconds && _now - _lastTakeoverAsk > Settings.StallSeconds)
             {
                 int rank = 0;

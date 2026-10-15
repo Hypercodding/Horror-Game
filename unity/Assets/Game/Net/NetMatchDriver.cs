@@ -177,6 +177,20 @@ namespace HollowLaws.Net
         }
 
         private double _lastHelloAt = -10;
+        private double _masterChangedAt = -10;
+
+        /// <summary>The master has not yet listed this phone (lobby) or given it a seat (match).</summary>
+        private bool NeedsHello()
+        {
+            if (_backgrounded) return false;
+            if (Phase == NetPhase.Lobby)
+            {
+                foreach (var e in Lobby) if (e.PeerId == Session.LocalPeerId) return false;
+                return true;
+            }
+            foreach (var s in Slots) if (s.Token == Settings.Who.PlayerToken && s.PeerId == Session.LocalPeerId) return false;
+            return true;
+        }
 
         private void Send(int target, NetChannel ch) => Session.Send(target, ch, _w.Buffer, 0, _w.Length);
 
@@ -242,6 +256,8 @@ namespace HollowLaws.Net
             _now += dt;
             Session.Poll();
             if (Phase == NetPhase.Lobby && Session.IsMaster) LobbyTick(dt);
+            if ((Phase == NetPhase.Lobby || Phase == NetPhase.Playing) && !Session.IsMaster && !Acting && NeedsHello() && _now - _lastHelloAt > 1.0)
+                SendHello();                                    // a Hello lost to a leaving or stalled master: say it again
             if (Phase != NetPhase.Playing || Match == null) return;
             if (Acting) MasterUpdate(dt);
             else ClientUpdate(dt);
@@ -312,10 +328,10 @@ namespace HollowLaws.Net
                 switch (type)
                 {
                     case NetMsg.Hello: OnHello(sender, _r); break;
-                    case NetMsg.Lobby: if (!Session.IsMaster) ReadLobby(_r); break;
+                    case NetMsg.Lobby: if (!Session.IsMaster && sender == Session.MasterPeerId) ReadLobby(_r); break;
                     case NetMsg.Ready: if (Session.IsMaster) SetLobbyReady(sender, _r.Bool()); break;
                     case NetMsg.Start: OnStart(sender, _r); break;
-                    case NetMsg.Refused: Phase = NetPhase.Failed; LastJoin = new JoinResult { Failure = JoinFailure.Full }; Session.Leave(); JoinCompleted?.Invoke(LastJoin); break;
+                    case NetMsg.Refused: if (sender != Session.MasterPeerId) break; Phase = NetPhase.Failed; LastJoin = new JoinResult { Failure = JoinFailure.Full }; Session.Leave(); JoinCompleted?.Invoke(LastJoin); break;
                     case NetMsg.Input: if (Acting) OnInput(sender, _r); break;
                     case NetMsg.Command: if (Acting) OnCommand(sender, _r); break;
                     case NetMsg.Away: if (Acting) OnAway(sender); break;
@@ -324,7 +340,7 @@ namespace HollowLaws.Net
                     case NetMsg.Keyframe: OnKeyframe(sender, data); break;
                 }
             }
-            catch (StateException)
+            catch (Exception)
             {
                 // a malformed or foreign message: drop it (never crash the match over one packet)
             }
@@ -333,7 +349,8 @@ namespace HollowLaws.Net
         /// <summary>Accept master traffic from the current epoch's author, or adopt a newer epoch.</summary>
         private bool FromAuthority(int sender, int epoch)
         {
-            if (epoch > _epoch || (epoch == _epoch && sender == Session.MasterPeerId && sender != _author))
+            // only the phone the cloud says is master may start a new epoch (no peer can claim authority by itself)
+            if ((epoch > _epoch || (epoch == _epoch && sender != _author)) && sender == Session.MasterPeerId)
             {
                 if (Acting && sender != Session.LocalPeerId) StepDown();
                 _epoch = epoch;
@@ -358,6 +375,7 @@ namespace HollowLaws.Net
 
         private void OnMasterChanged(int master)
         {
+            _masterChangedAt = _now;
             if (Phase == NetPhase.Lobby && master == Session.LocalPeerId)
             {
                 // the lobby's host left: keep everyone who is still here
