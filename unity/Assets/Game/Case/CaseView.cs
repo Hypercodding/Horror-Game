@@ -24,6 +24,8 @@ namespace HollowLaws.Game.Case
         public GameObject documentModel, photoModel, physicalModel, recordingModel, itemModel;
         public Sprite icRead, icTake;
         public float reach = 3.2f;
+        [Tooltip("The faint warm edge on clues (ClueGlow); Resources/ClueGlowSettings when unset.")]
+        public ClueGlowSettings glow;
 
         private sealed class Marker { public int Index; public bool IsClue; public GameObject Go; public Vector3 Focus; }
         private readonly List<Marker> _markers = new List<Marker>();
@@ -76,6 +78,8 @@ namespace HollowLaws.Game.Case
             GameObject go = model != null ? Instantiate(model, pos, Quaternion.Euler(0, Hash(key, 3) * 360f, 0), transform) : new GameObject(key);
             go.name = key;
             if (!clue) go.transform.localScale = Vector3.one * 0.7f;
+            var g = glow != null ? glow : ClueGlowSettings.Load();
+            if (model != null && g != null && (clue || g.items)) ClueGlow.Attach(go, g, playerCamera);
             return new Marker { Index = index, IsClue = clue, Go = go, Focus = pos + Vector3.up * 0.25f };
         }
 
