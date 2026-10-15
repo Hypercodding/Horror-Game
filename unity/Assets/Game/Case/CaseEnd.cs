@@ -42,6 +42,11 @@ namespace HollowLaws.Game.Case
                 Show("BOUND", "You got out of Saltmarsh. Behind you, the ward is quiet for the first time in forty years.", m, true);
             else if (e.Kind == "match_end" && e.Detail == "TimedOut")
                 Show("DAWN", "The light came and she was still there. The case stays open.", m, false);
+            else if (e.Kind == "match_end" && e.Detail == "Bound")
+                // the crew bound her and got out while you were down (or away): the case is won, without you at the door
+                Show("BOUND", "Your crew bound her and got out. You did not walk out with them.", m, true);
+            else if (e.Kind == "match_end" && e.Detail == "Wiped")
+                Invoke(nameof(OnTaken), 4f);                // after the capture has played (CaughtView usually says it first)
         }
 
         /// <summary>Test only (-endtest): show the end screen as if she had taken you.</summary>
@@ -87,13 +92,30 @@ namespace HollowLaws.Game.Case
             }
             var rounded = HudSprites.RoundedRect(96, 28);
             bool tutorial = TutorialGuide.Active;
-            Button(root, rounded, won ? (tutorial ? "PLAY A REAL CASE" : "ANOTHER CASE") : "TRY AGAIN", new Vector2(-260, -200), true, () =>
+            if (runner != null && runner.Net != null)
             {
-                // after the tutorial, the real thing: three Laws, she wakes on her own
-                if (won && tutorial) GameSession.Mode = GameMode.Solo;
-                SceneFlow.Go(MapKeys.Playable, "Saltmarsh Sanatorium  ·  a new case");
-            });
-            Button(root, rounded, "OFFICE", new Vector2(260, -200), false, () => SceneFlow.Go(MapKeys.Office, "Back to the office"));
+                // online: the room goes back to its lobby for the next case (the host starts it); or leave the crew
+                Button(root, rounded, "BACK TO LOBBY", new Vector2(-260, -200), true, () =>
+                {
+                    OfficeReturn.ToLobby = true;
+                    SceneFlow.Go(MapKeys.Office, "Back to the lobby");
+                });
+                Button(root, rounded, "LEAVE ROOM", new Vector2(260, -200), false, () =>
+                {
+                    HollowLaws.Game.Online.NetService.Instance?.LeaveRoom();
+                    SceneFlow.Go(MapKeys.Office, "Back to the office");
+                });
+            }
+            else
+            {
+                Button(root, rounded, won ? (tutorial ? "PLAY A REAL CASE" : "ANOTHER CASE") : "TRY AGAIN", new Vector2(-260, -200), true, () =>
+                {
+                    // after the tutorial, the real thing: three Laws, she wakes on her own
+                    if (won && tutorial) GameSession.Mode = GameMode.Solo;
+                    SceneFlow.Go(MapKeys.Playable, "Saltmarsh Sanatorium  ·  a new case");
+                });
+                Button(root, rounded, "OFFICE", new Vector2(260, -200), false, () => SceneFlow.Go(MapKeys.Office, "Back to the office"));
+            }
             Time.timeScale = 1f;
         }
 

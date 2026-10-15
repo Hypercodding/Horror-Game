@@ -79,6 +79,13 @@ namespace HollowLaws.Game.Office
             if (HollowLaws.Game.Perf.LaunchOptions.Has("-flowtest")) Invoke(nameof(GoTutorial), 2f);
             // -online create | join CODE | quick: straight into a room (two-phone and emulator tests)
             if (HollowLaws.Game.Perf.LaunchOptions.Has("-online")) Invoke(nameof(GoOnline), 1f);
+            // back from an online case: straight to the room's lobby (the host starts the next case from there)
+            else if (OfficeReturn.ToLobby || HollowLaws.Game.Online.NetService.Instance?.Driver?.Phase == HollowLaws.Net.NetPhase.Lobby)
+            {
+                OfficeReturn.ToLobby = false;
+                OpenFriends();
+                _friendsPanel.ResumeRoom();
+            }
         }
 
         // ---------------------------------------------------------------- taps on the room

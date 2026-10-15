@@ -31,7 +31,9 @@ namespace HollowLaws.Game.Office
         private RectTransform _home, _join, _busy, _lobby;
         private Text _homeStatus, _joinError, _busyText, _code, _region, _lobbyStatus, _devHint, _primaryLabel, _aiNote;
         private InputField _input;
-        private RectTransform _joinButton, _createInstead, _primary, _share, _spinner;
+        private RectTransform _joinButton, _createInstead, _primary, _share, _spinner, _aiSwitch;
+        private Text _aiSwitchLabel;
+        private Image _aiSwitchLamp;
         private readonly SeatCard[] _cards = new SeatCard[Seats];
         private readonly List<int> _humanBodies = new List<int>();
         private readonly List<TeamLooks.Bot> _bots = new List<TeamLooks.Bot>();
@@ -153,6 +155,14 @@ namespace HollowLaws.Game.Office
             _lobbyStatus = Label(_lobby, "", 30, new Vector2(0, -325), new Vector2(1500, 50), Paper);
             _aiNote = Label(_lobby, "", 24, new Vector2(0, -365), new Vector2(1500, 36), Dim);
             Button(_lobby, "LEAVE", false, new Vector2(-260, -440), new Vector2(300, 96), Leave);
+            // the host's switch: AI Wardens in the empty seats (owner 2026-10-15: friends rooms start without; guests see it)
+            var ai = Button(_lobby, "AI WARDENS: OFF", false, new Vector2(-660, -440), new Vector2(440, 96), ToggleAiFill);
+            _aiSwitch = ai.rect;
+            _aiSwitchLabel = ai.label;
+            _aiSwitchLabel.fontSize = 30;
+            ((RectTransform)_aiSwitchLabel.transform).offsetMin = new Vector2(56, 0);
+            _aiSwitchLamp = Ui.Img("Lamp", _aiSwitch, HudSprites.Disc(64, 0f), new Color(1, 1, 1, 0.25f)).GetComponent<Image>();
+            Ui.Anchor((RectTransform)_aiSwitchLamp.transform, new Vector2(0, 0.5f), new Vector2(44, 0), new Vector2(22, 22));
             var primary = Button(_lobby, "READY", true, new Vector2(150, -440), new Vector2(460, 104), Primary);
             _primary = primary.rect;
             _primaryLabel = primary.label;
@@ -312,11 +322,20 @@ namespace HollowLaws.Game.Office
             _homeStatus.text = "";
         }
 
+        /// <summary>Back in the office with a room still open (after a case): show its lobby, or wait for the host.</summary>
+        public void ResumeRoom()
+        {
+            var d = NetService.Instance != null ? NetService.Instance.Driver : null;
+            if (d == null) return;
+            if (d.Phase == NetPhase.Lobby) ShowLobby(d);
+            else if (d.Phase == NetPhase.Playing) Busy("Back to the lobby… the host starts the next case.");
+        }
+
         /// <summary>The office's back arrow: leave any room we are waiting in.</summary>
         public void OnBack()
         {
             var d = NetService.Instance != null ? NetService.Instance.Driver : null;
-            if (d != null && (d.Phase == NetPhase.Lobby || d.Phase == NetPhase.Joining)) NetService.Instance.Reset();
+            if (d != null && (d.Phase == NetPhase.Lobby || d.Phase == NetPhase.Joining || d.Phase == NetPhase.Playing)) NetService.Instance.Reset();
             Show("home");
         }
 
@@ -428,7 +447,7 @@ namespace HollowLaws.Game.Office
             int people = Mathf.Min(d.Lobby.Count, Seats);
             _humanBodies.Clear();
             for (int i = 0; i < people; i++) _humanBodies.Add(d.Lobby[i].Look.Character);
-            int ai = Math.Max(0, Math.Min(Seats, d.Settings.TeamSize) - people);
+            int ai = d.AiSeatsAtStart(people);
             TeamLooks.AssignBots(_humanBodies, ai, _bots);
             for (int i = 0; i < Seats; i++)
             {
@@ -462,11 +481,23 @@ namespace HollowLaws.Game.Office
             bool master = d.Session.IsMaster;
             int countdown = d.QuickPlayCountdown >= 0 ? Mathf.CeilToInt(d.QuickPlayCountdown) : -1;
             bool hold = Time.unscaledTime < _statusHoldUntil;
-            if (countdown == _lastCountdown && ai == _lastAi && d.AllReady == _lastAllReady && master == _lastMaster && d.LocalReady == _lastLocalReady && hold == _lastHold) return;
+            if (countdown == _lastCountdown && ai == _lastAi && d.AllReady == _lastAllReady && master == _lastMaster && d.LocalReady == _lastLocalReady && hold == _lastHold
+                && d.AiFill == _lastAiFill && people == _lastPeople) return;
             _lastHold = hold;
+            _lastAiFill = d.AiFill;
+            _lastPeople = people;
+            bool quick = d.Session.IsQuickPlayRoom;
+            _aiSwitch.gameObject.SetActive(!quick);
+            _aiSwitchLabel.text = d.AiFill ? "AI WARDENS: ON" : "AI WARDENS: OFF";
+            _aiSwitchLamp.color = d.AiFill ? WardenHud.Amber : new Color(1, 1, 1, 0.25f);
+            Enable(_aiSwitch, master);                                  // guests see the host's choice, read-only
             _lastCountdown = countdown; _lastAi = ai; _lastAllReady = d.AllReady; _lastMaster = master; _lastLocalReady = d.LocalReady;
             _code.text = d.Session.Room.ToString();
-            _aiNote.text = ai > 0 ? $"{ai} AI Warden{(ai > 1 ? "s" : "")} fill{(ai > 1 ? "" : "s")} the empty seat{(ai > 1 ? "s" : "")}. Friends who arrive later take their places." : "A full crew. No AI tonight.";
+            if (!d.AiFill)
+                _aiNote.text = $"Friends only: {people} Warden{(people == 1 ? "" : "s")}. No AI; anyone who leaves is gone for the case."
+                               + (master ? "" : "  (The host's choice.)");
+            else
+                _aiNote.text = ai > 0 ? $"{ai} AI Warden{(ai > 1 ? "s" : "")} fill{(ai > 1 ? "" : "s")} the empty seat{(ai > 1 ? "s" : "")}. Friends who arrive later take their places." : "A full crew. No AI tonight.";
             if (countdown >= 0)
             {
                 if (!hold) _lobbyStatus.text = $"Going in in {countdown}…";
@@ -488,7 +519,22 @@ namespace HollowLaws.Game.Office
             }
         }
 
-        private bool _lastLocalReady, _lastHold;
+        private bool _lastLocalReady, _lastHold, _lastAiFill;
+        private int _lastPeople = -1;
+
+        /// <summary>The host's lobby switch (tests call it too).</summary>
+        public void ToggleAiFill()
+        {
+            var d = NetService.Instance?.Driver;
+            if (d == null || !d.Session.IsMaster || d.Phase != NetPhase.Lobby || d.Session.IsQuickPlayRoom) return;
+            d.SetAiFill(!d.AiFill);
+            _lastCountdown = -2;
+            RefreshLobby(d);
+        }
+
+        /// <summary>What the lobby says about AI (tests and screenshots read it).</summary>
+        public string AiNote => _aiNote != null ? _aiNote.text : "";
+        public string AiSwitchText => _aiSwitchLabel != null ? _aiSwitchLabel.text : "";
 
         private void ShowFailure(JoinResult r)
         {

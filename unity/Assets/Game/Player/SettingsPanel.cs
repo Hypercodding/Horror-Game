@@ -80,10 +80,19 @@ namespace HollowLaws.Game.Player
                 // back to the Warden's office: a quiet glass button, away from Done so it is never hit by mistake
                 var leave = Ui.Img("Leave", card, hud.RoundedSprite, new Color(1, 1, 1, 0.1f), sliced: true);
                 Ui.Anchor(leave, new Vector2(1, 1), new Vector2(-500, -70), new Vector2(330, 84));
-                var ll = Ui.Label("Label", leave, font, "Leave to office", 30, TextAnchor.MiddleCenter, new Color(1, 1, 1, 0.85f));
+                // online it is final: the crew is told you left and your Warden leaves the case
+                var ll = Ui.Label("Label", leave, font, HollowLaws.Game.Online.NetService.InOnlineCase ? "Leave the case" : "Leave to office", 30, TextAnchor.MiddleCenter, new Color(1, 1, 1, 0.85f));
                 Ui.Stretch((RectTransform)ll.transform);
                 var leaveAction = hud.Leave;
-                Ui.AddButton(leave, () => { s.Save(); leaveAction(); });
+                bool online = HollowLaws.Game.Online.NetService.InOnlineCase;
+                float armedUntil = -1f;
+                Ui.AddButton(leave, () =>
+                {
+                    // online a second tap confirms: leaving a crew mid-case is not something to do by accident
+                    if (online && Time.unscaledTime > armedUntil) { armedUntil = Time.unscaledTime + 3f; ll.text = "Tap again: leave"; return; }
+                    s.Save();
+                    leaveAction();
+                });
             }
             return shade.gameObject;
         }

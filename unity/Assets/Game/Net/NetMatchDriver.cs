@@ -481,7 +481,9 @@ namespace HollowLaws.Net
             _backgrounded = true;
             if (Acting && Phase == NetPhase.Playing && Match != null)
             {
-                // the master is leaving the stage: everyone gets the latest state, and the role goes to another phone now
+                // the master is leaving the stage: its own Warden is out of play ("away", not a lost link), everyone gets the
+                // latest state, and the role goes to another phone now
+                if (LocalPlayerId != null) Match.Background(LocalPlayerId, "away");
                 PublishEvents();
                 SendDigest();
                 SendKeyframe(NetTarget.Others);

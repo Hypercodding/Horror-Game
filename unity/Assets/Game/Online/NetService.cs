@@ -87,10 +87,18 @@ namespace HollowLaws.Game.Online
             Driver?.SetProfile(PlayerName, PlayerLook);
         }
 
+        private void OnApplicationQuit()
+        {
+            // best effort: the others hear that this Warden left (a killed app instead shows as a lost connection)
+            if (Driver != null && Driver.Phase == NetPhase.Playing) { Driver.LeaveGracefully(0f); Driver.Update(0f); }
+        }
+
         private void OnDestroy()
         {
             if (Instance != this) return;
             PlayerProfile.Saved -= OnProfileSaved;
+            foreach (var d in _retiring) { d.Leave(); d.Dispose(); }
+            _retiring.Clear();
             Driver?.Leave();
             Driver?.Dispose();
             Instance = null;
@@ -106,9 +114,9 @@ namespace HollowLaws.Game.Online
             return BitConverter.ToUInt64(b, 0) | 1UL;
         }
 
-        private void NewDriver()
+        private void NewDriver(bool disposeOld = true)
         {
-            if (Driver != null) { Driver.MatchStarted -= OnMatchStarted; Driver.Dispose(); }
+            if (Driver != null && disposeOld) { Driver.MatchStarted -= OnMatchStarted; Driver.Dispose(); }
             var content = SimContent.Load();
             INetSession session;
             if (LoopbackMode)
@@ -187,10 +195,33 @@ namespace HollowLaws.Game.Online
         /// <summary>Leave the room (or give up a failed attempt) and get a fresh connection ready.</summary>
         public void Reset()
         {
+            if (Driver.Phase == NetPhase.Playing) { LeaveRoom(); return; }
             Driver.Leave();
             _inMatchScene = false;
             NewDriver();
         }
+
+        /// <summary>
+        /// Leave the room on purpose (LEAVE in the pause menu, OFFICE after a case, quitting): in a match everyone is told
+        /// at once that this Warden left for good. The old connection finishes saying so in the background while a fresh
+        /// one is made ready.
+        /// </summary>
+        public void LeaveRoom()
+        {
+            _resumeRoom = default;
+            _inMatchScene = false;
+            var old = Driver;
+            old.MatchStarted -= OnMatchStarted;
+            old.LeaveGracefully();
+            if (old.Phase != NetPhase.Idle) _retiring.Add(old);
+            else old.Dispose();
+            NewDriver(disposeOld: false);
+        }
+
+        private readonly List<NetMatchDriver> _retiring = new List<NetMatchDriver>();
+
+        /// <summary>True while this phone is in a running online case (pause menu and end screens word themselves by it).</summary>
+        public static bool InOnlineCase => Instance != null && Instance.Driver != null && Instance.Driver.Phase == NetPhase.Playing;
 
         private static readonly (string name, WardenLook look)[] Fakes =
         {
@@ -214,8 +245,17 @@ namespace HollowLaws.Game.Online
             for (int i = _later.Count - 1; i >= 0; i--)
                 if (_clock >= _later[i].at) { var a = _later[i].act; _later.RemoveAt(i); a(); }
             Rig?.Update(dt);
+            for (int i = _retiring.Count - 1; i >= 0; i--)
+            {
+                // a connection that is saying goodbye: keep it running until it has closed
+                var d = _retiring[i];
+                d.Update(dt);
+                if (d.Phase == NetPhase.Idle) { d.Dispose(); _retiring.RemoveAt(i); }
+            }
             if (Driver != null)
             {
+                // a finished case took the room back to its lobby: the next START loads the map again
+                if (_inMatchScene && Driver.Phase == NetPhase.Lobby) _inMatchScene = false;
                 var voice = Voice;
                 Driver.VoiceMeter = voice;                          // the master measures what it receives (rule 10)
                 Driver.Update(dt);

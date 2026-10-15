@@ -407,7 +407,8 @@ namespace HollowLaws.Game.Player
                     if (shake != null) { shake.localPosition = camHomeLocal + Vector3.down * 1.35f; shake.localRotation = camHomeRot * Quaternion.Euler(-8f, 20f, 78f); }
                     if (playerCamera != null) { playerCamera.fieldOfView = fov0; playerCamera.nearClipPlane = _nearClipBase; }
                     for (float t = 0; t < 1.5f; t += Time.deltaTime) { _black.color = new Color(0.12f, 0, 0, 1f - 0.45f * t / 1.5f); yield return null; }
-                    while (me.Life == LifeState.Downed)
+                    // (and if the case ends while you lie there, e.g. the others bound her and got out, the end screen comes)
+                    while (me.Life == LifeState.Downed && runner.Match != null && runner.Match.Outcome == HollowLaws.Sim.MatchOutcome.Running)
                     {
                         float left = me.BleedOutTicks * HollowLaws.Sim.Core.SimTime.Dt;
                         _caption.text = me.ReviveProgressTicks > 0 ? "Someone has you. Stay with them." : $"You are down. Hold on. ({Mathf.CeilToInt(left)})";

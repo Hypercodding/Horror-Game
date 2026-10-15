@@ -53,9 +53,14 @@ namespace HollowLaws.Game.Player
         private bool _showStatus;
 
         public Font UiFont => font;
-        /// <summary>Leave the match for the office (not in self-tests: they never see the office).</summary>
+        /// <summary>Leave the match for the office (not in self-tests: they never see the office). Online this is a
+        /// deliberate leave: everyone is told this Warden left the case for good.</summary>
         public Action Leave => HollowLaws.Game.Maps.Boot.SkipsOffice ? (Action)null
-            : () => HollowLaws.Game.Maps.SceneFlow.Go(HollowLaws.Game.Maps.MapKeys.Office, "Back to the office");
+            : () =>
+            {
+                if (HollowLaws.Game.Online.NetService.InOnlineCase) HollowLaws.Game.Online.NetService.Instance.LeaveRoom();
+                HollowLaws.Game.Maps.SceneFlow.Go(HollowLaws.Game.Maps.MapKeys.Office, "Back to the office");
+            };
         public Sprite DiscSprite { get; private set; }
         public Sprite RingSprite { get; private set; }
         public Sprite ThinRingSprite { get; private set; }

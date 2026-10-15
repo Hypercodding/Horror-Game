@@ -12,4 +12,10 @@ namespace HollowLaws.Game.Maps
         /// <summary>True once the front end has been shown this launch (the splash plays only once).</summary>
         public static bool SplashShown;
     }
+
+    /// <summary>What the office opens on arrival after an online case (the room's lobby instead of the front page).</summary>
+    public static class OfficeReturn
+    {
+        public static bool ToLobby;
+    }
 }
