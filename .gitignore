@@ -36,6 +36,9 @@ logs/
 unity/Assets/Plugins/YamlDotNet.*
 unity/Assets/Resources/HollowLawsData/
 unity/Assets/Resources/HollowLawsData.meta
+# Photon App IDs copied in by scripts/sync_sim.sh (never commit)
+unity/Assets/Resources/HollowLawsSecrets/
+unity/Assets/Resources/HollowLawsSecrets.meta
 builds/
 unity/.utmp/
 vendor_downloads/

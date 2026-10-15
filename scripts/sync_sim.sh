@@ -29,6 +29,15 @@ for dir in laws bodies items maps director puzzles controller obstacles; do
   done
 done
 
+# Photon App IDs for the online build: copied from the git-ignored config/photon.secret.json into a git-ignored
+# Resources file the Fusion adapter reads at runtime. No tracked file ever holds them (tools/secrets_check).
+secrets="$here/unity/Assets/Resources/HollowLawsSecrets"
+rm -rf "$secrets" "$secrets.meta"
+if [ -f "$here/config/photon.secret.json" ]; then
+  mkdir -p "$secrets"
+  cp "$here/config/photon.secret.json" "$secrets/photon.json"
+fi
+
 # reference values "seed seconds eventFingerprint entityX entityY": seed 7 for 300 s, seed 42 and 101 for a full match
 {
   for run in "7 300" "42 1100" "101 1100"; do
