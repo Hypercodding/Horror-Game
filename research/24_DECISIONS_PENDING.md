@@ -70,7 +70,7 @@ Fill in the "MY DECISION" line for each.
 - **C:** Mostly hand-made plus marketplace, with AI only for concepts.
 
 **Recommendation:** A. B fails on consistency, deformation and backlash risk. C is too slow for one person.
-**Tool subscription (spending):** trial Tripo Pro **or** Meshy Pro for 1 month, plus Auto-Rig Pro ($50). **MY DECISION:** ______
+**Tool subscription (spending):** trial Tripo Pro **or** Meshy Pro for 1 month, plus Auto-Rig Pro ($50). **MY DECISION:** **No paid AI 3D tools** (owner, 2026-10-15: "dont go for paid models"). Assets are built in Blender by script to the golden standard (Days 44–45: door, bed, lantern, wall trim) from CC0 sources and own work; the Meshy/Tripo bake-off (Days 46–49) is dropped.
 
 ## 🔴 D-12 — Art direction
 - **A:** Grounded Coastal Gothic Realism.
