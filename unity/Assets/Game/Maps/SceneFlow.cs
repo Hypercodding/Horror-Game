@@ -78,6 +78,7 @@ namespace HollowLaws.Game.Maps
             if (_busy && Time.unscaledTime - _busySince < 12f) yield break;
             _busy = true;
             _busySince = Time.unscaledTime;
+            KeepFont();
             _black.raycastTarget = true;
             _line.text = line;
             _line.gameObject.SetActive(true);
@@ -120,6 +121,7 @@ namespace HollowLaws.Game.Maps
             }
             else { _current = load; Debug.Log($"[SceneFlow] {key} loaded in {Time.unscaledTime - started:0.0}s"); }
             // the new scene's text may have rebuilt the shared font atlas: re-request our glyphs and redraw
+            KeepFont();
             _line.font.RequestCharactersInTexture(line, _line.fontSize);
             _line.SetAllDirty();
             yield return new WaitForSecondsRealtime(0.4f);
@@ -128,6 +130,15 @@ namespace HollowLaws.Game.Maps
             _line.text = "";
             _line.gameObject.SetActive(false);   // gone, not just transparent
             _busy = false;
+        }
+
+        /// <summary>This line outlives every map, so its font must too: only Boot's font (in the app itself) or Unity's
+        /// built-in one. A font from a map's bundle dies when that map unloads (owner 2026-10-15: after TUTORIAL from the
+        /// office the cover stayed black with smeared text; the next line threw on the destroyed font).</summary>
+        private void KeepFont()
+        {
+            if (_line.font == null) _line.font = Font != null ? Font : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            if (_line.font == null) _line.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         }
 
         private IEnumerator Fade(float from, float to, float seconds)

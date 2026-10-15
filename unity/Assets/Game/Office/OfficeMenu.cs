@@ -51,7 +51,6 @@ namespace HollowLaws.Game.Office
         {
             if (font == null) font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             if (fontBold == null) fontBold = font;
-            SceneFlow.Font = fontBold;
             DiscSprite = HudSprites.Disc(256, 0f);
             RoundedSprite = HudSprites.RoundedRect(96, 28);
         }
@@ -61,6 +60,9 @@ namespace HollowLaws.Game.Office
             _s = GameSettings.Load();
             Build();
             ApplyVisualSettings(_s);
+            // -flowtest: the player's own path, office -> TUTORIAL, so the office-to-map transition is tested too
+            // (every other test starts in the map and missed the loader breaking after the office unloads)
+            if (HollowLaws.Game.Perf.LaunchOptions.Has("-flowtest")) Invoke(nameof(GoTutorial), 2f);
         }
 
         // ---------------------------------------------------------------- taps on the room
