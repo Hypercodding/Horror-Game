@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using HollowLaws.Game.Online;
 using HollowLaws.Game.Player;
 using HollowLaws.Net;
@@ -8,30 +9,44 @@ using UnityEngine.UI;
 namespace HollowLaws.Game.Office
 {
     /// <summary>
-    /// The office's FRIENDS screens (research/12 §4 rules 1, 4, 5), built in code like the rest of the office:
-    /// create a room (shows its region code, SHARE copies the invite link), join with a code (checked as you type,
-    /// every failure explained with a one-tap "create instead" where it helps), quick match (best region; AI after
-    /// ~5 s), and a lobby with who is in and ready. Presentation only: <see cref="NetService"/> and NetMatchDriver do
-    /// the work. Without an online transport it says so instead of failing.
+    /// The office's FRIENDS screens (research/12 §4 rules 1, 4, 5), built in code like the rest of the office, all on one
+    /// backdrop (the office blurred and darkened under a stuttering bulb, the storm muffled): three ways in (create a room,
+    /// join with a code, quick match), a join screen that checks the code as you type and explains every failure with a
+    /// one-tap "create instead" where it helps, a waiting screen, and the lobby (owner: "LOBBY IS SUPER BORING"): the room
+    /// code big with SHARE, a row of five seat cards (each Warden's portrait from the locker room, name, HOST / YOU, a
+    /// ready lamp, ping; empty seats show the AI Warden who will fill in as a silhouette), READY for guests, START for the
+    /// host. Presentation only: <see cref="NetService"/> and NetMatchDriver do the work.
     /// </summary>
     public sealed class FriendsPanel : MonoBehaviour
     {
         private static readonly Color Paper = new Color(0.89f, 0.86f, 0.78f);
+        private static readonly Color Ink = new Color(0.08f, 0.06f, 0.03f);
         private static readonly Color Dim = new Color(1, 1, 1, 0.55f);
+        private static readonly Color CardColor = new Color(0.045f, 0.05f, 0.055f, 0.9f);
+        private const int Seats = 5;
 
         private OfficeMenu _menu;
+        private LobbyBackdrop _backdrop;
+        private Text _heading, _sub;
         private RectTransform _home, _join, _busy, _lobby;
-        private Text _homeStatus, _joinError, _busyText, _code, _lobbyStatus, _devHint, _primaryLabel;
+        private Text _homeStatus, _joinError, _busyText, _code, _region, _lobbyStatus, _devHint, _primaryLabel, _aiNote;
         private InputField _input;
-        private RectTransform _joinButton, _createInstead, _primary, _share;
-        private readonly Text[] _rows = new Text[5];
+        private RectTransform _joinButton, _createInstead, _primary, _share, _spinner;
+        private readonly SeatCard[] _cards = new SeatCard[Seats];
+        private readonly List<int> _humanBodies = new List<int>();
+        private readonly List<TeamLooks.Bot> _bots = new List<TeamLooks.Bot>();
         private string _from = "home";
         private float _nextRefresh;
+        private int _lastCountdown = -1, _lastAi = -1;
+        private bool _lastAllReady, _lastMaster;
 
         /// <summary>home, join, busy or lobby (tests read it).</summary>
         public string View { get; private set; } = "home";
         /// <summary>The message under the buttons (tests read it).</summary>
         public string Status => View == "join" ? _joinError.text : View == "lobby" ? _lobbyStatus.text : _homeStatus.text;
+        /// <summary>The lobby's seat cards (tests read them).</summary>
+        public IReadOnlyList<SeatCard> Cards => _cards;
+        public LobbyBackdrop Backdrop => _backdrop;
 
         public static FriendsPanel Attach(OfficeMenu menu, RectTransform panel)
         {
@@ -41,64 +56,109 @@ namespace HollowLaws.Game.Office
             return f;
         }
 
+        private void OnEnable()
+        {
+            if (_backdrop == null) return;
+            _backdrop.Open(_menu.officeCamera);
+            _menu.Muffle(true);
+        }
+
+        private void OnDisable()
+        {
+            if (_backdrop != null) _backdrop.Close();
+            if (_menu != null && _menu.stage != null) _menu.stage.ReleasePortraits();
+        }
+
         // ---------------------------------------------------------------- building
 
         private void Build(RectTransform panel)
         {
-            _home = View_(panel, "Home");
-            Button(_home, "CREATE ROOM", true, new Vector2(0, 170), new Vector2(560, 110), Create);
-            Button(_home, "JOIN WITH CODE", false, new Vector2(0, 40), new Vector2(560, 110), () => Show("join"));
-            Button(_home, "QUICK MATCH", false, new Vector2(0, -90), new Vector2(560, 110), QuickMatch);
-            _homeStatus = Label(_home, "", 30, new Vector2(0, -230), new Vector2(1300, 120), WardenHud.Amber);
+            var buzz = _menu.incidents != null ? _menu.incidents.buzzClip : null;
+            _backdrop = LobbyBackdrop.Build(panel, _menu.ui, buzz);
+            var h = panel.Find("Heading");
+            var s = panel.Find("Sub");
+            _heading = h != null ? h.GetComponent<Text>() : null;
+            _sub = s != null ? s.GetComponent<Text>() : null;
 
+            // ---- three ways in
+            _home = View_(panel, "Home");
+            WayIn(_home, -1, "CREATE ROOM", "Open a room and send\nthe code to your crew.", true, Create);
+            WayIn(_home, 0, "JOIN WITH CODE", "A friend sent you a code?\nType it in.", false, () => Show("join"));
+            WayIn(_home, 1, "QUICK MATCH", "Wardens near you. AI fills\nthe empty places.", false, QuickMatch);
+            _homeStatus = Label(_home, "", 30, new Vector2(0, -300), new Vector2(1300, 120), WardenHud.Amber);
+
+            // ---- join with a code
             _join = View_(panel, "Join");
-            var box = Ui.Img("Code", _join, _menu.RoundedSprite, new Color(0, 0, 0, 0.65f), sliced: true);
-            Ui.Anchor(box, new Vector2(0.5f, 0.5f), new Vector2(0, 170), new Vector2(760, 130));
+            var jcard = Ui.Img("Card", _join, _menu.RoundedSprite, CardColor, sliced: true);
+            Ui.Anchor(jcard, new Vector2(0.5f, 0.5f), new Vector2(0, 10), new Vector2(980, 560));
+            Label(jcard, "ROOM CODE", 24, new Vector2(0, 220), new Vector2(800, 34), WardenHud.Amber).font = _menu.fontBold;
+            var box = Ui.Img("Code", jcard, _menu.RoundedSprite, new Color(0, 0, 0, 0.7f), sliced: true);
+            Ui.Anchor(box, new Vector2(0.5f, 0.5f), new Vector2(0, 120), new Vector2(760, 130));
             box.GetComponent<Image>().raycastTarget = true;
-            var text = Ui.Label("Text", box, _menu.fontBold, "", 64, TextAnchor.MiddleCenter, Paper);
+            var edge = Ui.Img("Edge", box, null, new Color(WardenHud.Amber.r, WardenHud.Amber.g, WardenHud.Amber.b, 0.85f));
+            edge.anchorMin = new Vector2(0, 0); edge.anchorMax = new Vector2(1, 0);
+            edge.offsetMin = new Vector2(20, 0); edge.offsetMax = new Vector2(-20, 3);
+            var text = Ui.Label("Text", box, _menu.fontBold, "", 70, TextAnchor.MiddleCenter, Paper);
             Ui.Stretch((RectTransform)text.transform);
             text.supportRichText = false;
-            var hint = Ui.Label("Placeholder", box, _menu.font, "EU-K7Q9F", 64, TextAnchor.MiddleCenter, new Color(1, 1, 1, 0.22f));
+            var hint = Ui.Label("Placeholder", box, _menu.font, "EU-K7Q9F", 70, TextAnchor.MiddleCenter, new Color(1, 1, 1, 0.18f));
             Ui.Stretch((RectTransform)hint.transform);
             _input = box.gameObject.AddComponent<InputField>();
             _input.textComponent = text;
             _input.placeholder = hint;
             _input.characterLimit = 40;
             _input.lineType = InputField.LineType.SingleLine;
-            _input.onValidateInput += (s, i, c) => char.ToUpperInvariant(c);
+            _input.caretColor = WardenHud.Amber;
+            _input.onValidateInput += (str, i, c) => char.ToUpperInvariant(c);
             _input.onValueChanged.AddListener(_ => Validate(false));
             _input.onEndEdit.AddListener(_ => Validate(true));
-            _joinError = Label(_join, "", 30, new Vector2(0, 60), new Vector2(1300, 70), WardenHud.Amber);
-            _joinButton = Button(_join, "JOIN", true, new Vector2(0, -60), new Vector2(460, 104), Join).rect;
-            _createInstead = Button(_join, "CREATE A ROOM INSTEAD", false, new Vector2(0, -190), new Vector2(620, 96), Create).rect;
+            _joinError = Label(jcard, "", 28, new Vector2(0, 10), new Vector2(880, 70), WardenHud.Amber);
+            _joinButton = Button(jcard, "JOIN", true, new Vector2(0, -100), new Vector2(460, 104), Join).rect;
+            _createInstead = Button(jcard, "CREATE A ROOM INSTEAD", false, new Vector2(0, -215), new Vector2(620, 90), Create).rect;
             _createInstead.gameObject.SetActive(false);
 
+            // ---- waiting
             _busy = View_(panel, "Busy");
-            _busyText = Label(_busy, "", 44, new Vector2(0, 60), new Vector2(1300, 80), Paper);
-            Button(_busy, "CANCEL", false, new Vector2(0, -90), new Vector2(360, 96), Cancel);
+            _spinner = Ui.Img("Spinner", _busy, HudSprites.Disc(128, 0.06f), WardenHud.Amber);
+            Ui.Anchor(_spinner, new Vector2(0.5f, 0.5f), new Vector2(0, 150), new Vector2(110, 110));
+            var sImg = _spinner.GetComponent<Image>();
+            sImg.type = Image.Type.Filled; sImg.fillMethod = Image.FillMethod.Radial360; sImg.fillAmount = 0.28f;
+            _busyText = Label(_busy, "", 44, new Vector2(0, 30), new Vector2(1300, 80), Paper);
+            Button(_busy, "CANCEL", false, new Vector2(0, -110), new Vector2(360, 96), Cancel);
 
+            // ---- the lobby
             _lobby = View_(panel, "Lobby");
-            _code = Label(_lobby, "", 96, new Vector2(-120, 250), new Vector2(760, 120), Paper);
-            _code.font = _menu.fontBold;
-            Label(_lobby, "ROOM CODE  ·  friends type it under JOIN WITH CODE", 24, new Vector2(-120, 178), new Vector2(900, 40), Dim);
-            _share = Button(_lobby, "SHARE", false, new Vector2(470, 250), new Vector2(260, 96), Share).rect;
-            for (int i = 0; i < _rows.Length; i++)
+            var codeBlock = new GameObject("RoomCode", typeof(RectTransform)).GetComponent<RectTransform>();
+            codeBlock.SetParent(_lobby, false);
+            Ui.Anchor(codeBlock, new Vector2(1, 1), new Vector2(-420, -120), new Vector2(720, 170));
+            var codeLabel = Ui.Label("Label", codeBlock, _menu.fontBold, "ROOM CODE", 22, TextAnchor.UpperLeft, WardenHud.Amber);
+            Ui.Anchor((RectTransform)codeLabel.transform, new Vector2(0, 1), new Vector2(150, -20), new Vector2(300, 30));
+            _code = Ui.Label("Code", codeBlock, _menu.fontBold, "", 84, TextAnchor.MiddleLeft, Paper);
+            Ui.Anchor((RectTransform)_code.transform, new Vector2(0, 0.5f), new Vector2(230, -6), new Vector2(460, 100));
+            _code.gameObject.AddComponent<Shadow>().effectDistance = new Vector2(2, -3);
+            _region = Ui.Label("Region", codeBlock, _menu.font, "", 22, TextAnchor.LowerLeft, Dim);
+            Ui.Anchor((RectTransform)_region.transform, new Vector2(0, 0), new Vector2(230, 18), new Vector2(460, 30));
+            _share = Button(codeBlock, "SHARE", false, new Vector2(210, -6), new Vector2(220, 90), Share).rect;
+            _share.anchorMin = _share.anchorMax = new Vector2(0.5f, 0.5f);
+
+            var row = new GameObject("Seats", typeof(RectTransform)).GetComponent<RectTransform>();
+            row.SetParent(_lobby, false);
+            Ui.Anchor(row, new Vector2(0.5f, 0.5f), new Vector2(0, 20), new Vector2(Seats * SeatCard.Width + (Seats - 1) * 26f, SeatCard.Height));
+            for (int i = 0; i < Seats; i++)
             {
-                var row = Ui.Img("Row" + i, _lobby, _menu.RoundedSprite, new Color(0.06f, 0.065f, 0.07f, 0.85f), sliced: true);
-                Ui.Anchor(row, new Vector2(0.5f, 0.5f), new Vector2(0, 95 - i * 68), new Vector2(980, 60));
-                _rows[i] = Ui.Label("Text", row, _menu.font, "", 30, TextAnchor.MiddleLeft, Paper);
-                var rt = (RectTransform)_rows[i].transform;
-                Ui.Stretch(rt);
-                rt.offsetMin = new Vector2(30, 0);
+                _cards[i] = new SeatCard(row, i, _menu, () => ChangeMyLook());
+                _cards[i].Root.anchoredPosition = new Vector2((i - (Seats - 1) * 0.5f) * (SeatCard.Width + 26f), 0f);
             }
-            _lobbyStatus = Label(_lobby, "", 30, new Vector2(0, -255), new Vector2(1300, 60), WardenHud.Amber);
-            var primary = Button(_lobby, "READY", true, new Vector2(150, -360), new Vector2(460, 104), Primary);
+
+            _lobbyStatus = Label(_lobby, "", 30, new Vector2(0, -325), new Vector2(1500, 50), Paper);
+            _aiNote = Label(_lobby, "", 24, new Vector2(0, -365), new Vector2(1500, 36), Dim);
+            Button(_lobby, "LEAVE", false, new Vector2(-260, -440), new Vector2(300, 96), Leave);
+            var primary = Button(_lobby, "READY", true, new Vector2(150, -440), new Vector2(460, 104), Primary);
             _primary = primary.rect;
             _primaryLabel = primary.label;
-            Button(_lobby, "LEAVE", false, new Vector2(-300, -360), new Vector2(320, 96), Leave);
 
-            _devHint = Ui.Label("DevRooms", panel, _menu.font, "", 22, TextAnchor.LowerLeft, new Color(1, 1, 1, 0.45f));
-            Ui.Anchor((RectTransform)_devHint.transform, new Vector2(0, 0), new Vector2(560, 120), new Vector2(1000, 200));
+            _devHint = Ui.Label("DevRooms", panel, _menu.font, "", 20, TextAnchor.LowerLeft, new Color(1, 1, 1, 0.4f));
+            Ui.Anchor((RectTransform)_devHint.transform, new Vector2(0, 0), new Vector2(560, 110), new Vector2(1000, 180));
             Show("home");
         }
 
@@ -108,6 +168,29 @@ namespace HollowLaws.Game.Office
             r.SetParent(parent, false);
             Ui.Stretch(r);
             return r;
+        }
+
+        /// <summary>One way in: a card like the PLAY screen's mode cards.</summary>
+        private void WayIn(RectTransform parent, int i, string title, string body, bool primary, Action go)
+        {
+            const float w = 440, gap = 34;
+            var c = Ui.Img(title, parent, _menu.RoundedSprite, CardColor, sliced: true);
+            Ui.Anchor(c, new Vector2(0.5f, 0.5f), new Vector2(i * (w + gap), 20), new Vector2(w, 400));
+            var bar = Ui.Img("Bar", c, null, primary ? WardenHud.Amber : new Color(1, 1, 1, 0.12f));
+            bar.anchorMin = new Vector2(0, 1); bar.anchorMax = new Vector2(1, 1);
+            bar.offsetMin = new Vector2(30, -6); bar.offsetMax = new Vector2(-30, -2);
+            var t = Ui.Label("Title", c, _menu.fontBold, title, 42, TextAnchor.UpperLeft, Paper);
+            Ui.Anchor((RectTransform)t.transform, new Vector2(0, 1), new Vector2(220, -70), new Vector2(380, 56));
+            var b = Ui.Label("Body", c, _menu.font, body, 28, TextAnchor.UpperLeft, new Color(1, 1, 1, 0.75f));
+            Ui.Anchor((RectTransform)b.transform, new Vector2(0, 1), new Vector2(220, -150), new Vector2(380, 100));
+            b.lineSpacing = 1.12f;
+            var btn = Ui.Img("Go", c, _menu.RoundedSprite, primary ? WardenHud.Amber : new Color(0.02f, 0.022f, 0.026f, 0.9f), sliced: true);
+            Ui.Anchor(btn, new Vector2(0.5f, 0), new Vector2(0, 74), new Vector2(w - 60, 92));
+            if (!primary) Ui.Stretch(Ui.Img("Ring", btn, HudSprites.RoundedOutline(96, 28, 2.5f), new Color(1, 1, 1, 0.22f), sliced: true));
+            var l = Ui.Label("Label", btn, _menu.fontBold, primary ? "OPEN A ROOM" : i == 0 ? "ENTER CODE" : "FIND WARDENS", 36, TextAnchor.MiddleCenter, primary ? Ink : Paper);
+            Ui.Stretch((RectTransform)l.transform);
+            Ui.AddButton(btn, go);
+            Ui.AddButton(c, go);
         }
 
         private Text Label(RectTransform parent, string text, int size, Vector2 pos, Vector2 box, Color color)
@@ -120,9 +203,14 @@ namespace HollowLaws.Game.Office
 
         private (RectTransform rect, Text label) Button(RectTransform parent, string text, bool primary, Vector2 pos, Vector2 size, Action onClick)
         {
-            var b = Ui.Img(text, parent, _menu.RoundedSprite, primary ? WardenHud.Amber : new Color(0.04f, 0.045f, 0.05f, 0.85f), sliced: true);
+            var b = Ui.Img(text, parent, _menu.RoundedSprite, primary ? WardenHud.Amber : new Color(0.04f, 0.045f, 0.05f, 0.9f), sliced: true);
             Ui.Anchor(b, new Vector2(0.5f, 0.5f), pos, size);
-            var l = Ui.Label("Label", b, _menu.fontBold, text, 38, TextAnchor.MiddleCenter, primary ? new Color(0.08f, 0.06f, 0.03f) : Paper);
+            if (!primary)
+            {
+                var ring = Ui.Img("Ring", b, HudSprites.RoundedOutline(96, 28, 2.5f), new Color(1, 1, 1, 0.22f), sliced: true);
+                Ui.Stretch(ring);
+            }
+            var l = Ui.Label("Label", b, _menu.fontBold, text, 38, TextAnchor.MiddleCenter, primary ? Ink : Paper);
             Ui.Stretch((RectTransform)l.transform);
             Ui.AddButton(b, onClick);
             return (b, l);
@@ -147,6 +235,13 @@ namespace HollowLaws.Game.Office
             if (view == "home" && !NetService.OnlineAvailable)
                 _homeStatus.text = JoinFailureText.Message(JoinFailure.OnlineUnavailable);
             if (view == "join") { _createInstead.gameObject.SetActive(false); Validate(false); }
+            if (_heading != null)
+            {
+                _heading.text = view == "lobby" ? "The night crew" : view == "join" ? "Join a room" : "With friends";
+                _sub.text = view == "lobby" ? "WAITING ROOM  ·  UP TO FIVE WARDENS" : "UP TO FIVE WARDENS  ·  ROOM CODE OR QUICK MATCH";
+            }
+            if (view != "lobby" && _menu.stage != null) _menu.stage.ReleasePortraits();
+            _lastCountdown = -2; _lastAi = -1;
             RefreshDevHint();
         }
 
@@ -231,8 +326,11 @@ namespace HollowLaws.Game.Office
             if (!room.IsValid) return;
             // the native share sheet comes with the invite links (Day 34); until then the link goes to the clipboard
             GUIUtility.systemCopyBuffer = room.InviteLink;
-            _lobbyStatus.text = "Invite link copied: paste it to your friends.";
+            _lobbyStatus.text = "Invite link copied: paste it to your crew.";
+            _statusHoldUntil = Time.unscaledTime + 4f;
         }
+
+        private float _statusHoldUntil;
 
         private void Primary()
         {
@@ -240,6 +338,17 @@ namespace HollowLaws.Game.Office
             if (d == null) return;
             if (d.Session.IsMaster) { if (d.AllReady) d.StartMatch(); }
             else d.SetReady(!d.LocalReady);
+            _lastCountdown = -2;
+        }
+
+        /// <summary>Tapping your own seat: the next Warden body (saved, and everyone sees it).</summary>
+        public void ChangeMyLook()
+        {
+            var d = NetService.Instance?.Driver;
+            if (d == null || d.Phase != NetPhase.Lobby) return;
+            var p = PlayerProfile.Load();
+            p.character = (p.character + 1) % WardenLooks.Characters;
+            p.Save();                                                        // NetService passes it to the room
         }
 
         private void Validate(bool final)
@@ -249,7 +358,7 @@ namespace HollowLaws.Game.Office
             bool ok = err == RoomCodeError.None;
             Enable(_joinButton, ok);
             // while typing, only complain once it is long enough to be a code
-            if (ok || (!final && text.Trim().Length < 7)) _joinError.text = "";
+            if (ok || (!final && text.Trim().Length < 7)) _joinError.text = ok ? "Looks right." : "";
             else _joinError.text = RoomCode.Explain(err);
         }
 
@@ -284,6 +393,8 @@ namespace HollowLaws.Game.Office
 
         private void Update()
         {
+            if (View == "busy") _spinner.localRotation = Quaternion.Euler(0, 0, -Time.unscaledTime * 240f);
+            if (View == "lobby") foreach (var c in _cards) c.Tick();
             var svc = NetService.Instance;
             var d = svc != null ? svc.Driver : null;
             if (d == null) return;
@@ -303,28 +414,62 @@ namespace HollowLaws.Game.Office
         private void ShowLobby(NetMatchDriver d)
         {
             Show("lobby");
-            _code.text = d.Session.Room.ToString();
             _lobbyStatus.text = "";
+            _code.text = d.Session.Room.ToString();
+            _region.text = "Friends type it under JOIN WITH CODE";
             RefreshLobby(d);
         }
 
+        /// <summary>Five times a second: the seats, the status and the button. Nothing here allocates unless something changed.</summary>
         private void RefreshLobby(NetMatchDriver d)
         {
             _nextRefresh = Time.unscaledTime + 0.2f;
-            _code.text = d.Session.Room.ToString();
-            for (int i = 0; i < _rows.Length; i++)
+            var stage = _menu.stage;
+            int people = Mathf.Min(d.Lobby.Count, Seats);
+            _humanBodies.Clear();
+            for (int i = 0; i < people; i++) _humanBodies.Add(d.Lobby[i].Look.Character);
+            int ai = Math.Max(0, Math.Min(Seats, d.Settings.TeamSize) - people);
+            TeamLooks.AssignBots(_humanBodies, ai, _bots);
+            for (int i = 0; i < Seats; i++)
             {
-                bool used = i < d.Lobby.Count;
-                _rows[i].transform.parent.gameObject.SetActive(used);
-                if (!used) continue;
-                var e = d.Lobby[i];
-                string tag = e.PeerId == d.Session.MasterPeerId ? "   HOST" : e.Ready ? "   READY" : "   not ready";
-                _rows[i].text = e.Name + (e.PeerId == d.Session.LocalPeerId ? "  (you)" : "") + tag;
+                var card = _cards[i];
+                if (i < people)
+                {
+                    var e = d.Lobby[i];
+                    Texture pic = null;
+                    if (stage != null)
+                    {
+                        var rt = stage.PortraitOf(e.Look.Character, e.Look.Tint, false, out bool ready);
+                        pic = ready ? rt : null;
+                    }
+                    bool host = e.PeerId == d.Session.MasterPeerId;
+                    card.ShowPerson(e.Name, e.Look.Character, host, e.PeerId == d.Session.LocalPeerId, e.Ready || host, e.PingMs, pic);
+                }
+                else if (i - people < _bots.Count)
+                {
+                    var b = _bots[i - people];
+                    Texture pic = null;
+                    if (stage != null)
+                    {
+                        var rt = stage.PortraitOf(b.Character, 0, true, out bool ready);
+                        pic = ready ? rt : null;
+                    }
+                    card.ShowAi(TeamLooks.BotNames[b.Name], b.Character, pic);
+                }
+                else card.ShowOpen();
             }
+
             bool master = d.Session.IsMaster;
-            if (d.QuickPlayCountdown >= 0)
+            int countdown = d.QuickPlayCountdown >= 0 ? Mathf.CeilToInt(d.QuickPlayCountdown) : -1;
+            bool hold = Time.unscaledTime < _statusHoldUntil;
+            if (countdown == _lastCountdown && ai == _lastAi && d.AllReady == _lastAllReady && master == _lastMaster && d.LocalReady == _lastLocalReady && hold == _lastHold) return;
+            _lastHold = hold;
+            _lastCountdown = countdown; _lastAi = ai; _lastAllReady = d.AllReady; _lastMaster = master; _lastLocalReady = d.LocalReady;
+            _code.text = d.Session.Room.ToString();
+            _aiNote.text = ai > 0 ? $"{ai} AI Warden{(ai > 1 ? "s" : "")} fill{(ai > 1 ? "" : "s")} the empty seat{(ai > 1 ? "s" : "")}. Friends who arrive later take their places." : "A full crew. No AI tonight.";
+            if (countdown >= 0)
             {
-                _lobbyStatus.text = $"Starting in {Mathf.CeilToInt(d.QuickPlayCountdown)}… AI Wardens fill the empty places; friends who arrive later take theirs.";
+                if (!hold) _lobbyStatus.text = $"Going in in {countdown}…";
                 _primary.gameObject.SetActive(false);
                 return;
             }
@@ -333,17 +478,17 @@ namespace HollowLaws.Game.Office
             {
                 _primaryLabel.text = "START";
                 Enable(_primary, d.AllReady);
-                int ai = Math.Max(0, d.Settings.TeamSize - d.Lobby.Count);
-                if (_lobbyStatus.text.Length == 0 || _lobbyStatus.text.StartsWith("Waiting") || _lobbyStatus.text.StartsWith("Everyone"))
-                    _lobbyStatus.text = d.AllReady ? $"Everyone is ready.{(ai > 0 ? $" {ai} AI Warden{(ai > 1 ? "s" : "")} will fill in." : "")}" : "Waiting for everyone to be ready…";
+                if (!hold) _lobbyStatus.text = d.AllReady ? "Everyone is ready." : "Waiting for everyone to be ready…";
             }
             else
             {
                 _primaryLabel.text = d.LocalReady ? "NOT READY" : "READY";
                 Enable(_primary, true);
-                if (_lobbyStatus.text.Length == 0 || _lobbyStatus.text.StartsWith("The host")) _lobbyStatus.text = "The host starts when everyone is ready.";
+                if (!hold) _lobbyStatus.text = d.LocalReady ? "You're ready. The host starts when everyone is." : "Tap READY when you are. The host starts when everyone is.";
             }
         }
+
+        private bool _lastLocalReady, _lastHold;
 
         private void ShowFailure(JoinResult r)
         {

@@ -22,10 +22,10 @@ namespace HollowLaws.EditorTools
         public const string Folder = "Assets/Maps/Office";
         public const string ScenePath = Folder + "/Office.unity";
         private const string Art = "Assets/Art/Environment/";
-        private const float Height = 3.5f;
+        internal const float Height = 3.5f;
 
-        private static readonly List<GameObject> Static = new List<GameObject>();
-        private static Transform _root;
+        internal static readonly List<GameObject> Static = new List<GameObject>();
+        internal static Transform _root;
 
         [MenuItem("Hollow Laws/Maps/Build Office (home screen)")]
         public static void Build()
@@ -202,7 +202,10 @@ namespace HollowLaws.EditorTools
             incidents.knock = Src("Knock", new Vector3(0.4f, 1.4f, 0.1f), null, 1f, false, true, 1f, 8f);
             incidents.knockClip = Clip("sfx_office_knock");
 
+            var stage = OfficeLockerRoom.Build(Src);
+
             var menu = new GameObject("OfficeMenu").AddComponent<OfficeMenu>();
+            menu.stage = stage;
             menu.officeCamera = cam;
             menu.views = rig;
             menu.incidents = incidents;
@@ -230,7 +233,7 @@ namespace HollowLaws.EditorTools
 
         // ---------------------------------------------------------------- pieces
 
-        private static GameObject Place(string model, Vector3 pos, float yaw, Transform parent = null, bool isStatic = true, bool collider = true)
+        internal static GameObject Place(string model, Vector3 pos, float yaw, Transform parent = null, bool isStatic = true, bool collider = true)
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(Art + model + ".fbx");
             if (prefab == null) throw new FileNotFoundException("kit model missing (run scripts/kit_pipeline.sh): " + model);
@@ -245,7 +248,7 @@ namespace HollowLaws.EditorTools
             return go;
         }
 
-        private static Bounds Bounds(GameObject go)
+        internal static Bounds Bounds(GameObject go)
         {
             var rs = go.GetComponentsInChildren<MeshRenderer>();
             var b = rs[0].bounds;
@@ -280,7 +283,7 @@ namespace HollowLaws.EditorTools
             return t;
         }
 
-        private static Light Light(string name, Vector3 pos, LightType type, Color color, float intensity, float range)
+        internal static Light Light(string name, Vector3 pos, LightType type, Color color, float intensity, float range)
         {
             var l = new GameObject(name).AddComponent<Light>();
             l.transform.SetParent(_root, false);
@@ -309,7 +312,7 @@ namespace HollowLaws.EditorTools
             Static.Add(night);
         }
 
-        private static Material Emissive(string name, Color color, float strength)
+        internal static Material Emissive(string name, Color color, float strength)
         {
             string path = KitMaterials.MaterialFolder + "/" + name + ".mat";
             var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
@@ -322,7 +325,7 @@ namespace HollowLaws.EditorTools
             return mat;
         }
 
-        private static AudioClip Clip(string name) => AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Art/Audio/" + name + ".wav");
+        internal static AudioClip Clip(string name) => AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Art/Audio/" + name + ".wav");
 
         /// <summary>The ward's D-12 grade, a touch warmer and darker: the office is the calm before.</summary>
         private static void Grade()
@@ -415,6 +418,7 @@ namespace HollowLaws.EditorTools
             {
                 Build();
                 Bake();
+                OfficeLockerRoom.LightsOffUntilNeeded();
                 MapContent.Register();
             }
             catch (System.Exception e) { Debug.LogException(e); code = 1; }

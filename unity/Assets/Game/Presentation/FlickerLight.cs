@@ -14,6 +14,10 @@ namespace HollowLaws.Game.Presentation
         public Renderer halo;
         public AudioSource buzz;
         public AudioClip buzzClip;
+        [Tooltip("Chance a stutter ends with the tube dead for a few seconds.")]
+        public float deadChance = 0.25f;
+        [Tooltip("Seconds of steady light between stutters (min, max).")]
+        public Vector2 gap = new Vector2(4f, 14f);
 
         private float _base, _next, _until, _deadUntil;
         private Color _glow, _haloColor;
@@ -30,6 +34,15 @@ namespace HollowLaws.Game.Presentation
             _next = Time.time + Random.Range(3f, 9f);
         }
 
+        /// <summary>Stutter now for about this long (a scripted moment: the next Warden steps into the light).</summary>
+        public void Stutter(float seconds)
+        {
+            _until = Time.time + seconds;
+            _next = _until + Random.Range(4f, 14f);
+            _deadUntil = 0f;
+            if (buzz != null && buzzClip != null) buzz.PlayOneShot(buzzClip, 0.6f);
+        }
+
         private void Update()
         {
             float now = Time.time, k = 1f;
@@ -38,8 +51,8 @@ namespace HollowLaws.Game.Presentation
             else if (now >= _next)
             {
                 _until = now + Random.Range(0.25f, 1.1f);
-                _next = _until + Random.Range(4f, 14f);
-                if (Random.value < 0.25f) _deadUntil = _until + Random.Range(1.5f, 4f);
+                _next = _until + Random.Range(gap.x, gap.y);
+                if (Random.value < deadChance) _deadUntil = _until + Random.Range(1.5f, 4f);
                 if (buzz != null && buzzClip != null) buzz.PlayOneShot(buzzClip, 0.9f);
             }
             if (lamp != null) lamp.intensity = _base * k;

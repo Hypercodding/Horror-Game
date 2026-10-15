@@ -28,6 +28,8 @@ namespace HollowLaws.Game.Office
         public Sprite icSettings, icBack, icLock, icHeadphones, icClose;
         public AudioSource ui;
         public AudioClip paper, click;
+        [Tooltip("The staff locker room next door (the Warden Room screen and the lobby's portraits).")]
+        public WardenStage stage;
 
         public Font UiFont => font;
         public Sprite RoundedSprite { get; private set; }
@@ -39,8 +41,16 @@ namespace HollowLaws.Game.Office
 
         private RectTransform _canvas;
         private CanvasGroup _home;
-        private GameObject _play, _cases, _settings, _friends;
+        private GameObject _play, _cases, _settings, _friends, _warden;
         private FriendsPanel _friendsPanel;
+        private WardenRoom _wardenRoom;
+        /// <summary>The Warden Room screen (tests drive it).</summary>
+        public WardenRoom Warden => _wardenRoom;
+        private Image _fade;
+        private Text _chipName, _chipRole;
+        private float _baseFov = 58f;
+        private AudioLowPassFilter _muffle;
+        private float _muffleTarget = 22000f;
         /// <summary>The Friends screens (tests drive them).</summary>
         public FriendsPanel Friends => _friendsPanel;
         private GameSettings _s;
@@ -111,18 +121,64 @@ namespace HollowLaws.Game.Office
         public void OpenSettings() => Show("settings", _settings, null);
         public void OpenFriends() => Show("friends", _friends, views != null ? views.board : null);
 
+        /// <summary>The Warden Room: through a quick fade into the staff locker room next door.</summary>
+        public void OpenWardenRoom()
+        {
+            if (Current == "warden") return;
+            Show("warden", _warden, null);
+            _wardenRoom.Open();
+            StartCoroutine(FadeCut(() =>
+            {
+                if (stage == null || stage.view == null || views == null) return;
+                if (officeCamera != null)
+                {
+                    _baseFov = officeCamera.fieldOfView;
+                    officeCamera.fieldOfView = stage.fieldOfView;
+                }
+                float aspect = officeCamera != null ? officeCamera.aspect : 16f / 9f;
+                views.Cut(stage.view, stage.ViewRotation(aspect));
+            }));
+        }
+
+        /// <summary>Black for a moment, the change happens in the dark, then the new room fades up (never a glide through walls).</summary>
+        private System.Collections.IEnumerator FadeCut(Action inTheDark)
+        {
+            _fade.raycastTarget = true;
+            for (float t = 0; t < 1f; t += Time.unscaledDeltaTime / 0.16f) { _fade.color = new Color(0, 0, 0, t); yield return null; }
+            _fade.color = Color.black;
+            inTheDark();
+            yield return null;
+            for (float t = 1; t > 0f; t -= Time.unscaledDeltaTime / 0.4f) { _fade.color = new Color(0, 0, 0, t); yield return null; }
+            _fade.color = new Color(0, 0, 0, 0);
+            _fade.raycastTarget = false;
+        }
+
+        /// <summary>The lobby muffles the office: the storm and the room sound as if from behind a door.</summary>
+        public void Muffle(bool on) => _muffleTarget = on ? 1100f : 22000f;
+
         public void Back()
         {
             Sound(paper);
             if (Current == "friends" && _friendsPanel != null) _friendsPanel.OnBack();
+            bool fromWarden = Current == "warden";
+            if (fromWarden) _wardenRoom.Close();
+            Muffle(false);
             Current = "home";
+            RefreshChip();
             _play.SetActive(false);
             _cases.SetActive(false);
             _settings.SetActive(false);
             _friends.SetActive(false);
+            _warden.SetActive(false);
             _home.alpha = 1f;
             _home.blocksRaycasts = true;
-            if (views != null) views.Home();
+            if (fromWarden && isActiveAndEnabled)
+                StartCoroutine(FadeCut(() =>
+                {
+                    if (officeCamera != null) officeCamera.fieldOfView = _baseFov;
+                    if (views != null) views.Cut(views.home);
+                }));
+            else if (views != null) views.Home();
         }
 
         private void Show(string name, GameObject panel, Transform view)
@@ -135,6 +191,7 @@ namespace HollowLaws.Game.Office
             _cases.SetActive(false);
             _settings.SetActive(false);
             _friends.SetActive(false);
+            _warden.SetActive(false);
             panel.SetActive(true);
             if (view != null && views != null) views.Show(view);
         }
@@ -162,6 +219,15 @@ namespace HollowLaws.Game.Office
             GameSession.Mode = mode;
             GameSession.Teammates = teammates;
             SceneFlow.Go(MapKeys.Playable, "Saltmarsh Sanatorium  ·  ward wing  ·  2 a.m.");
+        }
+
+        private void LateUpdate()
+        {
+            if (_muffle == null) return;
+            float cut = Mathf.Lerp(_muffle.cutoffFrequency, _muffleTarget, 1f - Mathf.Exp(-Time.unscaledDeltaTime * 3f));
+            if (Mathf.Abs(cut - _muffle.cutoffFrequency) > 1f) _muffle.cutoffFrequency = cut;
+            bool want = _muffleTarget < 20000f || cut < 20000f;
+            if (_muffle.enabled != want) _muffle.enabled = want;
         }
 
         private void Sound(AudioClip c)
@@ -209,6 +275,21 @@ namespace HollowLaws.Game.Office
             _friendsPanel = FriendsPanel.Attach(this, friends);
             _friends = friends.gameObject;
             _friends.SetActive(false);
+            if (stage == null) stage = WardenStage.Find();
+            var warden = Panel("Warden", "Warden Room", "STAFF LOCKERS  ·  THE NIGHT ROTA", 0f);
+            _wardenRoom = WardenRoom.Attach(this, warden, stage);
+            _warden = warden.gameObject;
+            _warden.SetActive(false);
+            var fade = Ui.Img("Fade", _canvas, null, new Color(0, 0, 0, 0), stretch: true);
+            _fade = fade.GetComponent<Image>();
+            if (officeCamera != null)
+            {
+                _muffle = officeCamera.GetComponent<AudioLowPassFilter>();
+                if (_muffle == null) _muffle = officeCamera.gameObject.AddComponent<AudioLowPassFilter>();
+                _muffle.cutoffFrequency = 22000f;
+                _muffle.lowpassResonanceQ = 1f;
+                _muffle.enabled = false;
+            }
             _play.SetActive(false);
             _cases.SetActive(false);
             _settings.SetActive(false);
@@ -228,10 +309,28 @@ namespace HollowLaws.Game.Office
             // a soft drop shadow keeps the title readable over the room without a box behind it
             foreach (var t in new[] { title, sub }) t.gameObject.AddComponent<Shadow>().effectDistance = new Vector2(3, -3);
 
-            float y = 150;
+            float y = 190;
             Big(root, "PLAY", true, new Vector2(-300, y), OpenPlay);
-            Big(root, "CASE FILES", false, new Vector2(-300, y - 130), OpenCases);
-            Big(root, "SETTINGS", false, new Vector2(-300, y - 260), OpenSettings);
+            Big(root, "WARDEN ROOM", false, new Vector2(-300, y - 130), OpenWardenRoom);
+            Big(root, "CASE FILES", false, new Vector2(-300, y - 260), OpenCases);
+            Big(root, "SETTINGS", false, new Vector2(-300, y - 390), OpenSettings);
+
+            // who you are tonight, top right: tap it to change
+            var chip = Ui.Img("Profile", root, RoundedSprite, new Color(0.03f, 0.035f, 0.04f, 0.72f), sliced: true);
+            Ui.Anchor(chip, new Vector2(1, 1), new Vector2(-300, -96), new Vector2(460, 100));
+            var bar = Ui.Img("Bar", chip, null, WardenHud.Amber);
+            bar.anchorMin = new Vector2(0, 0.18f); bar.anchorMax = new Vector2(0, 0.82f);
+            bar.offsetMin = new Vector2(18, 0); bar.offsetMax = new Vector2(22, 0);
+            _chipName = Ui.Label("Name", chip, fontBold, "", 36, TextAnchor.LowerLeft, Paper);
+            var nrt = (RectTransform)_chipName.transform;
+            nrt.anchorMin = new Vector2(0, 0.45f); nrt.anchorMax = new Vector2(1, 1);
+            nrt.offsetMin = new Vector2(40, 0); nrt.offsetMax = new Vector2(-16, -10);
+            _chipRole = Ui.Label("Role", chip, font, "", 22, TextAnchor.UpperLeft, WardenHud.Amber);
+            var rrt = (RectTransform)_chipRole.transform;
+            rrt.anchorMin = new Vector2(0, 0); rrt.anchorMax = new Vector2(1, 0.45f);
+            rrt.offsetMin = new Vector2(40, 10); rrt.offsetMax = new Vector2(-16, 0);
+            Ui.AddButton(chip, OpenWardenRoom);
+            RefreshChip();
 
             var hp = Ui.Img("Headphones", root, icHeadphones, new Color(1, 1, 1, 0.55f));
             Ui.Anchor(hp, new Vector2(0, 0), new Vector2(80, 70), new Vector2(44, 44));
@@ -248,9 +347,18 @@ namespace HollowLaws.Game.Office
             Ui.AddButton(b, onClick);
         }
 
-        private RectTransform Panel(string name, string heading, string sub)
+        /// <summary>The home screen's "on shift" chip: your name and which Warden you are.</summary>
+        private void RefreshChip()
         {
-            var shade = Ui.Img(name, _canvas, null, new Color(0, 0, 0, 0.5f), stretch: true);
+            if (_chipName == null) return;
+            var p = PlayerProfile.Load();
+            _chipName.text = p.name.ToUpperInvariant();
+            _chipRole.text = "ON SHIFT  ·  " + HollowLaws.Net.WardenLooks.Titles[p.character];
+        }
+
+        private RectTransform Panel(string name, string heading, string sub, float shadeAlpha = 0.5f)
+        {
+            var shade = Ui.Img(name, _canvas, null, new Color(0, 0, 0, shadeAlpha), stretch: true);
             shade.GetComponent<Image>().raycastTarget = true;
             var back = Ui.Img("Back", shade, DiscSprite, WardenHud.Glass);
             Ui.Anchor(back, new Vector2(0, 1), new Vector2(90, -90), new Vector2(96, 96));
