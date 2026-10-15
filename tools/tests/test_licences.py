@@ -37,3 +37,32 @@ def test_a_gpl_dependency_fails_the_scan(tmp_path):
 
 def test_the_project_itself_passes(tmp_path):
     assert main(["--out", str(tmp_path / "licences.md")]) == 0
+
+
+def test_vendored_sdks_are_checked(tmp_path):
+    from tools.hl import licences as lic
+    sdk = tmp_path / "unity/Assets/Vendor"
+    (sdk / "Plugins").mkdir(parents=True)
+    (sdk / "Plugins/libok.so").write_bytes(b"\0")
+    (sdk / "Plugins/libstray.so").write_bytes(b"\0")
+    (sdk / "LICENSE.txt").write_text("MIT License\nPermission is hereby granted")
+    (sdk / "GPL.txt").write_text("GNU GENERAL PUBLIC LICENSE Version 3")
+    manifest = tmp_path / "vendored.yaml"
+    manifest.write_text(
+        "roots: [unity/Assets/Vendor]\n"
+        "components:\n"
+        "  - {name: ok, version: '1', path: unity/Assets/Vendor/Plugins, match: libok, licence: MIT, licence_file: unity/Assets/Vendor/LICENSE.txt}\n"
+        "  - {name: gpl, version: '1', path: unity/Assets/Vendor, match: nothing, licence: MIT, licence_file: unity/Assets/Vendor/GPL.txt}\n")
+    deps = lic.vendored_deps(tmp_path, manifest)
+    by = {d.name: d for d in deps}
+    assert by["ok"].licence == "MIT"
+    assert "GPL" in by["gpl"].licence                                   # the licence file's text wins
+    assert any(d.name.endswith("libstray.so") for d in deps)            # a binary nobody declared
+    _, failed = lic.scan(deps, {}, strict=False)
+    assert failed
+
+
+def test_the_real_vendored_manifest_passes():
+    from tools.hl import licences as lic
+    deps, failed = lic.scan(lic.vendored_deps(), {}, strict=False)
+    assert not failed, [(d.name, d.licence, d.note) for d in deps if d.status != "ok"]

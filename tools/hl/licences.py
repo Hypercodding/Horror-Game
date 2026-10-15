@@ -101,6 +101,47 @@ def unity_deps(root: Path = ROOT) -> list[Dep]:
     return out
 
 
+BINARY = re.compile(r"\.(dll|so|a|aar|dylib|bundle|jar)$", re.I)
+
+
+def vendored_deps(root: Path = ROOT, manifest: Path | None = None) -> list[Dep]:
+    """SDKs copied into unity/Assets (tools/vendored.yaml): licence files are read, and every binary under a vendored
+    root must be covered by an entry (uncovered ones come back as 'review' with an unknown licence)."""
+    manifest = manifest or root / "tools/vendored.yaml"
+    if not manifest.exists():
+        return []
+    data = yaml.safe_load(manifest.read_text()) or {}
+    comps = data.get("components") or []
+    out = []
+    for c in comps:
+        path = root / c["path"]
+        licence = c.get("licence", "")
+        note = c.get("note", "") + ("" if c.get("ships", True) else " (does not ship)")
+        if not path.exists():
+            licence, note = "", f"missing path {c['path']}"
+        lf = c.get("licence_file")
+        if lf:
+            f = root / lf
+            if not f.exists():
+                licence, note = "", f"missing licence file {lf}"
+            elif classify(f.read_text(errors="replace")) == "blocked":
+                licence = "GPL text in " + lf
+        out.append(Dep("vendored", c["name"], str(c.get("version", "")), licence, note=note.strip()))
+    for r in data.get("roots") or []:
+        base = root / r
+        if not base.exists():
+            continue
+        for f in sorted(base.rglob("*")):
+            if not BINARY.search(f.name) or any(p.suffix == ".bundle" for p in f.parents):
+                continue
+            rel = f.relative_to(root).as_posix()
+            covered = [c for c in comps if rel.startswith(c["path"].rstrip("/") + "/")
+                       and (not c.get("match") or c["match"].lower() in f.name.lower())]
+            if not covered:
+                out.append(Dep("vendored", rel, "", "", note="binary not covered by tools/vendored.yaml"))
+    return out
+
+
 def scan(deps: list[Dep], allow: dict[str, str], strict: bool) -> tuple[list[Dep], bool]:
     failed = False
     for d in deps:
@@ -109,7 +150,8 @@ def scan(deps: list[Dep], allow: dict[str, str], strict: bool) -> tuple[list[Dep
         if key in allow:
             d.note = f"signed off: {allow[key]}"
             continue
-        if d.status == "blocked" or (d.status == "review" and (strict or "GPL" in d.licence.upper())):
+        uncovered = d.ecosystem == "vendored" and d.status != "ok"   # an unaccounted vendored binary always fails
+        if d.status == "blocked" or uncovered or (d.status == "review" and (strict or "GPL" in d.licence.upper())):
             failed = True
     return deps, failed
 
@@ -134,7 +176,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--extra", type=Path, help="JSON list of {ecosystem,name,version,licence} to scan as well (tests, vendored SDKs)")
     a = ap.parse_args(argv)
     allow = (yaml.safe_load(a.allow.read_text()) or {}) if a.allow.exists() else {}
-    deps = python_deps() + dotnet_deps() + unity_deps()
+    deps = python_deps() + dotnet_deps() + unity_deps() + vendored_deps()
     if a.extra:
         deps += [Dep(**e) for e in json.loads(a.extra.read_text())]
     deps, failed = scan(deps, allow, a.strict)

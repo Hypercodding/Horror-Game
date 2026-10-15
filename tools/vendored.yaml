@@ -1,0 +1,79 @@
+# Third-party code vendored into unity/Assets (not from a package registry). tools/licences checks every entry:
+# the path exists, any licence_file is present and not GPL/AGPL, and every binary (dll/so/a/aar/dylib/bundle)
+# under a vendored root is covered by an entry. CLAUDE.md rule 6: no GPL/AGPL; every shipped asset is accounted for.
+roots:
+  - unity/Assets/Photon
+components:
+  - name: Photon Fusion
+    version: 2.1.3 Stable 2390
+    path: unity/Assets/Photon/Fusion
+    licence: Photon SDK licence (Exit Games, proprietary; https://www.photonengine.com/terms)
+    ships: true
+  - name: Photon Realtime
+    version: "5.1.20"
+    path: unity/Assets/Photon/PhotonRealtime
+    licence: Photon SDK licence (Exit Games, proprietary; https://www.photonengine.com/terms)
+    ships: true
+  - name: Photon client library (PhotonClient.dll)
+    version: "5.1.20"
+    path: unity/Assets/Photon/PhotonLibs/netstandard2.0
+    licence: Photon SDK licence (Exit Games, proprietary; https://www.photonengine.com/terms)
+    ships: true
+  - name: Photon Voice 2 (Realtime 5)
+    version: "2.64"
+    path: unity/Assets/Photon/PhotonVoice
+    licence: Photon SDK licence (Exit Games, proprietary; https://www.photonengine.com/terms)
+    ships: true
+  - name: Photon Chat
+    version: "5.1.20"
+    path: unity/Assets/Photon/PhotonChat
+    licence: Photon SDK licence (Exit Games, proprietary; https://www.photonengine.com/terms)
+    ships: false
+    note: comes with Voice; not used by the game
+  - name: websocket-sharp (Photon fork)
+    version: c8098b6
+    path: unity/Assets/Photon/PhotonLibs/WebSocket
+    licence: MIT
+    licence_file: unity/Assets/Photon/PhotonLibs/WebSocket/websocket-sharp.README
+    ships: false
+    note: WebGL builds only (asmdef includePlatforms WebGL)
+  - name: NanoSockets
+    version: bundled with Fusion 2.1.3
+    path: unity/Assets/Photon/Fusion/Plugins/NanoSockets
+    licence: MIT
+    licence_file: unity/Assets/Photon/Fusion/Plugins/NanoSockets/libnanosockets_LICENSE.txt
+    ships: true
+  - name: Opus codec
+    version: bundled with Voice 2.64
+    path: unity/Assets/Photon/PhotonVoice/PhotonVoiceLibs
+    match: opus
+    licence: BSD-3-Clause
+    licence_file: unity/Assets/Photon/PhotonVoice/PhotonVoiceLibs/opus-COPYING
+    ships: true
+  - name: WebRTC audio processing (AEC/AGC/NS)
+    version: bundled with Voice 2.64
+    path: unity/Assets/Photon/PhotonVoice/PhotonVoiceLibs
+    match: webrtc
+    licence: BSD-3-Clause (WebRTC project)
+    licence_file: unity/Assets/Photon/PhotonVoice/PhotonVoiceLibs/WebRTC-LICENSE.txt
+    ships: true
+  - name: Photon Voice native audio input / AEC wrappers (AudioIn, audioinaec)
+    version: bundled with Voice 2.64
+    path: unity/Assets/Photon/PhotonVoice/PhotonVoiceLibs
+    match: audioin
+    licence: Photon SDK licence (Exit Games, proprietary; https://www.photonengine.com/terms)
+    ships: true
+  - name: Oswald font (Fusion editor UI)
+    version: bundled with Fusion 2.1.3
+    path: unity/Assets/Photon/Fusion/Editor/EditorResources/Fonts
+    licence: SIL Open Font License 1.1
+    licence_file: unity/Assets/Photon/Fusion/Editor/EditorResources/Fonts/OFL.txt
+    ships: false
+    note: editor only
+  - name: JetBrains Mono font (Fusion statistics overlay)
+    version: bundled with Fusion 2.1.3
+    path: unity/Assets/Photon/Fusion/Runtime/RuntimeAssets
+    licence: SIL Open Font License 1.1
+    licence_file: "unity/Assets/Photon/Fusion/Runtime/RuntimeAssets/JetBrainsMono OFL.txt"
+    ships: false
+    note: only if the Fusion statistics overlay is used (it is not)
