@@ -24,5 +24,13 @@
   "SM_ValveWheel": "kit_prop",
   "SM_SaltBin": "kit_prop",
   "SM_HandTorch": "kit_hero_prop",
-  "SM_EntityStandIn": "standin"
+  "SM_EntityStandIn": "standin",
+  "SM_BedFrame": "kit_golden",
+  "SM_HandLantern": "kit_golden",
+  "SM_HandLanternLit": "kit_golden",
+  "SM_TrimSkirting2m": "env_module",
+  "SM_TrimSkirting05m": "env_module",
+  "SM_TrimCapRail2m": "env_module",
+  "SM_TrimCapRail05m": "env_module",
+  "SM_TrimCornerGuard": "env_module"
 }

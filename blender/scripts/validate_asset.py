@@ -38,7 +38,7 @@ class Result:
 # ---------- UV helpers ----------
 
 def uv_triangles(obj):
-    """[(uv0, uv1, uv2, world_area)] for the first UV map, from the evaluated mesh."""
+    """[(uv0, uv1, uv2, world_area, material_index)] for the first UV map, from the evaluated mesh."""
     deps = bpy.context.evaluated_depsgraph_get()
     ev = obj.evaluated_get(deps)
     mesh = ev.to_mesh()
@@ -53,7 +53,7 @@ def uv_triangles(obj):
         for t in mesh.loop_triangles:
             a, b, c = (tuple(uv[i].uv) for i in t.loops)
             p0, p1, p2 = (verts[i] for i in t.vertices)
-            out.append((a, b, c, ((p1 - p0).cross(p2 - p0)).length / 2))
+            out.append((a, b, c, ((p1 - p0).cross(p2 - p0)).length / 2, mesh.polygons[t.polygon_index].material_index))
         return out
     finally:
         ev.to_mesh_clear()
@@ -118,8 +118,10 @@ def uv_overlaps(tris, limit: int = 500) -> int:
     return len(bad)
 
 
-def texture_size(obj, default: int) -> tuple[int, int, str]:
-    for slot in obj.material_slots:
+def texture_size(obj, default: int, slot_index: int | None = None) -> tuple[int, int, str]:
+    """The texture the material uses (the slot's own when slot_index is given: glass and cut-outs map their own)."""
+    slots = obj.material_slots if slot_index is None else obj.material_slots[slot_index:slot_index + 1]
+    for slot in slots:
         mat = slot.material
         if mat and mat.use_nodes:
             for node in mat.node_tree.nodes:
@@ -180,14 +182,17 @@ def check(cls_name: str, allow_missing_lods: bool) -> Result:
             r.error("uv", f"{o.name}: no UV map")
             continue
         if o in lod0:
-            if cls.get("unique_uvs", cls_name != "env_module"):
-                overl = uv_overlaps(tris)
-                if overl:
-                    r.error("uv_overlap", f"{o.name}: {'at least ' if overl >= 500 else ''}{overl} of {len(tris)} triangles overlap in UV space (unique-UV class)")
-            w, h, src = texture_size(o, cls["atlas_px"])
-            r.stats.setdefault("texture", {})[o.name] = src
-            uv_px += sum(tri_area_2d(*t[:3]) for t in tris) * w * h
-            world += sum(t[3] for t in tris)
+            # per material slot: each maps its own texture (an atlas, a tiling cut-out, a glass pane)
+            for mi in sorted({t[4] for t in tris}):
+                part = [t for t in tris if t[4] == mi]
+                if cls.get("unique_uvs", cls_name != "env_module"):
+                    overl = uv_overlaps(part)
+                    if overl:
+                        r.error("uv_overlap", f"{o.name}: {'at least ' if overl >= 500 else ''}{overl} of {len(part)} triangles overlap in UV space (unique-UV class, slot {mi})")
+                w, h, src = texture_size(o, cls["atlas_px"], mi if mi < len(o.material_slots) else None)
+                r.stats.setdefault("texture", {})[f"{o.name}[{mi}]"] = src
+                uv_px += sum(tri_area_2d(*t[:3]) for t in part) * w * h
+                world += sum(t[3] for t in part)
     if world > 0:
         density = math.sqrt(uv_px / world)
         r.stats["texel_density_px_per_m"] = round(density, 1)

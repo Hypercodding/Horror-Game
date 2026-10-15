@@ -531,7 +531,7 @@ def hand_torch():
 
 MODULES = {
     "SM_WallStraight2m": lambda: wall_straight(2), "SM_WallStraight4m": lambda: wall_straight(4),
-    "SM_WallDoor2m": wall_door, "SM_WallWindow2m": wall_window, "SM_DoorFrame": door_frame, "SM_DoorLeaf": door_leaf,
+    "SM_WallDoor2m": wall_door, "SM_WallWindow2m": wall_window,
     "SM_WindowBars": window_bars, "SM_Floor2m": floor2m, "SM_Ceiling2m": ceiling2m,
     "SM_Pipe2m": pipe2m, "SM_LampPendant": lamp, "SM_Radiator": radiator, "SM_Gurney": gurney,
     "SM_Desk": desk, "SM_DeskLamp": desk_lamp, "SM_Bathtub": bathtub, "SM_Mattress": mattress, "SM_Wardrobe": wardrobe, "SM_Screen": privacy_screen, "SM_Cabinet": cabinet, "SM_CaseBoardFrame": case_board_frame,
@@ -544,10 +544,15 @@ CLASSES = {n: "kit_prop" for n in ("SM_Pipe2m", "SM_LampPendant", "SM_Radiator",
                                     "SM_CallBell", "SM_ValveWheel", "SM_SaltBin")}
 CLASSES["SM_HandTorch"] = "kit_hero_prop"    # held in the player's fist: its own 1024 atlas
 CLASSES["SM_EntityStandIn"] = "standin"   # made by entity_standin.py
+# the golden assets (research/27 Days 44-45) are made by blender/scripts/kit/golden/*.py (scripts/kit_pipeline.sh runs them);
+# door_frame() and door_leaf() above are the scripted stand-ins they replaced, kept for reference only
+GOLDEN = {"SM_DoorFrame": "env_module", "SM_DoorLeaf": "kit_prop", "SM_BedFrame": "kit_golden", "SM_HandLantern": "kit_golden",
+          "SM_HandLanternLit": "kit_golden", "SM_TrimSkirting2m": "env_module", "SM_TrimSkirting05m": "env_module",
+          "SM_TrimCapRail2m": "env_module", "SM_TrimCapRail05m": "env_module", "SM_TrimCornerGuard": "env_module"}
 
 if __name__ == "__main__":
     for name, make in MODULES.items():
         if a.only and name not in a.only:
             continue
         make()
-    (OUT / "classes.json").write_text(json.dumps({**{n: CLASSES.get(n, "env_module") for n in MODULES}, "SM_EntityStandIn": "standin"}, indent=2) + "\n")
+    (OUT / "classes.json").write_text(json.dumps({**{n: CLASSES.get(n, "env_module") for n in MODULES}, "SM_EntityStandIn": "standin", **GOLDEN}, indent=2) + "\n")

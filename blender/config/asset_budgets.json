@@ -193,6 +193,23 @@
       "atlas_px": 1024,
       "unity_folder": "Environment",
       "unique_uvs": true
+    },
+    "kit_golden": {
+      "desc": "golden reference kit pieces (research/27 Days 44-45: the iron ward bed, the hand lantern): hand-detailed, own unique atlas in Environment (2048 on High/Mid, 1024 on Low via globalTextureMipmapLimit), a second material for glass or cut-outs",
+      "lod": [
+        8000,
+        4000,
+        2000
+      ],
+      "materials": 2,
+      "texel_density": [
+        500,
+        4000
+      ],
+      "skinned": false,
+      "atlas_px": 2048,
+      "unity_folder": "Environment",
+      "unique_uvs": true
     }
   },
   "lod_ratio": 0.5,

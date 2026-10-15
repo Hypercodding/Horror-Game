@@ -13,6 +13,10 @@ fi
 "$here/tools/.venv/bin/python" "$here/blender/scripts/kit/texture_provenance.py"
 "$BLENDER" -b --factory-startup -P "$here/blender/scripts/kit/modules.py" -- --out "$here/blender/kit" | grep "^\[modules"
 "$BLENDER" -b --factory-startup -P "$here/blender/scripts/kit/entity_standin.py" -- --out "$here/blender/kit" | grep "^\[entity"
+# golden assets (research/27 Days 44-45): rebuilt from their scripts; add --bake to a script's line to re-bake its textures
+for g in door bed lantern trim; do
+  "$BLENDER" -b --factory-startup -P "$here/blender/scripts/kit/golden/$g.py" -- --out "$here/blender/kit" | grep -E "^\[(door|bed|lantern|trim)\]"
+done
 fail=0
 for f in "$here"/blender/kit/*.blend; do
   name="$(basename "$f" .blend)"
