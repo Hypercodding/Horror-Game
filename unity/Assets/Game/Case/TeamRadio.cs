@@ -47,6 +47,12 @@ namespace HollowLaws.Game.Case
         {
             _live = this;
             if (runner != null) runner.EventRaised += OnEvent;
+            // who came and went: their own line at the top, with this radio's click (added here: no scene rebuild needed)
+            if (GetComponent<CrewNotices>() == null)
+            {
+                var notices = gameObject.AddComponent<CrewNotices>();
+                notices.runner = runner; notices.hud = hud; notices.source = source; notices.click = click;
+            }
         }
 
         private void OnDestroy()
@@ -84,14 +90,15 @@ namespace HollowLaws.Game.Case
                 case "valve_opened": if (bot) Say(who, "Water's running in the baths."); break;
                 case "hid": if (bot) Say(who, "Hiding. She's close. Don't talk."); break;
                 case "downed":
-                    if (bot) Say("", $"{who} is down! The {Room(m, m.RoomOf(actor.Pos).Id)}!");     // the radio, not the fallen one
+                    // anyone but you, AI or person: the radio calls it (a person cannot say it with their own voice in time)
+                    if (actor != null && e.Actor != me) Say("", $"{who} is down! The {Room(m, m.RoomOf(actor.Pos).Id)}!");
                     break;
                 case "revived":
                     string helperId = e.Detail != null && e.Detail.StartsWith("by ") ? e.Detail.Substring(3) : null;
                     if (e.Actor == me && helperId != null) Say(TeammateView.NameOf(m, helperId), $"Got you, {You(m)}. Up. Up!");
                     else if (bot) Say(who, "I'm up. Thanks.");
                     break;
-                case "echo": if (bot) Say("", $"{who} has gone quiet."); break;
+                case "echo": if (actor != null && e.Actor != me) Say("", $"{who} has gone quiet."); break;
                 case "lured": if (bot) Say(who, $"Was that you calling? Going to the {Room(m, e.Detail)}."); break;
                 case "escaped": if (bot) Say(who, "I'm out! Get to the ambulance bay!"); break;
             }
@@ -116,7 +123,9 @@ namespace HollowLaws.Game.Case
             if (_text == null) Build();
             // she has someone: whoever she is chasing shouts once (then quiet for 20 s)
             var e = m.Entity;
-            if (e.State == EntityState.Chase && e.TargetId != null && e.TargetId != runner.LocalPlayerId && Time.time > _chaseQuietUntil && _chasedSaid != e.TargetId)
+            // (only the AI: a person speaks for themselves on voice, never with a scripted line)
+            if (e.State == EntityState.Chase && e.TargetId != null && e.TargetId != runner.LocalPlayerId && Time.time > _chaseQuietUntil && _chasedSaid != e.TargetId
+                && m.PlayerById(e.TargetId)?.IsBot == true)
             {
                 Say(TeammateView.NameOf(m, e.TargetId), "She's on me! She's on me!");
                 _chasedSaid = e.TargetId;

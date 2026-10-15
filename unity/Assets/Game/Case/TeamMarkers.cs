@@ -12,7 +12,8 @@ namespace HollowLaws.Game.Case
     /// What a team knows about its own (owner QA 2026-10-14):
     ///   a fallen teammate shows through walls: a red ring on the body with their name, the metres and the seconds they
     ///   have left; off screen, a red arrow at the edge points the way;
-    ///   a teammate you can see has their name over their head (faces alone do not tell Mara from Eli in the dark);
+    ///   a teammate you can see has their name over their head (faces alone do not tell Mara from Eli in the dark),
+    ///   people and AI alike (the AI marked "AI"), online and off;
     ///   beside a fallen teammate, "PULLING MARA UP" with a ring that fills over the four seconds it takes (the sim does
     ///   the revive; you only have to stay).
     /// </summary>
@@ -31,6 +32,12 @@ namespace HollowLaws.Game.Case
         private Text _reviveText;
         private string _reviveName = "";
         private readonly System.Collections.Generic.Dictionary<string, string> _upper = new System.Collections.Generic.Dictionary<string, string>();
+        private readonly System.Collections.Generic.Dictionary<string, string> _upperAi = new System.Collections.Generic.Dictionary<string, string>();
+        private int _namesFor = -1;
+        /// <summary>Fallen teammates marked this frame (a ring on screen or an arrow at the edge; tests read it).</summary>
+        public int DownedMarkers { get; private set; }
+        /// <summary>The name tags shown this frame (tests read them).</summary>
+        public string TagText(int k) => k < Max && _tag[k] != null && _tag[k].gameObject.activeSelf ? _tagText[k].text : "";
         private static readonly Color Red = new Color(0.86f, 0.16f, 0.12f, 1f);
 
         private void LateUpdate()
@@ -38,12 +45,16 @@ namespace HollowLaws.Game.Case
             var m = runner != null ? runner.Match : null;
             if (m == null || hud == null || hud.Canvas == null || playerCamera == null) return;
             if (_ring[0] == null) Build();
+            int seats = runner.Net != null ? runner.Net.SlotsVersion : 0;
+            if (seats != _namesFor) { _namesFor = seats; _upper.Clear(); _upperAi.Clear(); }   // a friend's name arrived or changed
             var me = m.PlayerById(runner.LocalPlayerId);
             int down = 0, tags = 0;
             HollowLaws.Sim.Model.Player helping = null;
             foreach (var p in m.Players)
             {
-                if (p.Id == runner.LocalPlayerId || !p.IsBot) continue;
+                // every other Warden, AI or person (owner 2026-10-15: "unable to see partner name": people were skipped);
+                // one who is away or has left is out of play: nothing to mark
+                if (p.Id == runner.LocalPlayerId || p.Away || p.Life == LifeState.Left) continue;
                 if (p.Life == LifeState.Downed)
                 {
                     bool beside = me != null && me.Active && HollowLaws.Sim.Core.Vec2.Distance(me.Pos, p.Pos) < 1.5f;
@@ -52,6 +63,7 @@ namespace HollowLaws.Game.Case
                 }
                 else if (p.Active && p.HiddenIn == null && tags < Max) NameTag(tags++, m, p);
             }
+            DownedMarkers = down + (helping != null ? 1 : 0);
             for (int k = down; k < Max; k++) { _ring[k].gameObject.SetActive(false); _arrow[k].gameObject.SetActive(false); }
             for (int k = tags; k < Max; k++) _tag[k].gameObject.SetActive(false);
             Revive(m, helping);
@@ -117,7 +129,9 @@ namespace HollowLaws.Game.Case
             _tag[k].gameObject.SetActive(show);
             if (!show) return;
             _tag[k].position = sp;
-            if (!_upper.TryGetValue(p.Id, out var nm)) _upper[p.Id] = nm = TeammateView.NameOf(m, p.Id).ToUpperInvariant();
+            // the AI wear a small mark so a person is never mistaken for one (cached per id and AI-ness: no garbage)
+            var cache = p.IsBot ? _upperAi : _upper;
+            if (!cache.TryGetValue(p.Id, out var nm)) cache[p.Id] = nm = TeammateView.NameOf(m, p.Id).ToUpperInvariant() + (p.IsBot ? "  ·  AI" : "");
             if (!ReferenceEquals(_tagText[k].text, nm)) _tagText[k].text = nm;
             _tagText[k].color = new Color(WardenHud.Amber.r, WardenHud.Amber.g, WardenHud.Amber.b, Mathf.InverseLerp(16f, 6f, dist) * 0.9f);
         }

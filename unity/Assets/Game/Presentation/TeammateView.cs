@@ -286,7 +286,8 @@ namespace HollowLaws.Game.Presentation
         private void Show(Match m, Mate t, float a)
         {
             var p = t.P;
-            bool gone = p.Life == LifeState.Escaped || p.Life == LifeState.Echo || p.HiddenIn != null;
+            // out of the world: got out, gone quiet, hiding, away (lost connection: out of play) or left the case for good
+            bool gone = p.Life == LifeState.Escaped || p.Life == LifeState.Echo || p.Life == LifeState.Left || p.Away || p.HiddenIn != null;
             if (t.Body.gameObject.activeSelf == gone) t.Body.gameObject.SetActive(!gone);
             if (gone) { t.WasDowned = false; return; }
             bool downed = p.Life == LifeState.Downed;

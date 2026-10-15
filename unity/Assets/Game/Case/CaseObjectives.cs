@@ -1,6 +1,7 @@
 using HollowLaws.Game.Player;
 using HollowLaws.Game.Sim;
 using HollowLaws.Sim.Model;
+using HollowLaws.Sim.Rules;
 using UnityEngine;
 
 namespace HollowLaws.Game.Case
@@ -9,11 +10,26 @@ namespace HollowLaws.Game.Case
     /// The to-do list for a real case, read straight from the sim: search, mark her Laws, find her lair, carry the
     /// binding items there, bind her, get out. Nothing here changes the match; it only shows where you stand.
     /// </summary>
-    public sealed class CaseObjectives : MonoBehaviour, IObjectives
+    public sealed class CaseObjectives : MonoBehaviour, IObjectives, INextStep
     {
         public SimRunner runner;
 
         private int _version, _lastKey = -1;
+        private int _stepKey = int.MinValue, _stepVersion;
+        private string _stepShort = "", _stepLong = "";
+
+        /// <summary>The crew list lives beside the to-do list (added here so existing scenes need no rebuild).</summary>
+        private void Awake()
+        {
+            var crew = GetComponent<CaseCrew>();
+            if (crew == null) crew = gameObject.AddComponent<CaseCrew>();
+            crew.runner = runner;
+        }
+
+        public int StepKey => _stepVersion;
+        public string StepShort => _stepShort;
+        public string StepLong => _stepLong;
+        public bool StepShown => !TutorialGuide.Active && runner != null && runner.Match != null && _stepShort.Length > 0;
 
         public string Header => "CASE 01  ·  SALTMARSH";
         public int Count => 6;
@@ -83,6 +99,16 @@ namespace HollowLaws.Game.Case
                       (m.Entity.Bound ? 1 : 0) * 17 + (me != null && me.Life == LifeState.Escaped ? 101 : 0) + (m.HiddenLawRevealed ? 99991 : 0);
             // only real progress changes the list (rooms you walk into do not: the list kept popping back up)
             if (key != _lastKey) { _lastKey = key; _version++; }
+
+            // the next step: the sim decides it (CaseGuide, no spoilers); words are made only when it changes
+            var step = CaseGuide.Next(m, runner.LocalPlayerId);
+            int stepKey = step.Key;
+            if (stepKey != _stepKey)
+            {
+                _stepKey = stepKey;
+                _stepVersion++;
+                NextStepText.Format(m, step, runner.LocalPlayerId, out _stepShort, out _stepLong);
+            }
         }
     }
 }
