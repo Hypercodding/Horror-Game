@@ -10,7 +10,8 @@
         "Unity.RenderPipelines.Core.Runtime",
         "HollowLaws.Editor",
         "Unity.Addressables",
-        "Unity.Addressables.Editor"
+        "Unity.Addressables.Editor",
+        "HollowLaws.Net.Fusion"
     ],
     "includePlatforms": [
         "Editor"

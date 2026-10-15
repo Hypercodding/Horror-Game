@@ -17,7 +17,7 @@ namespace HollowLaws.Net
         WrongRegion,
         /// <summary>No connection, a timeout, or the cloud refused us.</summary>
         Network,
-        /// <summary>This build has no online transport (the Photon SDK is not imported yet).</summary>
+        /// <summary>This build has no online transport (no Photon App ID configured).</summary>
         OnlineUnavailable,
         /// <summary>Left on purpose, or the room was shut down by the master.</summary>
         Left,
@@ -54,7 +54,7 @@ namespace HollowLaws.Net
                 ? "That room is in another region. Check the letters before the dash."
                 : $"That room is in {NetRegions.Name(detail!)}. Try {detail!.ToUpperInvariant()}- in front of the code.",
             JoinFailure.Network => "We can't reach the game servers. Check your connection and try again.",
-            JoinFailure.OnlineUnavailable => "Online play needs the Photon SDK, which isn't in this build yet. Solo and Night Shift work offline.",
+            JoinFailure.OnlineUnavailable => "Online play isn't set up in this build (no Photon App ID). Solo and Night Shift work offline.",
             JoinFailure.Left => "You left the room.",
             _ => "Something went wrong joining that room.",
         };

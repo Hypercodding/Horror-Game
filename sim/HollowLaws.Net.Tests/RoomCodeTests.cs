@@ -113,7 +113,7 @@ namespace HollowLaws.Net.Tests
             Assert.False(JoinFailureText.OffersCreateInstead(JoinFailure.Network));
             Assert.False(JoinFailureText.OffersCreateInstead(JoinFailure.OnlineUnavailable));
             Assert.Contains("US", JoinFailureText.Message(JoinFailure.WrongRegion, "us"));
-            Assert.Contains("Photon", JoinFailureText.Message(JoinFailure.OnlineUnavailable));
+            Assert.Contains("Photon App ID", JoinFailureText.Message(JoinFailure.OnlineUnavailable));
         }
 
         [Fact]

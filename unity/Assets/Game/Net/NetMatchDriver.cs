@@ -340,8 +340,9 @@ namespace HollowLaws.Net
                     case NetMsg.Keyframe: OnKeyframe(sender, data); break;
                 }
             }
-            catch (Exception)
+            catch (Exception e)
             {
+                Note("bad_message", $"from {sender}: {e.GetType().Name} {e.Message}");
                 // a malformed or foreign message: drop it (never crash the match over one packet)
             }
         }

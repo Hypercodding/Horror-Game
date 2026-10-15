@@ -30,8 +30,13 @@ namespace HollowLaws.Game.Online
         /// <summary>Tests: do not load the map when the match starts.</summary>
         public static bool LoadSceneOnStart = true;
 
+        /// <summary>Tests: behave as a build without online play (no App IDs).</summary>
+        public static bool ForceNoOnline;
+
         public static bool LoopbackMode => ForceLoopback || ((Debug.isDebugBuild || Application.isEditor) && LaunchOptions.Has("-loopback"));
-        public static bool OnlineAvailable => LoopbackMode || FusionNetSession.SdkPresent;
+        /// <summary>Real online play: the Fusion SDK is in and this build has Photon App IDs (config/photon.secret.json).</summary>
+        public static bool PhotonReady => !ForceNoOnline && PhotonOnline.Ready;
+        public static bool OnlineAvailable => !ForceNoOnline && (LoopbackMode || PhotonReady);
         public static string BuildKey => NetVersion.BuildKey(Application.version);
 
         public NetMatchDriver Driver { get; private set; }
@@ -103,7 +108,7 @@ namespace HollowLaws.Game.Online
                 if (Rig == null) BuildRig(content);
                 session = Rig.Cloud.Connect(PlayerName, new LinkProfile(60f, 10f, 0.01f));
             }
-            else session = new FusionNetSession();
+            else session = PhotonOnline.CreateSession();
             var settings = new NetMatchSettings
             {
                 Who = new NetJoinRequest { PlayerName = PlayerName, PlayerToken = Token(), BuildKey = BuildKey },
@@ -129,11 +134,19 @@ namespace HollowLaws.Game.Online
 
         // ---------------------------------------------------------------- what the Friends screens ask for
 
+        /// <summary>The region for a new room: the best ping on the loopback; on Photon, empty lets Photon pick (or the fixed test region).</summary>
         public string BestRegion()
         {
+            if (Rig == null) return PhotonOnline.FixedRegion;
             var r = Session != null ? QuickPlay.BestRegion(Session.RegionPings) : null;
             return r ?? "eu";
         }
+
+        /// <summary>This phone's voice (Photon only, and only when voice is on for this room).</summary>
+        public HollowLaws.Net.Voice.IRoomVoice Voice => Session != null ? PhotonOnline.VoiceOf(Session) : null;
+
+        /// <summary>The local microphone's level for the sim (0 without voice: the game runs on, rule 10).</summary>
+        public float MicLevel01 => Voice != null && Voice.Available && Voice.Transmitting ? Voice.Level01 : 0f;
 
         public void Create()
         {
@@ -185,7 +198,23 @@ namespace HollowLaws.Game.Online
             for (int i = _later.Count - 1; i >= 0; i--)
                 if (_clock >= _later[i].at) { var a = _later[i].act; _later.RemoveAt(i); a(); }
             Rig?.Update(dt);
-            Driver?.Update(dt);
+            if (Driver != null)
+            {
+                var voice = Voice;
+                Driver.VoiceMeter = voice;                          // the master measures what it receives (rule 10)
+                Driver.Update(dt);
+                if (voice != null) PlaceVoices(voice);
+            }
+        }
+
+        /// <summary>Each Warden's voice comes from their character (positional; occlusion comes with the voice pass).</summary>
+        private void PlaceVoices(HollowLaws.Net.Voice.IRoomVoice voice)
+        {
+            var m = Driver.Match;
+            if (m == null) return;
+            if (Driver.LocalPlayerId != null) voice.SetSeat(Driver.LocalPlayerId);
+            foreach (var p in m.Players)
+                if (p.Id != Driver.LocalPlayerId) { var at = SimSpace.ToUnity(p.Pos); voice.PlaceSpeaker(p.Id, at.x, at.y + 1.6f, at.z); }
         }
 
         private void OnMatchStarted()

@@ -71,3 +71,17 @@ namespace HollowLaws.Net.Voice
         public bool SaidKeyword => false;
     }
 }
+
+namespace HollowLaws.Net.Voice
+{
+    /// <summary>A room's voice as the game sees it (the Photon Voice adapter implements it; no Photon types leak).</summary>
+    public interface IRoomVoice : IVoiceLevelSource, IMicLevel
+    {
+        /// <summary>Which Warden this phone's voice belongs to.</summary>
+        void SetSeat(string playerId);
+        /// <summary>Sending the microphone (push-to-talk / mute); the local meter keeps working.</summary>
+        bool Transmitting { get; set; }
+        /// <summary>Where a Warden's voice plays from (Unity world position).</summary>
+        void PlaceSpeaker(string playerId, float x, float y, float z);
+    }
+}

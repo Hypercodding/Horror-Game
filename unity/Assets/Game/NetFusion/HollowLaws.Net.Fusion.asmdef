@@ -1,0 +1,36 @@
+{
+    "name": "HollowLaws.Net.Fusion",
+    "rootNamespace": "HollowLaws.Net.Fusion",
+    "references": [
+        "HollowLaws.Net",
+        "Fusion.Unity",
+        "Photon.Realtime",
+        "PhotonVoice",
+        "PhotonVoice.API",
+        "PhotonVoice.Fusion"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": true,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "Fusion.Runtime.dll",
+        "Fusion.Common.dll",
+        "Fusion.Realtime.dll",
+        "Fusion.Sockets.dll",
+        "Fusion.Log.dll",
+        "PhotonClient.dll",
+        "HollowLaws.Sim.dll",
+        "YamlDotNet.dll"
+    ],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [
+        {
+            "name": "com.unity.nuget.mono-cecil",
+            "expression": "",
+            "define": "FUSION_FORCE_WEAVING"
+        }
+    ],
+    "noEngineReferences": false
+}

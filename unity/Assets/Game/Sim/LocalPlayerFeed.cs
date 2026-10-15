@@ -27,7 +27,8 @@ namespace HollowLaws.Game.Sim
                 Facing = SimSpace.YawToFacing(view != null ? view.eulerAngles.y : transform.eulerAngles.y),
                 Sprinting = warden != null && warden.IsSprinting,
                 Crouching = warden != null && warden.IsCrouching,
-                VoiceLevel = 0f,
+                // online: the microphone's loudness (a level only, never audio: rule 5); offline nobody listens
+                VoiceLevel = runner.Net != null && HollowLaws.Game.Online.NetService.Instance != null ? HollowLaws.Game.Online.NetService.Instance.MicLevel01 : 0f,
             });
         }
 

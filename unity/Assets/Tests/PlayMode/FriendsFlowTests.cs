@@ -25,6 +25,7 @@ namespace HollowLaws.Tests
             if (_office != null) Object.Destroy(_office);
             if (NetService.Instance != null) Object.Destroy(NetService.Instance.gameObject);
             NetService.ForceLoopback = false;
+            NetService.ForceNoOnline = false;
             NetService.LoadSceneOnStart = true;
         }
 
@@ -85,15 +86,16 @@ namespace HollowLaws.Tests
         }
 
         [UnityTest]
-        public IEnumerator WithoutTheSdkItExplainsInsteadOfFailing()
+        public IEnumerator WithoutOnlineItExplainsInsteadOfFailing()
         {
-            NetService.ForceLoopback = false;                                    // the editor without -loopback: like a release build today
+            NetService.ForceLoopback = false;
+            NetService.ForceNoOnline = true;                                     // a build without Photon App IDs
             yield return Office();
             var friends = _office.GetComponent<OfficeMenu>().Friends;
             Assert.IsFalse(NetService.OnlineAvailable);
             friends.Create();
             Assert.AreEqual("home", friends.View);
-            StringAssert.Contains("Photon SDK", friends.Status);
+            StringAssert.Contains("Online play", friends.Status);
         }
     }
 }
