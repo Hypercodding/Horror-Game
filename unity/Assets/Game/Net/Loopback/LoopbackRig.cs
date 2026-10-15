@@ -119,13 +119,13 @@ namespace HollowLaws.Net.Loopback
         }
 
         /// <summary>A phone on the cloud. Token defaults to its name (stable, so it can reconnect to its seat).</summary>
-        public FakePhone AddPhone(string? name = null, LinkProfile? link = null, string? token = null, bool scripted = true)
+        public FakePhone AddPhone(string? name = null, LinkProfile? link = null, string? token = null, bool scripted = true, WardenLook look = default)
         {
             name ??= "Warden " + (char)('A' + _names++);
             var session = Cloud.Connect(name, link);
             var settings = new NetMatchSettings
             {
-                Who = new NetJoinRequest { PlayerName = name, PlayerToken = token ?? "token-" + name, BuildKey = BuildKey },
+                Who = new NetJoinRequest { PlayerName = name, PlayerToken = token ?? "token-" + name, BuildKey = BuildKey, Look = look },
                 BaseOptions = BaseOptions,
                 NewSeed = () => _seed,
             };

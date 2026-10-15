@@ -14,9 +14,9 @@ namespace HollowLaws.Net
     /// </summary>
     public enum NetMsg : byte
     {
-        /// <summary>peer -> master, reliable: token, name. Sent on joining, and again to reclaim a slot.</summary>
+        /// <summary>peer -> master, reliable: token, name, look (character, tint). Sent on joining, and again to reclaim a slot.</summary>
         Hello = 1,
-        /// <summary>master -> all, reliable: who is in the lobby and ready; quick-play countdown.</summary>
+        /// <summary>master -> all, reliable: who is in the lobby (name, look, ready, ping); quick-play countdown.</summary>
         Lobby = 2,
         /// <summary>peer -> master, reliable: ready or not.</summary>
         Ready = 3,
@@ -36,6 +36,8 @@ namespace HollowLaws.Net
         Keyframe = 10,
         /// <summary>peer -> master, reliable: my app is going to the background (an AI takes over).</summary>
         Away = 11,
+        /// <summary>peer -> master, reliable, lobby only: my name and look changed, or my ping did (every few seconds).</summary>
+        Profile = 12,
     }
 
     /// <summary>A seat in the match: which player id a person (token) has, and on which peer they are now.</summary>
@@ -46,6 +48,8 @@ namespace HollowLaws.Net
         /// it is a reconnect credential, so only the master that receives a Hello ever sees one.</summary>
         public string SeatKey = "";
         public string Name = "";
+        /// <summary>The body and uniform this player chose (the others draw them with it).</summary>
+        public WardenLook Look;
         /// <summary>The peer driving this seat now (-1: nobody connected).</summary>
         public int PeerId = -1;
         public uint InputSeq;
@@ -65,24 +69,41 @@ namespace HollowLaws.Net
             foreach (var s in slots)
             {
                 w.Str(s.PlayerId); w.Str(s.SeatKey); w.Str(s.Name);
+                w.Byte(s.Look.Character); w.Byte(s.Look.Tint);
                 w.Int(s.PeerId);
                 w.VarU(s.InputSeq); w.VarU(s.CommandSeq);
             }
         }
 
-        public static void ReadSlots(StateReader r, List<NetSlot> into)
+        /// <summary>Read the seats; true when who sits where, or their name or look, changed (views rebuild then).</summary>
+        public static bool ReadSlots(StateReader r, List<NetSlot> into)
         {
             int n = r.Count(Match.MaxPlayers * 2);
+            bool changed = into.Count != n;
             while (into.Count > n) into.RemoveAt(into.Count - 1);
             for (int i = 0; i < n; i++)
             {
                 if (i == into.Count) into.Add(new NetSlot());
                 var s = into[i];
-                s.PlayerId = r.StrNotNull(); s.SeatKey = r.StrNotNull(); s.Name = r.StrNotNull();
+                string id = r.StrNotNull(), key = r.StrNotNull();
+                // names and looks are checked on receipt everywhere: a modified master could send anything
+                string name = PlayerNames.SanitizeOrNull(r.StrNotNull()) ?? FallbackName(id);
+                var look = WardenLooks.Sanitize(r.Byte(), r.Byte());
+                changed |= s.PlayerId != id || s.SeatKey != key || s.Name != name || s.Look.Character != look.Character || s.Look.Tint != look.Tint;
+                s.PlayerId = id; s.SeatKey = key; s.Name = name; s.Look = look;
                 s.PeerId = r.Int();
                 s.InputSeq = (uint)r.VarU(); s.CommandSeq = (uint)r.VarU();
             }
+            return changed;
         }
+
+        /// <summary>The name shown for a seat whose name was refused ("Warden 2" for p2).</summary>
+        public static string FallbackName(string playerId) =>
+            playerId.Length > 1 && playerId[0] == 'p' ? "Warden " + playerId.Substring(1) : "Warden";
+
+        /// <summary>Round trip in ms as one byte (4 ms steps; 255 = unknown).</summary>
+        public static byte PingByte(int rttMs) => rttMs < 0 ? (byte)255 : (byte)Math.Min(254, (rttMs + 2) / 4);
+        public static int PingMs(byte b) => b == 255 ? -1 : b * 4;
 
         /// <summary>The public form of a reconnect token: peers can match a seat to it but cannot recover the token.</summary>
         public static string SeatKey(string token)

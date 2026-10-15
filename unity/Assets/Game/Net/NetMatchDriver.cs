@@ -44,6 +44,10 @@ namespace HollowLaws.Net
         public string SeatKey;
         public bool Ready;
         public bool IsMaster;
+        /// <summary>The body and uniform they chose.</summary>
+        public WardenLook Look;
+        /// <summary>Their round trip to the cloud in ms (-1 unknown).</summary>
+        public int PingMs;
     }
 
     /// <summary>
@@ -72,6 +76,8 @@ namespace HollowLaws.Net
         /// <summary>Seconds left before a quick-play room's creator starts with AI (negative: no countdown).</summary>
         public float QuickPlayCountdown { get; private set; } = -1f;
         public IVoiceLevelSource? VoiceMeter { get; set; }
+        /// <summary>Bumped whenever the seats change (names, looks, who is where): views cache identities by it.</summary>
+        public int SlotsVersion { get; private set; }
         public INetTelemetry? Telemetry { get; set; }
 
         // ---- stats for tests, telemetry and the dev overlay
@@ -163,7 +169,7 @@ namespace HollowLaws.Net
             if (Session.IsMaster && Phase == NetPhase.Lobby)
             {
                 Lobby.Clear();
-                Lobby.Add(new LobbyEntry { PeerId = Session.LocalPeerId, Name = Settings.Who.PlayerName, SeatKey = _myKey, Ready = true, IsMaster = true });
+                Lobby.Add(new LobbyEntry { PeerId = Session.LocalPeerId, Name = MyName(), SeatKey = _myKey, Ready = true, IsMaster = true, Look = MyLook(), PingMs = Session.RttMs });
                 LocalReady = true;
                 BroadcastLobby();
             }
@@ -176,10 +182,75 @@ namespace HollowLaws.Net
             _w.Reset();
             _w.Byte((byte)NetMsg.Hello);
             _w.Str(Settings.Who.PlayerToken);
-            _w.Str(Settings.Who.PlayerName);
+            _w.Str(MyName());
+            var look = MyLook();
+            _w.Byte(look.Character); _w.Byte(look.Tint);
             Send(NetTarget.Master, NetChannel.Reliable);
             _lastHelloAt = _now;
         }
+
+        private string MyName() => PlayerNames.Sanitize(Settings.Who.PlayerName, "Warden");
+        private WardenLook MyLook() => WardenLooks.Sanitize(Settings.Who.Look.Character, Settings.Who.Look.Tint);
+
+        /// <summary>
+        /// The player changed their name or look (the Warden Room, or the lobby's own seat card). In the lobby everyone
+        /// sees it at once; mid-match it applies from the next room (the match keeps the seats it started with).
+        /// </summary>
+        public void SetProfile(string name, WardenLook look)
+        {
+            Settings.Who.PlayerName = name;
+            Settings.Who.Look = look;
+            if (Phase != NetPhase.Lobby) return;
+            if (Session.IsMaster) { UpdateLobbyEntry(Session.LocalPeerId, MyName(), MyLook(), Session.RttMs); BroadcastLobby(); }
+            else SendProfile();
+        }
+
+        private void SendProfile()
+        {
+            _w.Reset();
+            _w.Byte((byte)NetMsg.Profile);
+            _w.Str(MyName());
+            var look = MyLook();
+            _w.Byte(look.Character); _w.Byte(look.Tint);
+            _w.Byte(_sentPing = NetCodec.PingByte(Session.RttMs));
+            Send(NetTarget.Master, NetChannel.Reliable);
+        }
+
+        private byte _sentPing = 255;
+        private double _nextPingAt;
+        private bool _lobbyDirty;
+        private double _lobbySentAt = -10;
+
+        /// <summary>Master: a peer's name, look or ping. Returns true when anything but the ping changed.</summary>
+        private bool UpdateLobbyEntry(int peer, string name, WardenLook look, int pingMs)
+        {
+            for (int i = 0; i < Lobby.Count; i++)
+            {
+                if (Lobby[i].PeerId != peer) continue;
+                var e = Lobby[i];
+                bool changed = e.Name != name || e.Look.Character != look.Character || e.Look.Tint != look.Tint;
+                e.Name = name; e.Look = look; e.PingMs = pingMs;
+                Lobby[i] = e;
+                return changed;
+            }
+            return false;
+        }
+
+        private void OnProfile(int sender, StateReader r)
+        {
+            if (!Session.IsMaster || Phase != NetPhase.Lobby) return;
+            string name = r.StrNotNull();
+            var look = WardenLooks.Sanitize(r.Byte(), r.Byte());
+            int ping = NetCodec.PingMs(r.Byte());
+            string key = "";
+            foreach (var e in Lobby) if (e.PeerId == sender) key = e.SeatKey;
+            name = PlayerNames.Sanitize(name, FallbackFor(key));
+            if (UpdateLobbyEntry(sender, name, look, ping)) BroadcastLobby();
+            else _lobbyDirty = true;                       // a ping alone: sent with the next change or within 2 s
+        }
+
+        /// <summary>A refused name becomes "Warden" and four symbols of the seat key (stable, never the token).</summary>
+        private static string FallbackFor(string seatKey) => seatKey.Length >= 4 ? "Warden " + seatKey.Substring(0, 4).ToUpperInvariant() : "Warden";
 
         private double _lastHelloAt = -10;
         private double _masterChangedAt = -10;
@@ -235,8 +306,14 @@ namespace HollowLaws.Net
             _w.Byte((byte)NetMsg.Lobby);
             _w.Float(QuickPlayCountdown);
             _w.VarU((ulong)Lobby.Count);
-            foreach (var e in Lobby) { _w.Int(e.PeerId); _w.Str(e.Name); _w.Str(e.SeatKey); _w.Bool(e.Ready); }
+            foreach (var e in Lobby)
+            {
+                _w.Int(e.PeerId); _w.Str(e.Name); _w.Str(e.SeatKey); _w.Bool(e.Ready);
+                _w.Byte(e.Look.Character); _w.Byte(e.Look.Tint); _w.Byte(NetCodec.PingByte(e.PingMs));
+            }
             Send(NetTarget.Others, NetChannel.Reliable);
+            _lobbyDirty = false;
+            _lobbySentAt = _now;
             LobbyChanged?.Invoke();
         }
 
@@ -247,6 +324,9 @@ namespace HollowLaws.Net
             for (int n = r.Count(16); n > 0; n--)
             {
                 var e = new LobbyEntry { PeerId = r.Int(), Name = r.StrNotNull(), SeatKey = r.StrNotNull(), Ready = r.Bool() };
+                e.Look = WardenLooks.Sanitize(r.Byte(), r.Byte());
+                e.PingMs = NetCodec.PingMs(r.Byte());
+                e.Name = PlayerNames.Sanitize(e.Name, FallbackFor(e.SeatKey));   // never trust a name from the wire
                 e.IsMaster = e.PeerId == Session.MasterPeerId;
                 Lobby.Add(e);
             }
@@ -261,6 +341,7 @@ namespace HollowLaws.Net
             _now += dt;
             Session.Poll();
             if (Phase == NetPhase.Lobby && Session.IsMaster) LobbyTick(dt);
+            if (Phase == NetPhase.Lobby) PingTick();
             if ((Phase == NetPhase.Lobby || Phase == NetPhase.Playing) && !Session.IsMaster && !Acting && NeedsHello() && _now - _lastHelloAt > 1.0)
                 SendHello();                                    // a Hello lost to a leaving or stalled master: say it again
             if (Phase != NetPhase.Playing || Match == null) return;
@@ -273,8 +354,24 @@ namespace HollowLaws.Net
             }
         }
 
+        /// <summary>Lobby pings: each phone reports its round trip when it moves (every 3 s at most); the master folds
+        /// ping-only changes into one Lobby message at most every 2 s.</summary>
+        private void PingTick()
+        {
+            if (_now < _nextPingAt) return;
+            _nextPingAt = _now + 3.0;
+            if (Session.IsMaster)
+            {
+                for (int i = 0; i < Lobby.Count; i++)
+                    if (Lobby[i].PeerId == Session.LocalPeerId && NetCodec.PingByte(Lobby[i].PingMs) != NetCodec.PingByte(Session.RttMs))
+                    { var e = Lobby[i]; e.PingMs = Session.RttMs; Lobby[i] = e; _lobbyDirty = true; }
+            }
+            else if (Math.Abs(NetCodec.PingByte(Session.RttMs) - _sentPing) > 2) SendProfile();
+        }
+
         private void LobbyTick(float dt)
         {
+            if (_lobbyDirty && _now - _lobbySentAt >= 2.0) BroadcastLobby();
             if (QuickPlayCountdown < 0) return;
             QuickPlayCountdown = Math.Max(0f, QuickPlayCountdown - dt);
             if (QuickPlay.ShouldStart(QuickPlay.SearchSeconds - QuickPlayCountdown, Lobby.Count)) StartMatch();
@@ -363,6 +460,7 @@ namespace HollowLaws.Net
                     case NetMsg.Input: if (Acting) OnInput(sender, _r); break;
                     case NetMsg.Command: if (Acting) OnCommand(sender, _r); break;
                     case NetMsg.Away: if (Acting) OnAway(sender); break;
+                    case NetMsg.Profile: OnProfile(sender, _r); break;
                     case NetMsg.Digest: OnDigest(sender, data); break;
                     case NetMsg.Events: OnEvents(sender, _r); break;
                     case NetMsg.Keyframe: OnKeyframe(sender, data); break;

@@ -32,6 +32,8 @@ namespace HollowLaws.Net
     public sealed class NetJoinRequest
     {
         public string PlayerName = "Warden";
+        /// <summary>The body and uniform tint chosen in the Warden Room.</summary>
+        public WardenLook Look;
         public string PlayerToken = "";
         /// <summary><see cref="NetVersion.BuildKey"/> of this build.</summary>
         public string BuildKey = "";

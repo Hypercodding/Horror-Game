@@ -32,7 +32,8 @@ namespace HollowLaws.Net
             options.Bots = Math.Max(0, Math.Min(Match.MaxPlayers, Settings.TeamSize) - options.Humans);
             Slots.Clear();
             for (int i = 0; i < options.Humans; i++)
-                Slots.Add(new NetSlot { PlayerId = "p" + (i + 1), SeatKey = Lobby[i].SeatKey, Name = Lobby[i].Name, PeerId = Lobby[i].PeerId });
+                Slots.Add(new NetSlot { PlayerId = "p" + (i + 1), SeatKey = Lobby[i].SeatKey, Name = Lobby[i].Name, Look = Lobby[i].Look, PeerId = Lobby[i].PeerId });
+            SlotsVersion++;
             Match = new Match(Content, options);
             Acting = true;
             _wasMaster = true;
@@ -90,13 +91,15 @@ namespace HollowLaws.Net
         private void OnHello(int sender, StateReader r)
         {
             string token = r.StrNotNull(), name = r.StrNotNull();
+            var look = WardenLooks.Sanitize(r.Byte(), r.Byte());
             string key = NetCodec.SeatKey(token);            // only the hash is kept and shared
+            name = PlayerNames.Sanitize(name, FallbackFor(key));
             if (Phase == NetPhase.Lobby && Session.IsMaster)
             {
                 bool known = false;
                 for (int i = 0; i < Lobby.Count; i++)
-                    if (Lobby[i].PeerId == sender) { known = true; var e = Lobby[i]; e.Name = name; e.SeatKey = key; Lobby[i] = e; }
-                if (!known) Lobby.Add(new LobbyEntry { PeerId = sender, Name = name, SeatKey = key });
+                    if (Lobby[i].PeerId == sender) { known = true; var e = Lobby[i]; e.Name = name; e.SeatKey = key; e.Look = look; Lobby[i] = e; }
+                if (!known) Lobby.Add(new LobbyEntry { PeerId = sender, Name = name, SeatKey = key, Look = look, PingMs = -1 });
                 BroadcastLobby();
                 return;
             }
@@ -114,6 +117,8 @@ namespace HollowLaws.Net
                 // a new connection counts its inputs and commands from 1 again
                 if (newConnection) { slot.InputSeq = 0; slot.CommandSeq = 0; slot.HasPending = false; }
                 slot.Name = name;
+                slot.Look = look;
+                SlotsVersion++;
                 var p = Match.PlayerById(slot.PlayerId);
                 if (p != null && p.Away) Match.Return(p.Id);
                 else if (p != null && p.IsBot) Match.ClaimSlot(p.Id);
@@ -131,7 +136,8 @@ namespace HollowLaws.Net
                     Send(sender, NetChannel.Reliable);
                     return;
                 }
-                Slots.Add(new NetSlot { PlayerId = id, SeatKey = key, Name = name, PeerId = sender });
+                Slots.Add(new NetSlot { PlayerId = id, SeatKey = key, Name = name, Look = look, PeerId = sender });
+                SlotsVersion++;
                 Note("late_join", $"{name} takes {id}");
             }
             PublishEvents();

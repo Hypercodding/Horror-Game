@@ -42,6 +42,7 @@ namespace HollowLaws.Net
             if (!FromAuthority(sender, epoch)) return;
             var options = MatchSnapshot.ReadOptions(r);
             NetCodec.ReadSlots(r, Slots);
+            SlotsVersion++;
             Match = new Match(Content, options);
             LocalPlayerId = MySeat();
             Phase = NetPhase.Playing;
@@ -74,7 +75,7 @@ namespace HollowLaws.Net
         {
             int epoch = _r.Int();
             if (!FromAuthority(sender, epoch) || Acting) return;
-            NetCodec.ReadSlots(_r, Slots);
+            if (NetCodec.ReadSlots(_r, Slots)) SlotsVersion++;
             // what the master's snapshot holds of my actions is safe now
             foreach (var s in Slots)
                 if (s.SeatKey == _myKey)
