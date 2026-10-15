@@ -3,17 +3,24 @@
   "class": "env_module",
   "passed": true,
   "errors": [],
-  "warnings": [],
+  "warnings": [
+    {
+      "rule": "lods",
+      "message": "LOD1 keeps 94% of LOD0 (target ~50%)"
+    }
+  ],
   "stats": {
     "triangles": {
-      "LOD0": 132
+      "LOD0": 674,
+      "LOD1": 632,
+      "LOD2": 316
     },
     "texture": {
-      "SM_DoorFrame_LOD0": "T_PaintedWood_A.png"
+      "SM_DoorFrame_LOD0": "T_WardDoor_A.png"
     },
-    "texel_density_px_per_m": 1330.6,
-    "provenance": "{\"tool\": \"Blender 4.2.23 LTS (procedural, scripted by Claude: blender/scripts/kit)\", \"plan\": \"n/a\", \"licence\": \"own work\", \"prompt\": \"none (no AI generation)\", \"human_edits\": \"none yet\"}"
+    "texel_density_px_per_m": 510.9,
+    "provenance": "{\"tool\": \"Blender 4.2 LTS (procedural, scripted by Claude: blender/scripts/kit/golden/door.py)\", \"plan\": \"n/a\", \"licence\": \"own work\", \"prompt\": \"none (no AI generation)\", \"human_edits\": \"golden asset (Day 44): modelled to real 1950s ward-door dimensions; textures baked from procedural shading\"}"
   },
-  "seconds": 0.02,
+  "seconds": 0.11,
   "blender": "4.2.23 LTS"
 }

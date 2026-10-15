@@ -19,14 +19,14 @@
   ],
   "stats": {
     "triangles": {
-      "LOD0": 396
+      "LOD0": 1830
     },
     "texture": {
-      "SM_DoorLeaf_LOD0": "T_PaintedWood_A.png"
+      "SM_DoorLeaf_LOD0": "T_WardDoor_A.png"
     },
-    "texel_density_px_per_m": 1342.3,
-    "provenance": "{\"tool\": \"Blender 4.2.23 LTS (procedural, scripted by Claude: blender/scripts/kit)\", \"plan\": \"n/a\", \"licence\": \"own work\", \"prompt\": \"none (no AI generation)\", \"human_edits\": \"none yet\"}"
+    "texel_density_px_per_m": 1366.5,
+    "provenance": "{\"tool\": \"Blender 4.2 LTS (procedural, scripted by Claude: blender/scripts/kit/golden/door.py)\", \"plan\": \"n/a\", \"licence\": \"own work\", \"prompt\": \"none (no AI generation)\", \"human_edits\": \"golden asset (Day 44): modelled to real 1950s ward-door dimensions; textures baked from procedural shading\"}"
   },
-  "seconds": 0.02,
+  "seconds": 0.09,
   "blender": "4.2.23 LTS"
 }
