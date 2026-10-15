@@ -45,6 +45,7 @@ namespace HollowLaws.EditorTools.Saltmarsh
 
             var shell = SaltmarshGeometry.Build(_map, _root);
             Static.AddRange(shell.Static);
+            SaltmarshTrim.Build(_map, shell, _root, Static);
             foreach (var d in shell.Doors) Door(d);
             foreach (var w in shell.Windows) Window(w);
             foreach (var v in shell.Vents) Vent(v.pos, v.yaw);
@@ -215,6 +216,15 @@ namespace HollowLaws.EditorTools.Saltmarsh
             bulb.GetComponent<MeshRenderer>().sharedMaterial = Emissive("M_Bulb_" + ColorUtility.ToHtmlStringRGB(color), color, strength);
             Static.Add(bulb);
             return bulb;
+        }
+
+        /// <summary>A lit lantern's flame: a small warm baked light (lightmaps and probes only, never realtime) and its glow card.</summary>
+        internal static void LanternLight(Vector3 flame)
+        {
+            var amber = new Color(0.91f, 0.64f, 0.24f);
+            var l = MakeLight("LanternLight", flame, LightType.Point, amber, 0.4f, 2.5f);      // a small oil flame: a warm pool, the room stays dark
+            l.lightmapBakeType = LightmapBakeType.Baked;
+            Halo(flame, amber, 0.22f);
         }
 
         /// <summary>The soft glow round a bare bulb (an additive card that faces you). Presentation; no light, no cost.</summary>

@@ -162,6 +162,20 @@ namespace HollowLaws.EditorTools.Saltmarsh
 
         private static float Top(string name) => PropKit.Size(name).y;
 
+        /// <summary>
+        /// The golden hand lantern (research/27 Day 45): burnt out, or lit with its flame glowing (emissive) and a small
+        /// baked light (no realtime cost: the tier light budgets are unchanged). No collider: it never blocks a walker.
+        /// </summary>
+        private static void Lantern(Room room, float x, float y, float yaw, float up, bool lit)
+        {
+            var pos = SaltmarshBuilder.U(x, y, room.Floor, up);
+            var go = SaltmarshBuilder.Kitted(lit ? "SM_HandLanternLit" : "SM_HandLantern", pos, yaw, collider: false);
+            go.name = lit ? "HandLanternLit" : "HandLantern";
+            if (!lit) return;
+            foreach (var r in go.GetComponentsInChildren<MeshRenderer>()) r.shadowCastingMode = ShadowCastingMode.Off;   // its flame lights the room through it
+            SaltmarshBuilder.LanternLight(pos + Vector3.up * 0.14f);
+        }
+
         /// <summary>Small things scattered on the floor along the walls (papers, cans, bottles, boots).</summary>
         private static void Scatter(Room room, int count, params string[] names)
         {
@@ -252,6 +266,7 @@ namespace HollowLaws.EditorTools.Saltmarsh
                     K(room, "SM_Gurney", x0 + 4f, y1 - 1.2f, 2f); P(room, "SM_Wheelchair", x1 - 4f, y0 + 1.2f, 160f);
                     for (int i = 0; i < 2; i++) P(room, "SM_WoodBench", x0 + 7f + i * 2.4f, y1 - 0.36f, 0f);
                     P(room, "SM_FuseBox", x0 + 9.5f, y0 + 0.33f, 180f);
+                    Lantern(room, x0 + 6.1f, y1 - 0.5f, -15f, 0f, lit: true);                     // someone's light, left where the lamps fail
                     Scatter(room, 4, "SM_OfficePapers", "SM_RustedCan", "SM_TrashBag");
                     break;
                 case "room.hydro_baths":
@@ -276,6 +291,7 @@ namespace HollowLaws.EditorTools.Saltmarsh
                     P(room, "SM_PaintedCabinet", x1 - 0.42f, cy, 90f); P(room, "SM_MetalRack", x1 - 0.42f, y0 + 1.2f, 90f);
                     P(room, "SM_Bucket", x0 + 4.6f, cy, 0f, col: false); P(room, "SM_MedicalBox", x1 - 2.2f, y0 + 1f, 0f, col: false);
                     KU(room, "SM_Mattress", x0 + 2.5f, cy - 1.2f, 92f, 0.9f);
+                    Lantern(room, x0 + 4.2f, cy - 0.6f, 35f, 0f, lit: false);                     // burnt out on the tiles
                     Scatter(room, 3, "SM_BleachBottle", "SM_CleanerBottle");
                     break;
                 case "room.matron_office":
@@ -285,6 +301,7 @@ namespace HollowLaws.EditorTools.Saltmarsh
                     P(room, "SM_OilLamp", 46.2f, 3.2f, 0f, Top("SM_OfficeDesk"), false); P(room, "SM_Spectacles", 44.9f, 2.8f, 60f, Top("SM_OfficeDesk"), false);
                     P(room, "SM_Mirror", 46.5f, y1 - 0.113f, 0f, 1.25f, col: false, force: true);
                     Prop(room, "SM_WallClock", 45f, y0 + 0.12f, 0f, 2.5f);
+                    Lantern(room, x1 - 0.42f, 1.4f, 20f, Top("SM_PaintedCabinet"), lit: true);     // still burning on the cabinet
                     Scatter(room, 3, "SM_OfficePapers", "SM_BinderClosed");
                     break;
                 case "room.solarium":
