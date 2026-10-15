@@ -209,6 +209,18 @@ namespace HollowLaws.Net.Loopback
             foreach (var m in room.Members) m.DeliverMasterChanged(s.Id);
         }
 
+        internal void DoHandOver(LoopbackNetSession s)
+        {
+            var room = RoomOf(s);
+            if (room == null || room.MasterId != s.Id) return;
+            int next = -1;
+            foreach (var m in room.Members) if (m != s && !m.Dead && (next < 0 || m.Id < next)) next = m.Id;
+            if (next < 0) return;
+            room.MasterId = next;
+            room.MasterActiveAt = Now;
+            foreach (var m in room.Members) m.DeliverMasterChanged(next);
+        }
+
         internal LoopbackRoom? RoomOf(LoopbackNetSession s)
         {
             foreach (var r in Rooms) if (r.Members.Contains(s)) return r;

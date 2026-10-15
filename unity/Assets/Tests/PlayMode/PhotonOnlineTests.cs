@@ -177,6 +177,78 @@ namespace HollowLaws.Tests
             yield return Run(() => guest.Match.Tick > t + 40, 10, "the match runs on");
         }
 
+        /// <summary>
+        /// Measured: a host whose app hangs while its transport stays connected is replaced only when Photon drops it
+        /// (~10 s): Fusion grants a reassign request only for an idle connection. A paused host hands over at once
+        /// (next test); a killed process should hit the 2 s rule, which needs two real devices to check (net-tests C).
+        /// </summary>
+        [UnityTest]
+        public IEnumerator AFrozenHostIsReplacedByFusionsReassign()
+        {
+            RequireOnline();
+            var content = SimContent.Load();
+            NetMatchDriver Driver(INetSession s, string name)
+            {
+                var d = new NetMatchDriver(s, content, new NetMatchSettings { Who = Who(name), NewSeed = () => 7UL }) { Telemetry = new LogTelemetry(name) };
+                _drivers.Add(d);
+                return d;
+            }
+            var host = Driver(NewSession(), "Host");
+            var guest = Driver(NewSession(), "Guest");
+            host.CreateRoom(PhotonOnline.FixedRegion);
+            yield return Run(() => host.Phase == NetPhase.Lobby, 25, "host room");
+            guest.JoinRoom(host.Session.Room);
+            yield return Run(() => host.Lobby.Count == 2, 20, "guest in the lobby");
+            guest.SetReady(true);
+            yield return Run(() => host.AllReady, 10, "everyone ready");
+            host.StartMatch();
+            yield return Run(() => guest.Match != null && guest.Match.Tick > 60, 20, "guest replicates the match");
+            _drivers.Remove(host);                       // the host app stops: no updates, no traffic
+            PhotonOnline.Freeze(host.Session, true);
+            var sw = Stopwatch.StartNew();
+            yield return Run(() => guest.Acting, 15, "guest takes over a frozen host");
+            Debug.Log($"[PhotonOnline] frozen host replaced after {sw.Elapsed.TotalSeconds:0.00} s; guest saw {guest.LastRecoverySeconds:0.00} s without digests (it is the new master)");
+            int t = guest.Match.Tick;
+            yield return Run(() => guest.Match.Tick > t + 40, 10, "the match runs on");
+            PhotonOnline.Freeze(host.Session, false);
+            _drivers.Add(host);
+        }
+
+        [UnityTest]
+        public IEnumerator AHostGoingToTheBackgroundHandsOverOnPhoton()
+        {
+            RequireOnline();
+            var content = SimContent.Load();
+            NetMatchDriver Driver(INetSession s, string name)
+            {
+                var d = new NetMatchDriver(s, content, new NetMatchSettings { Who = Who(name), NewSeed = () => 9UL }) { Telemetry = new LogTelemetry(name) };
+                _drivers.Add(d);
+                return d;
+            }
+            var host = Driver(NewSession(), "Host");
+            var guest = Driver(NewSession(), "Guest");
+            host.CreateRoom(PhotonOnline.FixedRegion);
+            yield return Run(() => host.Phase == NetPhase.Lobby, 25, "host room");
+            guest.JoinRoom(host.Session.Room);
+            yield return Run(() => host.Lobby.Count == 2, 20, "guest in the lobby");
+            guest.SetReady(true);
+            yield return Run(() => host.AllReady, 10, "everyone ready");
+            host.StartMatch();
+            yield return Run(() => guest.Match != null && guest.Match.Tick > 60, 20, "guest replicates the match");
+            var sw = Stopwatch.StartNew();
+            host.NotifyBackground();                       // a phone call: OnApplicationPause(true)
+            for (int i = 0; i < 3; i++) { host.Update(0.016f); yield return null; }
+            _drivers.Remove(host);
+            PhotonOnline.Freeze(host.Session, true);       // ...and the app stops
+            yield return Run(() => guest.Acting, 10, "guest takes over from a host gone to the background");
+            Debug.Log($"[PhotonOnline] background handover: {sw.Elapsed.TotalSeconds:0.00} s");
+            Assert.Less(sw.Elapsed.TotalSeconds, 3.0);
+            int t = guest.Match.Tick;
+            yield return Run(() => guest.Match.Tick > t + 40, 10, "the match runs on");
+            PhotonOnline.Freeze(host.Session, false);
+            _drivers.Add(host);
+        }
+
         private sealed class LogTelemetry : INetTelemetry
         {
             private readonly string _who;

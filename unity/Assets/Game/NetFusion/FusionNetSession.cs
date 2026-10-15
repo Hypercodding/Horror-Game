@@ -273,12 +273,22 @@ namespace HollowLaws.Net.Fusion
             if (_runner != null && _runner.IsRunning && IsMaster) _runner.SessionInfo.IsOpen = open;
         }
 
+        public void HandOverMaster()
+        {
+            if (_runner == null || !_runner.IsRunning || !IsMaster) return;
+            foreach (var p in _runner.ActivePlayers)
+                if (p != _runner.LocalPlayer) { _runner.SetMasterClient(p); return; }
+        }
+
         public void RequestMasterTakeover()
         {
             if (_runner != null && _runner.IsRunning && !IsMaster) _runner.RequestMasterClientReassign();
         }
 
         public void Dispose() => Leave();
+
+        /// <summary>Tests: freeze this phone's runner (no updates, so no traffic), like an app stalled by a phone call.</summary>
+        public void FreezeForTests(bool frozen) { if (_host != null) _host.SetActive(!frozen); }
 
         // ---------------------------------------------------------------- messages
 

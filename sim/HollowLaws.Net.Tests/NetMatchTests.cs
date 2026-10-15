@@ -456,5 +456,27 @@ namespace HollowLaws.Net.Tests
             _out.WriteLine($"largest entity step between frames: {worst:0.000} m");
             Assert.InRange(worst, 0f, 0.25f);                  // ~ chase speed / 60 fps, never a digest-sized jump
         }
+
+        [Fact]
+        public void AMasterGoingToTheBackgroundHandsOverAtOnce()
+        {
+            var rig = Start(3, i => Link(60, 10));
+            rig.Run(10f);
+            var first = rig.Master()!;
+            string id = first.Driver.LocalPlayerId!;
+            int tick = first.Driver.Match!.Tick;
+            first.Driver.NotifyBackground();
+            rig.Run(0.3f);
+            first.Frozen = true;                                      // a phone call: the app stops right after
+            double t0 = rig.Cloud.Now;
+            rig.Run(3f, until: () => rig.Master() != null && rig.Master() != first);
+            var heir = rig.Master()!;
+            _out.WriteLine($"handover in {rig.Cloud.Now - t0:0.00} s");
+            Assert.NotSame(first, heir);
+            Assert.True(rig.Cloud.Now - t0 < 0.5);
+            rig.Run(2f);
+            Assert.True(heir.Driver.Match!.PlayerById(id)!.Away);        // the AI holds the caller's Warden
+            Assert.True(heir.Driver.Match.Tick > tick);
+        }
     }
 }

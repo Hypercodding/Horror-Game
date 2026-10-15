@@ -1,23 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
-<test-run id="2" testcasecount="2" result="Passed" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-10-15 11:47:37Z" end-time="2026-10-15 11:48:00Z" duration="22.9240887">
-  <test-suite type="TestSuite" id="1034" name="Hollow Laws" fullname="Hollow Laws" runstate="Runnable" testcasecount="18" result="Passed" start-time="2026-10-15 11:47:37Z" end-time="2026-10-15 11:48:00Z" duration="22.924089" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+<test-run id="2" testcasecount="1" result="Passed" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-10-15 12:00:06Z" end-time="2026-10-15 12:00:27Z" duration="20.6710087">
+  <test-suite type="TestSuite" id="1036" name="Hollow Laws" fullname="Hollow Laws" runstate="Runnable" testcasecount="20" result="Passed" start-time="2026-10-15 12:00:06Z" end-time="2026-10-15 12:00:27Z" duration="20.671009" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
     <properties>
       <property name="platform" value="PlayMode" />
     </properties>
-    <test-suite type="Assembly" id="1028" name="HollowLaws.Tests.PlayMode.dll" fullname="/Users/latif/Documents/horror-game/unity/Library/ScriptAssemblies/HollowLaws.Tests.PlayMode.dll" runstate="Runnable" testcasecount="18" result="Passed" start-time="2026-10-15 11:47:37Z" end-time="2026-10-15 11:48:00Z" duration="22.918923" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <test-suite type="Assembly" id="1030" name="HollowLaws.Tests.PlayMode.dll" fullname="/Users/latif/Documents/horror-game/unity/Library/ScriptAssemblies/HollowLaws.Tests.PlayMode.dll" runstate="Runnable" testcasecount="20" result="Passed" start-time="2026-10-15 12:00:06Z" end-time="2026-10-15 12:00:27Z" duration="20.666515" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
       <properties>
-        <property name="_PID" value="25692" />
+        <property name="_PID" value="30163" />
         <property name="_APPDOMAIN" value="Unity Child Domain" />
         <property name="platform" value="PlayMode" />
         <property name="EditorOnly" value="False" />
       </properties>
-      <test-suite type="TestSuite" id="1029" name="HollowLaws" fullname="HollowLaws" runstate="Runnable" testcasecount="18" result="Passed" start-time="2026-10-15 11:47:37Z" end-time="2026-10-15 11:48:00Z" duration="22.918393" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <test-suite type="TestSuite" id="1031" name="HollowLaws" fullname="HollowLaws" runstate="Runnable" testcasecount="20" result="Passed" start-time="2026-10-15 12:00:06Z" end-time="2026-10-15 12:00:27Z" duration="20.666069" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
         <properties />
-        <test-suite type="TestSuite" id="1030" name="Tests" fullname="HollowLaws.Tests" runstate="Runnable" testcasecount="18" result="Passed" start-time="2026-10-15 11:47:37Z" end-time="2026-10-15 11:48:00Z" duration="22.918105" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <test-suite type="TestSuite" id="1032" name="Tests" fullname="HollowLaws.Tests" runstate="Runnable" testcasecount="20" result="Passed" start-time="2026-10-15 12:00:06Z" end-time="2026-10-15 12:00:27Z" duration="20.665730" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
           <properties />
-          <test-suite type="TestFixture" id="1017" name="PhotonOnlineTests" fullname="HollowLaws.Tests.PhotonOnlineTests" classname="HollowLaws.Tests.PhotonOnlineTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-10-15 11:47:37Z" end-time="2026-10-15 11:48:00Z" duration="22.917139" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <test-suite type="TestFixture" id="1017" name="PhotonOnlineTests" fullname="HollowLaws.Tests.PhotonOnlineTests" classname="HollowLaws.Tests.PhotonOnlineTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-10-15 12:00:06Z" end-time="2026-10-15 12:00:27Z" duration="20.664658" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
             <properties />
-            <test-case id="1018" name="CreateJoinMessagesFailuresAndHandoverOnRealPhoton" fullname="HollowLaws.Tests.PhotonOnlineTests.CreateJoinMessagesFailuresAndHandoverOnRealPhoton" methodname="CreateJoinMessagesFailuresAndHandoverOnRealPhoton" classname="HollowLaws.Tests.PhotonOnlineTests" runstate="Runnable" seed="722149978" result="Passed" start-time="2026-10-15 11:47:37Z" end-time="2026-10-15 11:47:50Z" duration="12.930256" asserts="0">
+            <test-case id="1020" name="AFrozenHostIsReplacedByFusionsReassign" fullname="HollowLaws.Tests.PhotonOnlineTests.AFrozenHostIsReplacedByFusionsReassign" methodname="AFrozenHostIsReplacedByFusionsReassign" classname="HollowLaws.Tests.PhotonOnlineTests" runstate="Runnable" seed="771837502" result="Passed" start-time="2026-10-15 12:00:06Z" end-time="2026-10-15 12:00:27Z" duration="20.658377" asserts="0">
               <properties>
                 <property name="_JOINTYPE" value="UnityCombinatorial" />
                 <property name="retryIteration" value="0" />
@@ -29,71 +29,35 @@ IgnoreFailingMessages:true
 IgnoreFailingMessages:true
 <color=#73ACE5>[Fusion]</color> PeerModes.Multiple requires a scene to be set in StartGameArgs.Scene. Set a scene or disable Multiple Peer mode in the NetworkProjectConfig.
 <color=#73ACE5>[Fusion]</color> adding player [Player:1]
-[Fusion] in room UAE-WRVGR: running=True cloud=True session=WRVGR region=uae open=True visible=False players=1 master=True
-[PhotonOnline] created UAE-WRVGR in 4.84 s (region uae, rtt 100 ms)
-[PhotonOnline] host settles: 4.66 s
-[PhotonOnline] host before the join: running=True cloud=True session=WRVGR region=uae open=True visible=False players=1 master=True
+[Fusion] in room UAE-95TJP: running=True cloud=True session=95TJP region=uae open=True visible=False players=1 master=True
+[PhotonOnline] Host join_ok: created UAE-95TJP
+[PhotonOnline] host room: 3.77 s
 <color=#73ACE5>[Fusion]</color> PeerModes.Multiple requires a scene to be set in StartGameArgs.Scene. Set a scene or disable Multiple Peer mode in the NetworkProjectConfig.
 <color=#73ACE5>[Fusion]</color> adding player [Player:2]
-[Fusion] in room UAE-WRVGR: running=True cloud=True session=WRVGR region=uae open=True visible=False players=2 master=False
-[PhotonOnline] joined by code in 1.13 s
+[Fusion] in room UAE-95TJP: running=True cloud=True session=95TJP region=uae open=True visible=False players=2 master=False
+[PhotonOnline] Guest join_ok: joined UAE-95TJP
 [Fusion] peer 2 joined
-[PhotonOnline] both see two peers and the same master: 0.00 s
-[Fusion] reliable data to 2: 2500 B
-[Fusion] reliable data from 1: 2500 B
-[PhotonOnline] messages both ways: 0.31 s
-<color=#73ACE5>[Fusion]</color> Photon Cloud Operation failed [32758]: 'Game does not exist'
-<color=#73ACE5>[Fusion]</color> Photon.Realtime.OperationException: Game does not exist (ErrorCode: 32758)
-  at Fusion.NetworkRunner.StartGameModeCloud (Fusion.StartGameArgs args) [0x00527] in Fusion/Fusion.Runtime/Runner/Startup/NetworkRunner.Startup.cs:629 
-<color=#73ACE5>[Fusion]</color> StartGame Failed: [StartGameResult: Ok:False, ShutdownReason: GameNotFound, ErrorMessage=Game does not exist (ErrorCode: 32758), StackTrace=  at Fusion.NetworkRunner.StartGameModeCloud (Fusion.StartGameArgs args) [0x00527] in Fusion/Fusion.Runtime/Runner/Startup/NetworkRunner.Startup.cs:629 ]
-[Fusion] start failed: GameNotFound Game does not exist (ErrorCode: 32758)
-<color=#73ACE5>[Fusion]</color> PeerModes.Multiple requires a scene to be set in StartGameArgs.Scene. Set a scene or disable Multiple Peer mode in the NetworkProjectConfig.
-<color=#73ACE5>[Fusion]</color> adding player [Player:3]
-[Fusion] peer 3 joined
-[PhotonOnline] B becomes master after A leaves: 0.06 s
-[PhotonOnline] master handover after a proper leave: 0.06 s
-]]></output>
-            </test-case>
-            <test-case id="1019" name="TwoPhonesPlayAMatchOverPhoton" fullname="HollowLaws.Tests.PhotonOnlineTests.TwoPhonesPlayAMatchOverPhoton" methodname="TwoPhonesPlayAMatchOverPhoton" classname="HollowLaws.Tests.PhotonOnlineTests" runstate="Runnable" seed="1720761010" result="Passed" start-time="2026-10-15 11:47:50Z" end-time="2026-10-15 11:48:00Z" duration="9.980424" asserts="0">
-              <properties>
-                <property name="_JOINTYPE" value="UnityCombinatorial" />
-                <property name="retryIteration" value="0" />
-                <property name="repeatIteration" value="0" />
-              </properties>
-              <output><![CDATA[
-IgnoreFailingMessages:true
-
-IgnoreFailingMessages:true
-<color=#73ACE5>[Fusion]</color> PeerModes.Multiple requires a scene to be set in StartGameArgs.Scene. Set a scene or disable Multiple Peer mode in the NetworkProjectConfig.
-<color=#73ACE5>[Fusion]</color> adding player [Player:1]
-[Fusion] in room UAE-H0GHQ: running=True cloud=True session=H0GHQ region=uae open=True visible=False players=1 master=True
-[PhotonOnline] Host join_ok: created UAE-H0GHQ
-[PhotonOnline] host room: 3.21 s
-<color=#73ACE5>[Fusion]</color> PeerModes.Multiple requires a scene to be set in StartGameArgs.Scene. Set a scene or disable Multiple Peer mode in the NetworkProjectConfig.
-<color=#73ACE5>[Fusion]</color> adding player [Player:2]
-[Fusion] peer 2 joined
-[Fusion] in room UAE-H0GHQ: running=True cloud=True session=H0GHQ region=uae open=True visible=False players=2 master=False
-[PhotonOnline] Guest join_ok: joined UAE-H0GHQ
-[PhotonOnline] guest in the lobby: 1.26 s
+[PhotonOnline] guest in the lobby: 1.29 s
 [PhotonOnline] everyone ready: 0.12 s
-[Fusion] reliable data to 2: 718 B
-[PhotonOnline] Host match_start: 2 humans + 2 AI, seed 42
-[Fusion] reliable data from 1: 718 B
-[Fusion] reliable data to 2: 796 B
-[Fusion] reliable data from 1: 796 B
-[Fusion] reliable data to 2: 796 B
-[Fusion] reliable data from 1: 796 B
-[Fusion] reliable data to 2: 796 B
-[Fusion] reliable data from 1: 796 B
-[PhotonOnline] guest replicates the match: 3.14 s
-[PhotonOnline] before the host leaves: guest keyframe 796 B, digest 146 B, epoch 1
+[Fusion] reliable data to 2: 770 B
+[PhotonOnline] Host match_start: 2 humans + 2 AI, seed 7
+[Fusion] reliable data from 1: 770 B
+[Fusion] reliable data to 2: 860 B
+[Fusion] reliable data from 1: 860 B
+[Fusion] reliable data to 2: 860 B
+[Fusion] reliable data from 1: 860 B
+[Fusion] reliable data to 2: 860 B
+[Fusion] reliable data from 1: 860 B
+[PhotonOnline] guest replicates the match: 3.19 s
+[PhotonOnline] Guest master_stall: no digest for 2.0 s; asking to take over (rank 0)
+[Fusion] disconnected: Timeout
 [Fusion] master is now 2 (was 1; local 2)
-[PhotonOnline] Guest master_change: 1 -> 2 (this phone) at tick 61
-[Fusion] reliable data to 1: 797 B
-[PhotonOnline] guest takes over the match: 0.06 s
-[PhotonOnline] driver handover after the host left: 0.06 s; host digest 146 B, keyframe 796 B
-[Fusion] reliable data to 1: 798 B
-[Fusion] reliable data to 1: 798 B
+[PhotonOnline] Guest master_change: 1 -> 2 (this phone) at tick 63
+[Fusion] reliable data to 1: 861 B
+[PhotonOnline] guest takes over a frozen host: 10.07 s
+[PhotonOnline] frozen host replaced after 10.07 s; guest saw -1.00 s without digests (it is the new master)
+[Fusion] reliable data to 1: 862 B
+[Fusion] reliable data to 1: 862 B
 [PhotonOnline] the match runs on: 2.05 s
 Saving results to: /Users/latif/Library/Application Support/Hollow Laws/Hollow Laws/TestResults.xml
 ]]></output>

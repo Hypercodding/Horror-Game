@@ -92,6 +92,12 @@ namespace HollowLaws.Net
         /// reassign request; the master can also hand over with Runner.SetMasterClient).
         /// </summary>
         void RequestMasterTakeover();
+        /// <summary>
+        /// Master only: give the master role to another peer now (the app is going to the background, e.g. a phone call).
+        /// Fusion: Runner.SetMasterClient(another player). Without it, a paused master whose transport keeps the connection
+        /// alive is only replaced when Photon times it out (~10 s), because a reassign request needs a 2 s idle connection.
+        /// </summary>
+        void HandOverMaster();
 
         /// <summary>Send bytes to a peer id, <see cref="NetTarget.Others"/> or <see cref="NetTarget.Master"/>. Copied before return.</summary>
         void Send(int target, NetChannel channel, byte[] data, int offset, int count);

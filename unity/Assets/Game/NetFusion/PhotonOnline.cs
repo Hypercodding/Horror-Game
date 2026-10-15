@@ -14,6 +14,9 @@ namespace HollowLaws.Net.Fusion
         /// <summary>Diagnostics: the Fusion session as the cloud reports it.</summary>
         public static string Describe(INetSession session) => (session as FusionNetSession)?.Describe() ?? "not a Photon session";
 
+        /// <summary>Tests: freeze a session's runner (a stalled master).</summary>
+        public static void Freeze(INetSession session, bool frozen) => (session as FusionNetSession)?.FreezeForTests(frozen);
+
         /// <summary>Tests: allow several sessions in one process (Fusion multi-peer mode).</summary>
         public static bool MultiPeerForTests { get => FusionNetSession.MultiPeer; set => FusionNetSession.MultiPeer = value; }
 

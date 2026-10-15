@@ -308,6 +308,16 @@ namespace HollowLaws.Net
         public void NotifyBackground()
         {
             _backgrounded = true;
+            if (Acting && Phase == NetPhase.Playing && Match != null)
+            {
+                // the master is leaving the stage: everyone gets the latest state, and the role goes to another phone now
+                PublishEvents();
+                SendDigest();
+                SendKeyframe(NetTarget.Others);
+                Session.HandOverMaster();
+                Note("master_handover", "app going to the background");
+                return;
+            }
             if (Acting || LocalPlayerId == null) return;
             _w.Reset();
             _w.Byte((byte)NetMsg.Away);
