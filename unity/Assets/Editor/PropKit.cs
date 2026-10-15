@@ -4,16 +4,24 @@ using UnityEngine;
 
 namespace HollowLaws.EditorTools
 {
-    /// <summary>Places a scanned prop (Assets/Art/Props, props.json): origin at floor contact, front facing -Z.</summary>
+    /// <summary>
+    /// Places a prop: a scanned one (Assets/Art/Props, props.json) or a golden kit piece that superseded a scan
+    /// (Assets/Art/Environment, e.g. SM_BedFrame, research/27 Day 45). Origin at floor contact, front facing -Z.
+    /// </summary>
     public static class PropKit
     {
+        private const string GoldenFolder = "Assets/Art/Environment";
+
+        private static GameObject Load(string name) =>
+            AssetDatabase.LoadAssetAtPath<GameObject>($"{PropMaterials.Folder}/{name}.fbx") ?? AssetDatabase.LoadAssetAtPath<GameObject>($"{GoldenFolder}/{name}.fbx");
+
         /// <summary>Is the prop converted yet (scripts/props_pipeline.sh)? Room dressing skips the ones that are not.</summary>
-        public static bool Has(string name) => AssetDatabase.LoadAssetAtPath<GameObject>($"{PropMaterials.Folder}/{name}.fbx") != null;
+        public static bool Has(string name) => Load(name) != null;
 
         /// <summary>The prop's size (metres) from its LOD0 mesh: for stacking things on tables and shelves.</summary>
         public static Vector3 Size(string name)
         {
-            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{PropMaterials.Folder}/{name}.fbx");
+            var prefab = Load(name);
             if (prefab == null) return Vector3.zero;
             var b = new Bounds();
             bool first = true;
@@ -29,8 +37,7 @@ namespace HollowLaws.EditorTools
 
         public static GameObject Place(string name, Vector3 pos, float yaw, Transform parent, bool collider = true)
         {
-            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{PropMaterials.Folder}/{name}.fbx")
-                ?? throw new FileNotFoundException("prop missing (run scripts/props_pipeline.sh): " + name);
+            var prefab = Load(name) ?? throw new FileNotFoundException("prop missing (run scripts/props_pipeline.sh): " + name);
             var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, parent);
             go.transform.SetPositionAndRotation(pos, Quaternion.Euler(0, yaw, 0));
             if (collider)

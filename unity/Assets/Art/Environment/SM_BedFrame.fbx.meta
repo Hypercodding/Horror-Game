@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 342cc8217ee754c5db8b028e120d68fc
+guid: 566eabfa30dbe41a6b68835087240061
 ModelImporter:
   serializedVersion: 24300
   internalIDToNameTable: []
@@ -7,8 +7,13 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: M_BedFrame
-    second: {fileID: 2100000, guid: 22a145940d93a443cb3f0ef2a04aac54, type: 2}
+      name: M_WardBed
+    second: {fileID: 2100000, guid: 36df1ebb5d5744f4589c6f8471107aaf, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_WardBedSpringCutout
+    second: {fileID: 2100000, guid: 07b3c110eef3343e2b623a29207e840a, type: 2}
   materials:
     materialImportMode: 1
     materialName: 1

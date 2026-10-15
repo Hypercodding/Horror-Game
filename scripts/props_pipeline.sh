@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Poly Haven CC0 props for the sanatorium (owner 2026-10-13: "ultra realistic, every object real").
+# SM_BedFrame (old_bed_frame) was superseded 2026-10-15 by the golden kit bed (blender/scripts/kit/golden/bed.py).
 #   scripts/props_pipeline.sh                 # every prop
 #   scripts/props_pipeline.sh SM_OfficeDesk   # one prop
 # Needs the downloads in vendor_downloads/polyhaven/<id>/ (git-ignored; fetched from https://api.polyhaven.com/files/<id>,
@@ -14,7 +15,6 @@ mkdir -p "$here/logs"
 # name | poly haven id | class | max texture px | object filter (regex, - = all) | placement | description
 PROPS=$(cat <<'EOF'
 SM_OfficeDesk|metal_office_desk|prop|2048|-|floor|Heavy grey steel double-pedestal office desk, six drawers; drawer side faces -Z
-SM_BedFrame|old_bed_frame|hero_prop|2048|-|floor|Old iron hospital/sanatorium bed frame with head and foot boards, no mattress
 SM_Wheelchair|wheelchair_01|prop|1024|-|floor|Worn vintage steel-and-leather wheelchair
 SM_TrashCan|metal_trash_can|prop|1024|^metal_trash_can(?!_rust)|floor|Galvanised metal dustbin with its lid leaning against it
 SM_TrashCanRusty|metal_trash_can|prop|1024|rust|floor|Rusted galvanised dustbin with its lid leaning against it

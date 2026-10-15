@@ -2,33 +2,6 @@
   "_doc": "Poly Haven CC0 props (blender/scripts/props/import_polyhaven.py). Units metres, Unity axes (bbox x = width, y = height, z = depth); origin at floor contact, centred; front faces -Z in Unity (Blender -Y). Materials: URP Lit, _A = Base Map (sRGB), _N = Normal Map, _MS = Metallic Map (metallic R, smoothness A; Source = Metallic Alpha), _E = Emission Map.",
   "props": [
     {
-      "name": "SM_BedFrame",
-      "class": "hero_prop",
-      "fbx": "Assets/Art/Props/SM_BedFrame.fbx",
-      "source": "https://polyhaven.com/a/old_bed_frame",
-      "placement": "floor",
-      "bbox_m": {
-        "x": 0.905,
-        "y": 1.201,
-        "z": 2.002
-      },
-      "materials": [
-        {
-          "material": "M_BedFrame",
-          "textures": {
-            "A": "Assets/Art/Props/Textures/T_BedFrame_A.png",
-            "MS": "Assets/Art/Props/Textures/T_BedFrame_MS.png",
-            "N": "Assets/Art/Props/Textures/T_BedFrame_N.png"
-          },
-          "surface": "opaque"
-        }
-      ],
-      "texture_px": 2048,
-      "uvs": "source islands repacked, 536 self-overlapping faces split into own islands",
-      "texel_density_px_per_m": 729.6,
-      "description": "Old iron hospital/sanatorium bed frame with head and foot boards, no mattress"
-    },
-    {
       "name": "SM_BinderClosed",
       "class": "prop",
       "fbx": "Assets/Art/Props/SM_BinderClosed.fbx",

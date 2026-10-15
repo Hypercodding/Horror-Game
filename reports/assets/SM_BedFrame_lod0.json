@@ -1,6 +1,6 @@
 {
   "file": "/Users/latif/Documents/horror-game/builds/assets/SM_BedFrame.blend",
-  "class": "hero_prop",
+  "class": "kit_golden",
   "passed": true,
   "errors": [],
   "warnings": [
@@ -15,14 +15,15 @@
   ],
   "stats": {
     "triangles": {
-      "LOD0": 7760
+      "LOD0": 5280
     },
     "texture": {
-      "SM_BedFrame": "T_BedFrame_A.png.001"
+      "SM_BedFrame_LOD0[0]": "T_WardBed_A.png",
+      "SM_BedFrame_LOD0[1]": "T_WardBedSpringCutout_A.png"
     },
-    "texel_density_px_per_m": 729.6,
-    "provenance": "{\"tool\": \"blender/scripts/props/import_polyhaven.py (Blender 4.2.23 LTS headless)\", \"plan\": \"n/a\", \"licence\": \"CC0 1.0, Poly Haven (https://polyhaven.com/license; provenance/terms/PolyHaven_CC0.txt)\", \"prompt\": \"none (no AI generation; Poly Haven CC0 model)\", \"human_edits\": \"from old_bed_frame: joined 1 meshes, origin at floor centre, Decimate Collapse 49990 -> 7760 triangles, custom normals replaced by smooth + 30 deg sharp edges, materials renamed for Unity; new unique UVs (source islands repacked, 536 self-overlapping faces split into own islands), textures re-baked in Cycles from the full-res source mesh (decimation crossed UV borders)\", \"source_asset\": \"https://polyhaven.com/a/old_bed_frame\", \"source_authors\": {\"Luca B\": \"All\"}, \"sources\": [\"https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/old_bed_frame/old_bed_frame_2k.gltf\", \"https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/old_bed_frame/old_bed_frame.bin\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/old_bed_frame/old_bed_frame_arm_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/old_bed_frame/old_bed_frame_diff_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/old_bed_frame/old_bed_frame_nor_gl_2k.jpg\"]}"
+    "texel_density_px_per_m": 1391.5,
+    "provenance": "{\"tool\": \"Blender 4.2 LTS (procedural, scripted by Claude: blender/scripts/kit/golden/bed.py)\", \"plan\": \"n/a\", \"licence\": \"own work\", \"prompt\": \"none (no AI generation)\", \"human_edits\": \"golden asset (Day 45): 1950s iron ward bed modelled to real dimensions (supersedes the Poly Haven old_bed_frame scan); textures baked from procedural shading\"}"
   },
-  "seconds": 0.32,
+  "seconds": 0.45,
   "blender": "4.2.23 LTS"
 }
