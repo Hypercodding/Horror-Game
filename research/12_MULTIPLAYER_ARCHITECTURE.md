@@ -72,7 +72,11 @@ In Shared Mode, **the monster AI runs on one player's phone** (the master client
 4. **Always say why a join failed** (full, closed, wrong version, wrong region, not found), and offer one-tap "create instead".
 5. **Quick-play:** fill from the best region; if no match within about 5 s, create a room with AI companions. Late-arriving humans replace the AI.
 6. **Reconnect:** iOS can reclaim a backgrounded app's network sockets (FACT, Apple TN2277). So:
-   - when the app goes to the background, an AI takes over the player's character and their slot is held for **120 s**
+   - ~~when the app goes to the background, an AI takes over the player's character and their slot is held for **120 s**~~
+     **Superseded by the owner, 2026-10-15** (research/24, "Online seats"): no AI ever takes a person's Warden. A
+     backgrounded or disconnected player's Warden is out of play (items dropped, the monster ignores it) and the seat is
+     held 120 s; after that, or on LEAVE, they have left for good. AI Wardens only fill empty seats at the start, and only
+     when the host turned AI fill on.
    - when the app returns, the game always rejoins from scratch using stored region, room and player token
    - each player's state is stored under their account ID in state the master owns
 7. **Rewards and currency are granted only by the backend**, never by any client.

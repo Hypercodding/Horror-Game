@@ -17,7 +17,7 @@ keyframe, **overlays** the latest digest and carries on: the room never dies and
 |---|---|
 | `sim/HollowLaws.Sim/State/MatchSnapshot.cs` (+ `*.State.cs`, `Match.Snapshot.cs`) | Versioned binary snapshot of the whole match; restore into a fresh or running match. Bit-exact run-on within one runtime. |
 | `sim/HollowLaws.Sim/State/TickDigest.cs` | Per-tick digest (poses in cm, life, doors/counters as bitsets, clues, marks, components, binding). Replica mode and overlay mode (new master). |
-| `sim/HollowLaws.Sim/Match.Commands.cs`, `Model/MatchCommand.cs` | Player actions as data; Background / Return / ClaimSlot (rule 6). |
+| `sim/HollowLaws.Sim/Match.Commands.cs`, `Model/MatchCommand.cs` | Player actions as data; the seat rules: Background (away), Return, Leave, ClaimSlot (§5b). |
 | `unity/Assets/Game/Net/` (asmdef `HollowLaws.Net`, **no engine references**) | `INetSession`, `NetMatchDriver`, messages, room codes, versions, failures, quick play, prediction, voice levels, loopback cloud. |
 | `unity/Assets/Game/NetFusion/` (asmdef `HollowLaws.Net.Fusion`, woven by Fusion, `allowUnsafeCode`) | `FusionNetSession` (Photon Fusion 2.1 Shared Mode), `FusionRelay` (static RPCs), `FusionVoice` (Photon Voice 2), `PhotonSecrets`, `PhotonOnline` (the only door the game uses; no Photon type leaks into Game). |
 | `unity/Assets/Photon/` | Photon Fusion 2.1.3 + Voice 2.64 (Realtime 5.1.20, one copy). Licences in `tools/vendored.yaml`. |
@@ -32,7 +32,8 @@ keyframe, **overlays** the latest digest and carries on: the room never dies and
 **Master** (`NetMatchDriver.Master.cs`), every frame: apply each seat's newest input (voice level: master-measured if
 available, else the client's quantised report) and the queued commands in arrival order, `Match.Step()` at 20 Hz
 (at most 4 steps a frame), then send: the tick's events (reliable), the digest (unreliable, every tick), and every
-20 ticks a keyframe (reliable). Seats: `p1..pN` in lobby join order, AI up to a team of four (`TeamSize`).
+20 ticks a keyframe (reliable). Seats: `p1..pN` in lobby join order; AI up to a team of four (`TeamSize`) only if the
+room fills with AI (§5b). Four seconds after a case ends the master takes the room back to its lobby (§5b).
 
 **Other phones** (`NetMatchDriver.Client.cs`): send the last three inputs each tick (one lost packet loses nothing),
 commands with a sequence number (resent every second until a digest acknowledges them, and kept until a keyframe holds
@@ -45,7 +46,8 @@ correction (`LocalPlayerFeed` blends small ones in over ~0.15 s, snaps big ones)
 digest, interpolated (measured: never more than 0.07 m between frames at 120 ms + 30 ms jitter + 5 % loss).
 
 **Authority checks.** The player id of a command comes from the sender's seat, never from the wire. Clients may only
-send Inspect, Hide, Unhide, UseCounter, MarkLaw; Background/Return/ClaimSlot are the master's. Movement is clamped by
+send Inspect, Hide, Unhide, UseCounter, MarkLaw; Background/Return/ClaimSlot/Leave are the master's (a client asks to
+leave with a Bye, which only ever removes its own seat). Movement is clamped by
 the sim (`MaxHumanSpeed`). Messages from an older master epoch are dropped.
 
 ## 4. Messages and sizes (five players, measured in the tests)
@@ -53,17 +55,18 @@ the sim (`MaxHumanSpeed`). Messages from an older master epoch are dropped.
 |---|---|---|---|---|
 | Hello (token, name, look) | phone → master | reliable | on join / to reclaim a seat | ~47 B |
 | (seats everywhere else carry `SeatKey` = SHA-256 of the token, never the token; one seat per connection) | | | | |
-| Lobby (peers: name, look, ready, ping; quick-play countdown) | master → all | reliable | on change; ping-only changes at most every 2 s | ~10 B + ~48 B/peer |
+| Lobby (quick-play countdown, AI fill flag; peers: name, look, ready, ping) | master → all | reliable | on change; ping-only changes at most every 2 s; when a case ends | ~11 B + ~48 B/peer |
 | Profile (name, look, ping) | phone → master | reliable | lobby: on a change, ping every 3 s if it moved | ~20 B |
 | Ready | phone → master | reliable | on tap | 2 B |
 | Start (options, seats) | master → all | reliable | once | ~250 B |
-| Refused (no seat) | master → phone | reliable | rare | 1 B |
+| Refused (no seat; reason Full or LeftThisCase) | master → phone | reliable | rare | 2 B |
 | Input (last 3: seq, pos, facing, gait, voice 0–15) | phone → master | unreliable | 20 Hz | ~55 B |
 | Command (seq, kind, args) | phone → master | reliable | on action | 10–40 B |
 | Digest (epoch, acks, TickDigest) | master → all | unreliable | 20 Hz | 150–200 B |
 | Events (tick, kind/actor/detail) | master → all | reliable | ticks with events | 20–150 B |
 | Keyframe (epoch, seats, MatchSnapshot) | master → all / a joiner | reliable data stream | 1 Hz + join + handover | 0.8–1.6 KB |
 | Away | phone → master | reliable | app paused | 1 B |
+| Bye | phone → master | reliable | leaving the case on purpose | 1 B |
 
 Budget: master upload ≈ 5 KB/s per other phone (≈ 20 KB/s with five), each phone ≈ 1 KB/s up. Halve the digest
 rate with `DigestEveryTicks = 2` if needed (the monster's brain decides at ~10 Hz anyway). Voice (Photon Voice) is
@@ -90,18 +93,38 @@ allocation-free, so keyframes still apply without garbage. `SlotsVersion` change
   rule). Each phone asks so its request lands as that passes (2 s minus half its RTT) and retries every 0.25 s. The new master:
   restores its newest keyframe (≤ 1 s old), **overlays** the newest digest (clues, marks, items, doors, counters as last
   published, timers started for counters that appeared since; the entity keeps a chase/stalk she was seen in and an
-  attack restarts as a chase, so wind-ups are never shortened), hands the old master's Warden to the AI, sends a
+  attack restarts as a chase, so wind-ups are never shortened), marks the old master's Warden away (out of play), sends a
   keyframe and goes on. Loopback: **2.23 s** (60 ms links) and **2.50 s** (150 ms, 5 % loss), zero mismatches after.
   Lost on handover: up to one second of AI-internal memory (her suspicion, the bots' plans), never progress.
   **Not verified on real Photon:** a killed process needs two devices (net-tests C). What was measured in one process: a
   host that *hangs* with its transport still connected is replaced only when Photon drops it, **~10 s**.
-- **Background (rule 6):** the phone sends Away (best effort) and the master calls `Match.Background`: the teammate AI
-  drives the Warden and the seat is held 120 s (2400 ticks). On return the app **always tears down and rejoins** with
-  the stored room and its install token; the master matches the token and calls `Match.Return` (inventory intact).
-  After 120 s the seat is freed (the AI keeps it); a returning player then claims it like a late joiner.
+- **Background / lost connection:** the phone sends Away (best effort) or simply goes quiet; the master calls
+  `Match.Background(id, "away" | "disconnected")`: the Warden is **out of play** (§5b) and the seat is held 120 s
+  (2400 ticks). On return the app **always tears down and rejoins** with the stored room and its install token; the
+  master matches the token and calls `Match.Return` (back where it left, empty-handed). After 120 s the person has left.
 - **Late join:** an unknown token takes an AI seat (`Match.ClaimSlot`), or a new seat up to five; else `Refused` (Full).
+  A token whose Warden has left this case is refused (`LeftThisCase`).
 - **Quick play:** best region by ping; join the fullest open quick-play room of the same build, else create one; the
-  creator starts after 5 s with AI filling to four; late humans take AI seats.
+  creator starts after 5 s with AI filling to four (quick-play rooms always fill with AI); late humans take AI seats.
+
+## 5b. Seats: away, left, AI fill (owner decision 2026-10-15, research/24 D-21)
+"Never an AI take place of disconnected or left player; a left player must be marked inactive honestly; AI teammates
+only if the friends match is marked with AI teammates." This supersedes research/12 rule 6 (AI takeover).
+| Situation | Sim (`Match.Commands.cs`) | Everyone sees |
+|---|---|---|
+| App to the background (Away) or connection lost (peer gone, no Bye) | `Background(id, reason)`: `Player.Away`; out of play (`Active`/`Present` false): no input, no AI, frozen; the Matron forgets and ignores them; items drop where they stood; not a channeler or reviver; the match waits for them before declaring a wipe | Warden hidden; toast "SAM lost connection…" / "SAM is away…"; CREW tab: LOST CONNECTION / AWAY |
+| Back within 120 s (rejoin with the same token) | `Return`: in play where they left (or at the entry if that spot is not open floor), empty-handed, 5 s grace | toast "SAM is back"; CREW: OK |
+| LEAVE (pause menu "Leave the case", end screen LEAVE ROOM, quitting) | guest sends **Bye** → `Leave(id, "left")`; a leaving master applies it itself, publishes, hands the room over, then closes (0.5 s later so the message gets out) | toast "SAM left the shift"; CREW: LEFT |
+| Away past the hold | `Leave(id, "hold_expired")` | toast "SAM didn't come back. They left the shift."; CREW: LEFT |
+| Left = `LifeState.Left` | gone for good: never replaced, never revived, cannot rejoin this case | |
+| AI fill (lobby switch, host only, **off by default** for friends rooms; quick play always on) | AI only in the empty seats at the start (`AiSeatsAtStart`); never added later | lobby: "AI WARDENS: ON/OFF" (guests read-only) and "Friends only: 2 Wardens…" or "2 AI Wardens fill the empty seats"; empty seat cards OPEN vs the AI Warden; CREW tab marks AI; name tags "MARA · AI" |
+A killed app is a lost connection (held, then left): only a deliberate leave sends Bye. `OnApplicationQuit` sends one
+best-effort. After a case the master returns the room to its lobby (`BackToLobby`, 4 s after the end; open again,
+the host ready, guests tap READY); the next Start is a new epoch. End screens online: BACK TO LOBBY / LEAVE ROOM.
+
+**Balance without AI.** The director has no player-count scaling; the Matron stays honest (she hunts who is there; the
+director never gets positions). Bots-only reference sweeps (`tools/run_match --sweep --seeds 30 --bots N`, every Law
+set; bots are a weaker instrument than people): see the table in reports/balance_team_size.md.
 
 ## 6. Rooms, versions, failures
 - **Codes:** `EU-K7Q9F`: region prefix + 4 random symbols + 1 check symbol from a 31-symbol alphabet without

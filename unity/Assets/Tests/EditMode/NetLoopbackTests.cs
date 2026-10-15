@@ -124,7 +124,7 @@ namespace HollowLaws.Tests
         }
 
         [Test]
-        public void BackgroundSixtySecondsAiHoldsTheSeatAndRejoinRestoresIt()
+        public void BackgroundSixtySecondsTheWardenIsOutOfPlayAndRejoinPutsItBack()
         {
             var rig = Start(3, new LinkProfile(50, 5));
             var c = new Checker();
@@ -138,14 +138,17 @@ namespace HollowLaws.Tests
             phone.Driver.NotifyBackground();
             rig.Run(0.5f);
             rig.Cloud.Kill(phone.Session);
+            var heldAt = me.Pos;
             Run(rig, c, 60f);
             Assert.IsTrue(me.Away);
+            Assert.IsFalse(me.IsBot, "never an AI in their place (owner 2026-10-15)");
+            Assert.AreEqual(heldAt, me.Pos, "out of play: nobody walks it");
             var back = rig.AddPhone(phone.Session.Name + "'", token: phone.Driver.Settings.Who.PlayerToken);
             back.Driver.JoinRoom(master.Session.Room);
             Run(rig, c, 10f, () => back.Driver.LocalPlayerId == id && !me.Away);
             Assert.AreEqual(id, back.Driver.LocalPlayerId);
             Assert.IsFalse(me.Away);
-            CollectionAssert.Contains(me.Inventory, "item.bell_clapper");
+            CollectionAssert.IsEmpty(me.Inventory);                 // back empty-handed (what it carried was dropped)
             Assert.AreEqual(0, c.Mismatches, c.First);
         }
 

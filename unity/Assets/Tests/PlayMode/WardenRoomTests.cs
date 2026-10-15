@@ -103,6 +103,7 @@ namespace HollowLaws.Tests
             yield return Until(() => friends.View == "lobby", 3f);
             var d = NetService.Instance.Driver;
             yield return Until(() => d.Lobby.Count == 3 && d.AllReady, 8f);
+            friends.ToggleAiFill();                                  // friends rooms start without AI; the host turns it on
             yield return new WaitForSeconds(0.5f);
             var kinds = friends.Cards.Select(c => c.Kind).ToArray();
             CollectionAssert.AreEqual(new[] { "person", "person", "person", "ai", "open" }, kinds);

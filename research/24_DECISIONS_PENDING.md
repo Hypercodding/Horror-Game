@@ -192,3 +192,20 @@ authority-based (Fusion Shared Mode, the master client runs the monster), never 
 - **Owner:** "ultra realistic everything": lighting, textures, every object, and the ghost.
 - **Surfaces and props:** CC0 photoscans and scanned props from Poly Haven and ambientCG (tools/hl/scans.py, blender/scripts/props). No AI output; every file has a provenance line.
 - **The Matron's model stays free:** the owner chose to keep improving the Blender model over buying a base model or hiring an artist. Expect a lower realism ceiling. She is staged in darkness, at arm's length, and in strobe flashes (research/30). Revisit if testers still find her fake.
+
+## ✅ 2026-10-15: D-21 Online seats: never an AI in a person's place (owner)
+- **Owner:** "never an AI take place of disconnected or left player; a left player must be marked inactive honestly; AI
+  teammates only if the friends match is marked with AI teammates." Supersedes research/12 §4 rule 6 (AI takeover).
+- **Away** (app in the background, or the connection dropped): the Warden is out of play at once: nobody drives it, the
+  Matron cannot see, hear or target it, it counts for nothing (the lair, a revive), and what it carried drops where it
+  stood. The squad panel says LOST CONNECTION or AWAY. Back within **120 s**: in play again where it left (or the entry),
+  empty-handed, 5 s of grace; everyone sees "SAM is back".
+- **Left** (LEAVE / leaving the case, quitting, or away past the hold): gone for good, marked LEFT, toast "SAM left the
+  shift". Never replaced; cannot rejoin that case (the next case starts from the room's lobby).
+- **AI fill** is a host switch in the friends lobby, **off by default** ("Friends only"); on, AI Wardens take the empty
+  seats at the start only, never later. Quick match keeps AI fill (strangers, a team of four), labelled in its lobby.
+  Solo and Night Shift are unchanged (AI modes by choice).
+- Rules in `sim/HollowLaws.Sim/Match.Commands.cs` (tests: LeaveTests, TakeoverTests); network in NetMatchDriver (Bye,
+  lobby flag; tests: SeatTests). Balance without AI: there is no player-count scaling in the director; the Matron stays
+  honest (she hunts who is there). Bots-only sweeps for reference in docs/netcode.md §5b.
+
