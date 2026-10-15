@@ -4,7 +4,10 @@
   "triangles": {
     "SK_WardenB_LOD0": 11320,
     "SK_WardenB_LOD1": 5660,
-    "SK_WardenB_LOD2": 2830
+    "SK_WardenB_LOD2": 2830,
+    "SK_WardenB_Hair_LOD0": 3542,
+    "SK_WardenB_Hair_LOD1": 2306,
+    "SK_WardenB_Hair_LOD2": 1066
   },
   "clips": {
     "Warden_Idle": {
@@ -139,5 +142,98 @@
       -0.91918,
       0.07631
     ]
+  },
+  "hair": {
+    "cards": {
+      "beard": 283,
+      "crop": 224
+    },
+    "atlas": "T_WardenB_Hair_A/_N/_MS 1024 (drawn at 2048)",
+    "clip_checks": {
+      "Warden_Crouch": {
+        "inside_uniform": 378,
+        "uniform_depth_mm": 26.9,
+        "inside_skin": 564,
+        "skin_depth_mm": 5.6,
+        "lowest_hair_m": 1.0557,
+        "uniform_depth_mm_by_layer": {
+          "crop": 26.9,
+          "beard": 10.2,
+          "shell": 19.7
+        }
+      },
+      "Warden_Downed": {
+        "inside_uniform": 1230,
+        "uniform_depth_mm": 20.5,
+        "inside_skin": 1847,
+        "skin_depth_mm": 5.5,
+        "lowest_hair_m": 0.0911,
+        "uniform_depth_mm_by_layer": {
+          "crop": 18.4,
+          "beard": 20.5,
+          "shell": 13.6
+        }
+      },
+      "Warden_Idle": {
+        "inside_uniform": 992,
+        "uniform_depth_mm": 18.9,
+        "inside_skin": 1468,
+        "skin_depth_mm": 5.6,
+        "lowest_hair_m": 1.4554,
+        "uniform_depth_mm_by_layer": {
+          "beard": 7.3,
+          "shell": 18.9,
+          "crop": 15.3
+        }
+      },
+      "Warden_LookAround": {
+        "inside_uniform": 1305,
+        "uniform_depth_mm": 19.4,
+        "inside_skin": 1821,
+        "skin_depth_mm": 5.8,
+        "lowest_hair_m": 1.4607,
+        "uniform_depth_mm_by_layer": {
+          "crop": 19.4,
+          "beard": 7.9,
+          "shell": 19.3
+        }
+      },
+      "Warden_Revive": {
+        "inside_uniform": 629,
+        "uniform_depth_mm": 19.4,
+        "inside_skin": 1090,
+        "skin_depth_mm": 5.7,
+        "lowest_hair_m": 0.6909,
+        "uniform_depth_mm_by_layer": {
+          "beard": 9.5,
+          "shell": 19.4,
+          "crop": 18.2
+        }
+      },
+      "Warden_Run": {
+        "inside_uniform": 224,
+        "uniform_depth_mm": 19.2,
+        "inside_skin": 350,
+        "skin_depth_mm": 5.6,
+        "lowest_hair_m": 1.3286,
+        "uniform_depth_mm_by_layer": {
+          "crop": 19.0,
+          "beard": 8.2,
+          "shell": 19.2
+        }
+      },
+      "Warden_Walk": {
+        "inside_uniform": 344,
+        "uniform_depth_mm": 18.9,
+        "inside_skin": 525,
+        "skin_depth_mm": 5.6,
+        "lowest_hair_m": 1.3851,
+        "uniform_depth_mm_by_layer": {
+          "crop": 15.5,
+          "beard": 7.6,
+          "shell": 18.9
+        }
+      }
+    }
   }
 }

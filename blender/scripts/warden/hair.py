@@ -1,24 +1,29 @@
-"""The Ward Sister (HL_CHAR=wardenF) for the game, step 5: real hair, as cards, over the sculpted scalp.
+"""The night shift's hair for the game, step 5: real hair, as cards, over the sculpted scalp (was painted on: a helmet).
 
-A practical 1960s-70s night-shift ward sister: natural dark brown hair with a little grey, combed straight back off the
-face, over the tops of the ears, into a low chignon at the back of the head, a few loose strands at the temples and
-the nape. Before this the hair was only painted and sculpted into the head (a helmet) with a plain sphere for a bun.
+The Ward Sister (HL_CHAR=wardenF, hair "tied"): a practical 1960s-70s night-shift ward sister, rich dark brown hair with
+a trace of grey, combed straight back off the face, over the tops of the ears, into a low chignon, a few loose strands
+at the temples and the nape.
+The Night Porter (warden, "crop") and the Senior Warden (wardenB, "receding" + a short full grey beard): short back and
+sides, longer on top; the Senior Warden's iron grey, thinning at the crown.
 
-  * paths: every lock starts just inside the hairline (or on the scalp, for the hidden under-layer) and runs over the
-    skull to the bun along a great circle from the head's centre, lifted over the ears, kept a few mm off the scalp;
-  * cards: an under-layer of wide cards close to the scalp (hides it), a top layer of narrower locks, a coiled chignon of
-    curved cards wound round the old bun sphere (now its core), loose strands at the temples and nape and a few strays
-    lifted off the crown; roots 2 mm inside the scalp so no card edge floats;
-  * strand atlas: the Matron's generator (matron/hair_build.py, own work) with this palette: dark brown, darker roots,
-    about 4 % grey strands, combed (little clumping and wander); 2048 drawn, 1024 shipped; normal + smoothness maps;
-  * skinning: each card vertex copies the weights of the nearest scalp vertex (it moves exactly as the skin under it);
-    the chignon is rigid on the skin where it is pinned; so nothing floats or lags when she turns, crouches or lies down;
-  * LODs: LOD0 everything, LOD1 under-layer + half the locks + a lighter chignon, LOD2 a few wide cards + the chignon;
-    named SK_WardenF_Hair_LODn so WardenSetup's LOD groups pick them up; material M_WardenF_Hair (alpha-to-coverage);
-  * checks over every clip: hair vertices inside the uniform or the scalp, and below the floor when downed.
+  * locks (Sister): from just inside the hairline over the skull to the bun along a great circle from the head's
+    centre, lifted over the ears, kept a few mm off the scalp; an under-layer of wide cards; a coiled chignon of curved
+    cards wound round the old bun sphere (now its core); loose strands; fine baby hairs in two rows along the hairline;
+  * crop and beard (the men): short cards lying close to the skin along a combing flow (back on top, back and down on
+    the sides; down the face, back under the jaw), each root tucked under the one before;
+  * scalp/beard shell: the skin under the hair, 1 mm out, textured as fine strands; its density falls to nothing over
+    the last centimetre of the hair mask, so every hairline and beard edge fades into skin instead of stopping; it is
+    a second, alpha-blended material (M_<Tag>_HairShell: a cut-out fades in ragged blotches without MSAA);
+  * strand atlas: the Matron's generator (matron/hair_build.py, own work), per-character palette, fine strands; 2048
+    drawn, 1024 shipped; normal + smoothness maps;
+  * skinning: each card vertex copies the weights of the nearest skin vertex (it moves exactly as the skin under it);
+    the chignon is rigid on the skin where it is pinned; nothing floats or lags when turning, crouching or lying down;
+  * LODs: SK_<Tag>_Hair_LOD0/1/2 (WardenSetup's LOD groups pick them up), material M_<Tag>_Hair (alpha-to-coverage);
+  * checks over every clip: hair vertices inside the uniform or the skin, and the lowest point when downed.
 
     HL_CHAR=wardenF blender -b blender/warden/f/warden_final.blend -P blender/scripts/warden/hair.py -- \
         --tex blender/warden/out/textures --fbx blender/warden/out/SK_WardenF.fbx
+    (warden: blender/warden/warden_final.blend, SK_Warden.fbx; wardenB: blender/warden/b/warden_final.blend, SK_WardenB.fbx)
 """
 from __future__ import annotations
 
@@ -42,8 +47,9 @@ import hair_build as HB  # noqa: E402
 
 TEX = Path(C.arg("--tex"))
 FBX = Path(C.arg("--fbx"))
-assert C.CH["hair"] == "tied", "hair.py is the Ward Sister's (HL_CHAR=wardenF)"
-rng = np.random.default_rng(1964)
+STYLE = C.CH["hair"]                       # tied (the Sister), crop (the Porter), receding (the Senior Warden)
+BEARD = C.CH["beard"] == "full"            # the Senior Warden's short full beard
+rng = np.random.default_rng({"tied": 1964, "crop": 1961, "receding": 1958}[STYLE])
 scene = bpy.context.scene
 O = bpy.data.objects
 rig = O[f"SK_{C.TAG}"]
@@ -109,10 +115,10 @@ for p in body_faces:
 parts = sorted(parts.values(), key=len, reverse=True)
 skin_v = np.array(sorted(parts[0]))
 small = [np.array(sorted(s)) for s in parts[1:]]
-bun_v = max(small, key=lambda s: co[s, 1].mean())               # she faces -Y: the bun is the part furthest back
+bun_v = max(small, key=lambda s: co[s, 1].mean()) if STYLE == "tied" else None   # she faces -Y: the bun is furthest back
 skin_set = set(skin_v.tolist())
 skin_polys = [list(p.vertices) for p in body_faces if p.vertices[0] in skin_set]
-print(f"[warden/hair] skin {len(skin_v)} verts, {len(small)} small parts, bun core {len(bun_v)} verts")
+print(f"[warden/hair] {STYLE}: skin {len(skin_v)} verts, {len(small)} small parts")
 
 w_hair = np.zeros(len(co))
 w_hair[skin_v] = K._hair_np(orig[skin_v])
@@ -122,8 +128,19 @@ A = np.c_[2 * co[scalp], np.ones(len(scalp))]
 sol = np.linalg.lstsq(A, (co[scalp] ** 2).sum(1), rcond=None)[0]
 HC = sol[:3]
 HR = math.sqrt(sol[3] + HC.dot(HC))
-BUN = co[bun_v].mean(0)
-bun_ext = (co[bun_v].max(0) - co[bun_v].min(0)) / 2
+if bun_v is not None:
+    BUN = co[bun_v].mean(0)
+    bun_ext = (co[bun_v].max(0) - co[bun_v].min(0)) / 2
+else:                                                         # no chignon: a point far behind the head (unused)
+    BUN, bun_ext = HC + np.array([0.0, 0.3, -0.05]), np.full(3, 0.03)
+w_beard = np.zeros(len(co))
+if BEARD:
+    w_beard[skin_v] = K.beard_full(orig[skin_v])
+thin = np.zeros(len(co))
+thin[skin_v] = K.thinning(orig[skin_v])
+nrm_v = np.empty(len(me.vertices) * 3)
+me.vertices.foreach_get("normal", nrm_v)
+nrm_v = nrm_v.reshape(-1, 3) @ M[:3, :3].T
 print(f"[warden/hair] skull centre {np.round(HC, 3)} r {HR:.3f}; bun {np.round(BUN, 3)} half-extents {np.round(bun_ext, 3)}")
 
 bvh = BVHTree.FromPolygons([Vector(p) for p in co], skin_polys)
@@ -164,15 +181,21 @@ phi = np.arctan2(orig[:, 0], -(orig[:, 1] + 0.045))
 table = K._table()
 s_line = orig[:, 2] - np.interp(th, table[:, 0], table[:, 1])
 # the hairline: where the hair mask crosses 0.45 along the skin's edges (sub-edge precise on the low mesh)
-cross = []
-for e in me.edges:
-    i, j = e.vertices
-    if i not in skin_set or j not in skin_set:
-        continue
-    a_, b_ = w_hair[i] - 0.45, w_hair[j] - 0.45
-    if a_ * b_ < 0:
-        f = a_ / (a_ - b_)
-        cross.append((co[i] + (co[j] - co[i]) * f, phi[i] + (phi[j] - phi[i]) * f, th[i] + (th[j] - th[i]) * f))
+def crossings(level):
+    out = []
+    for e in me.edges:
+        i, j = e.vertices
+        if i not in skin_set or j not in skin_set:
+            continue
+        a_, b_ = w_hair[i] - level, w_hair[j] - level
+        if a_ * b_ < 0:
+            f = a_ / (a_ - b_)
+            out.append((co[i] + (co[j] - co[i]) * f, phi[i] + (phi[j] - phi[i]) * f, th[i] + (th[j] - th[i]) * f))
+    return out
+
+
+cross = crossings(0.6)      # the locks start here, a little inside the hairline: the soft edge in front is the
+                            # scalp shell's fading band and the fine baby hairs
 
 
 def hairline_roots(step):
@@ -185,6 +208,8 @@ def hairline_roots(step):
 
 
 LINE = hairline_roots(0.045)
+cross = crossings(0.3)
+FRONT = hairline_roots(0.03)                  # the very edge: baby hairs grow here
 ROOTS = []                                   # densified along the hairline: a lock every ~7 mm
 for (a, pa, ta), (b, pb, tb) in zip(LINE, LINE[1:] + LINE[:1]):
     gap = np.linalg.norm(b - a)
@@ -287,33 +312,151 @@ def add(line, w0, w1, layer, variant, vr=(1.0, VC), twist=None):
     SPECS.append((line, w0, w1, layer, variant, vr, rng.uniform(-0.12, 0.12) if twist is None else twist))
 
 
-for i, (p, ph, t_) in enumerate(ROOTS):                         # the top layer: one lock per hairline root
-    add(path(p, rng.uniform(0.0034, 0.0048), 8), rng.uniform(0.020, 0.026), 0.011, "lock", int(rng.choice((2, 3, 4, 5, 6))))
-for i, (p, ph, t_) in enumerate(ROOTS[::2]):                    # the under-layer: wide, close to the scalp
-    add(path(p, 0.0021, 8), 0.030, 0.016, "under", int(rng.choice((0, 1))))
-for p in MID:
-    add(path(p, 0.0019, 8), 0.034, 0.018, "under", int(rng.choice((0, 1))))
-# the chignon: rope coiled from the rim inward, three courses
-for course, (pols, lift, n) in enumerate((((1.75, 1.95), 0.06, 10), ((1.15, 1.4), 0.10, 10), ((0.6, 0.85), 0.13, 8),
-                                          ((0.25, 0.4), 0.16, 5), ((2.05, 2.3), 0.08, 8))):
-    for k in range(n):
-        rho = rng.uniform(*pols)
-        ang = 2 * math.pi * k / n + rng.uniform(-0.3, 0.3)
-        span = rng.uniform(1.1, 1.5) * math.pi * (0.7 if course == 3 else 1.0)
-        w = (rng.uniform(0.022, 0.028), rng.uniform(0.022, 0.028), rng.uniform(0.018, 0.022), rng.uniform(0.012, 0.015),
-             rng.uniform(0.020, 0.026))[course]
-        v0 = rng.uniform(0.85, 0.95)
-        add(coil(rho, ang, span, lift, 12), w, w * 0.9, f"bun{course}", int(rng.choice((0, 1, 2, 3))), (v0, v0 - 0.55), 0.0)
-# loose strands: at the temples, in front of the ears; at the nape; strays lifted off the crown
-for side in (1.0, -1.0):
-    tem = [r for r in ROOTS if 1.05 < r[2] < 1.42 and np.sign(r[1]) == side]
-    for r in [tem[j] for j in rng.choice(len(tem), min(2, len(tem)), replace=False)] if tem else []:
-        add(curl_path(r[0], np.array([0.25 * side, 0.12, -1.0]), rng.uniform(0.05, 0.075), 7, curl=0.35), 0.006, 0.004, "fly", 7)
-nape = [r for r in ROOTS if r[2] > 2.6]
-for r in [nape[j] for j in rng.choice(len(nape), min(5, len(nape)), replace=False)]:
-    add(curl_path(r[0], np.array([rng.uniform(-0.3, 0.3), 0.15, -1.0]), rng.uniform(0.022, 0.034), 5, 0.002, 0.004), 0.007, 0.004, "fly", 7)
-for j in rng.choice(len(ROOTS), 8, replace=False):
-    add(path(ROOTS[j][0], 0.004, 8, lift_mid=rng.uniform(0.004, 0.008), upto=rng.uniform(0.45, 0.8)), 0.005, 0.0035, "stray", 7)
+def walk(p0, flow, length, n_out, off0, off1, steps=16):
+    """A short card's line over the skin from p0 along flow(p, normal) (unit, tangent), off0 -> off1 m off the skin."""
+    pts = []
+    p = np.array(p0, dtype=np.float64)
+    for k in range(steps + 1):
+        t = k / steps
+        hit = bvh.find_nearest(Vector(p), 0.05)
+        if hit[0] is None:
+            return None
+        q, nrm = np.array(hit[0]), unit(np.array(hit[1]))
+        pts.append(q + nrm * (off0 + (off1 - off0) * t))
+        d = flow(q, nrm)
+        p = q + d * (length / steps)
+    return HB.resample(np.array(pts), n_out)
+
+
+def tangent(v, nrm):
+    v = v - nrm * v.dot(nrm)
+    return v
+
+
+def crop_flow(q, nrm):
+    """Short back and sides: combed back on top, back and down on the sides and the back."""
+    up = max(0.0, nrm[2])
+    return unit(tangent(np.array([0.0, 1.0, -0.65 * (1.0 - up) - 0.1]), nrm))
+
+
+def beard_flow(q, nrm):
+    """Down the face; under the jaw, back toward the neck."""
+    d = tangent(np.array([0.0, 0.0, -1.0]), nrm)
+    if np.linalg.norm(d) < 0.4:
+        d = tangent(np.array([0.0, 1.0, -0.3]), nrm)
+    return unit(d)
+
+
+def surface_points(mask, lo, per_m2, seed):
+    """Random points on the skin where mask > lo everywhere on the face: (positions, normals, mask, thinning)."""
+    r = np.random.default_rng(seed)
+    P, N, W, T = [], [], [], []
+    for poly in skin_polys:
+        if not all(mask[i] > lo for i in poly):
+            continue
+        for k in range(1, len(poly) - 1):
+            tri = [poly[0], poly[k], poly[k + 1]]
+            a, b, c = co[tri]
+            area = 0.5 * np.linalg.norm(np.cross(b - a, c - a))
+            for _ in range(r.poisson(area * per_m2)):
+                u, v = r.random(2)
+                if u + v > 1:
+                    u, v = 1 - u, 1 - v
+                wts = np.array([1 - u - v, u, v])
+                P.append(wts @ co[tri])
+                N.append(unit(wts @ nrm_v[tri]))
+                W.append(wts @ mask[tri])
+                T.append(wts @ thin[tri])
+    return np.array(P), np.array(N), np.array(W), np.array(T)
+
+
+def poisson(pts, spacing, seed):
+    """Indices into pts at least `spacing` apart, in random order."""
+    r = np.random.default_rng(seed)
+    kd_ = kdtree.KDTree(len(pts))
+    for i, p in enumerate(pts):
+        kd_.insert(Vector(p), i)
+    kd_.balance()
+    taken = np.zeros(len(pts), bool)
+    picked = []
+    for i in r.permutation(len(pts)):
+        if any(taken[j] for _, j, _ in kd_.find_range(Vector(pts[i]), spacing)):
+            continue
+        taken[i] = True
+        picked.append(i)
+    return picked
+
+
+if STYLE == "tied":
+    for i, (p, ph, t_) in enumerate(ROOTS):                         # the top layer: one lock per hairline root
+        add(path(p, rng.uniform(0.0034, 0.0048), 8), rng.uniform(0.020, 0.026), 0.011, "lock", int(rng.choice((2, 3, 4, 5, 6))))
+    for i, (p, ph, t_) in enumerate(ROOTS[::2]):                    # the under-layer: wide, close to the scalp
+        add(path(p, 0.0021, 8), 0.030, 0.016, "under", int(rng.choice((0, 1))))
+    for p in MID:
+        add(path(p, 0.0019, 8), 0.034, 0.018, "under", int(rng.choice((0, 1))))
+    # the chignon: rope coiled from the rim inward, three courses
+    for course, (pols, lift, n) in enumerate((((1.75, 1.95), 0.06, 10), ((1.15, 1.4), 0.10, 10), ((0.6, 0.85), 0.13, 8),
+                                              ((0.25, 0.4), 0.16, 5), ((2.05, 2.3), 0.08, 8))):
+        for k in range(n):
+            rho = rng.uniform(*pols)
+            ang = 2 * math.pi * k / n + rng.uniform(-0.3, 0.3)
+            span = rng.uniform(1.1, 1.5) * math.pi * (0.7 if course == 3 else 1.0)
+            w = (rng.uniform(0.022, 0.028), rng.uniform(0.022, 0.028), rng.uniform(0.018, 0.022), rng.uniform(0.012, 0.015),
+                 rng.uniform(0.020, 0.026))[course]
+            v0 = rng.uniform(0.85, 0.95)
+            add(coil(rho, ang, span, lift, 12), w, w * 0.9, f"bun{course}", int(rng.choice((0, 1, 2, 3))), (v0, v0 - 0.55), 0.0)
+    # loose strands: at the temples, in front of the ears; at the nape; strays lifted off the crown
+    for side in (1.0, -1.0):
+        tem = [r for r in ROOTS if 1.05 < r[2] < 1.42 and np.sign(r[1]) == side]
+        for r in [tem[j] for j in rng.choice(len(tem), min(2, len(tem)), replace=False)] if tem else []:
+            add(curl_path(r[0], np.array([0.25 * side, 0.12, -1.0]), rng.uniform(0.05, 0.075), 7, curl=0.35), 0.006, 0.004, "fly", 7)
+    nape = [r for r in ROOTS if r[2] > 2.6]
+    for r in [nape[j] for j in rng.choice(len(nape), min(5, len(nape)), replace=False)]:
+        add(curl_path(r[0], np.array([rng.uniform(-0.3, 0.3), 0.15, -1.0]), rng.uniform(0.022, 0.034), 5, 0.002, 0.004), 0.007, 0.004, "fly", 7)
+    for j in rng.choice(len(ROOTS), 8, replace=False):
+        add(path(ROOTS[j][0], 0.004, 8, lift_mid=rng.uniform(0.004, 0.008), upto=rng.uniform(0.45, 0.8)), 0.005, 0.0035, "stray", 7)
+    # baby hairs: short, fine, sparse cards right at the hairline (front and temples), emerging from the skin and
+    # lying back into the locks; two staggered rows so the edge fades instead of stopping
+    for row, (step, back) in enumerate(((1, 0.0), (2, 0.0025))):
+        for (p, ph, t_) in FRONT[::step]:
+            if t_ > 1.75:
+                continue                                      # the nape keeps its own loose strands
+            full = path(p, 0.0007, 40)
+            seg = np.linalg.norm(np.diff(full, axis=0), axis=1)
+            cum = np.concatenate([[0], np.cumsum(seg)])
+            a0 = int(np.searchsorted(cum, back))
+            a1 = int(np.searchsorted(cum, back + rng.uniform(0.010, 0.017)))
+            if a1 - a0 < 2:
+                continue
+            line = HB.resample(full[a0:a1 + 1], 4)
+            add(line, rng.uniform(0.005, 0.008), 0.004, "baby", 7, (rng.uniform(0.5, 0.62), VC), rng.uniform(-0.25, 0.25))
+else:
+    # a real short crop: overlapping short cards lying close to the scalp, each root tucked under the one before
+    # (shingled, like the hair itself), longer on top; the crown thins where the Senior Warden's hair is going
+    P, N, W, T = surface_points(w_hair, 0.82, 60000, 7)
+    for k in poisson(P, 0.0082 if STYLE == "crop" else 0.0095, 7):
+        p, n = P[k], N[k]
+        if in_ear(p, 0.004) or (T[k] > 0.25 and rng.random() < T[k] * 1.3):
+            continue
+        top = n[2] > 0.55
+        L = rng.uniform(0.020, 0.028) if top else rng.uniform(0.012, 0.017)
+        start = p - crop_flow(p, n) * L * 0.3
+        lift = 0.0026 if (STYLE == "crop" and top) else 0.0018
+        line = walk(start, crop_flow, L, 4, 0.0005, lift)
+        if line is None or any(in_ear(q, 0.002) for q in line):
+            continue
+        add(line, rng.uniform(0.013, 0.019), rng.uniform(0.010, 0.014), "crop", int(rng.integers(0, 7)),
+            (rng.uniform(0.6, 0.7), VC), rng.uniform(-0.08, 0.08))
+if BEARD:
+    # a short full beard: little cards lying down the face (back under the jaw), the same shingling
+    P, N, W, T = surface_points(w_beard, 0.6, 60000, 11)
+    for k in poisson(P, 0.0075, 11):
+        L = rng.uniform(0.008, 0.012)
+        line = walk(P[k], beard_flow, L, 3, 0.0004, 0.0016)
+        if line is None:
+            continue
+        add(line, rng.uniform(0.010, 0.014), rng.uniform(0.008, 0.011), "beard", int(rng.integers(0, 7)),
+            (rng.uniform(0.55, 0.65), VC), rng.uniform(-0.1, 0.1))
 
 
 def build(keep, name, seg_scale=1.0, shell=True):
@@ -354,38 +497,51 @@ def build(keep, name, seg_scale=1.0, shell=True):
             for loop, uv in zip(f.loops, ((u0, v0), (u1, v0), (u1, v1), (u0, v1))):
                 loop[uvl].uv = uv
     if shell:
-        # the scalp shell: the skin under the hair, 1 mm out, textured as fine combed hair (between the cards you
-        # see more hair and shadow, never a flat patch or skin)
-        vmap = {}
-        nrm = np.empty(len(me.vertices) * 3)
-        me.vertices.foreach_get("normal", nrm)
-        nrm = nrm.reshape(-1, 3)
-        shell_polys = [poly for poly in skin_polys if all(w_hair[i] > 0.8 for i in poly)]
-        sv = np.array(sorted({i for poly in shell_polys for i in poly}))
-        rel = co[sv] - HC
-        zref = rel[:, 2].min() - 0.02
-        ymin, ymax = rel[:, 1].min(), rel[:, 1].max()
-
-        def shell_uv(i):
-            # combed strands of the densest variant, running front to back round the skull (lines of equal angle
-            # about the front-back axis); its gaps show the dark painted scalp, like depth between hairs
-            r = co[i] - HC
-            ang = math.atan2(r[0], r[2] - zref) / math.pi + 0.5
-            return ((0.16 + 0.68 * ang) / VARIANTS, 0.3 + 0.6 * (r[1] - ymin) / (ymax - ymin))
-        for poly in shell_polys:
-            vs = []
-            for i in poly:
-                if i not in vmap:
-                    vmap[i] = bm.verts.new(Vector(co[i] + nrm[i] * 0.001))
-                    meta.append((0.0, False, "shell"))
-                vs.append(vmap[i])
-            try:
-                f = bm.faces.new(vs)
-            except ValueError:
+        # the scalp (and beard) shell: the skin under the hair, ~1 mm out, textured as fine hair (between the cards
+        # you see more hair and shadow, never a flat patch). Toward the hairline it thins out: the strands' sparse,
+        # tapered tips as the mask falls, so the edge fades into the skin instead of stopping (the old painted line).
+        for mask, lo_w, off, kind in ((w_hair, 0.22, 0.001, "scalp"), (w_beard, 0.15, 0.0008, "beard")):
+            # every face the hair mask touches, the outermost ones with zero density at their outer corners
+            polys = [poly for poly in skin_polys if any(mask[i] > lo_w + 0.1 for i in poly)]
+            if not polys:
                 continue
-            f.smooth = True
-            for loop, i in zip(f.loops, poly):
-                loop[uvl].uv = shell_uv(i)
+            vmap = {}
+
+            def face_uvs(poly):
+                # each face gets its own little patch of strands, laid along the combing flow at true scale (no
+                # stretching anywhere, however the head curves); its density follows the mask: full inside, thinning
+                # to the strands' sparse tips toward the edge
+                c = co[poly].mean(0)
+                n = unit(nrm_v[poly].mean(0))
+                fl = (crop_flow if kind == "scalp" else beard_flow)(c, n) if STYLE != "tied" or kind == "beard" else \
+                    unit(tangent(unit(BUN - c), n))
+                sd = np.cross(n, fl)
+                variant = int(rng.integers(0, 2))                          # the dense, evenly spread variants
+                u_mid = (variant + 0.5) / VARIANTS + rng.uniform(-0.12, 0.12) / VARIANTS
+                out = []
+                for i in poly:
+                    dens = float(smoothstep(lo_w, 0.95, mask[i]))
+                    r = co[i] - c
+                    u = u_mid + r.dot(sd) * (0.3 / VARIANTS) / 0.012          # 12 mm across = 0.3 of a variant column
+                    v = VC + dens * (0.82 - VC - r.dot(fl) * 0.1 / 0.012)            # 0 density: empty tips
+                    # never past the column's empty border (a face there would be a hole) nor into the root rows
+                    out.append((min((variant + 0.86) / VARIANTS, max((variant + 0.14) / VARIANTS, u)), min(0.9, max(VC, v))))
+                return out
+            for poly in polys:
+                vs = []
+                for i in poly:
+                    if i not in vmap:
+                        vmap[i] = bm.verts.new(Vector(co[i] + nrm_v[i] * off))
+                        meta.append((0.0, False, "shell"))
+                    vs.append(vmap[i])
+                try:
+                    f = bm.faces.new(vs)
+                except ValueError:
+                    continue
+                f.smooth = True
+                f.material_index = 1                    # M_<Tag>_HairShell: alpha-blended, so the fading edge is soft
+                for loop, uv in zip(f.loops, face_uvs(poly)):
+                    loop[uvl].uv = uv
     mesh = bpy.data.meshes.new(name)
     bm.to_mesh(mesh)
     bm.free()
@@ -401,7 +557,7 @@ def build(keep, name, seg_scale=1.0, shell=True):
         if vi not in wcache:
             wcache[vi] = [(body.vertex_groups[g.group].name, g.weight) for g in me.vertices[vi].groups if g.weight > 0.0]
         return wcache[vi]
-    pin = kd_skin.find(Vector(BUN - BACK * SY * 0.9))[1]
+    pin = kd_skin.find(Vector(BUN - BACK * SY * 0.9))[1] if STYLE == "tied" else None
     for v, (t, bun, _) in zip(mesh.vertices, meta):
         vi = pin if bun else kd_skin.find(v.co)[1]
         for g, wt in weights_of(vi):
@@ -418,8 +574,9 @@ def build(keep, name, seg_scale=1.0, shell=True):
     return obj, tris, np.array([m[0] for m in meta]), [m[2] for m in meta]
 
 
-def material():
-    m = bpy.data.materials.get(f"M_{C.TAG}_Hair") or bpy.data.materials.new(f"M_{C.TAG}_Hair")
+def material(name=None):
+    name = name or f"M_{C.TAG}_Hair"
+    m = bpy.data.materials.get(name) or bpy.data.materials.new(name)
     m.use_nodes = True
     m.blend_method = "HASHED" if hasattr(m, "blend_method") else m.blend_method
     nt = m.node_tree
@@ -448,21 +605,40 @@ def material():
 
 # ---------------------------------------------------------------- atlas, meshes, LODs
 TEX.mkdir(parents=True, exist_ok=True)
+ATLAS = {   # per character: sRGB (dark, brown, grey), grey share, seed. Fine strands (half-width <= 1 px at 2048)
+    # the Sister: rich dark brown with a warm undertone (the Warden Room's green light turned the old cooler mix grey-green)
+    "tied": dict(gloss=(0.18, 0.30), palette=([0.105, 0.060, 0.034], [0.27, 0.150, 0.080], [0.42, 0.38, 0.33]), grey_strands=0.015,
+                 tip_grey=0.02, seed=1964),
+    # the Porter: the dark brown of his painted crop (materials.PAL), so the scalp under the cards matches the cards
+    "crop": dict(gloss=(0.12, 0.22), palette=([0.105, 0.078, 0.062], [0.19, 0.140, 0.103], [0.30, 0.235, 0.185]), grey_strands=0.01,
+                 tip_grey=0.02, seed=1961),
+    # the Senior Warden: iron grey, white hairs among darker ones
+    "receding": dict(gloss=(0.12, 0.22), palette=([0.19, 0.18, 0.17], [0.38, 0.36, 0.34], [0.64, 0.62, 0.59]), grey_strands=0.35,
+                     tip_grey=0.1, seed=1958),
+}[STYLE]
 HB.save_textures(TEX, size=2048, prefix=f"T_{C.TAG}_Hair", out_size=1024,
-                 palette=([0.090, 0.062, 0.043], [0.22, 0.145, 0.092], [0.40, 0.37, 0.34]),
-                 plan={0: (170, 0.2, 1.6), 1: (170, 0.25, 1.6), 2: (110, 0.35, 1.3), 3: (110, 0.4, 1.3),
-                       4: (95, 0.45, 1.2), 5: (95, 0.4, 1.2), 6: (60, 0.35, 1.0), 7: (4, 0.0, 0.9)},
-                 grey_strands=0.04, wave=0.45, tip_grey=0.05, gloss=(0.18, 0.30), root_stagger=0.14, seed=1964)
+                 plan={0: (140, 0.2, 1.1), 1: (140, 0.25, 1.1), 2: (115, 0.35, 0.9), 3: (115, 0.4, 0.9),
+                       4: (100, 0.45, 0.85), 5: (100, 0.4, 0.85), 6: (75, 0.3, 0.8), 7: (5, 0.0, 0.7)},
+                 wave=0.45, root_stagger=0.14, **ATLAS)
 mat = material()
-lods = (
-    (0, lambda layer, i: True, 1.0),
-    (1, lambda layer, i: layer in ("under", "bun0", "bun1", "bun2", "bun4") or (layer == "lock" and i % 2 == 0), 0.75),
-    (2, lambda layer, i: (layer == "under" and i % 2 == 0) or layer in ("bun0", "bun1") and i % 2 == 0, 0.5),
-)
+shell_mat = material(f"M_{C.TAG}_HairShell")    # the same atlas, blended (WardenSetup makes it transparent in Unity)
+if STYLE == "tied":
+    lods = (
+        (0, lambda layer, i: True, 1.0),
+        (1, lambda layer, i: layer in ("under", "bun0", "bun1", "bun2", "bun4") or (layer == "lock" and i % 2 == 0), 0.75),
+        (2, lambda layer, i: (layer == "under" and i % 2 == 0) or layer in ("bun0", "bun1") and i % 2 == 0, 0.5),
+    )
+else:
+    lods = (
+        (0, lambda layer, i: True, 1.0),
+        (1, lambda layer, i: i % 2 == 0, 1.0),
+        (2, lambda layer, i: False, 1.0),                       # the shell alone (with its fading edge)
+    )
 built = []
 for lod, keep, seg in lods:
     obj, tris, tips, layers = build(keep, f"SK_{C.TAG}_Hair_LOD{lod}", seg)
     obj.data.materials.append(mat)
+    obj.data.materials.append(shell_mat)
     built.append((obj, tris, tips, layers))
 rig.data.pose_position = "POSE"
 bpy.context.view_layer.update()
@@ -490,7 +666,7 @@ for act in [a for a in bpy.data.actions if a.name.startswith("Warden_")]:
     n_cloth = n_skin = 0
     by_layer = {}
     floor = 9.0
-    for f in range(f0, f1 + 1, 3):
+    for f in range(f0, f1 + 1, 6):
         scene.frame_set(f)
         bp, polys = mesh_np(body)
         hp, _ = mesh_np(hair0)

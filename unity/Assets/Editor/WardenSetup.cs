@@ -115,6 +115,29 @@ namespace HollowLaws.EditorTools
             m.doubleSidedGI = true;
             m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest;
             EditorUtility.SetDirty(m);
+
+            // the scalp/beard shell under the cards: the same atlas alpha-blended (no depth write, after the cards, so it
+            // shows only between them and in the hairline's fading band; a cut-out turned that band into ragged blotches
+            // without MSAA, as on Low)
+            var sh = Mat($"M_{n}_HairShell", $"T_{n}_Hair_A", $"T_{n}_Hair_N", 0.3f, false, $"T_{n}_Hair_MS");
+            sh.SetFloat("_Surface", 1f);
+            sh.SetFloat("_Blend", 0f);
+            sh.SetFloat("_AlphaClip", 0f);
+            sh.DisableKeyword("_ALPHATEST_ON");
+            sh.SetFloat("_AlphaToMask", 0f);
+            sh.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            sh.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            sh.SetFloat("_SrcBlendAlpha", (float)UnityEngine.Rendering.BlendMode.One);
+            sh.SetFloat("_DstBlendAlpha", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            sh.SetFloat("_ZWrite", 0f);
+            sh.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            sh.SetOverrideTag("RenderType", "Transparent");
+            sh.SetShaderPassEnabled("ShadowCaster", false);
+            sh.SetShaderPassEnabled("DepthOnly", false);
+            sh.SetFloat("_EnvironmentReflections", 0f);
+            sh.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
+            sh.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent - 10;
+            EditorUtility.SetDirty(sh);
         }
 
         private static void MakeMaterials(string variant, string modelPath)

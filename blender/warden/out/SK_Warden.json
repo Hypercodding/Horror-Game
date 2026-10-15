@@ -4,7 +4,10 @@
   "triangles": {
     "SK_Warden_LOD0": 11318,
     "SK_Warden_LOD1": 5658,
-    "SK_Warden_LOD2": 2828
+    "SK_Warden_LOD2": 2828,
+    "SK_Warden_Hair_LOD0": 3152,
+    "SK_Warden_Hair_LOD1": 1796,
+    "SK_Warden_Hair_LOD2": 440
   },
   "clips": {
     "Warden_Idle": {
@@ -139,5 +142,90 @@
       -0.91918,
       0.07631
     ]
+  },
+  "hair": {
+    "cards": {
+      "crop": 452
+    },
+    "atlas": "T_Warden_Hair_A/_N/_MS 1024 (drawn at 2048)",
+    "clip_checks": {
+      "Warden_Crouch": {
+        "inside_uniform": 110,
+        "uniform_depth_mm": 18.6,
+        "inside_skin": 6,
+        "skin_depth_mm": 2.4,
+        "lowest_hair_m": 1.1856,
+        "uniform_depth_mm_by_layer": {
+          "crop": 18.6,
+          "shell": 13.6
+        }
+      },
+      "Warden_Downed": {
+        "inside_uniform": 283,
+        "uniform_depth_mm": 14.8,
+        "inside_skin": 42,
+        "skin_depth_mm": 1.8,
+        "lowest_hair_m": 0.0891,
+        "uniform_depth_mm_by_layer": {
+          "crop": 14.8,
+          "shell": 11.0
+        }
+      },
+      "Warden_Idle": {
+        "inside_uniform": 177,
+        "uniform_depth_mm": 18.2,
+        "inside_skin": 34,
+        "skin_depth_mm": 1.9,
+        "lowest_hair_m": 1.542,
+        "uniform_depth_mm_by_layer": {
+          "crop": 18.2,
+          "shell": 13.3
+        }
+      },
+      "Warden_LookAround": {
+        "inside_uniform": 463,
+        "uniform_depth_mm": 19.1,
+        "inside_skin": 40,
+        "skin_depth_mm": 2.0,
+        "lowest_hair_m": 1.5406,
+        "uniform_depth_mm_by_layer": {
+          "crop": 19.1,
+          "shell": 14.3
+        }
+      },
+      "Warden_Revive": {
+        "inside_uniform": 137,
+        "uniform_depth_mm": 20.0,
+        "inside_skin": 11,
+        "skin_depth_mm": 2.3,
+        "lowest_hair_m": 0.8174,
+        "uniform_depth_mm_by_layer": {
+          "crop": 20.0,
+          "shell": 14.1
+        }
+      },
+      "Warden_Run": {
+        "inside_uniform": 119,
+        "uniform_depth_mm": 20.4,
+        "inside_skin": 6,
+        "skin_depth_mm": 2.1,
+        "lowest_hair_m": 1.4286,
+        "uniform_depth_mm_by_layer": {
+          "crop": 20.4,
+          "shell": 13.6
+        }
+      },
+      "Warden_Walk": {
+        "inside_uniform": 141,
+        "uniform_depth_mm": 17.7,
+        "inside_skin": 12,
+        "skin_depth_mm": 1.9,
+        "lowest_hair_m": 1.474,
+        "uniform_depth_mm_by_layer": {
+          "crop": 17.7,
+          "shell": 13.5
+        }
+      }
+    }
   }
 }
