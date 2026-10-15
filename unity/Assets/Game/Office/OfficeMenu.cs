@@ -15,8 +15,9 @@ namespace HollowLaws.Game.Office
     /// <summary>
     /// The home screen (owner decision 2026-10-13: a 3D Warden's office). The office is the menu: tap the case board to
     /// play, the cabinet for case files, the lamp to switch it. The same choices sit as buttons on the right for anyone
-    /// who doesn't explore. Modes: Solo (playable now), Friends and Quick match (need Photon: shown, marked "coming"),
-    /// Tutorial (coming). Built in code with the HUD's UI kit; presentation and navigation only.
+    /// who doesn't explore. Modes: Solo, Night Shift (AI team), Tutorial, and Friends (rooms by code and quick match:
+    /// FriendsPanel over NetService; it explains when this build has no online transport yet). Built in code with the
+    /// HUD's UI kit; presentation and navigation only.
     /// </summary>
     public sealed class OfficeMenu : MonoBehaviour, ISettingsHost
     {
@@ -38,7 +39,10 @@ namespace HollowLaws.Game.Office
 
         private RectTransform _canvas;
         private CanvasGroup _home;
-        private GameObject _play, _cases, _settings;
+        private GameObject _play, _cases, _settings, _friends;
+        private FriendsPanel _friendsPanel;
+        /// <summary>The Friends screens (tests drive them).</summary>
+        public FriendsPanel Friends => _friendsPanel;
         private GameSettings _s;
         private Vector2 _pressAt;
         private bool _going;
@@ -103,14 +107,17 @@ namespace HollowLaws.Game.Office
         public void OpenPlay() => Show("play", _play, views != null ? views.board : null);
         public void OpenCases() => Show("cases", _cases, views != null ? views.cabinet : null);
         public void OpenSettings() => Show("settings", _settings, null);
+        public void OpenFriends() => Show("friends", _friends, views != null ? views.board : null);
 
         public void Back()
         {
             Sound(paper);
+            if (Current == "friends" && _friendsPanel != null) _friendsPanel.OnBack();
             Current = "home";
             _play.SetActive(false);
             _cases.SetActive(false);
             _settings.SetActive(false);
+            _friends.SetActive(false);
             _home.alpha = 1f;
             _home.blocksRaycasts = true;
             if (views != null) views.Home();
@@ -125,6 +132,7 @@ namespace HollowLaws.Game.Office
             _play.SetActive(false);
             _cases.SetActive(false);
             _settings.SetActive(false);
+            _friends.SetActive(false);
             panel.SetActive(true);
             if (view != null && views != null) views.Show(view);
         }
@@ -189,6 +197,10 @@ namespace HollowLaws.Game.Office
             _play = BuildPlay();
             _cases = BuildCases();
             _settings = SettingsPanel.Build(this, _canvas, _s);
+            var friends = Panel("Friends", "With friends", "UP TO FIVE WARDENS  ·  ROOM CODE OR QUICK MATCH");
+            _friendsPanel = FriendsPanel.Attach(this, friends);
+            _friends = friends.gameObject;
+            _friends.SetActive(false);
             _play.SetActive(false);
             _cases.SetActive(false);
             _settings.SetActive(false);
@@ -249,11 +261,11 @@ namespace HollowLaws.Game.Office
             ModeCard(p, 0, "SOLO", "You go in alone.\nIf she takes you, you wake\nat the door. Twice.", null, GoSolo);
             ModeCard(p, 1, "NIGHT SHIFT", "Three wardens go in\nwith you (AI). They search,\ntalk and pull you up.", null, GoTeam);
             ModeCard(p, 2, "TUTORIAL", "Learn how Laws work:\none Law, step by step,\nwhile she sleeps.", null, GoTutorial);
-            ModeCard(p, 3, "FRIENDS", "Up to five of you,\nwith a room code or\nquick match.", "COMING  ·  NEEDS ONLINE", null);
+            ModeCard(p, 3, "FRIENDS", "Up to five of you,\nwith a room code or\nquick match.", null, OpenFriends, "ONLINE");
             return p.gameObject;
         }
 
-        private void ModeCard(RectTransform parent, int i, string name, string body, string locked, Action go)
+        private void ModeCard(RectTransform parent, int i, string name, string body, string locked, Action go, string goLabel = "GO IN")
         {
             const float w = 400, gap = 30;
             float x = (i - 1.5f) * (w + gap);
@@ -268,7 +280,7 @@ namespace HollowLaws.Game.Office
             {
                 var btn = Ui.Img("Go", c, RoundedSprite, WardenHud.Amber, sliced: true);
                 Ui.Anchor(btn, new Vector2(0.5f, 0), new Vector2(0, 80), new Vector2(w - 60, 96));
-                var l = Ui.Label("Label", btn, fontBold, "GO IN", 40, TextAnchor.MiddleCenter, new Color(0.08f, 0.06f, 0.03f));
+                var l = Ui.Label("Label", btn, fontBold, goLabel, 40, TextAnchor.MiddleCenter, new Color(0.08f, 0.06f, 0.03f));
                 Ui.Stretch((RectTransform)l.transform);
                 Ui.AddButton(btn, go);
                 Ui.AddButton(c, go);
