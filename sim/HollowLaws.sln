@@ -9,6 +9,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HollowLaws.Sim.Tests", "Hol
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HollowLaws.Runner", "HollowLaws.Runner\HollowLaws.Runner.csproj", "{718A6F41-ABFF-424F-94FA-BFE638F8327D}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HollowLaws.Net.Tests", "HollowLaws.Net.Tests\HollowLaws.Net.Tests.csproj", "{01396822-E9BC-4C94-AA90-D90DFDC0D3D0}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -30,5 +32,9 @@ Global
 		{718A6F41-ABFF-424F-94FA-BFE638F8327D}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{718A6F41-ABFF-424F-94FA-BFE638F8327D}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{718A6F41-ABFF-424F-94FA-BFE638F8327D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{01396822-E9BC-4C94-AA90-D90DFDC0D3D0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{01396822-E9BC-4C94-AA90-D90DFDC0D3D0}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{01396822-E9BC-4C94-AA90-D90DFDC0D3D0}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{01396822-E9BC-4C94-AA90-D90DFDC0D3D0}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal
