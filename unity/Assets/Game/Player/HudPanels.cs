@@ -92,7 +92,7 @@ namespace HollowLaws.Game.Player
             if (_obj == null) return;
             hud.RoundButton("Tasks", hud.Canvas, new Vector2(0, 1), new Vector2(80, -80), 96, HudSprites.Checklist(128), TogglePanel);
 
-            _card = Ui.Img("CasePanel", hud.Canvas, hud.RoundedSprite, new Color(0.04f, 0.05f, 0.06f, 0.62f), sliced: true);
+            _card = Ui.Img("CasePanel", hud.Canvas, hud.RoundedSprite, new Color(0.04f, 0.05f, 0.06f, 0.74f), sliced: true);
             _card.anchorMin = _card.anchorMax = new Vector2(0, 1);
             _card.pivot = new Vector2(0, 1);
             _card.anchoredPosition = new Vector2(146, -30);
@@ -299,7 +299,7 @@ namespace HollowLaws.Game.Player
                 }
             }
             // the panel clears off the screen when nothing changes (owner: an always-on list clutters the view)
-            bool want = _pinned || Time.time < _showUntil || HollowLaws.Game.Case.CaseBoard.Open || AnyOpen;
+            bool want = (_pinned || Time.time < _showUntil || HollowLaws.Game.Case.CaseBoard.Open || AnyOpen) && !HollowLaws.Game.Case.CaseBriefing.Open;
             _cardGroup.alpha = Mathf.MoveTowards(_cardGroup.alpha, want ? 1f : 0f, Time.deltaTime * (want ? 4f : 0.8f));
             _cardGroup.blocksRaycasts = _pinned;
             if (_hitArea.gameObject.activeSelf != _pinned) _hitArea.gameObject.SetActive(_pinned);
@@ -320,7 +320,8 @@ namespace HollowLaws.Game.Player
             // never over the briefing, the board or the open task list (which says it in full)
             bool briefing = HollowLaws.Game.Case.CaseBriefing.Open;
             if (briefing) _ribbonUntil = Mathf.Max(_ribbonUntil, Time.time + 7f);      // once the briefing closes, say it
-            bool blocked = briefing || HollowLaws.Game.Case.CaseBoard.Open || AnyOpen || (_pinned && !_crewTab) || !_next.StepShown;
+            if (_cardGroup != null && _cardGroup.alpha > 0.05f && Time.time < _ribbonUntil) _ribbonUntil = Time.time + 4f;   // and after the panel goes
+            bool blocked = briefing || HollowLaws.Game.Case.CaseBoard.Open || AnyOpen || _pinned || (_cardGroup != null && _cardGroup.alpha > 0.05f) || !_next.StepShown;   // never beside the panel
             bool want = !blocked && Time.time < _ribbonUntil;
             _ribbonGroup.alpha = Mathf.MoveTowards(_ribbonGroup.alpha, want ? 1f : 0f, Time.deltaTime * (want ? 3f : 1.2f));
         }

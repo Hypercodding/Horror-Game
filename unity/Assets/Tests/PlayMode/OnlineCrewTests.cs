@@ -118,11 +118,19 @@ namespace HollowLaws.Tests
             yield return Until(() => host.Driver.Lobby.Count == 4 && host.Driver.AllReady, 10f);
             Assert.AreEqual(4, host.Driver.Lobby.Count, "four in the lobby");
             Assert.IsFalse(host.Driver.AiFill, "a friends room starts without AI");
+            int ai = 0;
+            if (_capture)
+            {
+                // the screenshots show an AI Warden in the crew too: the host turns AI fill on for a team of five
+                host.Driver.Settings.TeamSize = 5;
+                host.Driver.SetAiFill(true);
+                ai = 1;
+            }
             Debug.Log("[OnlineCrew] lobby full, starting");
             host.Driver.StartMatch();
             yield return Until(() => svc.Driver.Phase == NetPhase.Playing && svc.Driver.LocalPlayerId != null && svc.Driver.Match != null, 10f);
             Assert.IsFalse(svc.Driver.Acting, "this phone is a guest");
-            Assert.AreEqual(0, svc.Driver.Match.Players.Count(p => p.IsBot), "friends only: no AI");
+            Assert.AreEqual(ai, svc.Driver.Match.Players.Count(p => p.IsBot), "AI only in the empty seats at the start");
 
             _mapLoaded = true;
             yield return UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(
@@ -143,9 +151,22 @@ namespace HollowLaws.Tests
             var notices = Object.FindAnyObjectByType<CrewNotices>();
             Assert.IsNotNull(notices, "the crew notices come with the radio");
 
+            if (_capture)
+            {
+                var brief = Object.FindAnyObjectByType<CaseBriefing>();
+                brief.Show();
+                yield return Wait(0.5f);
+                yield return Shot("00_how_a_case_works_1");
+                brief.Next(); brief.Next();
+                yield return Wait(0.3f);
+                yield return Shot("00_how_a_case_works_3");
+                brief.Close();
+                yield return Wait(1.0f);
+            }
+
             // ---- the NEXT step and the case panel
             Assert.IsTrue(panels.NextStepShown.StartsWith("Search the rooms"), "next step: " + panels.NextStepShown);
-            if (_capture) yield return Shot("01_next_step_ribbon");
+            if (_capture) { yield return Until(() => panels.RibbonAlpha > 0.95f, 15f); yield return Shot("01_next_step_ribbon"); }
             panels.TogglePanel();
             Assert.IsTrue(panels.PanelPinned);
             yield return Wait(0.6f);
@@ -155,7 +176,7 @@ namespace HollowLaws.Tests
             // ---- the crew: four people, me among them
             panels.SetTab(true);
             yield return null;
-            Assert.AreEqual(4, panels.CrewRowsShown);
+            Assert.AreEqual(4 + ai, panels.CrewRowsShown);
             string myId = runner.LocalPlayerId;
             var m = runner.Match;
             int mine = m.Players.FindIndex(p => p.Id == myId);
@@ -244,7 +265,7 @@ namespace HollowLaws.Tests
             yield return Until(() => notices.History.Contains("Ines Varga is back."), 5f);
             Assert.IsTrue(notices.History.Contains("Ines Varga is back."), string.Join(" / ", notices.History));
             if (_capture) { yield return Wait(0.5f); yield return Shot("08_back"); }
-            Assert.AreEqual(0, m.Players.Count(p => p.IsBot), "friends only, all along");
+            Assert.AreEqual(ai, m.Players.Count(p => p.IsBot), "nobody was replaced by an AI, all along");
         }
 
         private static int Index(HollowLaws.Sim.Match m, string id) => m.Players.FindIndex(p => p.Id == id);

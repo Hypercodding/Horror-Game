@@ -65,6 +65,7 @@ namespace HollowLaws.Game.Case
             _root = new GameObject("Briefing", typeof(RectTransform));
             _root.transform.SetParent(hud.Canvas, false);
             var root = (RectTransform)_root.transform;
+            root.SetAsLastSibling();
             Ui.Stretch(root);
             var dim = Ui.Img("Dim", root, null, new Color(0, 0, 0, 0.82f), stretch: true);
             dim.GetComponent<Image>().raycastTarget = true;

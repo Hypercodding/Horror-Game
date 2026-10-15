@@ -86,7 +86,7 @@ namespace HollowLaws.Game.Case
                 _arrowLabel[k].text = text;
             }
             var sp = playerCamera.WorldToScreenPoint(world);
-            bool onScreen = sp.z > 0.2f && sp.x > 0 && sp.x < Screen.width && sp.y > 0 && sp.y < Screen.height;
+            bool onScreen = sp.z > 0.2f && sp.x > 0 && sp.x < playerCamera.pixelWidth && sp.y > 0 && sp.y < playerCamera.pixelHeight;
             float pulse = 0.75f + 0.25f * Mathf.Sin(Time.time * 6f);
             _ring[k].gameObject.SetActive(onScreen);
             _arrow[k].gameObject.SetActive(!onScreen);
@@ -102,17 +102,17 @@ namespace HollowLaws.Game.Case
                     bool hit = pos.y - half < band.yMax && pos.y + labelTop > band.yMin && pos.x + 210f * hud.Canvas.lossyScale.x > band.xMin && pos.x - 210f * hud.Canvas.lossyScale.x < band.xMax;
                     if (hit) pos.y = band.yMax + half + 8f;
                 }
-                _ring[k].position = pos;
+                Place(_ring[k], pos);
                 _ring[k].localScale = Vector3.one * scale;
                 _ring[k].GetComponent<Image>().color = new Color(Red.r, Red.g, Red.b, pulse);
                 return;
             }
-            var centre = new Vector2(Screen.width, Screen.height) * 0.5f;
+            var centre = new Vector2(playerCamera.pixelWidth, playerCamera.pixelHeight) * 0.5f;
             var dir = new Vector2(sp.x, sp.y) - centre;
             if (sp.z < 0) dir = -dir;
             if (dir.sqrMagnitude < 1f) dir = Vector2.down;
             dir.Normalize();
-            _arrow[k].position = centre + dir * Mathf.Min(Screen.width * 0.44f, Screen.height * 0.36f);
+            Place(_arrow[k], centre + dir * Mathf.Min(playerCamera.pixelWidth * 0.44f, playerCamera.pixelHeight * 0.36f));
             _arrow[k].rotation = Quaternion.Euler(0, 0, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg - 90f);
             _arrowLabel[k].transform.rotation = Quaternion.identity;                    // the words stay upright
             _arrow[k].GetComponent<Image>().color = new Color(Red.r, Red.g, Red.b, pulse);
@@ -124,16 +124,28 @@ namespace HollowLaws.Game.Case
             var cam = playerCamera.transform.position;
             float dist = Vector3.Distance(cam, head);
             var sp = playerCamera.WorldToScreenPoint(head);
-            bool show = dist < 16f && sp.z > 0.2f && sp.x > 0 && sp.x < Screen.width && sp.y > 0 && sp.y < Screen.height
+            bool show = dist < 16f && sp.z > 0.2f && sp.x > 0 && sp.x < playerCamera.pixelWidth && sp.y > 0 && sp.y < playerCamera.pixelHeight
                         && !Physics.Linecast(cam, head - (head - cam).normalized * 0.4f, ~0, QueryTriggerInteraction.Ignore);
             _tag[k].gameObject.SetActive(show);
             if (!show) return;
-            _tag[k].position = sp;
+            Place(_tag[k], sp);
             // the AI wear a small mark so a person is never mistaken for one (cached per id and AI-ness: no garbage)
             var cache = p.IsBot ? _upperAi : _upper;
             if (!cache.TryGetValue(p.Id, out var nm)) cache[p.Id] = nm = TeammateView.NameOf(m, p.Id).ToUpperInvariant() + (p.IsBot ? "  ·  AI" : "");
             if (!ReferenceEquals(_tagText[k].text, nm)) _tagText[k].text = nm;
             _tagText[k].color = new Color(WardenHud.Amber.r, WardenHud.Amber.g, WardenHud.Amber.b, Mathf.InverseLerp(16f, 6f, dist) * 0.9f);
+        }
+
+        /// <summary>A screen point (the camera's pixels) onto the HUD canvas, whether it overlays the screen or is drawn by
+        /// a camera (screenshots render the HUD through the camera).</summary>
+        private Canvas _canvas;
+
+        private void Place(RectTransform r, Vector2 screen)
+        {
+            if (_canvas == null) _canvas = hud.Canvas.GetComponent<Canvas>();
+            var canvas = _canvas;
+            if (canvas == null || canvas.renderMode == RenderMode.ScreenSpaceOverlay) { r.position = screen; return; }
+            if (RectTransformUtility.ScreenPointToWorldPointInRectangle(hud.Canvas, screen, canvas.worldCamera, out var world)) r.position = world;
         }
 
         private void Revive(Match m, HollowLaws.Sim.Model.Player p)
