@@ -51,9 +51,10 @@ the sim (`MaxHumanSpeed`). Messages from an older master epoch are dropped.
 ## 4. Messages and sizes (five players, measured in the tests)
 | Message | Direction | Channel | Rate | Size |
 |---|---|---|---|---|
-| Hello (token, name) | phone → master | reliable | on join / to reclaim a seat | ~45 B |
+| Hello (token, name, look) | phone → master | reliable | on join / to reclaim a seat | ~47 B |
 | (seats everywhere else carry `SeatKey` = SHA-256 of the token, never the token; one seat per connection) | | | | |
-| Lobby (peers, ready, quick-play countdown) | master → all | reliable | on change | ~10 B + ~45 B/peer |
+| Lobby (peers: name, look, ready, ping; quick-play countdown) | master → all | reliable | on change; ping-only changes at most every 2 s | ~10 B + ~48 B/peer |
+| Profile (name, look, ping) | phone → master | reliable | lobby: on a change, ping every 3 s if it moved | ~20 B |
 | Ready | phone → master | reliable | on tap | 2 B |
 | Start (options, seats) | master → all | reliable | once | ~250 B |
 | Refused (no seat) | master → phone | reliable | rare | 1 B |
@@ -68,6 +69,17 @@ Budget: master upload ≈ 5 KB/s per other phone (≈ 20 KB/s with five), each p
 rate with `DigestEveryTicks = 2` if needed (the monster's brain decides at ~10 Hz anyway). Voice (Photon Voice) is
 most of the traffic. Snapshot and digest writing allocate nothing once warm; restoring into a warm match allocates
 only the options header (ids are interned by `StringPool`).
+
+## 4b. Names and looks (protocol 2)
+Each phone's **display name** (2–16 letters/digits/space/- ' _, a small word guard; `PlayerNames`) and **look**
+(`WardenLook`: one of the three Warden bodies + a uniform tint, two bytes) come from the Warden Room
+(`PlayerProfile`, PlayerPrefs `hl.profile.v1`). They travel in Hello, Lobby, Profile and every seat (`NetSlot.Look`,
+so Start and keyframes carry them). **Every reader sanitises** names (whitelist, collapse, cut, guard; a refused name
+becomes "Warden" + 4 symbols of the seat key, or "Warden N" in seats) and clamps looks: a modified client *or master*
+cannot inject markup or control characters. A clean name is returned as the same instance and the guard is
+allocation-free, so keyframes still apply without garbage. `SlotsVersion` changes only when a seat's identity changes;
+`TeamIdentity` (Game) caches by it. AI fill-ins take the bodies nobody chose and a fitting night-shift name
+(`TeamLooks`), fixed for the match. The master is authoritative for the seat list as before.
 
 ## 5. Master migration, reconnect, late join, quick play
 - **Master leaves properly:** the cloud picks a new master at once; it restores + overlays. Real Photon: **0.04–0.06 s**.

@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<test-run id="2" testcasecount="22" result="Skipped:Ignored" total="22" passed="17" failed="0" inconclusive="0" skipped="5" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-10-15 13:29:31Z" end-time="2026-10-15 13:30:47Z" duration="76.7681889">
-  <test-suite type="TestSuite" id="1040" name="Hollow Laws" fullname="Hollow Laws" runstate="Runnable" testcasecount="22" result="Skipped" label="Ignored" start-time="2026-10-15 13:29:31Z" end-time="2026-10-15 13:30:47Z" duration="76.768189" total="22" passed="17" failed="0" inconclusive="0" skipped="5" asserts="0">
+<test-run id="2" testcasecount="25" result="Skipped:Ignored" total="25" passed="19" failed="0" inconclusive="0" skipped="6" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-10-15 14:27:24Z" end-time="2026-10-15 14:28:46Z" duration="81.4051063">
+  <test-suite type="TestSuite" id="1045" name="Hollow Laws" fullname="Hollow Laws" runstate="Runnable" testcasecount="25" result="Skipped" label="Ignored" start-time="2026-10-15 14:27:24Z" end-time="2026-10-15 14:28:46Z" duration="81.405106" total="25" passed="19" failed="0" inconclusive="0" skipped="6" asserts="0">
     <properties>
       <property name="platform" value="PlayMode" />
     </properties>
     <reason>
       <message><![CDATA[One or more child tests were ignored]]></message>
     </reason>
-    <test-suite type="Assembly" id="1034" name="HollowLaws.Tests.PlayMode.dll" fullname="/Users/latif/Documents/horror-game/unity/Library/ScriptAssemblies/HollowLaws.Tests.PlayMode.dll" runstate="Runnable" testcasecount="22" result="Skipped" label="Ignored" start-time="2026-10-15 13:29:31Z" end-time="2026-10-15 13:30:47Z" duration="76.762150" total="22" passed="17" failed="0" inconclusive="0" skipped="5" asserts="0">
+    <test-suite type="Assembly" id="1039" name="HollowLaws.Tests.PlayMode.dll" fullname="/Users/latif/Documents/horror-game/unity/Library/ScriptAssemblies/HollowLaws.Tests.PlayMode.dll" runstate="Runnable" testcasecount="25" result="Skipped" label="Ignored" start-time="2026-10-15 14:27:24Z" end-time="2026-10-15 14:28:46Z" duration="81.400541" total="25" passed="19" failed="0" inconclusive="0" skipped="6" asserts="0">
       <properties>
-        <property name="_PID" value="62996" />
+        <property name="_PID" value="82965" />
         <property name="_APPDOMAIN" value="Unity Child Domain" />
         <property name="platform" value="PlayMode" />
         <property name="EditorOnly" value="False" />
@@ -17,26 +17,26 @@
       <reason>
         <message><![CDATA[One or more child tests were ignored]]></message>
       </reason>
-      <test-suite type="TestSuite" id="1035" name="HollowLaws" fullname="HollowLaws" runstate="Runnable" testcasecount="22" result="Skipped" label="Ignored" start-time="2026-10-15 13:29:31Z" end-time="2026-10-15 13:30:47Z" duration="76.761869" total="22" passed="17" failed="0" inconclusive="0" skipped="5" asserts="0">
+      <test-suite type="TestSuite" id="1040" name="HollowLaws" fullname="HollowLaws" runstate="Runnable" testcasecount="25" result="Skipped" label="Ignored" start-time="2026-10-15 14:27:24Z" end-time="2026-10-15 14:28:46Z" duration="81.400308" total="25" passed="19" failed="0" inconclusive="0" skipped="6" asserts="0">
         <properties />
         <reason>
           <message><![CDATA[One or more child tests were ignored]]></message>
         </reason>
-        <test-suite type="TestSuite" id="1036" name="Tests" fullname="HollowLaws.Tests" runstate="Runnable" testcasecount="22" result="Skipped" label="Ignored" start-time="2026-10-15 13:29:31Z" end-time="2026-10-15 13:30:47Z" duration="76.761620" total="22" passed="17" failed="0" inconclusive="0" skipped="5" asserts="0">
+        <test-suite type="TestSuite" id="1041" name="Tests" fullname="HollowLaws.Tests" runstate="Runnable" testcasecount="25" result="Skipped" label="Ignored" start-time="2026-10-15 14:27:24Z" end-time="2026-10-15 14:28:46Z" duration="81.400127" total="25" passed="19" failed="0" inconclusive="0" skipped="6" asserts="0">
           <properties />
           <reason>
             <message><![CDATA[One or more child tests were ignored]]></message>
           </reason>
-          <test-suite type="TestFixture" id="1001" name="DoorViewTests" fullname="HollowLaws.Tests.DoorViewTests" classname="HollowLaws.Tests.DoorViewTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-10-15 13:29:31Z" end-time="2026-10-15 13:29:32Z" duration="1.322670" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <test-suite type="TestFixture" id="1001" name="DoorViewTests" fullname="HollowLaws.Tests.DoorViewTests" classname="HollowLaws.Tests.DoorViewTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-10-15 14:27:24Z" end-time="2026-10-15 14:27:26Z" duration="1.314733" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
             <properties />
-            <test-case id="1003" name="LockedDoorRattlesButStaysShut" fullname="HollowLaws.Tests.DoorViewTests.LockedDoorRattlesButStaysShut" methodname="LockedDoorRattlesButStaysShut" classname="HollowLaws.Tests.DoorViewTests" runstate="Runnable" seed="1370916346" result="Passed" start-time="2026-10-15 13:29:31Z" end-time="2026-10-15 13:29:31Z" duration="0.612568" asserts="0">
+            <test-case id="1003" name="LockedDoorRattlesButStaysShut" fullname="HollowLaws.Tests.DoorViewTests.LockedDoorRattlesButStaysShut" methodname="LockedDoorRattlesButStaysShut" classname="HollowLaws.Tests.DoorViewTests" runstate="Runnable" seed="956791283" result="Passed" start-time="2026-10-15 14:27:24Z" end-time="2026-10-15 14:27:25Z" duration="0.608548" asserts="0">
               <properties>
                 <property name="_JOINTYPE" value="UnityCombinatorial" />
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1002" name="OpensThenShuts" fullname="HollowLaws.Tests.DoorViewTests.OpensThenShuts" methodname="OpensThenShuts" classname="HollowLaws.Tests.DoorViewTests" runstate="Runnable" seed="350518333" result="Passed" start-time="2026-10-15 13:29:31Z" end-time="2026-10-15 13:29:32Z" duration="0.701317" asserts="0">
+            <test-case id="1002" name="OpensThenShuts" fullname="HollowLaws.Tests.DoorViewTests.OpensThenShuts" methodname="OpensThenShuts" classname="HollowLaws.Tests.DoorViewTests" runstate="Runnable" seed="327742036" result="Passed" start-time="2026-10-15 14:27:25Z" end-time="2026-10-15 14:27:26Z" duration="0.700626" asserts="0">
               <properties>
                 <property name="_JOINTYPE" value="UnityCombinatorial" />
                 <property name="retryIteration" value="0" />
@@ -44,9 +44,9 @@
               </properties>
             </test-case>
           </test-suite>
-          <test-suite type="TestFixture" id="1004" name="FriendsFlowTests" fullname="HollowLaws.Tests.FriendsFlowTests" classname="HollowLaws.Tests.FriendsFlowTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-10-15 13:29:32Z" end-time="2026-10-15 13:29:37Z" duration="5.183013" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <test-suite type="TestFixture" id="1004" name="FriendsFlowTests" fullname="HollowLaws.Tests.FriendsFlowTests" classname="HollowLaws.Tests.FriendsFlowTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-10-15 14:27:26Z" end-time="2026-10-15 14:27:31Z" duration="5.380918" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
             <properties />
-            <test-case id="1006" name="AFullRoomSaysSoAndOffersToCreateInstead" fullname="HollowLaws.Tests.FriendsFlowTests.AFullRoomSaysSoAndOffersToCreateInstead" methodname="AFullRoomSaysSoAndOffersToCreateInstead" classname="HollowLaws.Tests.FriendsFlowTests" runstate="Runnable" seed="143119899" result="Passed" start-time="2026-10-15 13:29:32Z" end-time="2026-10-15 13:29:33Z" duration="0.744867" asserts="0">
+            <test-case id="1006" name="AFullRoomSaysSoAndOffersToCreateInstead" fullname="HollowLaws.Tests.FriendsFlowTests.AFullRoomSaysSoAndOffersToCreateInstead" methodname="AFullRoomSaysSoAndOffersToCreateInstead" classname="HollowLaws.Tests.FriendsFlowTests" runstate="Runnable" seed="961019539" result="Passed" start-time="2026-10-15 14:27:26Z" end-time="2026-10-15 14:27:26Z" duration="0.675979" asserts="0">
               <properties>
                 <property name="_JOINTYPE" value="UnityCombinatorial" />
                 <property name="retryIteration" value="0" />
@@ -55,17 +55,17 @@
               <output><![CDATA[[Net] join_fail: Full
 ]]></output>
             </test-case>
-            <test-case id="1005" name="CreateFillsTheLobbyAndTheHostStarts" fullname="HollowLaws.Tests.FriendsFlowTests.CreateFillsTheLobbyAndTheHostStarts" methodname="CreateFillsTheLobbyAndTheHostStarts" classname="HollowLaws.Tests.FriendsFlowTests" runstate="Runnable" seed="1921554943" result="Passed" start-time="2026-10-15 13:29:33Z" end-time="2026-10-15 13:29:37Z" duration="4.411002" asserts="0">
+            <test-case id="1005" name="CreateFillsTheLobbyAndTheHostStarts" fullname="HollowLaws.Tests.FriendsFlowTests.CreateFillsTheLobbyAndTheHostStarts" methodname="CreateFillsTheLobbyAndTheHostStarts" classname="HollowLaws.Tests.FriendsFlowTests" runstate="Runnable" seed="749653168" result="Passed" start-time="2026-10-15 14:27:26Z" end-time="2026-10-15 14:27:31Z" duration="4.668744" asserts="0">
               <properties>
                 <property name="_JOINTYPE" value="UnityCombinatorial" />
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
-              <output><![CDATA[[Net] join_ok: created EU-T4SV0
-[Net] match_start: 3 humans + 1 AI, seed 2097910109110973801
+              <output><![CDATA[[Net] join_ok: created EU-AHSP2
+[Net] match_start: 3 humans + 1 AI, seed 3031435249530600977
 ]]></output>
             </test-case>
-            <test-case id="1007" name="WithoutOnlineItExplainsInsteadOfFailing" fullname="HollowLaws.Tests.FriendsFlowTests.WithoutOnlineItExplainsInsteadOfFailing" methodname="WithoutOnlineItExplainsInsteadOfFailing" classname="HollowLaws.Tests.FriendsFlowTests" runstate="Runnable" seed="1750214571" result="Passed" start-time="2026-10-15 13:29:37Z" end-time="2026-10-15 13:29:37Z" duration="0.025718" asserts="0">
+            <test-case id="1007" name="WithoutOnlineItExplainsInsteadOfFailing" fullname="HollowLaws.Tests.FriendsFlowTests.WithoutOnlineItExplainsInsteadOfFailing" methodname="WithoutOnlineItExplainsInsteadOfFailing" classname="HollowLaws.Tests.FriendsFlowTests" runstate="Runnable" seed="33660298" result="Passed" start-time="2026-10-15 14:27:31Z" end-time="2026-10-15 14:27:31Z" duration="0.035525" asserts="0">
               <properties>
                 <property name="_JOINTYPE" value="UnityCombinatorial" />
                 <property name="retryIteration" value="0" />
@@ -73,9 +73,9 @@
               </properties>
             </test-case>
           </test-suite>
-          <test-suite type="TestFixture" id="1008" name="GovernorApplyTests" fullname="HollowLaws.Tests.GovernorApplyTests" classname="HollowLaws.Tests.GovernorApplyTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-10-15 13:29:37Z" end-time="2026-10-15 13:29:37Z" duration="0.007671" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <test-suite type="TestFixture" id="1008" name="GovernorApplyTests" fullname="HollowLaws.Tests.GovernorApplyTests" classname="HollowLaws.Tests.GovernorApplyTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-10-15 14:27:31Z" end-time="2026-10-15 14:27:31Z" duration="0.005510" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
             <properties />
-            <test-case id="1009" name="DeepestLevelLowersQualityButKeepsThePlayersShadow" fullname="HollowLaws.Tests.GovernorApplyTests.DeepestLevelLowersQualityButKeepsThePlayersShadow" methodname="DeepestLevelLowersQualityButKeepsThePlayersShadow" classname="HollowLaws.Tests.GovernorApplyTests" runstate="Runnable" seed="1400195833" result="Passed" start-time="2026-10-15 13:29:37Z" end-time="2026-10-15 13:29:37Z" duration="0.006289" asserts="0">
+            <test-case id="1009" name="DeepestLevelLowersQualityButKeepsThePlayersShadow" fullname="HollowLaws.Tests.GovernorApplyTests.DeepestLevelLowersQualityButKeepsThePlayersShadow" methodname="DeepestLevelLowersQualityButKeepsThePlayersShadow" classname="HollowLaws.Tests.GovernorApplyTests" runstate="Runnable" seed="66298059" result="Passed" start-time="2026-10-15 14:27:31Z" end-time="2026-10-15 14:27:31Z" duration="0.004259" asserts="0">
               <properties>
                 <property name="_JOINTYPE" value="UnityCombinatorial" />
                 <property name="retryIteration" value="0" />
@@ -83,28 +83,28 @@
               </properties>
             </test-case>
           </test-suite>
-          <test-suite type="TestFixture" id="1010" name="HudTests" fullname="HollowLaws.Tests.HudTests" classname="HollowLaws.Tests.HudTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-10-15 13:29:37Z" end-time="2026-10-15 13:29:38Z" duration="0.728125" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <test-suite type="TestFixture" id="1010" name="HudTests" fullname="HollowLaws.Tests.HudTests" classname="HollowLaws.Tests.HudTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-10-15 14:27:31Z" end-time="2026-10-15 14:27:31Z" duration="0.418664" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
             <properties />
-            <test-case id="1011" name="JoystickObjectivesAndMap" fullname="HollowLaws.Tests.HudTests.JoystickObjectivesAndMap" methodname="JoystickObjectivesAndMap" classname="HollowLaws.Tests.HudTests" runstate="Runnable" seed="1215784902" result="Passed" start-time="2026-10-15 13:29:37Z" end-time="2026-10-15 13:29:38Z" duration="0.727277" asserts="0">
+            <test-case id="1011" name="JoystickObjectivesAndMap" fullname="HollowLaws.Tests.HudTests.JoystickObjectivesAndMap" methodname="JoystickObjectivesAndMap" classname="HollowLaws.Tests.HudTests" runstate="Runnable" seed="1040832931" result="Passed" start-time="2026-10-15 14:27:31Z" end-time="2026-10-15 14:27:31Z" duration="0.418114" asserts="0">
               <properties>
                 <property name="_JOINTYPE" value="UnityCombinatorial" />
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
-              <output><![CDATA[[Selftest] t=6.7 pos=-0.30,1.60 yaw=0 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=488
+              <output><![CDATA[[Selftest] t=6.7 pos=-0.30,1.60 yaw=0 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=299
 ]]></output>
             </test-case>
           </test-suite>
-          <test-suite type="TestFixture" id="1012" name="InteractorTests" fullname="HollowLaws.Tests.InteractorTests" classname="HollowLaws.Tests.InteractorTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-10-15 13:29:38Z" end-time="2026-10-15 13:29:38Z" duration="0.360034" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <test-suite type="TestFixture" id="1012" name="InteractorTests" fullname="HollowLaws.Tests.InteractorTests" classname="HollowLaws.Tests.InteractorTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-10-15 14:27:31Z" end-time="2026-10-15 14:27:32Z" duration="0.356574" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
             <properties />
-            <test-case id="1013" name="FocusesADoorRoughlyAheadWithinReach" fullname="HollowLaws.Tests.InteractorTests.FocusesADoorRoughlyAheadWithinReach" methodname="FocusesADoorRoughlyAheadWithinReach" classname="HollowLaws.Tests.InteractorTests" runstate="Runnable" seed="878457145" result="Passed" start-time="2026-10-15 13:29:38Z" end-time="2026-10-15 13:29:38Z" duration="0.201326" asserts="0">
+            <test-case id="1013" name="FocusesADoorRoughlyAheadWithinReach" fullname="HollowLaws.Tests.InteractorTests.FocusesADoorRoughlyAheadWithinReach" methodname="FocusesADoorRoughlyAheadWithinReach" classname="HollowLaws.Tests.InteractorTests" runstate="Runnable" seed="1660996213" result="Passed" start-time="2026-10-15 14:27:31Z" end-time="2026-10-15 14:27:32Z" duration="0.200849" asserts="0">
               <properties>
                 <property name="_JOINTYPE" value="UnityCombinatorial" />
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1014" name="IgnoresDoorsBehindOrOutOfReach" fullname="HollowLaws.Tests.InteractorTests.IgnoresDoorsBehindOrOutOfReach" methodname="IgnoresDoorsBehindOrOutOfReach" classname="HollowLaws.Tests.InteractorTests" runstate="Runnable" seed="8487998" result="Passed" start-time="2026-10-15 13:29:38Z" end-time="2026-10-15 13:29:38Z" duration="0.150857" asserts="0">
+            <test-case id="1014" name="IgnoresDoorsBehindOrOutOfReach" fullname="HollowLaws.Tests.InteractorTests.IgnoresDoorsBehindOrOutOfReach" methodname="IgnoresDoorsBehindOrOutOfReach" classname="HollowLaws.Tests.InteractorTests" runstate="Runnable" seed="1589102282" result="Passed" start-time="2026-10-15 14:27:32Z" end-time="2026-10-15 14:27:32Z" duration="0.150665" asserts="0">
               <properties>
                 <property name="_JOINTYPE" value="UnityCombinatorial" />
                 <property name="retryIteration" value="0" />
@@ -112,42 +112,59 @@
               </properties>
             </test-case>
           </test-suite>
-          <test-suite type="TestFixture" id="1015" name="MatronInSceneTests" fullname="HollowLaws.Tests.MatronInSceneTests" classname="HollowLaws.Tests.MatronInSceneTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-10-15 13:29:38Z" end-time="2026-10-15 13:29:59Z" duration="20.411912" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <test-suite type="TestFixture" id="1015" name="LobbyCapture" fullname="HollowLaws.Tests.LobbyCapture" classname="HollowLaws.Tests.LobbyCapture" runstate="Runnable" testcasecount="1" result="Skipped" label="Ignored" start-time="2026-10-15 14:27:32Z" end-time="2026-10-15 14:27:32Z" duration="0.003359" total="1" passed="0" failed="0" inconclusive="0" skipped="1" asserts="0">
             <properties />
-            <test-case id="1016" name="TheMatronFollowsTheSimEntity" fullname="HollowLaws.Tests.MatronInSceneTests.TheMatronFollowsTheSimEntity" methodname="TheMatronFollowsTheSimEntity" classname="HollowLaws.Tests.MatronInSceneTests" runstate="Runnable" seed="754054806" result="Passed" start-time="2026-10-15 13:29:38Z" end-time="2026-10-15 13:29:59Z" duration="20.410820" asserts="0">
+            <reason>
+              <message><![CDATA[One or more child tests were ignored]]></message>
+            </reason>
+            <test-case id="1016" name="CaptureTheWardenRoomAndTheLobby" fullname="HollowLaws.Tests.LobbyCapture.CaptureTheWardenRoomAndTheLobby" methodname="CaptureTheWardenRoomAndTheLobby" classname="HollowLaws.Tests.LobbyCapture" runstate="Runnable" seed="1398071298" result="Skipped" label="Ignored" start-time="2026-10-15 14:27:32Z" end-time="2026-10-15 14:27:32Z" duration="0.002909" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="Timeout" value="300000" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <reason>
+                <message><![CDATA[set HL_CAPTURE=1 (and run with graphics) to capture]]></message>
+              </reason>
+            </test-case>
+          </test-suite>
+          <test-suite type="TestFixture" id="1017" name="MatronInSceneTests" fullname="HollowLaws.Tests.MatronInSceneTests" classname="HollowLaws.Tests.MatronInSceneTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-10-15 14:27:32Z" end-time="2026-10-15 14:27:52Z" duration="20.226388" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1018" name="TheMatronFollowsTheSimEntity" fullname="HollowLaws.Tests.MatronInSceneTests.TheMatronFollowsTheSimEntity" methodname="TheMatronFollowsTheSimEntity" classname="HollowLaws.Tests.MatronInSceneTests" runstate="Runnable" seed="889869519" result="Passed" start-time="2026-10-15 14:27:32Z" end-time="2026-10-15 14:27:52Z" duration="20.226025" asserts="0">
               <properties>
                 <property name="_JOINTYPE" value="UnityCombinatorial" />
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
-              <output><![CDATA[[Selftest] t=7.1 pos=-0.30,1.60 yaw=0 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=1533
-[Selftest] t=7.8 pos=-0.30,1.60 yaw=0 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=7100
-[Selftest] t=8.8 pos=-0.30,1.60 yaw=0 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=7610
-[Selftest] t=9.8 pos=-0.30,1.60 yaw=0 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=7600
-[Selftest] t=10.8 pos=-0.30,1.60 yaw=0 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=827
-[Selftest] t=11.8 pos=-0.30,1.60 yaw=0 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=7874
-[Selftest] t=12.8 pos=-0.30,1.60 yaw=0 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=6672
-[Selftest] t=13.8 pos=-0.30,1.60 yaw=0 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=6836
-[Selftest] t=14.8 pos=-0.30,1.60 yaw=0 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=7061
-[Selftest] t=15.8 pos=-0.30,1.60 yaw=0 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=7264
-[Selftest] t=16.8 pos=-0.30,1.60 yaw=0 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=7259
-[Selftest] t=17.8 pos=-0.30,1.60 yaw=0 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=7767
-[Selftest] t=18.8 pos=-0.30,1.60 yaw=0 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=8247
-[Selftest] t=19.8 pos=-0.30,1.60 yaw=0 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=7301
-[Selftest] t=20.8 pos=-0.30,1.60 yaw=0 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=7963
-[Selftest] t=21.8 pos=-0.30,1.60 yaw=0 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=8316
-[Selftest] t=22.8 pos=-0.30,1.60 yaw=0 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=6369
-[Selftest] t=23.8 pos=-0.30,1.60 yaw=0 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=5355
-[Selftest] t=24.8 pos=-0.30,1.60 yaw=0 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=6222
-[Selftest] t=25.8 pos=-0.30,1.60 yaw=0 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=6915
-[Selftest] t=26.8 pos=-0.30,1.60 yaw=0 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=7493
+              <output><![CDATA[[Selftest] t=7.1 pos=-0.30,1.60 yaw=0 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=3046
+[Selftest] t=8.0 pos=-0.30,1.60 yaw=0 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=10000
+[Selftest] t=9.0 pos=-0.30,1.60 yaw=0 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=10000
+[Selftest] t=10.0 pos=-0.30,1.60 yaw=0 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=10000
+[Selftest] t=11.0 pos=-0.30,1.60 yaw=0 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=10000
+[Selftest] t=12.0 pos=-0.30,1.60 yaw=0 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=10000
+[Selftest] t=13.0 pos=-0.30,1.60 yaw=0 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=10000
+[Selftest] t=14.0 pos=-0.30,1.60 yaw=0 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=10000
+[Selftest] t=15.0 pos=-0.30,1.60 yaw=0 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=10000
+[Selftest] t=16.0 pos=-0.30,1.60 yaw=0 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=10000
+[Selftest] t=17.0 pos=-0.30,1.60 yaw=0 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=10000
+[Selftest] t=18.0 pos=-0.30,1.60 yaw=0 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=10000
+[Selftest] t=19.0 pos=-0.30,1.60 yaw=0 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=10000
+[Selftest] t=20.0 pos=-0.30,1.60 yaw=0 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=10000
+[Selftest] t=21.0 pos=-0.30,1.60 yaw=0 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=9112
+[Selftest] t=22.0 pos=-0.30,1.60 yaw=0 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=10000
+[Selftest] t=23.0 pos=-0.30,1.60 yaw=0 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=10000
+[Selftest] t=24.0 pos=-0.30,1.60 yaw=0 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=10000
+[Selftest] t=25.0 pos=-0.30,1.60 yaw=0 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=9577
+[Selftest] t=26.0 pos=-0.30,1.60 yaw=0 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=9992
+[Selftest] t=27.0 pos=-0.30,1.60 yaw=0 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=10000
 [MatronTest] start (3.70, 0.00, 19.00) now (-0.04, 0.00, 10.62) state Chase
 ]]></output>
             </test-case>
           </test-suite>
-          <test-suite type="TestFixture" id="1017" name="OnlineGuestViewTests" fullname="HollowLaws.Tests.OnlineGuestViewTests" classname="HollowLaws.Tests.OnlineGuestViewTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-10-15 13:29:59Z" end-time="2026-10-15 13:30:46Z" duration="47.593104" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <test-suite type="TestFixture" id="1019" name="OnlineGuestViewTests" fullname="HollowLaws.Tests.OnlineGuestViewTests" classname="HollowLaws.Tests.OnlineGuestViewTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-10-15 14:27:52Z" end-time="2026-10-15 14:28:39Z" duration="46.923614" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
             <properties />
-            <test-case id="1018" name="TheGuestsViewStaysPutInsideTheMapAndNeverSpins" fullname="HollowLaws.Tests.OnlineGuestViewTests.TheGuestsViewStaysPutInsideTheMapAndNeverSpins" methodname="TheGuestsViewStaysPutInsideTheMapAndNeverSpins" classname="HollowLaws.Tests.OnlineGuestViewTests" runstate="Runnable" seed="459649205" result="Passed" start-time="2026-10-15 13:29:59Z" end-time="2026-10-15 13:30:46Z" duration="47.588793" asserts="0">
+            <test-case id="1020" name="TheGuestsViewStaysPutInsideTheMapAndNeverSpins" fullname="HollowLaws.Tests.OnlineGuestViewTests.TheGuestsViewStaysPutInsideTheMapAndNeverSpins" methodname="TheGuestsViewStaysPutInsideTheMapAndNeverSpins" classname="HollowLaws.Tests.OnlineGuestViewTests" runstate="Runnable" seed="1413193467" result="Passed" start-time="2026-10-15 14:27:52Z" end-time="2026-10-15 14:28:39Z" duration="46.918202" asserts="0">
               <properties>
                 <property name="_JOINTYPE" value="UnityCombinatorial" />
                 <property name="Timeout" value="240000" />
@@ -156,65 +173,65 @@
               </properties>
               <output><![CDATA[
 IgnoreFailingMessages:true
-[Net] join_ok: joined EU-B7JRV
-[Selftest] t=29.1 pos=5.00,5.00 yaw=90 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=1446
-[Selftest] t=29.5 pos=5.00,5.00 yaw=90 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=3159
-[Selftest] t=30.5 pos=5.00,5.00 yaw=90 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=3212
-[Selftest] t=31.5 pos=5.00,5.00 yaw=90 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=3361
-[Selftest] t=32.5 pos=5.00,5.00 yaw=90 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=3284
-[Selftest] t=33.5 pos=5.00,5.00 yaw=90 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=555
-[Selftest] t=34.5 pos=5.00,5.00 yaw=90 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=3309
-[Selftest] t=35.5 pos=5.00,5.00 yaw=90 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=2129
-[Selftest] t=36.5 pos=5.00,5.00 yaw=90 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=3157
-[Selftest] t=37.5 pos=5.00,5.00 yaw=90 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=3539
-[Selftest] t=38.5 pos=5.00,5.00 yaw=90 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=3708
-[Selftest] t=39.5 pos=5.00,5.00 yaw=90 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=2878
-[Selftest] t=40.5 pos=5.00,5.00 yaw=90 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=3606
-[Selftest] t=41.5 pos=5.00,5.00 yaw=90 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=4033
-[Selftest] t=42.5 pos=5.00,5.00 yaw=90 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=3723
-[Selftest] t=43.5 pos=5.00,5.00 yaw=90 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=3291
-[Selftest] t=44.5 pos=5.00,5.00 yaw=90 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=3253
-[Selftest] t=45.5 pos=5.00,5.00 yaw=90 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=2689
-[Selftest] t=46.5 pos=5.00,5.00 yaw=90 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=2916
-[Selftest] t=47.5 pos=5.00,5.00 yaw=90 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=3513
-[Selftest] t=48.5 pos=5.00,5.00 yaw=90 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=2861
-[Selftest] t=49.5 pos=5.10,5.00 yaw=90 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=3399
-[Selftest] t=50.5 pos=5.68,5.00 yaw=90 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=3917
-[Selftest] t=51.5 pos=6.60,5.00 yaw=90 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=3663
-[Selftest] t=52.5 pos=6.98,5.00 yaw=90 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=3670
-[Selftest] t=53.5 pos=8.20,4.93 yaw=105 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=3283
-[Selftest] t=54.5 pos=9.49,4.08 yaw=135 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=2850
-[Selftest] t=55.5 pos=9.49,3.89 yaw=135 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=3094
-[Selftest] t=56.5 pos=9.49,3.60 yaw=135 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=3671
-[Selftest] t=57.5 pos=9.49,3.49 yaw=135 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=2038
-[Selftest] t=58.5 pos=9.51,3.28 yaw=150 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=1896
-[Selftest] t=59.5 pos=9.55,2.63 yaw=180 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=3344
-[Selftest] t=60.5 pos=9.55,1.65 yaw=180 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=2530
-[Selftest] t=61.5 pos=9.55,1.19 yaw=180 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=3295
-[Selftest] t=62.5 pos=9.55,0.80 yaw=180 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=3703
-[Selftest] t=63.5 pos=9.54,0.58 yaw=196 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=3789
-[Selftest] t=64.5 pos=9.47,0.51 yaw=225 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=3530
-[Selftest] t=65.5 pos=9.41,0.51 yaw=225 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=3416
-[Selftest] t=66.5 pos=9.29,0.51 yaw=225 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=3454
-[Selftest] t=67.5 pos=9.20,0.51 yaw=225 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=3480
-[Selftest] t=68.5 pos=9.10,0.49 yaw=241 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=3252
-[Selftest] t=69.5 pos=8.65,0.46 yaw=270 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=3344
-[Selftest] t=70.5 pos=8.14,0.46 yaw=270 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=3229
-[Selftest] t=71.5 pos=7.48,0.46 yaw=270 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=3075
-[Selftest] t=72.5 pos=6.92,0.46 yaw=270 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=3736
-[Selftest] t=73.5 pos=6.21,0.47 yaw=286 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=3346
+[Net] join_ok: joined EU-6TRV2
+[Selftest] t=28.8 pos=5.00,5.00 yaw=90 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=378
+[Selftest] t=29.5 pos=5.00,5.00 yaw=90 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=4509
+[Selftest] t=30.5 pos=5.00,5.00 yaw=90 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=4684
+[Selftest] t=31.5 pos=5.00,5.00 yaw=90 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=4462
+[Selftest] t=32.5 pos=5.00,5.00 yaw=90 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=4234
+[Selftest] t=33.5 pos=5.00,5.00 yaw=90 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=4859
+[Selftest] t=34.5 pos=5.00,5.00 yaw=90 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=4466
+[Selftest] t=35.5 pos=5.00,5.00 yaw=90 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=4565
+[Selftest] t=36.5 pos=5.00,5.00 yaw=90 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=4539
+[Selftest] t=37.5 pos=5.00,5.00 yaw=90 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=5161
+[Selftest] t=38.5 pos=5.00,5.00 yaw=90 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=4974
+[Selftest] t=39.5 pos=5.00,5.00 yaw=90 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=4877
+[Selftest] t=40.5 pos=5.00,5.00 yaw=90 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=4923
+[Selftest] t=41.5 pos=5.00,5.00 yaw=90 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=5046
+[Selftest] t=42.5 pos=5.00,5.00 yaw=90 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=5123
+[Selftest] t=43.5 pos=5.00,5.00 yaw=90 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=4396
+[Selftest] t=44.5 pos=5.00,5.00 yaw=90 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=4690
+[Selftest] t=45.5 pos=5.00,5.00 yaw=90 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=4906
+[Selftest] t=46.5 pos=5.00,5.00 yaw=90 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=4211
+[Selftest] t=47.5 pos=5.00,5.00 yaw=90 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=5283
+[Selftest] t=48.5 pos=5.00,5.00 yaw=90 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=5174
+[Selftest] t=49.5 pos=5.05,5.00 yaw=90 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=4913
+[Selftest] t=50.5 pos=5.73,5.00 yaw=90 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=4280
+[Selftest] t=51.5 pos=6.34,5.00 yaw=90 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=5023
+[Selftest] t=52.5 pos=6.43,5.00 yaw=90 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=4432
+[Selftest] t=53.5 pos=6.50,4.99 yaw=121 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=4796
+[Selftest] t=54.5 pos=6.56,4.93 yaw=135 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=4993
+[Selftest] t=55.5 pos=6.60,4.89 yaw=135 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=4844
+[Selftest] t=56.5 pos=6.67,4.82 yaw=135 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=3576
+[Selftest] t=57.5 pos=6.73,4.76 yaw=135 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=4820
+[Selftest] t=58.5 pos=6.75,4.73 yaw=166 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=4556
+[Selftest] t=59.5 pos=6.76,4.67 yaw=180 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=5284
+[Selftest] t=60.5 pos=6.76,4.61 yaw=180 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=5340
+[Selftest] t=61.5 pos=6.76,4.54 yaw=180 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=5402
+[Selftest] t=62.5 pos=6.76,4.50 yaw=180 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=4946
+[Selftest] t=63.5 pos=6.75,4.47 yaw=211 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=5525
+[Selftest] t=64.5 pos=6.73,4.45 yaw=225 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=5588
+[Selftest] t=65.5 pos=6.70,4.42 yaw=225 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=5219
+[Selftest] t=66.5 pos=6.68,4.40 yaw=225 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=5350
+[Selftest] t=67.5 pos=6.65,4.37 yaw=225 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=5019
+[Selftest] t=68.5 pos=6.61,4.35 yaw=256 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=5204
+[Selftest] t=69.5 pos=6.56,4.34 yaw=270 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=4646
+[Selftest] t=70.5 pos=6.53,4.34 yaw=270 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=5604
+[Selftest] t=71.5 pos=6.39,4.34 yaw=270 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=5557
+[Selftest] t=72.5 pos=6.37,4.34 yaw=270 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=5172
+[Selftest] t=73.5 pos=6.34,4.35 yaw=301 gait=walk stamina=1.00 exhausted=False move=0.00,0.00 wantSprint=False touches=0 fps=4937
 [GuestView] idle: 0 bad frames 
-total: 0 bad frames of 81059 walking; corrections 0; 
+total: 0 bad frames of 121553 walking; corrections 0; 
 
 ]]></output>
             </test-case>
           </test-suite>
-          <test-suite type="TestFixture" id="1019" name="OnlineHostRig" fullname="HollowLaws.Tests.OnlineHostRig" classname="HollowLaws.Tests.OnlineHostRig" runstate="Runnable" testcasecount="1" result="Skipped" label="Ignored" start-time="2026-10-15 13:30:46Z" end-time="2026-10-15 13:30:46Z" duration="0.009121" total="1" passed="0" failed="0" inconclusive="0" skipped="1" asserts="0">
+          <test-suite type="TestFixture" id="1021" name="OnlineHostRig" fullname="HollowLaws.Tests.OnlineHostRig" classname="HollowLaws.Tests.OnlineHostRig" runstate="Runnable" testcasecount="1" result="Skipped" label="Ignored" start-time="2026-10-15 14:28:39Z" end-time="2026-10-15 14:28:39Z" duration="0.003417" total="1" passed="0" failed="0" inconclusive="0" skipped="1" asserts="0">
             <properties />
             <reason>
               <message><![CDATA[One or more child tests were ignored]]></message>
             </reason>
-            <test-case id="1020" name="HostARoomForAPhone" fullname="HollowLaws.Tests.OnlineHostRig.HostARoomForAPhone" methodname="HostARoomForAPhone" classname="HollowLaws.Tests.OnlineHostRig" runstate="Runnable" seed="1033315126" result="Skipped" label="Ignored" start-time="2026-10-15 13:30:46Z" end-time="2026-10-15 13:30:46Z" duration="0.007712" asserts="0">
+            <test-case id="1022" name="HostARoomForAPhone" fullname="HollowLaws.Tests.OnlineHostRig.HostARoomForAPhone" methodname="HostARoomForAPhone" classname="HollowLaws.Tests.OnlineHostRig" runstate="Runnable" seed="527198228" result="Skipped" label="Ignored" start-time="2026-10-15 14:28:39Z" end-time="2026-10-15 14:28:39Z" duration="0.002563" asserts="0">
               <properties>
                 <property name="_JOINTYPE" value="UnityCombinatorial" />
                 <property name="Timeout" value="600000" />
@@ -226,12 +243,12 @@ total: 0 bad frames of 81059 walking; corrections 0;
               </reason>
             </test-case>
           </test-suite>
-          <test-suite type="TestFixture" id="1021" name="PhotonOnlineTests" fullname="HollowLaws.Tests.PhotonOnlineTests" classname="HollowLaws.Tests.PhotonOnlineTests" runstate="Runnable" testcasecount="4" result="Skipped" label="Ignored" start-time="2026-10-15 13:30:46Z" end-time="2026-10-15 13:30:46Z" duration="0.010795" total="4" passed="0" failed="0" inconclusive="0" skipped="4" asserts="0">
+          <test-suite type="TestFixture" id="1023" name="PhotonOnlineTests" fullname="HollowLaws.Tests.PhotonOnlineTests" classname="HollowLaws.Tests.PhotonOnlineTests" runstate="Runnable" testcasecount="4" result="Skipped" label="Ignored" start-time="2026-10-15 14:28:39Z" end-time="2026-10-15 14:28:39Z" duration="0.007316" total="4" passed="0" failed="0" inconclusive="0" skipped="4" asserts="0">
             <properties />
             <reason>
               <message><![CDATA[One or more child tests were ignored]]></message>
             </reason>
-            <test-case id="1024" name="AFrozenHostIsReplacedByFusionsReassign" fullname="HollowLaws.Tests.PhotonOnlineTests.AFrozenHostIsReplacedByFusionsReassign" methodname="AFrozenHostIsReplacedByFusionsReassign" classname="HollowLaws.Tests.PhotonOnlineTests" runstate="Runnable" seed="1239418760" result="Skipped" label="Ignored" start-time="2026-10-15 13:30:46Z" end-time="2026-10-15 13:30:46Z" duration="0.002766" asserts="0">
+            <test-case id="1026" name="AFrozenHostIsReplacedByFusionsReassign" fullname="HollowLaws.Tests.PhotonOnlineTests.AFrozenHostIsReplacedByFusionsReassign" methodname="AFrozenHostIsReplacedByFusionsReassign" classname="HollowLaws.Tests.PhotonOnlineTests" runstate="Runnable" seed="1593771965" result="Skipped" label="Ignored" start-time="2026-10-15 14:28:39Z" end-time="2026-10-15 14:28:39Z" duration="0.001102" asserts="0">
               <properties>
                 <property name="_JOINTYPE" value="UnityCombinatorial" />
                 <property name="retryIteration" value="0" />
@@ -244,7 +261,7 @@ total: 0 bad frames of 81059 walking; corrections 0;
 IgnoreFailingMessages:true
 ]]></output>
             </test-case>
-            <test-case id="1025" name="AHostGoingToTheBackgroundHandsOverOnPhoton" fullname="HollowLaws.Tests.PhotonOnlineTests.AHostGoingToTheBackgroundHandsOverOnPhoton" methodname="AHostGoingToTheBackgroundHandsOverOnPhoton" classname="HollowLaws.Tests.PhotonOnlineTests" runstate="Runnable" seed="342006183" result="Skipped" label="Ignored" start-time="2026-10-15 13:30:46Z" end-time="2026-10-15 13:30:46Z" duration="0.001534" asserts="0">
+            <test-case id="1027" name="AHostGoingToTheBackgroundHandsOverOnPhoton" fullname="HollowLaws.Tests.PhotonOnlineTests.AHostGoingToTheBackgroundHandsOverOnPhoton" methodname="AHostGoingToTheBackgroundHandsOverOnPhoton" classname="HollowLaws.Tests.PhotonOnlineTests" runstate="Runnable" seed="2012446302" result="Skipped" label="Ignored" start-time="2026-10-15 14:28:39Z" end-time="2026-10-15 14:28:39Z" duration="0.000588" asserts="0">
               <properties>
                 <property name="_JOINTYPE" value="UnityCombinatorial" />
                 <property name="retryIteration" value="0" />
@@ -257,7 +274,7 @@ IgnoreFailingMessages:true
 IgnoreFailingMessages:true
 ]]></output>
             </test-case>
-            <test-case id="1022" name="CreateJoinMessagesFailuresAndHandoverOnRealPhoton" fullname="HollowLaws.Tests.PhotonOnlineTests.CreateJoinMessagesFailuresAndHandoverOnRealPhoton" methodname="CreateJoinMessagesFailuresAndHandoverOnRealPhoton" classname="HollowLaws.Tests.PhotonOnlineTests" runstate="Runnable" seed="97171453" result="Skipped" label="Ignored" start-time="2026-10-15 13:30:46Z" end-time="2026-10-15 13:30:46Z" duration="0.003287" asserts="0">
+            <test-case id="1024" name="CreateJoinMessagesFailuresAndHandoverOnRealPhoton" fullname="HollowLaws.Tests.PhotonOnlineTests.CreateJoinMessagesFailuresAndHandoverOnRealPhoton" methodname="CreateJoinMessagesFailuresAndHandoverOnRealPhoton" classname="HollowLaws.Tests.PhotonOnlineTests" runstate="Runnable" seed="1120499775" result="Skipped" label="Ignored" start-time="2026-10-15 14:28:39Z" end-time="2026-10-15 14:28:39Z" duration="0.003313" asserts="0">
               <properties>
                 <property name="_JOINTYPE" value="UnityCombinatorial" />
                 <property name="retryIteration" value="0" />
@@ -270,7 +287,7 @@ IgnoreFailingMessages:true
 IgnoreFailingMessages:true
 ]]></output>
             </test-case>
-            <test-case id="1023" name="TwoPhonesPlayAMatchOverPhoton" fullname="HollowLaws.Tests.PhotonOnlineTests.TwoPhonesPlayAMatchOverPhoton" methodname="TwoPhonesPlayAMatchOverPhoton" classname="HollowLaws.Tests.PhotonOnlineTests" runstate="Runnable" seed="550838047" result="Skipped" label="Ignored" start-time="2026-10-15 13:30:46Z" end-time="2026-10-15 13:30:46Z" duration="0.001282" asserts="0">
+            <test-case id="1025" name="TwoPhonesPlayAMatchOverPhoton" fullname="HollowLaws.Tests.PhotonOnlineTests.TwoPhonesPlayAMatchOverPhoton" methodname="TwoPhonesPlayAMatchOverPhoton" classname="HollowLaws.Tests.PhotonOnlineTests" runstate="Runnable" seed="2010522667" result="Skipped" label="Ignored" start-time="2026-10-15 14:28:39Z" end-time="2026-10-15 14:28:39Z" duration="0.001250" asserts="0">
               <properties>
                 <property name="_JOINTYPE" value="UnityCombinatorial" />
                 <property name="retryIteration" value="0" />
@@ -284,23 +301,23 @@ IgnoreFailingMessages:true
 ]]></output>
             </test-case>
           </test-suite>
-          <test-suite type="TestFixture" id="1026" name="SimRunnerTests" fullname="HollowLaws.Tests.SimRunnerTests" classname="HollowLaws.Tests.SimRunnerTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-10-15 13:30:46Z" end-time="2026-10-15 13:30:47Z" duration="1.125504" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <test-suite type="TestFixture" id="1028" name="SimRunnerTests" fullname="HollowLaws.Tests.SimRunnerTests" classname="HollowLaws.Tests.SimRunnerTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-10-15 14:28:39Z" end-time="2026-10-15 14:28:40Z" duration="1.085833" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
             <properties />
-            <test-case id="1029" name="EventsArePublishedInOrder" fullname="HollowLaws.Tests.SimRunnerTests.EventsArePublishedInOrder" methodname="EventsArePublishedInOrder" classname="HollowLaws.Tests.SimRunnerTests" runstate="Runnable" seed="1047660677" result="Passed" start-time="2026-10-15 13:30:46Z" end-time="2026-10-15 13:30:46Z" duration="0.116570" asserts="0">
+            <test-case id="1031" name="EventsArePublishedInOrder" fullname="HollowLaws.Tests.SimRunnerTests.EventsArePublishedInOrder" methodname="EventsArePublishedInOrder" classname="HollowLaws.Tests.SimRunnerTests" runstate="Runnable" seed="121120056" result="Passed" start-time="2026-10-15 14:28:39Z" end-time="2026-10-15 14:28:39Z" duration="0.077962" asserts="0">
               <properties>
                 <property name="_JOINTYPE" value="UnityCombinatorial" />
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1028" name="InputMovesTheLocalPlayer" fullname="HollowLaws.Tests.SimRunnerTests.InputMovesTheLocalPlayer" methodname="InputMovesTheLocalPlayer" classname="HollowLaws.Tests.SimRunnerTests" runstate="Runnable" seed="873160745" result="Passed" start-time="2026-10-15 13:30:46Z" end-time="2026-10-15 13:30:46Z" duration="0.007148" asserts="0">
+            <test-case id="1030" name="InputMovesTheLocalPlayer" fullname="HollowLaws.Tests.SimRunnerTests.InputMovesTheLocalPlayer" methodname="InputMovesTheLocalPlayer" classname="HollowLaws.Tests.SimRunnerTests" runstate="Runnable" seed="244242551" result="Passed" start-time="2026-10-15 14:28:39Z" end-time="2026-10-15 14:28:39Z" duration="0.006395" asserts="0">
               <properties>
                 <property name="_JOINTYPE" value="UnityCombinatorial" />
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1027" name="StepsAtTwentyHertzOfRealTime" fullname="HollowLaws.Tests.SimRunnerTests.StepsAtTwentyHertzOfRealTime" methodname="StepsAtTwentyHertzOfRealTime" classname="HollowLaws.Tests.SimRunnerTests" runstate="Runnable" seed="1856613695" result="Passed" start-time="2026-10-15 13:30:46Z" end-time="2026-10-15 13:30:47Z" duration="1.000949" asserts="0">
+            <test-case id="1029" name="StepsAtTwentyHertzOfRealTime" fullname="HollowLaws.Tests.SimRunnerTests.StepsAtTwentyHertzOfRealTime" methodname="StepsAtTwentyHertzOfRealTime" classname="HollowLaws.Tests.SimRunnerTests" runstate="Runnable" seed="686691585" result="Passed" start-time="2026-10-15 14:28:39Z" end-time="2026-10-15 14:28:40Z" duration="1.000948" asserts="0">
               <properties>
                 <property name="_JOINTYPE" value="UnityCombinatorial" />
                 <property name="retryIteration" value="0" />
@@ -308,23 +325,43 @@ IgnoreFailingMessages:true
               </properties>
             </test-case>
           </test-suite>
-          <test-suite type="TestFixture" id="1030" name="WardenControllerTests" fullname="HollowLaws.Tests.WardenControllerTests" classname="HollowLaws.Tests.WardenControllerTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-10-15 13:30:47Z" end-time="2026-10-15 13:30:47Z" duration="0.007621" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <test-suite type="TestFixture" id="1032" name="WardenControllerTests" fullname="HollowLaws.Tests.WardenControllerTests" classname="HollowLaws.Tests.WardenControllerTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-10-15 14:28:40Z" end-time="2026-10-15 14:28:40Z" duration="0.008346" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
             <properties />
-            <test-case id="1033" name="LookTurnsBodyAndClampsPitch" fullname="HollowLaws.Tests.WardenControllerTests.LookTurnsBodyAndClampsPitch" methodname="LookTurnsBodyAndClampsPitch" classname="HollowLaws.Tests.WardenControllerTests" runstate="Runnable" seed="559380257" result="Passed" start-time="2026-10-15 13:30:47Z" end-time="2026-10-15 13:30:47Z" duration="0.004519" asserts="0">
+            <test-case id="1035" name="LookTurnsBodyAndClampsPitch" fullname="HollowLaws.Tests.WardenControllerTests.LookTurnsBodyAndClampsPitch" methodname="LookTurnsBodyAndClampsPitch" classname="HollowLaws.Tests.WardenControllerTests" runstate="Runnable" seed="1118013970" result="Passed" start-time="2026-10-15 14:28:40Z" end-time="2026-10-15 14:28:40Z" duration="0.005054" asserts="0">
               <properties>
                 <property name="_JOINTYPE" value="UnityCombinatorial" />
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1032" name="SprintRunsOutAndLocksUntilRecovered" fullname="HollowLaws.Tests.WardenControllerTests.SprintRunsOutAndLocksUntilRecovered" methodname="SprintRunsOutAndLocksUntilRecovered" classname="HollowLaws.Tests.WardenControllerTests" runstate="Runnable" seed="1654880535" result="Passed" start-time="2026-10-15 13:30:47Z" end-time="2026-10-15 13:30:47Z" duration="0.001476" asserts="0">
+            <test-case id="1034" name="SprintRunsOutAndLocksUntilRecovered" fullname="HollowLaws.Tests.WardenControllerTests.SprintRunsOutAndLocksUntilRecovered" methodname="SprintRunsOutAndLocksUntilRecovered" classname="HollowLaws.Tests.WardenControllerTests" runstate="Runnable" seed="1530272980" result="Passed" start-time="2026-10-15 14:28:40Z" end-time="2026-10-15 14:28:40Z" duration="0.001622" asserts="0">
               <properties>
                 <property name="_JOINTYPE" value="UnityCombinatorial" />
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1031" name="WalkCrouchAndSprintUseDataSpeeds" fullname="HollowLaws.Tests.WardenControllerTests.WalkCrouchAndSprintUseDataSpeeds" methodname="WalkCrouchAndSprintUseDataSpeeds" classname="HollowLaws.Tests.WardenControllerTests" runstate="Runnable" seed="1203805258" result="Passed" start-time="2026-10-15 13:30:47Z" end-time="2026-10-15 13:30:47Z" duration="0.001012" asserts="0">
+            <test-case id="1033" name="WalkCrouchAndSprintUseDataSpeeds" fullname="HollowLaws.Tests.WardenControllerTests.WalkCrouchAndSprintUseDataSpeeds" methodname="WalkCrouchAndSprintUseDataSpeeds" classname="HollowLaws.Tests.WardenControllerTests" runstate="Runnable" seed="490274041" result="Passed" start-time="2026-10-15 14:28:40Z" end-time="2026-10-15 14:28:40Z" duration="0.001024" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+          </test-suite>
+          <test-suite type="TestFixture" id="1036" name="WardenRoomTests" fullname="HollowLaws.Tests.WardenRoomTests" classname="HollowLaws.Tests.WardenRoomTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-10-15 14:28:40Z" end-time="2026-10-15 14:28:46Z" duration="5.664310" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1038" name="TheLobbyShowsPeopleAndTheAiWhoFillIn" fullname="HollowLaws.Tests.WardenRoomTests.TheLobbyShowsPeopleAndTheAiWhoFillIn" methodname="TheLobbyShowsPeopleAndTheAiWhoFillIn" classname="HollowLaws.Tests.WardenRoomTests" runstate="Runnable" seed="267875258" result="Passed" start-time="2026-10-15 14:28:40Z" end-time="2026-10-15 14:28:46Z" duration="5.617802" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[[Net] join_ok: created EU-TMFVC
+[Net] match_start: 3 humans + 1 AI, seed 16183922522257273599
+]]></output>
+            </test-case>
+            <test-case id="1037" name="TheWardenRoomChangesAndSavesWhoYouAre" fullname="HollowLaws.Tests.WardenRoomTests.TheWardenRoomChangesAndSavesWhoYouAre" methodname="TheWardenRoomChangesAndSavesWhoYouAre" classname="HollowLaws.Tests.WardenRoomTests" runstate="Runnable" seed="573366096" result="Passed" start-time="2026-10-15 14:28:46Z" end-time="2026-10-15 14:28:46Z" duration="0.044037" asserts="0">
               <properties>
                 <property name="_JOINTYPE" value="UnityCombinatorial" />
                 <property name="retryIteration" value="0" />
