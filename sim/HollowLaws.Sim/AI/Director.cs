@@ -14,7 +14,7 @@ namespace HollowLaws.Sim.AI
     /// Allowed outputs only: aggression budget, an area hint (a room), unlocks, retreat orders, events.
     /// It never moves the entity or tells it where a player is.
     /// </summary>
-    public sealed class Director
+    public sealed partial class Director
     {
         private readonly Match _m;
         public PacingState State { get; private set; } = PacingState.Relax;

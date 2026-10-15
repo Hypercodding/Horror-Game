@@ -12,10 +12,9 @@ namespace HollowLaws.Sim.AI
     /// Left 4 Dead split: a "Main" layer picks the goal, a "Legs" layer moves.
     /// Bots collect evidence and mark Laws only from evidence they found (no cheating).
     /// </summary>
-    public sealed class Bots
+    public sealed partial class Bots
     {
         private readonly Match _m;
-        private readonly Dictionary<string, Vec2?> _goal = new Dictionary<string, Vec2?>();
         private readonly Dictionary<string, string> _roomOf = new Dictionary<string, string>();
         private readonly Dictionary<string, int> _enteredRoomTick = new Dictionary<string, int>();
         private readonly Dictionary<string, int> _lureUntil = new Dictionary<string, int>();
@@ -61,8 +60,9 @@ namespace HollowLaws.Sim.AI
                 var room = _m.RoomOf(p.Pos).Id;
                 if (!_roomOf.TryGetValue(p.Id, out var prev) || prev != room) { _roomOf[p.Id] = room; _enteredRoomTick[p.Id] = _m.Tick; }
                 if (!p.Active) { p.VoiceLevel = 0; continue; }
-                if (!p.IsBot) continue; // humans are driven by Match.SetInput
-                Talk(p);
+                if (!p.IsBot && !p.Away) continue; // humans are driven by Match.SetInput
+                if (p.IsBot) Talk(p);              // an away player's stand-in never talks for them (it would be a fake voice)
+                else p.VoiceLevel = 0f;
                 Decide(p);
             }
         }
@@ -158,7 +158,7 @@ namespace HollowLaws.Sim.AI
             // they are in; the others spread out through the building
             if (_m.HasHuman && IsBuddy(p))
             {
-                var human = _m.Players.FirstOrDefault(o => !o.IsBot && o.Active);
+                var human = _m.Players.FirstOrDefault(o => !o.IsBot && !o.Away && o.Active);
                 if (human != null && human.HiddenIn == null)
                 {
                     float range = _m.Controller.Teammates.BuddyRangeM;

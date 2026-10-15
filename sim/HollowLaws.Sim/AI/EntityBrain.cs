@@ -11,7 +11,7 @@ namespace HollowLaws.Sim.AI
     /// The entity's "honest" brain (research/11_MONSTER_SYSTEM.md): it only knows what its senses
     /// tell it. The director can nudge it (hints, aggression, retreat) but never gives it positions.
     /// </summary>
-    public sealed class EntityBrain
+    public sealed partial class EntityBrain
     {
         private readonly Match _m;
         private Entity E => _m.Entity;

@@ -68,6 +68,9 @@ namespace HollowLaws.Sim.Core
         private ulong _state;
         private readonly ulong _inc;
 
+        /// <summary>The generator's position in its sequence (snapshots save and restore it; the stream is set by the seed).</summary>
+        public ulong State { get => _state; internal set => _state = value; }
+
         public Rng(ulong seed, ulong stream = 54)
         {
             _inc = (stream << 1) | 1UL;

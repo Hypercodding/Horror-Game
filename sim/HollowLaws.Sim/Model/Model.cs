@@ -40,6 +40,12 @@ namespace HollowLaws.Sim.Model
         public bool Invulnerable;
         public string? HiddenIn;
         public bool IsBot;
+        /// <summary>
+        /// A human whose app went to the background (or lost its connection): an AI drives the character and the slot
+        /// is held until <see cref="AwayUntilTick"/> (research/12 rule 6). Inputs are ignored while away.
+        /// </summary>
+        public bool Away;
+        public int AwayUntilTick = -1;
         public bool Sprinting;
         public bool Crouching;
         /// <summary>Seconds of sprint left (players cannot outrun the entity forever).</summary>

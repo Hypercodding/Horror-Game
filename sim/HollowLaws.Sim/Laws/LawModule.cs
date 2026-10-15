@@ -47,6 +47,12 @@ namespace HollowLaws.Sim.Laws
 
         /// <summary>Bots fleeing from a known or suspected Law prefer rooms where its counter works.</summary>
         public virtual float FleeRoomBonus(Match m, Room room) => 0f;
+
+        /// <summary>A module with its own memory writes it into snapshots (most Laws keep none).</summary>
+        public virtual void WriteState(State.StateWriter w) { }
+
+        /// <summary>Restore what <see cref="WriteState"/> wrote.</summary>
+        public virtual void ReadState(State.StateReader r) { }
     }
 
     public static class LawRegistry

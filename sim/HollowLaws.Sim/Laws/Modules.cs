@@ -31,6 +31,9 @@ namespace HollowLaws.Sim.Laws
 
         public override float MenaceGainMult(Match m) => Def.P("menace_gain_mult", 0.85f);
 
+        public override void WriteState(State.StateWriter w) => w.SortedMap(_watchTicks);
+        public override void ReadState(State.StateReader r) => AI.Bots.ReadMap(r, _watchTicks);
+
         public override void Tick(Match m)
         {
             float d0 = Def.P("observer_max_dist_m", 30), a0 = Def.P("observer_max_angle_deg", 35);
@@ -159,6 +162,8 @@ namespace HollowLaws.Sim.Laws
     {
         private int _linesLeft;
         public override void Init(Match m) => _linesLeft = (int)Def.P("lines_per_pouch", 3);
+        public override void WriteState(State.StateWriter w) => w.Int(_linesLeft);
+        public override void ReadState(State.StateReader r) => _linesLeft = r.Int();
         public override bool DoorPassable(Match m, Door door) => !m.World.Salted(door);
 
         public override bool BotCounter(Match m, Player bot, bool beingChased)
@@ -272,6 +277,8 @@ namespace HollowLaws.Sim.Laws
     public sealed class HidesAmongOrdinary : LawModule
     {
         private int _disguisedAt;
+        public override void WriteState(State.StateWriter w) => w.Int(_disguisedAt);
+        public override void ReadState(State.StateReader r) => _disguisedAt = r.Int();
 
         public override bool AllowMove(Match m) => !m.Entity.Disguised;
 

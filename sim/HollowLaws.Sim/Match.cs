@@ -54,7 +54,7 @@ namespace HollowLaws.Sim
     /// One match of Hollow Laws: the whole deterministic simulation.
     /// Inputs come from bots (headless) or from the Unity adapter (commands); outputs are state + events.
     /// </summary>
-    public sealed class Match
+    public sealed partial class Match
     {
         public Content Content { get; }
         public MatchOptions Options { get; }
@@ -145,6 +145,7 @@ namespace HollowLaws.Sim
                 Entity.State = EntityState.Dormant;
             }
             foreach (var l in Laws) l.Init(this);
+            SetupHash = ComputeSetupHash();
         }
 
         // ---------------- setup ----------------
@@ -376,6 +377,7 @@ namespace HollowLaws.Sim
                 if (p.Present) p.VisitedRooms.Add(RoomOf(p.Pos).Id);
             }
             World.Tick();
+            UpdateAway();
 
             ApplyHumanInput();
             if (!Options.ScenarioMode) Bots.Tick();
@@ -405,7 +407,7 @@ namespace HollowLaws.Sim
             foreach (var kv in _input)
             {
                 var p = PlayerById(kv.Key);
-                if (p == null || p.IsBot || !p.Active) continue;
+                if (p == null || p.IsBot || p.Away || !p.Active) continue;   // away: the AI has the character
                 var i = kv.Value;
                 p.Facing = i.Facing;
                 // staggered by a hit, or hiding: the body stays where it is (the view may still turn)
@@ -557,7 +559,7 @@ namespace HollowLaws.Sim
                 // clues: bots search by lingering in a room; humans find a clue by reading it (Inspect)
                 foreach (var c in Clues)
                 {
-                    if (!p.IsBot) break;
+                    if (!p.IsBot && !p.Away) break;     // an AI holding an away player's slot searches like a teammate
                     if (c.Found || c.NeedsWitness || !c.AvailableFromStart || c.RoomId != room.Id) continue;
                     if (c.Clue.LoneOnly && !IsAlone(p)) continue;
                     // searching takes time: 6 s for a strong clue up to 12 s for a faint one
