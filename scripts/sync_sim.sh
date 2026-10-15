@@ -35,7 +35,12 @@ secrets="$here/unity/Assets/Resources/HollowLawsSecrets"
 rm -rf "$secrets" "$secrets.meta"
 if [ -f "$here/config/photon.secret.json" ]; then
   mkdir -p "$secrets"
-  cp "$here/config/photon.secret.json" "$secrets/photon.json"
+  # only the fields the app needs: anything else added to the secrets file later never ships
+  "$here/tools/.venv/bin/python" - "$here/config/photon.secret.json" "$secrets/photon.json" <<'PY'
+import json, sys
+d = json.load(open(sys.argv[1]))
+json.dump({k: d.get(k, "") for k in ("fusionAppId", "voiceAppId", "region")}, open(sys.argv[2], "w"))
+PY
 fi
 
 # reference values "seed seconds eventFingerprint entityX entityY": seed 7 for 300 s, seed 42 and 101 for a full match

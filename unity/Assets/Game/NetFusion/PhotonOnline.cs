@@ -20,8 +20,6 @@ namespace HollowLaws.Net.Fusion
         /// <summary>Tests: allow several sessions in one process (Fusion multi-peer mode).</summary>
         public static bool MultiPeerForTests { get => FusionNetSession.MultiPeer; set => FusionNetSession.MultiPeer = value; }
 
-        /// <summary>Diagnostics: log large reliable transfers.</summary>
-        public static bool LogTraffic { get => FusionNetSession.LogTraffic; set => FusionNetSession.LogTraffic = value; }
 
         /// <summary>Tests: a session whose voice can be switched off (no microphone in batch runs).</summary>
         public static INetSession CreateSession(bool voice) => new FusionNetSession { WantVoice = _ => voice };

@@ -52,7 +52,7 @@ the sim (`MaxHumanSpeed`). Messages from an older master epoch are dropped.
 | Message | Direction | Channel | Rate | Size |
 |---|---|---|---|---|
 | Hello (token, name) | phone → master | reliable | on join / to reclaim a seat | ~45 B |
-| (seats everywhere else carry `SeatKey` = SHA-256 of the token, never the token) | | | | |
+| (seats everywhere else carry `SeatKey` = SHA-256 of the token, never the token; one seat per connection) | | | | |
 | Lobby (peers, ready, quick-play countdown) | master → all | reliable | on change | ~10 B + ~45 B/peer |
 | Ready | phone → master | reliable | on tap | 2 B |
 | Start (options, seats) | master → all | reliable | once | ~250 B |
@@ -111,10 +111,9 @@ only the options header (ids are interned by `StringPool`).
 | Peers, PeerJoined/Left, LocalPeerId | Diffed from `Runner.ActivePlayers` every 10 polls (in practice the join callback did not always arrive in multi-peer tests), `PlayerRef.PlayerId`, `Runner.LocalPlayer`. |
 | IsMaster, MasterPeerId, MasterChanged | `Runner.IsSharedModeMasterClient` / `GetMasterClient()`, read every poll; raised on change. |
 | RequestMasterTakeover / HandOverMaster | `Runner.RequestMasterClientReassign()` / `Runner.SetMasterClient(other)`. |
-| Send(target, Reliable) ≤ 400 B | Static reliable RPC `FusionRelay.RpcReliable(runner, [RpcTarget] player, byte[])` (order kept): events, commands, lobby, hello. |
-| Send(target, Reliable) > 400 B | `Runner.SendReliableDataToPlayer(player, ReliableKey(magic, sender, seq), bytes)` (keyframes). The receive callback reports the *local* player, so the key carries the sender. |
+| Send(target, Reliable) | Static reliable RPC `FusionRelay.RpcReliable(runner, [RpcTarget] player, byte[])`, order kept; big messages (keyframes) are split into ≤ 400 B chunks and reassembled per sender. The sender is always the server-stamped `RpcInfo.Source`. Reliable data streams are **not** used: their receive callback cannot tell the sender, so a peer could pose as the master. |
 | Send(target, Unreliable) | Static unreliable RPC `FusionRelay.RpcUnreliable` (inputs, digests). No NetworkObject or prefab. `NetTarget.Master` → `GetMasterClient()`. |
-| MessageReceived | The RPC body and `OnReliableDataReceived` (copied to pooled buffers), raised from `Poll`. |
+| MessageReceived | The RPC body (copied to pooled buffers), raised from `Poll`. |
 | Poll | Buffer Fusion's callbacks and raise ours here (one order for the driver). |
 | RttMs | `Runner.GetPlayerRtt(Runner.LocalPlayer)` in ms. |
 | Leave / SetRoomOpen | `Runner.Shutdown()` / `SessionInfo.IsOpen`. |
@@ -125,7 +124,7 @@ No NetworkTransform or physics sync for the entity or doors: the digest is the o
 (`SkipVerification`), hence `allowUnsafeCode` on this assembly (Fusion's installer set it for the player too).
 
 **Secrets.** App IDs never enter a tracked file: `scripts/sync_sim.sh` copies `config/photon.secret.json` into the
-git-ignored `Resources/HollowLawsSecrets/photon.json`; the adapter puts them into a *copy* of the settings at runtime.
+git-ignored `Resources/HollowLawsSecrets/photon.json` (only fusionAppId, voiceAppId, region); the adapter puts them into a *copy* of the settings at runtime.
 The committed `PhotonAppSettings.asset` is blank; `tools/secrets_check` (and a pytest) fails on any leak.
 
 **Voice (Photon Voice 2.64).** `FusionVoice` (a `FusionVoiceClient`) follows the runner into `<session>_voice`, sends
@@ -162,6 +161,11 @@ No GPL/AGPL anywhere (licence files and native binaries scanned). `tools/licence
 - A command can still be lost only if the new master missed both the keyframe and every digest that held it.
 - After a handover, events between the new master's resume tick and a phone's last seen tick are the new timeline's;
   the old master's last unpublished moments are gone (state is consistent).
+- Voice loudness is filed under the seat id the *sender* puts in its voice stream: a modified client could make the
+  monster "hear" another Warden. Fix: map the voice-room actor to the Fusion player by UserId (needs PublishUserId on
+  the voice room, i.e. a custom voice client). Until then the master trusts it like the client-reported fallback.
+- A master that declines (no keyframe yet) hands the role to the next seated phone; a background handover goes to the
+  lowest-numbered seated phone.
 - No wall check on human movement (only the speed clamp): a modified client could walk through master-owned doors.
 - Allocations: Fusion's RPC receive creates a byte[] per message (its deserialiser); sending reuses buffers.
 - Invite links and the native share sheet are Day 34 (SHARE copies the link today).

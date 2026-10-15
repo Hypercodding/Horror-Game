@@ -22,11 +22,8 @@ namespace HollowLaws.Net.Fusion
         public const bool SdkPresent = true;
         /// <summary>Above this, a reliable message goes as a reliable data stream instead of an RPC.</summary>
         public const int MaxRpcBytes = 400;
-        private const int KeyMagic = 0x484C4E31;     // "HLN1": our reliable data streams
         /// <summary>Tests: several runners in one process (Fusion multi-peer mode).</summary>
         public static bool MultiPeer;
-        /// <summary>Diagnostics: log large reliable transfers.</summary>
-        public static bool LogTraffic;
 
         private enum Kind : byte { Message, Join, PeerJoined, PeerLeft, Master, Lost }
 
@@ -54,7 +51,12 @@ namespace HollowLaws.Net.Fusion
         private string _key = "";
         private string _buildKey = "";
         private int _master = -1;
-        private int _reliableSeq;
+        private int _generation;
+        private readonly List<PlayerRef> _players = new List<PlayerRef>();
+        private ushort _chunkId;
+        private readonly byte[] _chunk = new byte[MaxRpcBytes];
+        private readonly Dictionary<int, (ushort id, int count, int got, byte[] buf, int len)> _assembly =
+            new Dictionary<int, (ushort, int, int, byte[], int)>();
 
         /// <summary>Voice for this room (null when off or no Voice App ID). Set up before the runner starts.</summary>
         public FusionVoice Voice { get; private set; }
@@ -112,6 +114,8 @@ namespace HollowLaws.Net.Fusion
         private async void Start(NetJoinRequest who, bool quickPlay, bool create, string region, string key)
         {
             if (State == NetConnectionState.Connecting || State == NetConnectionState.InRoom) return;
+            Teardown();                                              // a runner left over from a lost connection
+            int generation = ++_generation;
             if (!PhotonSecrets.HasFusion) { FailNow(JoinFailure.OnlineUnavailable, "no Photon App ID in this build (config/photon.secret.json)"); return; }
             LastFailure = JoinFailure.None;
             _joining = true;
@@ -158,9 +162,14 @@ namespace HollowLaws.Net.Fusion
                 else args.SessionProperties = props;
 
                 StartGameResult result;
-                try { result = await _runner.StartGame(args); }
+                var runner = _runner;
+                try { result = await runner.StartGame(args); }
                 catch (Exception e) { Debug.LogWarning("[Fusion] StartGame threw: " + e.Message); result = null; }
-                if (_runner == null) return;                        // left while connecting
+                if (generation != _generation || _runner != runner)  // left (or started again) while connecting
+                {
+                    if (runner != null && runner.IsRunning) { ByRunner.Remove(runner); runner.RemoveCallbacks(this); runner.Shutdown(); }
+                    return;
+                }
                 if (result == null || !result.Ok)
                 {
                     var reason = result != null ? result.ShutdownReason : ShutdownReason.Error;
@@ -217,7 +226,8 @@ namespace HollowLaws.Net.Fusion
             Room = new RoomCode(prefix, _key);
             _created = _runner.SessionInfo.PlayerCount <= 1 && create;
             _peers.Clear();
-            foreach (var p in _runner.ActivePlayers) _peers.Add(Peer(p));
+            _players.Clear();
+            foreach (var p in _runner.ActivePlayers) { _peers.Add(Peer(p)); _players.Add(p); }
             _master = _runner.GetMasterClient().PlayerId;
             _joining = false;
             SetState(NetConnectionState.InRoom);
@@ -244,6 +254,7 @@ namespace HollowLaws.Net.Fusion
 
         public void Leave()
         {
+            _generation++;
             if (_runner == null && State == NetConnectionState.Disconnected) return;
             Teardown();
             LastFailure = JoinFailure.Left;
@@ -255,7 +266,10 @@ namespace HollowLaws.Net.Fusion
             var r = _runner;
             _runner = null;
             _peers.Clear();
+            _players.Clear();
+            _assembly.Clear();
             _master = -1;
+            _joining = false;
             Room = default;
             if (r != null)
             {
@@ -273,11 +287,11 @@ namespace HollowLaws.Net.Fusion
             if (_runner != null && _runner.IsRunning && IsMaster) _runner.SessionInfo.IsOpen = open;
         }
 
-        public void HandOverMaster()
+        public void HandOverMaster(int toPeer)
         {
             if (_runner == null || !_runner.IsRunning || !IsMaster) return;
-            foreach (var p in _runner.ActivePlayers)
-                if (p != _runner.LocalPlayer) { _runner.SetMasterClient(p); return; }
+            foreach (var p in _players)
+                if (p != _runner.LocalPlayer && (toPeer < 0 || p.PlayerId == toPeer)) { _runner.SetMasterClient(p); return; }
         }
 
         public void RequestMasterTakeover()
@@ -296,7 +310,7 @@ namespace HollowLaws.Net.Fusion
         {
             if (_runner == null || !_runner.IsRunning || State != NetConnectionState.InRoom) return;
             if (target == NetTarget.Master) { SendTo(_runner.GetMasterClient(), channel, data, offset, count); return; }
-            foreach (var p in _runner.ActivePlayers)
+            foreach (var p in _players)                      // cached list: no allocation per send
             {
                 if (p == _runner.LocalPlayer) continue;
                 if (target >= 0 && p.PlayerId != target) continue;
@@ -304,26 +318,65 @@ namespace HollowLaws.Net.Fusion
             }
         }
 
+        /// <summary>
+        /// Every message travels as an RPC, so the server stamps who sent it (RpcInfo.Source): nothing a peer writes can
+        /// claim another sender. Reliable messages carry a one-byte frame (0 whole, 1 chunk) and big ones (keyframes) are
+        /// split into ordered chunks; unreliable ones are sent whole (they are always small).
+        /// </summary>
         private void SendTo(PlayerRef p, NetChannel channel, byte[] data, int offset, int count)
         {
             if (p == _runner.LocalPlayer || !p.IsRealPlayer) return;
-            if (channel == NetChannel.Reliable && count > MaxRpcBytes)
+            if (channel == NetChannel.Unreliable)
             {
-                if (LogTraffic) Debug.Log($"[Fusion] reliable data to {p.PlayerId}: {count} B");
-                // the receiving side's callback reports its own player, not the sender: the key carries who sent it
-                _runner.SendReliableDataToPlayer(p, ReliableKey.FromInts(KeyMagic, _runner.LocalPlayer.PlayerId, ++_reliableSeq, 0), new ReadOnlySpan<byte>(data, offset, count));
+                if (count <= MaxRpcBytes) FusionRelay.RpcUnreliable(_runner, p, FusionRelay.Buffer(data, offset, count));
                 return;
             }
-            if (count > MaxRpcBytes) return;   // an unreliable message never gets this big (digest ~200 B)
-            var b = FusionRelay.Buffer(data, offset, count);
-            if (channel == NetChannel.Reliable) FusionRelay.RpcReliable(_runner, p, b);
-            else FusionRelay.RpcUnreliable(_runner, p, b);
+            const int Whole = MaxRpcBytes - 1, Part = MaxRpcBytes - 7;
+            if (count <= Whole)
+            {
+                _chunk[0] = 0;
+                Buffer.BlockCopy(data, offset, _chunk, 1, count);
+                FusionRelay.RpcReliable(_runner, p, FusionRelay.Buffer(_chunk, 0, count + 1));
+                return;
+            }
+            int parts = (count + Part - 1) / Part;
+            ushort id = ++_chunkId;
+            for (int i = 0; i < parts; i++)
+            {
+                int n = Math.Min(Part, count - i * Part);
+                _chunk[0] = 1;
+                _chunk[1] = (byte)id; _chunk[2] = (byte)(id >> 8);
+                _chunk[3] = (byte)i; _chunk[4] = (byte)(i >> 8);
+                _chunk[5] = (byte)parts; _chunk[6] = (byte)(parts >> 8);
+                Buffer.BlockCopy(data, offset + i * Part, _chunk, 7, n);
+                FusionRelay.RpcReliable(_runner, p, FusionRelay.Buffer(_chunk, 0, n + 7));
+            }
         }
 
         internal static void Deliver(NetworkRunner runner, PlayerRef from, NetChannel ch, byte[] data)
         {
-            if (data == null || !ByRunner.TryGetValue(runner, out var s)) return;
-            s.EnqueueMessage(from.PlayerId, ch, data, 0, data.Length);
+            if (data == null || !ByRunner.TryGetValue(runner, out var s) || !from.IsRealPlayer) return;
+            if (ch == NetChannel.Unreliable) { s.EnqueueMessage(from.PlayerId, ch, data, 0, data.Length); return; }
+            s.Reassemble(from.PlayerId, data);
+        }
+
+        private void Reassemble(int sender, byte[] d)
+        {
+            if (d.Length < 1) return;
+            if (d[0] == 0) { EnqueueMessage(sender, NetChannel.Reliable, d, 1, d.Length - 1); return; }
+            if (d[0] != 1 || d.Length < 7) return;
+            ushort id = (ushort)(d[1] | d[2] << 8);
+            int index = d[3] | d[4] << 8, count = d[5] | d[6] << 8, n = d.Length - 7;
+            if (count < 1 || count > 256 || index >= count) return;
+            _assembly.TryGetValue(sender, out var a);
+            if (index == 0) a = (id, count, 0, a.buf ?? new byte[4096], 0);
+            if (a.id != id || a.got != index) { _assembly.Remove(sender); return; }   // a gap: drop (reliable keeps order)
+            if (a.buf.Length < a.len + n) Array.Resize(ref a.buf, Math.Max(a.buf.Length * 2, a.len + n));
+            Buffer.BlockCopy(d, 7, a.buf, a.len, n);
+            a.len += n;
+            a.got++;
+            if (a.got == a.count) { EnqueueMessage(sender, NetChannel.Reliable, a.buf, 0, a.len); a.got = 0; a.len = 0; a.id = 0; }
+            _assembly[sender] = a;
         }
 
         private void EnqueueMessage(int sender, NetChannel ch, byte[] data, int offset, int count)
@@ -377,9 +430,11 @@ namespace HollowLaws.Net.Fusion
         private void SyncPeers()
         {
             _seen.Clear();
+            _players.Clear();
             foreach (var p in _runner.ActivePlayers)
             {
                 _seen.Add(p.PlayerId);
+                _players.Add(p);
                 bool known = false;
                 for (int i = 0; i < _peers.Count; i++) if (_peers[i].Id == p.PlayerId) { known = true; break; }
                 if (known) continue;
@@ -432,9 +487,7 @@ namespace HollowLaws.Net.Fusion
         {
             if (runner != _runner || _joining) return;       // a failed start is reported by Start()
             Debug.Log("[Fusion] shut down: " + reason);
-            _runner = null;
-            ByRunner.Remove(runner);
-            _peers.Clear();
+            Teardown();
             LastFailure = reason == ShutdownReason.Ok ? JoinFailure.Left : Map(reason);
             SetState(reason == ShutdownReason.Ok ? NetConnectionState.Disconnected : NetConnectionState.Failed);
         }
@@ -447,15 +500,8 @@ namespace HollowLaws.Net.Fusion
             SetState(NetConnectionState.Failed);
         }
 
-        public void OnReliableDataReceived(NetworkRunner runner, PlayerRef player, ReliableKey key, ReadOnlySpan<byte> data)
-        {
-            key.GetInts(out int magic, out int sender, out _, out _);
-            if (magic != KeyMagic) sender = player.PlayerId;
-            if (LogTraffic) Debug.Log($"[Fusion] reliable data from {sender}: {data.Length} B");
-            var buf = _pool.Count > 0 && _pool.Peek().Length >= data.Length ? _pool.Pop() : new byte[Math.Max(data.Length, 256)];
-            data.CopyTo(buf);
-            Enqueue(new Pending { Kind = Kind.Message, Sender = sender, Channel = NetChannel.Reliable, Buf = buf, Len = data.Length });
-        }
+        // reliable data streams are not used: their sender cannot be told from the callback (a peer could pose as the master)
+        public void OnReliableDataReceived(NetworkRunner runner, PlayerRef player, ReliableKey key, ReadOnlySpan<byte> data) { }
 
         public void OnReliableDataProgress(NetworkRunner runner, PlayerRef player, ReliableKey key, float progress) { }
         public void OnObjectExitAOI(NetworkRunner runner, NetworkObject obj, PlayerRef player) { }

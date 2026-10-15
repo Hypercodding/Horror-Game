@@ -478,5 +478,20 @@ namespace HollowLaws.Net.Tests
             Assert.True(heir.Driver.Match!.PlayerById(id)!.Away);        // the AI holds the caller's Warden
             Assert.True(heir.Driver.Match.Tick > tick);
         }
+
+        [Fact]
+        public void APhoneCannotTakeASecondSeatWithAnotherToken()
+        {
+            var rig = Start(2, i => Link(30));
+            rig.Run(3f);
+            var master = rig.Master()!;
+            var cheat = rig.Phones.First(p => p != master);
+            int humans = master.Driver.Match!.Players.Count(p => !p.IsBot);
+            var w = new HollowLaws.Sim.State.StateWriter();
+            w.Byte((byte)NetMsg.Hello); w.Str("another-token"); w.Str("Mallory");
+            cheat.Session.Send(NetTarget.Master, NetChannel.Reliable, w.Buffer, 0, w.Length);
+            rig.Run(2f);
+            Assert.Equal(humans, master.Driver.Match.Players.Count(p => !p.IsBot));
+        }
     }
 }

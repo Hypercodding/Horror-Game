@@ -97,7 +97,7 @@ namespace HollowLaws.Net
         /// Fusion: Runner.SetMasterClient(another player). Without it, a paused master whose transport keeps the connection
         /// alive is only replaced when Photon times it out (~10 s), because a reassign request needs a 2 s idle connection.
         /// </summary>
-        void HandOverMaster();
+        void HandOverMaster(int toPeer);
 
         /// <summary>Send bytes to a peer id, <see cref="NetTarget.Others"/> or <see cref="NetTarget.Master"/>. Copied before return.</summary>
         void Send(int target, NetChannel channel, byte[] data, int offset, int count);

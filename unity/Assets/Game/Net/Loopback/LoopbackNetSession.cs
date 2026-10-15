@@ -127,10 +127,10 @@ namespace HollowLaws.Net.Loopback
             _cloud.Schedule(_cloud.Now + Up, () => _cloud.DoTakeover(this));
         }
 
-        public void HandOverMaster()
+        public void HandOverMaster(int toPeer)
         {
             if (!IsMaster || Dead) return;
-            _cloud.Schedule(_cloud.Now + Up, () => _cloud.DoHandOver(this));
+            _cloud.Schedule(_cloud.Now + Up, () => _cloud.DoHandOver(this, toPeer));
         }
 
         public void Send(int target, NetChannel channel, byte[] data, int offset, int count)

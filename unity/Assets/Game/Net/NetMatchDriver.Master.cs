@@ -55,6 +55,20 @@ namespace HollowLaws.Net
             MatchStarted?.Invoke();
         }
 
+        /// <summary>The phone to hand the master role to: the lowest-numbered other seated phone still connected.</summary>
+        private int Successor()
+        {
+            int best = -1;
+            foreach (var s in Slots)
+            {
+                if (s.PeerId < 0 || s.PeerId == Session.LocalPeerId) continue;
+                bool here = false;
+                foreach (var p in Session.Peers) if (p.Id == s.PeerId) here = true;
+                if (here && (best < 0 || s.PeerId < best)) best = s.PeerId;
+            }
+            return best;
+        }
+
         private NetSlot? SlotOfPeer(int peer)
         {
             foreach (var s in Slots) if (s.PeerId == peer) return s;
@@ -107,6 +121,8 @@ namespace HollowLaws.Net
             }
             else
             {
+                // one seat per connection: a phone that already has one cannot take another with a new token
+                if (SlotOfPeer(sender) != null) { Note("hello_refused", $"peer {sender} already has a seat"); return; }
                 var id = Match.ClaimSlot(null);
                 if (id == null)
                 {
@@ -298,7 +314,14 @@ namespace HollowLaws.Net
         private void BecomeMaster()
         {
             // nothing to run from (just joined): stay a replica; the others' handover timeout passes master on
-            if (Match == null || (_keyframeLen == 0 && !_wasMaster)) { Note("master_declined", "no keyframe yet"); return; }
+            if (Match == null || (_keyframeLen == 0 && !_wasMaster))
+            {
+                // nothing to run from: pass the role on now rather than leave the room without a master
+                int next = Successor();
+                Note("master_declined", $"no keyframe yet; passing to peer {next}");
+                if (next >= 0) Session.HandOverMaster(next);
+                return;
+            }
             int previous = _author;
             try
             {

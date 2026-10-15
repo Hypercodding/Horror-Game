@@ -32,7 +32,6 @@ namespace HollowLaws.Tests
         public void SetUp()
         {
             PhotonOnline.MultiPeerForTests = true;
-            PhotonOnline.LogTraffic = true;
             LogAssert.ignoreFailingMessages = true;       // Fusion logs an error for multi-peer runners without a network scene
         }
 

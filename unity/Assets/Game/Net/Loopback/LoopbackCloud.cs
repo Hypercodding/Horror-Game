@@ -209,12 +209,13 @@ namespace HollowLaws.Net.Loopback
             foreach (var m in room.Members) m.DeliverMasterChanged(s.Id);
         }
 
-        internal void DoHandOver(LoopbackNetSession s)
+        internal void DoHandOver(LoopbackNetSession s, int toPeer)
         {
             var room = RoomOf(s);
             if (room == null || room.MasterId != s.Id) return;
             int next = -1;
-            foreach (var m in room.Members) if (m != s && !m.Dead && (next < 0 || m.Id < next)) next = m.Id;
+            foreach (var m in room.Members)
+                if (m != s && !m.Dead && (toPeer < 0 ? next < 0 || m.Id < next : m.Id == toPeer)) next = m.Id;
             if (next < 0) return;
             room.MasterId = next;
             room.MasterActiveAt = Now;

@@ -314,8 +314,9 @@ namespace HollowLaws.Net
                 PublishEvents();
                 SendDigest();
                 SendKeyframe(NetTarget.Others);
-                Session.HandOverMaster();
-                Note("master_handover", "app going to the background");
+                int to = Successor();
+                Session.HandOverMaster(to);
+                Note("master_handover", $"app going to the background; to peer {to}");
                 return;
             }
             if (Acting || LocalPlayerId == null) return;
