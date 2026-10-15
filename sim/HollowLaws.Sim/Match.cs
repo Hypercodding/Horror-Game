@@ -415,7 +415,7 @@ namespace HollowLaws.Sim
                 // speed is checked on the ground plan only: the floor is not distance (owner 2026-10-14: upstairs, READ and
                 // HIDE did nothing because the 4 m floor step counted as movement, so the sim never let anyone reach floor 1)
                 var step = i.Pos - p.Pos;
-                float max = MaxHumanSpeed * SimTime.Dt;
+                float max = MaxHumanSpeed * SimTime.Dt * Math.Max(1, Math.Min(10, i.Ticks));
                 float len = step.Length;
                 int floor = Math.Abs(i.Pos.Floor - p.Pos.Floor) <= 1 ? i.Pos.Floor : p.Pos.Floor;   // one storey at a time (a stair)
                 p.Pos = len > max ? new Vec2(p.Pos.X + step.X / len * max, p.Pos.Y + step.Y / len * max, floor) : new Vec2(i.Pos.X, i.Pos.Y, floor);

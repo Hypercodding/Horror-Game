@@ -54,6 +54,7 @@ namespace HollowLaws.Net
         internal PlayerInput Pending;
         internal bool HasPending;
         internal float ReportedVoice;
+        internal int LastAppliedTick = -1;
     }
 
     public static class NetCodec

@@ -27,6 +27,8 @@ namespace HollowLaws.Game.Online
 
         /// <summary>Tests: use the loopback cloud without the launch flag.</summary>
         public static bool ForceLoopback;
+        /// <summary>Tests: this phone's link on the loopback cloud (default: a decent Wi-Fi link).</summary>
+        public static LinkProfile LoopbackLink;
         /// <summary>Tests: do not load the map when the match starts.</summary>
         public static bool LoadSceneOnStart = true;
 
@@ -106,7 +108,7 @@ namespace HollowLaws.Game.Online
             if (LoopbackMode)
             {
                 if (Rig == null) BuildRig(content);
-                session = Rig.Cloud.Connect(PlayerName, new LinkProfile(60f, 10f, 0.01f));
+                session = Rig.Cloud.Connect(PlayerName, LoopbackLink ?? new LinkProfile(60f, 10f, 0.01f));
             }
             else session = PhotonOnline.CreateSession();
             var settings = new NetMatchSettings

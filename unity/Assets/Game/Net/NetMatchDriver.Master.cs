@@ -217,6 +217,8 @@ namespace HollowLaws.Net
                     float voice = s.ReportedVoice;
                     if (VoiceMeter != null && VoiceMeter.TryGetLevel(s.PlayerId, out var measured)) voice = measured;
                     input.VoiceLevel = VoiceLevels.ForSim(voice);
+                    input.Ticks = s.LastAppliedTick < 0 ? 1 : Math.Max(1, Math.Min(10, m.Tick - s.LastAppliedTick));
+                    s.LastAppliedTick = m.Tick;
                     m.SetInput(s.PlayerId, input);
                     s.HasPending = false;
                     s.Pending.SaidName = false;

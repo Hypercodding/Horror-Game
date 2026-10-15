@@ -13,8 +13,15 @@ namespace HollowLaws.Net
     public sealed class Reconciler
     {
         public const int Size = 64;
-        /// <summary>Errors below this are noise (digests carry centimetres).</summary>
-        public float Threshold = 0.3f;
+        /// <summary>Errors below this are left alone: the phone's own movement wins (digests carry centimetres).</summary>
+        public float Threshold = 0.5f;
+        /// <summary>
+        /// An error must persist over this many acknowledgements (~150 ms) before it is corrected: a lagging or
+        /// out-of-order digest never yanks the player; the master refusing a move (a stagger, hiding, a wake-up) does.
+        /// </summary>
+        public int Persist = 3;
+        private int _streak;
+        private Vec2 _lastError;
 
         private readonly uint[] _seq = new uint[Size];
         private readonly Vec2[] _pos = new Vec2[Size];
@@ -35,7 +42,13 @@ namespace HollowLaws.Net
             var predicted = _pos[ackSeq % Size];
             float dx = authoritative.X - predicted.X, dy = authoritative.Y - predicted.Y;
             bool floor = authoritative.Floor != predicted.Floor;
-            if (!floor && dx * dx + dy * dy < Threshold * Threshold) return;
+            if (!floor && dx * dx + dy * dy < Threshold * Threshold) { _streak = 0; return; }
+            // the same error again (within 0.5 m)? only then is it the master's decision rather than noise
+            bool same = _streak > 0 && Math.Abs(dx - _lastError.X) < 0.5f && Math.Abs(dy - _lastError.Y) < 0.5f && authoritative.Floor == _lastError.Floor;
+            _streak = same ? _streak + 1 : 1;
+            _lastError = new Vec2(dx, dy, authoritative.Floor);
+            if (_streak < Persist) return;
+            _streak = 0;
             var delta = new Vec2(dx, dy, authoritative.Floor);
             _pending = _hasPending ? new Vec2(_pending.X + dx, _pending.Y + dy, authoritative.Floor) : delta;
             _hasPending = true;
@@ -58,6 +71,7 @@ namespace HollowLaws.Net
         {
             Array.Clear(_seq, 0, Size);
             _hasPending = false;
+            _streak = 0;
         }
     }
 

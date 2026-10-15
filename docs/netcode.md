@@ -147,6 +147,32 @@ heard or measured on devices yet (tests run with voice off: no microphone in bat
 | Oswald, JetBrains Mono (editor / unused overlay) | bundled | OFL 1.1 |
 No GPL/AGPL anywhere (licence files and native binaries scanned). `tools/licences` checks `tools/vendored.yaml`.
 
+## 7c. The guest's own view (first two-device test, 2026-10-15)
+The owner's guest phone saw "bugs moving like vertigo" and then a blank screen. What was found (the loopback tests had
+only checked sim state, never the guest's rendered view):
+1. **Two input writers.** `WardenController` and `LocalPlayerFeed` both submitted the local input every frame;
+   WardenController's (floor = round(y / 4), which flips halfway up a stair) won. The phone's corrections compared
+   against LocalPlayerFeed's floor (with hysteresis), so on a stair the master and the phone disagreed on the floor and
+   the correction snapped the camera 4 m up into the ceiling: the blank screen. Now LocalPlayerFeed is the only writer.
+2. **Spawn mismatch.** Every phone starts at the scene's player start (p1's spot); a guest's seat is 1.2–3 m away. The
+   master walked p2 there at the speed clamp while the phone was corrected back toward the master's lagging position:
+   corrections fighting the joystick from the first second. Now the guest is placed at its seat when the match begins.
+3. **Corrections were too eager.** Any 0.3 m error at one acknowledgement moved the player, and more than 2 m (or any
+   floor difference) teleported it. Now: an error must exceed 0.5 m and persist over 3 acknowledgements; the target
+   must be walkable (inside a room on that floor, not in furniture); a floor change is never applied mid-stair; the view
+   direction is never corrected.
+4. **Speed clamp vs bunched packets.** The master applied the newest input per tick at one tick's travel, so packets
+   that bunched and gapped (mobile networks) left the master behind and produced corrections. `PlayerInput.Ticks`
+   now allows the travel of the ticks since the previous input (max 10).
+Regression test: `PlayMode/OnlineGuestViewTests` loads Saltmarsh as an online guest (link 150 ms ± 50 ms, 5 % loss)
+and samples the camera every frame for 45 s: no turn without look input, inside the map on the right floor, within
+2.5 m of the master's view of the seat. Before the fix: 1019 bad frames (the guest 3 m from its seat); after: 0, and 0
+corrections. `HL_GUEST_CODE=<code>` runs it as the guest of a real Photon room: with the emulator hosting
+(`-online create`), 0 bad frames. On the emulator as guest of a Mac host (`PlayMode/OnlineHostRig`, opt-in
+`HL_HOST_RIG=1`): recordings and frames in `reports/screens/online/` (guest_before*, guest_after*).
+Not reproduced here: the owner's continuous spin on the A05s (the emulator's guest view never turned by itself, before
+or after); the stair floor snap and correction fights above are the causes found that match "vertigo, then blank".
+
 ## 8. Known limits (honest list)
 - Verified on real Photon (one Mac, two runners): create, join by code (1.1 s), messages both ways (RPC + 2.5 KB reliable
   data), NotFound, WrongVersion, a two-phone match, proper-leave handover (0.06 s), background handover (0.05 s). Not

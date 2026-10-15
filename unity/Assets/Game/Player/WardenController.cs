@@ -36,6 +36,7 @@ namespace HollowLaws.Game.Player
         private bool _exhausted;
         private Vector3 _velocity;
         private float _verticalSpeed;
+        private bool _hasFeed;
 
         private void Awake()
         {
@@ -43,6 +44,7 @@ namespace HollowLaws.Game.Player
             var content = SimContent.Load();
             _controller = content.Controllers.TryGetValue("controller.default", out var c) ? c : new ControllerDef();
             _stamina = _controller.Stamina.MaxS;
+            _hasFeed = GetComponent<HollowLaws.Game.Sim.LocalPlayerFeed>() != null;
             if (cameraPivot == null && Camera.main != null) cameraPivot = Camera.main.transform;
         }
 
@@ -88,7 +90,9 @@ namespace HollowLaws.Game.Player
             _body.height = IsCrouching ? 1.2f : 1.8f;
             _body.center = new Vector3(0f, _body.height / 2f, 0f);
 
-            if (simRunner != null && simRunner.Match != null)
+            // LocalPlayerFeed is the one input writer when present (it keeps the floor with hysteresis on stairs; two
+            // writers with different floors made the master and the phone disagree mid-stair and snapped the view 4 m)
+            if (simRunner != null && simRunner.Match != null && !_hasFeed)
                 simRunner.SubmitInput(new PlayerInput
                 {
                     Pos = SimSpace.ToSim(transform.position),

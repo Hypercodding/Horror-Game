@@ -21,6 +21,11 @@ namespace HollowLaws.Sim.Model
         public bool Crouching;
         public float VoiceLevel;
         public bool SaidName;
+        /// <summary>
+        /// Ticks since this player's previous input reached the sim (online: packets bunch and gap). The speed clamp
+        /// allows that many ticks of travel, so a late packet does not leave the player behind. 0 or 1: one tick.
+        /// </summary>
+        public int Ticks;
     }
 
     public sealed class Player
