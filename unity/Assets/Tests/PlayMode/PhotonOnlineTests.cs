@@ -176,6 +176,40 @@ namespace HollowLaws.Tests
             yield return Run(() => guest.Match.Tick > t + 40, 10, "the match runs on");
         }
 
+        /// <summary>A guest who leaves on purpose (Bye, then the link closes): the host sees a leave, not a lost link
+        /// (owner 2026-10-15: the Warden is gone for good and nobody takes it over).</summary>
+        [UnityTest]
+        public IEnumerator AGuestsDeliberateLeaveReachesTheHostOverPhoton()
+        {
+            RequireOnline();
+            var content = SimContent.Load();
+            NetMatchDriver Driver(INetSession s, string name)
+            {
+                var d = new NetMatchDriver(s, content, new NetMatchSettings { Who = Who(name), NewSeed = () => 9UL }) { Telemetry = new LogTelemetry(name) };
+                _drivers.Add(d);
+                return d;
+            }
+            var host = Driver(NewSession(), "Host");
+            var guest = Driver(NewSession(), "Guest");
+            host.CreateRoom(PhotonOnline.FixedRegion);
+            yield return Run(() => host.Phase == NetPhase.Lobby, 25, "host room");
+            guest.JoinRoom(host.Session.Room);
+            yield return Run(() => host.Lobby.Count == 2, 20, "guest in the lobby");
+            guest.SetReady(true);
+            yield return Run(() => host.AllReady, 10, "everyone ready");
+            host.StartMatch();
+            yield return Run(() => guest.Match != null && guest.LocalPlayerId != null && guest.Match.Tick > 60, 20, "guest replicates the match");
+            string id = guest.LocalPlayerId;
+            var sw = Stopwatch.StartNew();
+            guest.LeaveGracefully();
+            yield return Run(() => host.Match.PlayerById(id).Life == HollowLaws.Sim.Model.LifeState.Left, 10, "the host sees the leave");
+            Debug.Log($"[PhotonOnline] a deliberate leave reached the host in {sw.Elapsed.TotalSeconds:0.00} s");
+            yield return Run(() => guest.Phase == NetPhase.Idle, 5, "the guest's link closes after the Bye");
+            Assert.IsFalse(host.Match.PlayerById(id).IsBot, "never an AI in their place");
+            Assert.IsTrue(host.Match.Events.Exists(e => e.Kind == "left" && e.Actor == id && e.Detail == "left"));
+            Assert.IsFalse(host.Match.Events.Exists(e => e.Kind == "away" && e.Actor == id), "a leave, not a lost link");
+        }
+
         /// <summary>
         /// Measured: a host whose app hangs while its transport stays connected is replaced only when Photon drops it
         /// (~10 s): Fusion grants a reassign request only for an idle connection. A paused host hands over at once
