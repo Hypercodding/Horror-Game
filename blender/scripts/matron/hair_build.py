@@ -190,8 +190,18 @@ def _srgb_to_lin(c):
     return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
 
 
-def strand_textures(size=2048, seed=1979):
-    """RGBA albedo, tangent normal and metallic/smoothness, eight variants side by side; row 0 = tips (v = 0)."""
+MATRON_PALETTE = ([0.055, 0.045, 0.038], [0.11, 0.085, 0.066], [0.16, 0.15, 0.14])
+MATRON_PLAN = {0: (150, 0.35, 1.6), 1: (150, 0.35, 1.6), 2: (90, 0.7, 1.3), 3: (90, 0.75, 1.3), 4: (75, 0.8, 1.2),
+               5: (75, 0.75, 1.2), 6: (40, 0.6, 1.0), 7: (4, 0.0, 0.9)}
+
+
+def strand_textures(size=2048, seed=1979, palette=MATRON_PALETTE, plan=None, grey_strands=0.0, wave=1.0,
+                    tip_grey=0.25, gloss=(0.32, 0.55), root_stagger=0.0):
+    """RGBA albedo, tangent normal and metallic/smoothness, eight variants side by side; row 0 = tips (v = 0).
+    palette: sRGB (dark, brown, grey); plan: variant -> (strands, clumping, max half-width px); grey_strands: the
+    share of whole strands drawn grey (a little grey in dark hair); wave: scale of the strands' sideways wander;
+    root_stagger: strands start up to this far (v) below the card's root, so a card's root edge is ragged, not cut.
+    The defaults are the Matron's (her atlas is unchanged)."""
     rng = np.random.default_rng(seed)
     H, Wt = size, size
     cw = Wt // VARIANTS
@@ -202,11 +212,10 @@ def strand_textures(size=2048, seed=1979):
     rows_v = np.linspace(0.0, 1.0, H)
     ys = np.clip((rows_v - V_CARD) / (1.0 - V_CARD), 0.0, 1.0)     # 0 = tip, 1 = root (cards use v >= V_CARD)
     off = np.arange(-4, 5)
-    dark = _srgb_to_lin([0.055, 0.045, 0.038])
-    brown = _srgb_to_lin([0.11, 0.085, 0.066])
-    grey = _srgb_to_lin([0.16, 0.15, 0.14])
-    plan = {0: (150, 0.35, 1.6), 1: (150, 0.35, 1.6), 2: (90, 0.7, 1.3), 3: (90, 0.75, 1.3), 4: (75, 0.8, 1.2),
-            5: (75, 0.75, 1.2), 6: (40, 0.6, 1.0), 7: (4, 0.0, 0.9)}
+    dark = _srgb_to_lin(palette[0])
+    brown = _srgb_to_lin(palette[1])
+    grey = _srgb_to_lin(palette[2])
+    plan = plan or MATRON_PLAN
     for v in range(VARIANTS):
         count, clump, wmax = plan[v]
         x0 = v * cw
@@ -218,7 +227,7 @@ def strand_textures(size=2048, seed=1979):
             end = 1.0 - length                                       # the strand runs from the root down to here
             cc = centres[int(rng.integers(len(centres)))]
             k = clump * rng.uniform(0.6, 1.0)
-            w_amp = rng.uniform(1.0, 4.0) if v != 7 else rng.uniform(6.0, 14.0)
+            w_amp = (rng.uniform(1.0, 4.0) if v != 7 else rng.uniform(6.0, 14.0)) * wave
             w_freq = rng.uniform(2.0, 7.0)
             ph = rng.uniform(0, 6.28)
             to_tip = np.clip((1.0 - ys) / max(length, 1e-3), 0, 1)  # 0 at the root, 1 at this strand's end
@@ -226,9 +235,13 @@ def strand_textures(size=2048, seed=1979):
             xc = np.clip(xc, x0 + 6, x0 + cw - 7)          # only a guard: strands start inside and clump inward
             half = rng.uniform(0.5, 1.0) * wmax * (1.0 - 0.85 * np.clip((to_tip - 0.8) / 0.2, 0, 1))   # tapered tip
             live = (ys >= end) & (rows_v >= V_CARD)
+            if root_stagger > 0:
+                live &= ys <= 1.0 - rng.uniform(0.0, root_stagger) * rng.random() ** 0.5
             tone = rng.uniform(0.0, 1.0)
             base = dark * (1 - tone) + brown * tone
-            gloss = rng.uniform(0.32, 0.55)
+            if grey_strands > 0 and rng.random() < grey_strands:
+                base = grey * rng.uniform(0.8, 1.05)                  # a grey hair among the brown
+            gl = rng.uniform(*gloss)
             xi = np.floor(xc).astype(int)
             for o in off:
                 px = np.clip(xi + o, x0, x0 + cw - 1)
@@ -239,11 +252,11 @@ def strand_textures(size=2048, seed=1979):
                 take = a > cur
                 alpha[rows, px] = np.maximum(cur, a)
                 rootdark = 0.55 + 0.45 * to_tip                       # roots darker, ends a touch lighter/greyer
-                c = base[None, :] * rootdark[:, None] + grey[None, :] * (0.25 * to_tip ** 2)[:, None]
+                c = base[None, :] * rootdark[:, None] + grey[None, :] * (tip_grey * to_tip ** 2)[:, None]
                 col[rows[take], px[take]] = c[take]
                 u = np.clip((px + 0.5 - xc) / np.maximum(half, 0.3), -1, 1)
                 nx[rows[take], px[take]] = u[take]
-                smooth[rows[take], px[take]] = (gloss * (1.0 - 0.35 * to_tip))[take]
+                smooth[rows[take], px[take]] = (gl * (1.0 - 0.35 * to_tip))[take]
     alpha = np.clip(alpha, 0, 1)
     # the scalp shell's strip: plain dark under-colour, no strands drawn (seen only between roots)
     strip = rows_v < 0.02
@@ -265,8 +278,8 @@ def strand_textures(size=2048, seed=1979):
     return alpha, col, normal, smooth
 
 
-def save_textures(tex_dir, size=2048):
-    alpha, col, normal, smooth = strand_textures(size)
+def save_textures(tex_dir, size=2048, prefix="T_MatronHair", out_size=None, **atlas):
+    alpha, col, normal, smooth = strand_textures(size, **atlas)
 
     def lin_to_srgb(x):
         x = np.clip(x, 0, 1)
@@ -276,15 +289,17 @@ def save_textures(tex_dir, size=2048):
         img = bpy.data.images.new(name, size, size, alpha=True)
         img.colorspace_settings.name = "sRGB" if srgb else "Non-Color"
         img.pixels = rgba.astype(np.float32).ravel()
+        if out_size and out_size != size:
+            img.scale(out_size, out_size)
         img.filepath_raw = str(tex_dir / f"{name}.png")
         img.file_format = "PNG"
         img.save()
 
-    save("T_MatronHair_A", np.dstack([lin_to_srgb(col), alpha]), True)
-    save("T_MatronHair_N", np.dstack([normal, np.ones_like(alpha)]), False)
+    save(f"{prefix}_A", np.dstack([lin_to_srgb(col), alpha]), True)
+    save(f"{prefix}_N", np.dstack([normal, np.ones_like(alpha)]), False)
     z = np.zeros_like(alpha)
-    save("T_MatronHair_MS", np.dstack([z, z, z, smooth]), False)
-    print(f"[matron/hair] strand atlas {size}: T_MatronHair_A/_N/_MS -> {tex_dir}")
+    save(f"{prefix}_MS", np.dstack([z, z, z, smooth]), False)
+    print(f"[matron/hair] strand atlas {size}: {prefix}_A/_N/_MS -> {tex_dir}")
 
 
 def scalp_cap(body, roots, rig, head_c, lift=0.004, reach=0.02):

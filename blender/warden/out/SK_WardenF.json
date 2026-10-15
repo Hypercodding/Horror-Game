@@ -4,7 +4,10 @@
   "triangles": {
     "SK_WardenF_LOD0": 11317,
     "SK_WardenF_LOD1": 5658,
-    "SK_WardenF_LOD2": 2829
+    "SK_WardenF_LOD2": 2829,
+    "SK_WardenF_Hair_LOD0": 3897,
+    "SK_WardenF_Hair_LOD1": 2327,
+    "SK_WardenF_Hair_LOD2": 875
   },
   "clips": {
     "Warden_Idle": {
@@ -139,5 +142,118 @@
       -0.93405,
       0.05056
     ]
+  },
+  "hair": {
+    "cards": {
+      "bun0": 10,
+      "bun1": 10,
+      "bun2": 8,
+      "bun3": 5,
+      "bun4": 8,
+      "fly": 9,
+      "lock": 69,
+      "stray": 8,
+      "under": 107
+    },
+    "atlas": "T_WardenF_Hair_A/_N/_MS 1024 (drawn at 2048)",
+    "clip_checks": {
+      "Warden_Crouch": {
+        "inside_uniform": 159,
+        "uniform_depth_mm": 25.3,
+        "inside_skin": 907,
+        "skin_depth_mm": 13.5,
+        "lowest_hair_m": 1.0831,
+        "uniform_depth_mm_by_layer": {
+          "lock": 25.3,
+          "bun4": 3.3,
+          "fly": 11.8,
+          "under": 23.4,
+          "bun0": 4.3
+        }
+      },
+      "Warden_Downed": {
+        "inside_uniform": 1523,
+        "uniform_depth_mm": 29.9,
+        "inside_skin": 3259,
+        "skin_depth_mm": 14.8,
+        "lowest_hair_m": 0.0567,
+        "uniform_depth_mm_by_layer": {
+          "lock": 26.2,
+          "under": 27.8,
+          "bun0": 12.7,
+          "bun1": 29.9,
+          "bun2": 27.5,
+          "fly": 14.4
+        }
+      },
+      "Warden_Idle": {
+        "inside_uniform": 360,
+        "uniform_depth_mm": 17.4,
+        "inside_skin": 2700,
+        "skin_depth_mm": 14.4,
+        "lowest_hair_m": 1.4198,
+        "uniform_depth_mm_by_layer": {
+          "lock": 17.4,
+          "under": 7.4,
+          "bun0": 4.6,
+          "fly": 2.5,
+          "bun4": 2.3
+        }
+      },
+      "Warden_LookAround": {
+        "inside_uniform": 531,
+        "uniform_depth_mm": 20.7,
+        "inside_skin": 3338,
+        "skin_depth_mm": 14.4,
+        "lowest_hair_m": 1.4216,
+        "uniform_depth_mm_by_layer": {
+          "lock": 20.7,
+          "bun0": 4.4,
+          "fly": 14.5,
+          "under": 20.5,
+          "bun4": 2.4
+        }
+      },
+      "Warden_Revive": {
+        "inside_uniform": 261,
+        "uniform_depth_mm": 20.5,
+        "inside_skin": 1760,
+        "skin_depth_mm": 13.9,
+        "lowest_hair_m": 0.7166,
+        "uniform_depth_mm_by_layer": {
+          "lock": 20.5,
+          "under": 18.2,
+          "fly": 12.5
+        }
+      },
+      "Warden_Run": {
+        "inside_uniform": 105,
+        "uniform_depth_mm": 25.2,
+        "inside_skin": 574,
+        "skin_depth_mm": 14.1,
+        "lowest_hair_m": 1.3053,
+        "uniform_depth_mm_by_layer": {
+          "lock": 25.2,
+          "bun0": 3.7,
+          "bun4": 2.7,
+          "fly": 7.1,
+          "under": 22.9
+        }
+      },
+      "Warden_Walk": {
+        "inside_uniform": 129,
+        "uniform_depth_mm": 17.0,
+        "inside_skin": 894,
+        "skin_depth_mm": 14.4,
+        "lowest_hair_m": 1.355,
+        "uniform_depth_mm_by_layer": {
+          "lock": 17.0,
+          "under": 6.2,
+          "fly": 2.8,
+          "bun0": 4.5,
+          "bun4": 2.1
+        }
+      }
+    }
   }
 }

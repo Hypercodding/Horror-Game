@@ -12,6 +12,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_WardenF_Hair
+    second: {fileID: 2100000, guid: 40680a007d58e40818359fc89d0d7f65, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_WardenF_Outfit
     second: {fileID: 2100000, guid: de7b97fe521ac4c629fe3419b0a15c43, type: 2}
   materials:

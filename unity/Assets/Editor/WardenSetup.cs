@@ -99,11 +99,30 @@ namespace HollowLaws.EditorTools
             return m;
         }
 
+        /// <summary>Hair cards (blender/scripts/warden/hair.py): the strand atlas, cut out with alpha-to-coverage (soft
+        /// strand edges on the MSAA tiers), both faces, a strand-cylinder normal map, smoothness from the MS map (the
+        /// scalp shell's strip is matt), no sky reflections in a dark building. The same recipe as the Matron's hair.</summary>
+        private static void HairMat(string n)
+        {
+            var m = Mat($"M_{n}_Hair", $"T_{n}_Hair_A", $"T_{n}_Hair_N", 0.4f, true, $"T_{n}_Hair_MS");
+            m.SetFloat("_AlphaClip", 1f);
+            m.SetFloat("_Cutoff", 0.32f);
+            m.EnableKeyword("_ALPHATEST_ON");
+            m.SetFloat("_AlphaToMask", 1f);
+            m.SetFloat("_SpecularHighlights", 1f);
+            m.SetFloat("_EnvironmentReflections", 0f);
+            m.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
+            m.doubleSidedGI = true;
+            m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest;
+            EditorUtility.SetDirty(m);
+        }
+
         private static void MakeMaterials(string variant, string modelPath)
         {
             string n = variant.Replace("SK_", "");                                            // Warden, WardenF, WardenB
             Mat($"M_{n}_Body", $"T_{n}_Body_A", $"T_{n}_Body_N", 0.32f, false);
             Mat($"M_{n}_Outfit", $"T_{n}_Outfit_A", $"T_{n}_Outfit_N", 0.12f, true);
+            if (T($"T_{n}_Hair_A") != null) HairMat(n);
             var imp = (ModelImporter)AssetImporter.GetAtPath(modelPath);
             imp.SearchAndRemapMaterials(ModelImporterMaterialName.BasedOnMaterialName, ModelImporterMaterialSearch.Everywhere);
             imp.SaveAndReimport();
@@ -254,6 +273,7 @@ namespace HollowLaws.EditorTools
             // LODs by mesh name (_LOD0/1/2): full detail close, then lighter at a distance
             var smrs = inst.GetComponentsInChildren<SkinnedMeshRenderer>();
             foreach (var smr in smrs) { smr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On; smr.updateWhenOffscreen = false; }
+            CullingBox(smrs);
             var lods = new[] { 0.35f, 0.12f, 0.02f }.Select((h, i) => new LOD(h, smrs.Where(r => r.name.EndsWith("_LOD" + i)).Cast<Renderer>().ToArray())).ToArray();
             if (lods.All(l => l.renderers.Length > 0))
             {
@@ -273,6 +293,27 @@ namespace HollowLaws.EditorTools
             Debug.Log($"[WardenSetup] forward {fwd}, yaw fix {yaw:0}, height {height:0.00} m, {smrs.Length} skinned meshes");
             PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
             UnityEngine.Object.DestroyImmediate(root);
+        }
+
+        /// <summary>
+        /// One culling box for every renderer of a body: the importer's boxes missed the head (the hair cards' box sat
+        /// too low, so a close-up in the Warden Room culled all the hair). A 2.2 m cube round where the body stands, big
+        /// enough for any of the night shift standing, kneeling or lying down (the clips are in place; the root bone
+        /// stays put), expressed in each renderer's root-bone space.
+        /// </summary>
+        private static void CullingBox(SkinnedMeshRenderer[] smrs)
+        {
+            if (smrs.Length == 0) return;
+            var origin = smrs[0].transform.root.position;
+            var cube = new Bounds(origin + Vector3.up * 0.95f, Vector3.one * 2.2f);
+            foreach (var smr in smrs)
+            {
+                var rb = smr.rootBone != null ? smr.rootBone : smr.transform;
+                var local = new Bounds(rb.InverseTransformPoint(cube.center), Vector3.zero);
+                for (int i = 0; i < 8; i++)
+                    local.Encapsulate(rb.InverseTransformPoint(cube.center + Vector3.Scale(cube.extents, new Vector3((i & 1) * 2 - 1, (i & 2) - 1, (i & 4) / 2 - 1))));
+                smr.localBounds = local;
+            }
         }
 
         public static void RunFromCommandLine()
