@@ -18,12 +18,15 @@ keyframe, **overlays** the latest digest and carries on: the room never dies and
 | `sim/HollowLaws.Sim/State/MatchSnapshot.cs` (+ `*.State.cs`, `Match.Snapshot.cs`) | Versioned binary snapshot of the whole match; restore into a fresh or running match. Bit-exact run-on within one runtime. |
 | `sim/HollowLaws.Sim/State/TickDigest.cs` | Per-tick digest (poses in cm, life, doors/counters as bitsets, clues, marks, components, binding). Replica mode and overlay mode (new master). |
 | `sim/HollowLaws.Sim/Match.Commands.cs`, `Model/MatchCommand.cs` | Player actions as data; Background / Return / ClaimSlot (rule 6). |
-| `unity/Assets/Game/Net/` (asmdef `HollowLaws.Net`, **no engine references**) | `INetSession`, `NetMatchDriver`, messages, room codes, versions, failures, quick play, prediction, voice levels, loopback cloud, Fusion stub. |
+| `unity/Assets/Game/Net/` (asmdef `HollowLaws.Net`, **no engine references**) | `INetSession`, `NetMatchDriver`, messages, room codes, versions, failures, quick play, prediction, voice levels, loopback cloud. |
+| `unity/Assets/Game/NetFusion/` (asmdef `HollowLaws.Net.Fusion`, woven by Fusion, `allowUnsafeCode`) | `FusionNetSession` (Photon Fusion 2.1 Shared Mode), `FusionRelay` (static RPCs), `FusionVoice` (Photon Voice 2), `PhotonSecrets`, `PhotonOnline` (the only door the game uses; no Photon type leaks into Game). |
+| `unity/Assets/Photon/` | Photon Fusion 2.1.3 + Voice 2.64 (Realtime 5.1.20, one copy). Licences in `tools/vendored.yaml`. |
 | `unity/Assets/Game/Online/NetService.cs` | DontDestroyOnLoad owner of the session and driver; picks loopback (dev `-loopback`) or Fusion; app pause/resume; telemetry. |
 | `unity/Assets/Game/Office/FriendsPanel.cs` | The FRIENDS screens (create / join / quick match / lobby). |
 | `unity/Assets/Game/Sim/SimRunner.cs` | Network mode: views read the driver's match; `Command(MatchCommand)` goes to the master. |
 | `sim/HollowLaws.Net.Tests/` | xUnit: compiles `unity/Assets/Game/Net/**` with C# 9 and runs 3–5 phone matches headless. |
 | `unity/Assets/Tests/EditMode/NetLoopbackTests.cs`, `PlayMode/FriendsFlowTests.cs` | The same scenarios under Unity's runtime; the Friends flow end to end. |
+| `unity/Assets/Tests/PlayMode/PhotonOnlineTests.cs` | **Real Photon** (opt-in `HL_ONLINE_TESTS=1`): two Fusion runners in one process (multi-peer mode). |
 
 ## 3. Roles, step by step
 **Master** (`NetMatchDriver.Master.cs`), every frame: apply each seat's newest input (voice level: master-measured if
@@ -32,12 +35,14 @@ available, else the client's quantised report) and the queued commands in arriva
 20 ticks a keyframe (reliable). Seats: `p1..pN` in lobby join order, AI up to a team of four (`TeamSize`).
 
 **Other phones** (`NetMatchDriver.Client.cs`): send the last three inputs each tick (one lost packet loses nothing),
-commands with a sequence number (resent until the digest acknowledges them), apply keyframes (`MatchSnapshot.Restore`
+commands with a sequence number (resent every second until a digest acknowledges them, and kept until a keyframe holds
+them, so a new master gets them again and dedupes), apply keyframes (`MatchSnapshot.Restore`
 in place: the same `Player` objects, so views keep their references) and digests (`TickDigest.Apply`), append events
-(each tick once: a new master replaying a tick is ignored). Prediction: `Reconciler` remembers the position sent with
+(each tick once per master epoch; a new master continues after the last tick it showed). Prediction: `Reconciler` remembers the position sent with
 each input; the digest's acknowledgement gives the authoritative position, and an error over 0.3 m becomes a
-correction (`LocalPlayerFeed` moves the character). The entity is never predicted; `PoseBuffer` gives a smooth pose
-~100 ms behind for views that want it.
+correction (`LocalPlayerFeed` blends small ones in over ~0.15 s, snaps big ones). The entity is never predicted:
+`MatronView` and `TeammateView` draw the entity and the other Wardens from `PoseBuffer`s, ~100 ms behind the newest
+digest, interpolated (measured: never more than 0.07 m between frames at 120 ms + 30 ms jitter + 5 % loss).
 
 **Authority checks.** The player id of a command comes from the sender's seat, never from the wire. Clients may only
 send Inspect, Hide, Unhide, UseCounter, MarkLaw; Background/Return/ClaimSlot are the master's. Movement is clamped by
@@ -47,6 +52,7 @@ the sim (`MaxHumanSpeed`). Messages from an older master epoch are dropped.
 | Message | Direction | Channel | Rate | Size |
 |---|---|---|---|---|
 | Hello (token, name) | phone → master | reliable | on join / to reclaim a seat | ~45 B |
+| (seats everywhere else carry `SeatKey` = SHA-256 of the token, never the token) | | | | |
 | Lobby (peers, ready, quick-play countdown) | master → all | reliable | on change | ~10 B + ~45 B/peer |
 | Ready | phone → master | reliable | on tap | 2 B |
 | Start (options, seats) | master → all | reliable | once | ~250 B |
@@ -55,7 +61,7 @@ the sim (`MaxHumanSpeed`). Messages from an older master epoch are dropped.
 | Command (seq, kind, args) | phone → master | reliable | on action | 10–40 B |
 | Digest (epoch, acks, TickDigest) | master → all | unreliable | 20 Hz | 150–200 B |
 | Events (tick, kind/actor/detail) | master → all | reliable | ticks with events | 20–150 B |
-| Keyframe (epoch, seats, MatchSnapshot) | master → all / a joiner | reliable | 1 Hz + join + handover | 1.2–1.6 KB |
+| Keyframe (epoch, seats, MatchSnapshot) | master → all / a joiner | reliable data stream | 1 Hz + join + handover | 0.8–1.6 KB |
 | Away | phone → master | reliable | app paused | 1 B |
 
 Budget: master upload ≈ 5 KB/s per other phone (≈ 20 KB/s with five), each phone ≈ 1 KB/s up. Halve the digest
@@ -64,15 +70,19 @@ most of the traffic. Snapshot and digest writing allocate nothing once warm; res
 only the options header (ids are interned by `StringPool`).
 
 ## 5. Master migration, reconnect, late join, quick play
-- **Master leaves properly:** the cloud picks a new master at once; it restores + overlays; recovery ≈ one round trip.
-- **Master killed or frozen (phone call):** the others stop getting digests. After `StallSeconds` = 2 s the next phone
-  in line (lowest peer id; others wait 0.75 s more each) sends the master reassign request (Fusion 2.1). The new master:
+- **Master leaves properly:** the cloud picks a new master at once; it restores + overlays. Real Photon: **0.04–0.06 s**.
+- **Master's app goes to the background (a phone call):** it sends a last digest and keyframe and hands the role over
+  itself (`HandOverMaster` = `Runner.SetMasterClient`). Real Photon: **0.05 s**.
+- **Master killed:** the others stop getting digests. Fusion 2.1 grants a reassign request only once the master's
+  connection has been idle 2 s (so a phone whose own link dropped cannot steal it; the loopback cloud enforces the same
+  rule). Each phone asks so its request lands as that passes (2 s minus half its RTT) and retries every 0.25 s. The new master:
   restores its newest keyframe (≤ 1 s old), **overlays** the newest digest (clues, marks, items, doors, counters as last
   published, timers started for counters that appeared since; the entity keeps a chase/stalk she was seen in and an
   attack restarts as a chase, so wind-ups are never shortened), hands the old master's Warden to the AI, sends a
-  keyframe and goes on. Measured in the loopback tests: **2.28 s** (60 ms links) and **2.65 s** (150 ms, 5 % loss),
-  under the 3 s target, zero mismatches afterwards. Lost on handover: up to one second of AI-internal memory (her
-  suspicion, the bots' plans), never progress.
+  keyframe and goes on. Loopback: **2.23 s** (60 ms links) and **2.50 s** (150 ms, 5 % loss), zero mismatches after.
+  Lost on handover: up to one second of AI-internal memory (her suspicion, the bots' plans), never progress.
+  **Not verified on real Photon:** a killed process needs two devices (net-tests C). What was measured in one process: a
+  host that *hangs* with its transport still connected is replaced only when Photon drops it, **~10 s**.
 - **Background (rule 6):** the phone sends Away (best effort) and the master calls `Match.Background`: the teammate AI
   drives the Warden and the seat is held 120 s (2400 ticks). On return the app **always tears down and rejoins** with
   the stored room and its install token; the master matches the token and calls `Match.Return` (inventory intact).
@@ -91,46 +101,67 @@ only the options header (ids are interned by `StringPool`).
 - **JoinFailure:** InvalidCode, NotFound, Full, Closed, WrongVersion, WrongRegion, Network, OnlineUnavailable, Left —
   each with a player-facing title and message (`JoinFailureText`) and "create a room instead" where it helps.
 
-## 7. What the Fusion adapter must implement (`FusionNetSession`, the only piece left)
-| INetSession | Fusion 2.1 Shared Mode |
+## 7. The Fusion adapter (`FusionNetSession`, done 2026-10-15)
+| INetSession | Fusion 2.1 Shared Mode (as implemented) |
 |---|---|
-| CreateRoom(region, quickPlay) | `NetworkRunner.StartGame(GameMode.Shared, SessionName = RoomCode.Generate(...).Key, PlayerCount = 5, IsVisible = quickPlay, IsOpen = true, SessionProperties = {"v": BuildKey, "qp": quickPlay})` with `PhotonAppSettings.FixedRegion = region`, `AppVersion = NetVersion.PhotonAppVersion`. Collision (players already there): leave, new code. |
+| CreateRoom(region, quickPlay) | `NetworkRunner.StartGame(GameMode.Shared, SessionName = RoomCode.Generate(...).Key, PlayerCount = 5, IsVisible = quickPlay, IsOpen = true, SessionProperties = {"v": BuildKey, "qp": 0/1})`, a copy of `PhotonAppSettings` with the App IDs, `FixedRegion` = region or empty (Photon's best; the code prefix comes from `SessionInfo.Region`), `AppVersion = NetVersion.PhotonAppVersion`; a `NetworkProjectConfig` copy with `AllowMasterClientReassignRequest`. Collision: leave, new code (3 tries). |
 | JoinRoom(code) | Same with `FixedRegion = code.PhotonRegion`, `SessionName = code.Key`, `EnableClientSessionCreation = false`. Then compare property "v" → WrongVersion. |
 | QuickPlay | Best region from the name server pings; `StartGame` with session property filter {"v", "qp": true}, `MatchmakingMode.FillRoom`; `Created` = we made it. |
 | JoinCompleted / LastFailure | `StartGameResult.Ok`, else `ShutdownReason`: GameNotFound→NotFound, GameIsFull→Full, GameClosed→Closed, InvalidRegion→WrongRegion, timeouts / refused→Network, else Network. Optional: on NotFound probe other regions for the key → WrongRegion(detail = region). |
-| Peers, PeerJoined/Left, LocalPeerId | `Runner.ActivePlayers`, `OnPlayerJoined/OnPlayerLeft`, `PlayerRef.PlayerId`, `Runner.LocalPlayer`. |
-| IsMaster, MasterPeerId, MasterChanged | `Runner.IsSharedModeMasterClient`; the master client's PlayerRef; raise on change (poll in `Poll()` or the 2.1 master-change callback). |
-| RequestMasterTakeover | Fusion 2.1 master reassign request (`Runner.SetMasterClient` for a voluntary hand-over). |
-| Send(target, Reliable) | `Runner.SendReliableDataToPlayer(player, key, bytes)` per target (keyframes, events, commands, lobby). |
-| Send(target, Unreliable) | Unreliable RPC with a byte[] on one session-wide NetworkObject (inputs, digests). `NetTarget.Master` → the master PlayerRef. |
-| MessageReceived | `OnReliableDataReceived` and the RPC body, as `ArraySegment<byte>`. |
+| Peers, PeerJoined/Left, LocalPeerId | Diffed from `Runner.ActivePlayers` every 10 polls (in practice the join callback did not always arrive in multi-peer tests), `PlayerRef.PlayerId`, `Runner.LocalPlayer`. |
+| IsMaster, MasterPeerId, MasterChanged | `Runner.IsSharedModeMasterClient` / `GetMasterClient()`, read every poll; raised on change. |
+| RequestMasterTakeover / HandOverMaster | `Runner.RequestMasterClientReassign()` / `Runner.SetMasterClient(other)`. |
+| Send(target, Reliable) ≤ 400 B | Static reliable RPC `FusionRelay.RpcReliable(runner, [RpcTarget] player, byte[])` (order kept): events, commands, lobby, hello. |
+| Send(target, Reliable) > 400 B | `Runner.SendReliableDataToPlayer(player, ReliableKey(magic, sender, seq), bytes)` (keyframes). The receive callback reports the *local* player, so the key carries the sender. |
+| Send(target, Unreliable) | Static unreliable RPC `FusionRelay.RpcUnreliable` (inputs, digests). No NetworkObject or prefab. `NetTarget.Master` → `GetMasterClient()`. |
+| MessageReceived | The RPC body and `OnReliableDataReceived` (copied to pooled buffers), raised from `Poll`. |
 | Poll | Buffer Fusion's callbacks and raise ours here (one order for the driver). |
 | RttMs | `Runner.GetPlayerRtt(Runner.LocalPlayer)` in ms. |
 | Leave / SetRoomOpen | `Runner.Shutdown()` / `SessionInfo.IsOpen`. |
-Then set `FusionNetSession.SdkPresent = true` and run `docs/net-tests.md`. No NetworkTransform or physics sync for
-the entity or doors: the digest is the only source. App IDs come from `config/photon.secret.json` (git-ignored) via an
-editor script; never commit them.
+No NetworkTransform or physics sync for the entity or doors: the digest is the only source.
 
-**Voice (Photon Voice 2, Day 35):** implement `IVoiceLevelSource` on the master (RMS of each received frame for that
-player → `VoiceLevels.LevelOf`, smoothed; nothing kept) and `IMicLevel` on each phone (the Recorder's level, and a
-keyword flag from on-device spotting if we add it). Set `NetMatchDriver.VoiceMeter`. If voice fails, both report
-nothing and the game runs on with level 0 (rule 10). Only a 0–15 level or the keyword flag ever reaches the sim.
+**Weaving.** The adapter assembly is woven via `versionDefines` → `FUSION_FORCE_WEAVING` (no edit to
+`NetworkProjectConfig`). The woven RPCs call Fusion internals; Mono allows that only from code compiled `/unsafe`
+(`SkipVerification`), hence `allowUnsafeCode` on this assembly (Fusion's installer set it for the player too).
+
+**Secrets.** App IDs never enter a tracked file: `scripts/sync_sim.sh` copies `config/photon.secret.json` into the
+git-ignored `Resources/HollowLawsSecrets/photon.json`; the adapter puts them into a *copy* of the settings at runtime.
+The committed `PhotonAppSettings.asset` is blank; `tools/secrets_check` (and a pytest) fails on any leak.
+
+**Voice (Photon Voice 2.64).** `FusionVoice` (a `FusionVoiceClient`) follows the runner into `<session>_voice`, sends
+the microphone with the seat id as user data and plays each Warden through their own positional `AudioSource`. The
+master measures the RMS of every decoded frame it receives (smoothed, kept as one number per seat; frames are not
+copied) → `IVoiceLevelSource`; each phone's Recorder level → `IMicLevel` → its input (0–15). Quick-play rooms start
+with voice off (strangers, rule 12). Game code sees only `IRoomVoice`. Voice compiles and wires up; it has **not** been
+heard or measured on devices yet (tests run with voice off: no microphone in batch mode).
+
+**Launch flags (dev):** `-online create | join CODE | quick`, `-online-ready`, `-online-start N` (see
+`scripts/online_pair.sh` for two devices).
+
+## 7b. SDKs and licences
+| Component | Version | Licence |
+|---|---|---|
+| Photon Fusion, Realtime, PhotonClient, Voice, Chat | 2.1.3 / 5.1.20 / 2.64 | Photon SDK licence (Exit Games, proprietary) |
+| NanoSockets (Fusion transport) | bundled | MIT |
+| Opus codec, WebRTC audio processing (Voice) | bundled | BSD-3-Clause |
+| websocket-sharp (WebGL only, not shipped) | bundled | MIT |
+| Oswald, JetBrains Mono (editor / unused overlay) | bundled | OFL 1.1 |
+No GPL/AGPL anywhere (licence files and native binaries scanned). `tools/licences` checks `tools/vendored.yaml`.
 
 ## 8. Known limits (honest list)
-- The loopback cloud models latency, jitter, loss, silent kills and the 10 s disconnect timeout; it does not model
-  bandwidth limits, NAT, Wi-Fi↔LTE switches or Photon's own retransmit timing. Real phones decide (`docs/net-tests.md`).
-- The 2 s stall threshold dominates recovery after a kill (2.3–2.7 s measured): little margin under 3 s on bad links.
-- Seat tokens are shared with every phone in the room (lobby and keyframes). A live seat cannot be taken by another
-  connection, but a cheater could claim a *dropped* friend's seat with their token. Fine with friends; before public
-  lobbies send only a hash and check UGS account ids with Cloud Code.
-- Stall detection looks only at this phone's own silence: a phone in a 2 s tunnel can ask to take over and resume from
-  its ~2 s old keyframe + digest (the room jumps back ~2 s; the healthy old master steps down and gets its Warden back
-  by re-sending Hello). Real Fusion may refuse the reassign while the master is healthy; check on phones (C4, E).
-- Commands: a new master adopts the acknowledgements in the digest it overlays, so a command is neither lost nor
-  applied twice in the usual case; one acknowledged only in a digest the new master never received can still be lost.
-- Events of the first tick after a handover may be dropped on phones that already showed that tick from the old
-  master (the state is right; a death or found clue may appear without its event sound).
+- Verified on real Photon (one Mac, two runners): create, join by code (1.1 s), messages both ways (RPC + 2.5 KB reliable
+  data), NotFound, WrongVersion, a two-phone match, proper-leave handover (0.06 s), background handover (0.05 s). Not
+  verified: two separate devices, mobile networks, a killed process (the 2 s reassign), voice, Android IL2CPP (the
+  player scripts compile for Android; IL2CPP's C++ step runs only in a build), iOS (needs a microphone usage string).
+- A master that hangs while its transport stays connected is replaced only when Photon drops it (~10 s).
+- The loopback cloud models latency, jitter, loss, silent kills, the 10 s timeout and Fusion's 2 s reassign rule; not
+  bandwidth limits, NAT, Wi-Fi↔LTE switches or Photon's own retransmit timing.
+- Recovery after a kill is dominated by Fusion's 2 s idle rule (loopback 2.2–2.5 s): little margin under 3 s.
+- The master that receives a Hello sees that player's token (it must, to verify a reconnect). Everyone else sees only
+  its hash. Before public lobbies: UGS account ids checked by Cloud Code.
+- A command can still be lost only if the new master missed both the keyframe and every digest that held it.
+- After a handover, events between the new master's resume tick and a phone's last seen tick are the new timeline's;
+  the old master's last unpublished moments are gone (state is consistent).
 - No wall check on human movement (only the speed clamp): a modified client could walk through master-owned doors.
-- The client's local Warden is not yet blended on corrections (it jumps), and remote Wardens/the entity use the
-  existing tick interpolation (`SimRunner.Alpha` over digests); `PoseBuffer` is ready for a smoother delay buffer.
+- Allocations: Fusion's RPC receive creates a byte[] per message (its deserialiser); sending reuses buffers.
 - Invite links and the native share sheet are Day 34 (SHARE copies the link today).
