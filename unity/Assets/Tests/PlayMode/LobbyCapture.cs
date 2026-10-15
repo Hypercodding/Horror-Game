@@ -106,7 +106,10 @@ namespace HollowLaws.Tests
                 var svc = NetService.Instance;
                 yield return Until(() => svc.Driver.Lobby.Count == 3 && svc.Driver.AllReady, 10f);
                 yield return Wait(2.5f);
-                yield return Shot("07_lobby_3_humans");
+                yield return Shot("07_lobby_3_humans");                     // friends only (AI fill off by default)
+                menu.Friends.ToggleAiFill();
+                yield return Wait(2.5f);
+                yield return Shot("08_lobby_3_humans_ai_on");
                 menu.Friends.Leave();
             }
             finally

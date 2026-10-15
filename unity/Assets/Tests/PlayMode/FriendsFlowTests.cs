@@ -64,7 +64,37 @@ namespace HollowLaws.Tests
             yield return Until(() => d.Match != null && d.Match.Tick > 20, 4f);
             Assert.AreEqual(NetPhase.Playing, d.Phase);
             Assert.AreEqual(3, d.Match.Players.FindAll(p => !p.IsBot).Count);
-            Assert.AreEqual(1, d.Match.Players.FindAll(p => p.IsBot).Count);   // one AI fills the team of four
+            Assert.AreEqual(0, d.Match.Players.FindAll(p => p.IsBot).Count);   // friends rooms start without AI (owner 2026-10-15)
+        }
+
+        [UnityTest]
+        public IEnumerator TheHostsAiSwitchFillsEmptySeatsAndTheLobbySaysSo()
+        {
+            NetService.ForceLoopback = true;
+            yield return Office();
+            var friends = _office.GetComponent<OfficeMenu>().Friends;
+            friends.Create();
+            yield return Until(() => friends.View == "lobby", 3f);
+            var d = NetService.Instance.Driver;
+            yield return Until(() => d.Lobby.Count == 3 && d.AllReady, 8f);
+            yield return new WaitForSecondsRealtime(0.5f);                       // the lobby refreshes five times a second
+            Assert.AreEqual("AI WARDENS: OFF", friends.AiSwitchText);
+            StringAssert.StartsWith("Friends only: 3 Wardens", friends.AiNote);
+            Assert.AreEqual("open", friends.Cards[3].Kind);
+            Assert.AreEqual("open", friends.Cards[4].Kind);
+            friends.ToggleAiFill();
+            yield return new WaitForSecondsRealtime(0.5f);
+            Assert.IsTrue(d.AiFill);
+            Assert.AreEqual("AI WARDENS: ON", friends.AiSwitchText);
+            StringAssert.StartsWith("1 AI Warden fills the empty seat", friends.AiNote);
+            Assert.AreEqual("ai", friends.Cards[3].Kind);
+            Assert.AreEqual("open", friends.Cards[4].Kind);                     // the AI team is four
+            foreach (var phone in NetService.Instance.Rig.Phones)                // the guests see the switch (read-only)
+                if (phone.Session.Room.Equals(d.Session.Room)) Assert.IsTrue(phone.Driver.AiFill);
+            d.StartMatch();
+            yield return Until(() => d.Match != null && d.Match.Tick > 20, 4f);
+            Assert.AreEqual(3, d.Match.Players.FindAll(p => !p.IsBot).Count);
+            Assert.AreEqual(1, d.Match.Players.FindAll(p => p.IsBot).Count);     // one AI in the empty seat, at the start
         }
 
         [UnityTest]

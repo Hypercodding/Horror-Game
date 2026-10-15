@@ -66,6 +66,13 @@ namespace HollowLaws.Game.Presentation
             Debug.Log("[IncidentTest] done");
         }
 
+        /// <summary>Tests: stage an incident in a room now (as the sim's event would).</summary>
+        public void Stage(string presentation, string roomId)
+        {
+            var m = runner.Match;
+            if (m.Map.TryRoom(roomId, out var room)) StartCoroutine(Incident(m, presentation, room));
+        }
+
         private void OnDestroy()
         {
             if (runner != null) runner.EventRaised -= OnEvent;
