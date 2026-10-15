@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Security.Cryptography;
 using HollowLaws.Game.Maps;
 using HollowLaws.Game.Perf;
+using HollowLaws.Game.Player;
 using HollowLaws.Game.Sim;
 using HollowLaws.Net;
 using HollowLaws.Net.Fusion;
@@ -32,6 +33,9 @@ namespace HollowLaws.Game.Online
         /// <summary>Tests: do not load the map when the match starts.</summary>
         public static bool LoadSceneOnStart = true;
 
+        /// <summary>Loopback: how many fake friends join a room you create (0-4; tests and screenshots).</summary>
+        public static int FakeFriends = 2;
+
         /// <summary>Tests: behave as a build without online play (no App IDs).</summary>
         public static bool ForceNoOnline;
 
@@ -48,6 +52,7 @@ namespace HollowLaws.Game.Online
         /// <summary>Loopback only: codes to try on the join screen (one per failure, and a fake host's room).</summary>
         public readonly List<(string label, RoomCode code)> DevRooms = new List<(string, RoomCode)>();
         public string PlayerName { get; private set; }
+        public WardenLook PlayerLook { get; private set; }
         public string LastNetEvent { get; private set; } = "";
 
         private RoomCode _resumeRoom;
@@ -67,31 +72,32 @@ namespace HollowLaws.Game.Online
         {
             if (Instance != null && Instance != this) { Destroy(gameObject); return; }
             Instance = this;
-            PlayerName = PlayerPrefs.GetString("hl.net.name", "");
-            if (string.IsNullOrEmpty(PlayerName)) PlayerName = "Warden " + Token().Substring(0, 4).ToUpperInvariant();
+            var profile = PlayerProfile.Load();
+            PlayerName = profile.name;
+            PlayerLook = profile.Look;
+            PlayerProfile.Saved += OnProfileSaved;
             NewDriver();
+        }
+
+        /// <summary>The Warden Room saved a new name or look: the lobby hears of it at once.</summary>
+        private void OnProfileSaved(PlayerProfile p)
+        {
+            PlayerName = p.name;
+            PlayerLook = p.Look;
+            Driver?.SetProfile(PlayerName, PlayerLook);
         }
 
         private void OnDestroy()
         {
             if (Instance != this) return;
+            PlayerProfile.Saved -= OnProfileSaved;
             Driver?.Leave();
             Driver?.Dispose();
             Instance = null;
         }
 
         /// <summary>A stable id for this install (later: the UGS account id), so a dropped phone gets its seat back.</summary>
-        private static string Token()
-        {
-            var t = PlayerPrefs.GetString("hl.net.token", "");
-            if (string.IsNullOrEmpty(t))
-            {
-                t = Guid.NewGuid().ToString("N");
-                PlayerPrefs.SetString("hl.net.token", t);
-                PlayerPrefs.Save();
-            }
-            return t;
-        }
+        private static string Token() => PlayerProfile.InstallToken();
 
         private static ulong CryptoSeed()
         {
@@ -113,7 +119,7 @@ namespace HollowLaws.Game.Online
             else session = PhotonOnline.CreateSession();
             var settings = new NetMatchSettings
             {
-                Who = new NetJoinRequest { PlayerName = PlayerName, PlayerToken = Token(), BuildKey = BuildKey },
+                Who = new NetJoinRequest { PlayerName = PlayerName, Look = PlayerLook, PlayerToken = Token(), BuildKey = BuildKey },
                 BaseOptions = new MatchOptions(),       // the Saltmarsh case, Laws drawn by the seed
                 NewSeed = CryptoSeed,
             };
@@ -126,7 +132,7 @@ namespace HollowLaws.Game.Online
         {
             Rig = new LoopbackRig(content, BuildKey, CryptoSeed());
             DevRooms.Clear();
-            var host = Rig.AddPhone("Night Nurse (fake)", new LinkProfile(40f, 5f));
+            var host = Rig.AddPhone("Night Nurse", new LinkProfile(40f, 5f), look: new WardenLook(1, 0));
             host.AutoStart = true;
             host.Driver.CreateRoom("eu");
             Rig.Run(0.5f);
@@ -156,9 +162,12 @@ namespace HollowLaws.Game.Online
             Driver.CreateRoom(BestRegion());
             if (Rig != null)
             {
-                // two fake friends come in a moment later and get ready
-                Later(1.5f, () => FakeJoin("Fake friend 1"));
-                Later(3.0f, () => FakeJoin("Fake friend 2"));
+                // fake friends come in a moment later and get ready
+                for (int i = 0; i < Mathf.Min(FakeFriends, Fakes.Length); i++)
+                {
+                    var f = Fakes[i];
+                    Later(1.5f * (i + 1), () => FakeJoin(f.name, f.look));
+                }
             }
         }
 
@@ -183,10 +192,15 @@ namespace HollowLaws.Game.Online
             NewDriver();
         }
 
-        private void FakeJoin(string name)
+        private static readonly (string name, WardenLook look)[] Fakes =
+        {
+            ("Ines Varga", new WardenLook(1, 3)), ("Joe Marsh", new WardenLook(2, 2)), ("Pell", new WardenLook(0, 4)), ("Dana K", new WardenLook(1, 1)),
+        };
+
+        private void FakeJoin(string name, WardenLook look)
         {
             if (Session == null || !Session.Room.IsValid) return;
-            Rig.AddPhone(name, new LinkProfile(80f, 15f, 0.02f)).Driver.JoinRoom(Session.Room);
+            Rig.AddPhone(name, new LinkProfile(80f + 40f * Rig.Phones.Count, 15f, 0.02f), look: look).Driver.JoinRoom(Session.Room);
         }
 
         private void Later(float seconds, Action act) => _later.Add((_clock + seconds, act));

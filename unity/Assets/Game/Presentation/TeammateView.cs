@@ -29,7 +29,8 @@ namespace HollowLaws.Game.Presentation
         public GameObject torchModel;
         public AudioClip[] steps = new AudioClip[0];
 
-        public static readonly string[] Names = { "Mara", "Eli", "Ruth", "Tomas" };
+        /// <summary>The night shift's AI names (TeamLooks.BotNames; the radio's voices follow this order).</summary>
+        public static readonly string[] Names = HollowLaws.Net.TeamLooks.BotNames;
 
         private sealed class Mate
         {
@@ -62,24 +63,18 @@ namespace HollowLaws.Game.Presentation
         private static readonly int RevivingId = Animator.StringToHash("Reviving");
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
 
-        /// <summary>The display name of a sim player id (bots only; the local player is "you").</summary>
+        private static string LocalId => _instance != null && _instance.runner != null ? _instance.runner.LocalPlayerId : "p1";
+
+        /// <summary>The display name of a sim player id: their chosen name online, the AI's name, "You" for the local player.</summary>
         public static string NameOf(Match m, string id)
         {
-            if (m == null || id == null) return "Someone";
-            var p = m.PlayerById(id);
-            if (p == null) return "Someone";
-            if (!p.IsBot)
-            {
-                var local = _instance != null && _instance.runner != null ? _instance.runner.LocalPlayerId : "p1";
-                if (p.Id == local) return "You";
-                var net = HollowLaws.Game.Online.NetService.Instance != null ? HollowLaws.Game.Online.NetService.Instance.Driver : null;
-                if (net != null) foreach (var s in net.Slots) if (s.PlayerId == id && !string.IsNullOrEmpty(s.Name)) return s.Name;
-                return "Warden " + id.Substring(1);
-            }
-            int i = 0;
-            foreach (var o in m.Players) { if (o == p) break; if (o.IsBot) i++; }
-            return Names[i % Names.Length];
+            if (m == null || id == null || m.PlayerById(id) == null) return "Someone";
+            if (id == LocalId) return "You";
+            return TeamIdentity.Of(m, id, LocalId).Name;
         }
+
+        /// <summary>The local player's own chosen name (radio lines that address you).</summary>
+        public static string LocalName(Match m) => m != null ? TeamIdentity.Of(m, LocalId, LocalId).Name : "";
 
         /// <summary>Where a teammate's body is drawn (smoothed), for markers and name tags.</summary>
         public static bool TryShownPosition(string id, out Vector3 pos)
@@ -98,7 +93,8 @@ namespace HollowLaws.Game.Presentation
         {
             var m = runner != null ? runner.Match : null;
             if (m == null) return;
-            if (m != _match || m.Players.Count != _builtFor || BotsChanged(m)) Rebuild(m);   // online: seats come and go
+            int seats = runner.Net != null ? runner.Net.SlotsVersion : 0;
+            if (m != _match || m.Players.Count != _builtFor || BotsChanged(m) || seats != _builtSeats) Rebuild(m);   // online: seats come and go
             if (m.Tick != _lastTick)
             {
                 foreach (var t in _mates)
@@ -128,6 +124,7 @@ namespace HollowLaws.Game.Presentation
         }
 
         private int _builtFor = -1;
+        private int _builtSeats = -1;
         private int _builtBots = -1;
 
         private bool BotsChanged(Match m)
@@ -140,6 +137,7 @@ namespace HollowLaws.Game.Presentation
         private void Rebuild(Match m)
         {
             _builtFor = m.Players.Count;
+            _builtSeats = runner.Net != null ? runner.Net.SlotsVersion : 0;
             _builtBots = 0;
             foreach (var p in m.Players) if (p.IsBot) _builtBots++;
             foreach (var t in _mates) if (t.Body != null) Destroy(t.Body.gameObject);
@@ -152,12 +150,13 @@ namespace HollowLaws.Game.Presentation
             foreach (var p in m.Players)
             {
                 if (p.Id == runner.LocalPlayerId) continue;          // everyone but you: AI teammates and, online, the others
-                var t = new Mate { P = p, Name = NameOf(m, p.Id) };
+                var who = TeamIdentity.Of(m, p.Id, runner.LocalPlayerId);
+                var t = new Mate { P = p, Name = who.Name };
                 t.Body = new GameObject("Warden_" + t.Name).transform;
                 t.Body.SetParent(transform, false);
-                t.Visual = Body(i).transform;
+                t.Visual = Body(who.Character).transform;           // the body they chose (AI: one nobody chose)
                 t.Visual.SetParent(t.Body, false);
-                Individualise(t, i);
+                Individualise(t, i, who);
                 t.Torch = Torch(t.Body);
                 t.BaseIntensity = t.Torch.intensity;
                 t.Hand = FindBone(t.Visual, "hand.R");
@@ -228,7 +227,7 @@ namespace HollowLaws.Game.Presentation
 
         /// <summary>No two alike: their own height, a slightly different worn uniform, their own pace and a different
         /// moment in the walk cycle (owner: "the teammates are showing identical movements").</summary>
-        private void Individualise(Mate t, int i)
+        private void Individualise(Mate t, int i, TeamIdentity.Who who)
         {
             var rng = new System.Random(7919 * (i + 1));
             float r() => (float)rng.NextDouble();
@@ -241,9 +240,18 @@ namespace HollowLaws.Game.Presentation
                 t.Anim.Update(0f);
                 t.Anim.Play(0, 0, r());                                                  // a different moment in the cycle
             }
+            // people wear the uniform tint they chose; the AI a slightly different worn one each
+            var tint = who.Human ? HollowLaws.Game.Player.PlayerProfile.TintColor(who.Tint)
+                                 : Color.HSVToRGB(0.25f + 0.06f * (r() - 0.5f), 0.08f * r(), 0.86f + 0.16f * r());
+            TintUniform(t.Visual.gameObject, tint);
+        }
+
+        /// <summary>Tint the uniform (materials named *Outfit*) of a Warden body; skin is never touched. Per renderer
+        /// property blocks: the shared materials stay as they are.</summary>
+        public static void TintUniform(GameObject body, Color tint)
+        {
             var mpb = new MaterialPropertyBlock();
-            var tint = Color.HSVToRGB(0.25f + 0.06f * (r() - 0.5f), 0.08f * r(), 0.86f + 0.16f * r());
-            foreach (var smr in t.Visual.GetComponentsInChildren<SkinnedMeshRenderer>())
+            foreach (var smr in body.GetComponentsInChildren<SkinnedMeshRenderer>(true))
             {
                 var mats = smr.sharedMaterials;
                 for (int k = 0; k < mats.Length; k++)

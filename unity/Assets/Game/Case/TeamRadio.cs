@@ -88,13 +88,21 @@ namespace HollowLaws.Game.Case
                     break;
                 case "revived":
                     string helperId = e.Detail != null && e.Detail.StartsWith("by ") ? e.Detail.Substring(3) : null;
-                    if (e.Actor == me && helperId != null) Say(TeammateView.NameOf(m, helperId), "Got you. Up. Up!");
+                    if (e.Actor == me && helperId != null) Say(TeammateView.NameOf(m, helperId), $"Got you, {You(m)}. Up. Up!");
                     else if (bot) Say(who, "I'm up. Thanks.");
                     break;
                 case "echo": if (bot) Say("", $"{who} has gone quiet."); break;
                 case "lured": if (bot) Say(who, $"Was that you calling? Going to the {Room(m, e.Detail)}."); break;
                 case "escaped": if (bot) Say(who, "I'm out! Get to the ambulance bay!"); break;
             }
+        }
+
+        /// <summary>How the crew calls you: the first word of your chosen name ("Warden" until you pick one).</summary>
+        private static string You(Match m)
+        {
+            var n = TeammateView.LocalName(m);
+            int sp = n.IndexOf(' ');
+            return sp > 0 ? n.Substring(0, sp) : n.Length > 0 ? n : "Warden";
         }
 
         private static string Room(Match m, string id) => id != null && System.Linq.Enumerable.Any(m.Map.Rooms, r => r.Id == id) ? m.Map.Room(id).Def.Name.ToLowerInvariant() : "dark";
@@ -146,7 +154,7 @@ namespace HollowLaws.Game.Case
             {
                 if (!o.IsBot || !o.Active || o.HiddenIn != null) continue;
                 if (HollowLaws.Sim.Core.Vec2.Distance(o.Pos, e.Pos) > 16f || !m.Map.LineOfSight(o.Pos, e.Pos, m.World.DoorOpenForPlayers)) continue;
-                Say(TeammateView.NameOf(m, o.Id), chasingMe ? "Run! She's right behind you!" : "She's close to you. Stay quiet.");
+                Say(TeammateView.NameOf(m, o.Id), chasingMe ? $"Run, {You(m)}! She's right behind you!" : $"{You(m)}. She's close to you. Stay quiet.");
                 _warnQuietUntil = Time.time + (chasingMe ? 15f : 25f);
                 return;
             }
