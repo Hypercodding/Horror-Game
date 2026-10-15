@@ -138,8 +138,7 @@ namespace HollowLaws.Game.Case
         {
             var f = _near;
             if (f == null) return;
-            string me = runner.LocalPlayerId, kind = f.kind, target = f.target;
-            runner.Queue(m => Debug.Log($"[Counter] {kind} {target}: {(m.UseCounter(me, kind, target) ? "done" : "refused")}"));
+            runner.Command(new MatchCommand(CommandKind.UseCounter, runner.LocalPlayerId, f.kind, f.target));
             Haptics.Tap();
         }
 

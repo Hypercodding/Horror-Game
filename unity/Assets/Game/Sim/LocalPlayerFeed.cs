@@ -19,6 +19,8 @@ namespace HollowLaws.Game.Sim
         private void Update()
         {
             if (runner == null || runner.Match == null) return;
+            // online: the master moved us somewhere else (speed clamp, a stagger, hiding, waking at the entry)
+            if (runner.Net != null && runner.Net.TakeCorrection(out var fix)) Correct(fix);
             runner.SubmitInput(new PlayerInput
             {
                 Pos = SimPosition(),
@@ -41,6 +43,16 @@ namespace HollowLaws.Game.Sim
             else if (p.y <= _floor * h - h + 0.6f) _floor--;
             _floor = Mathf.Max(0, _floor);
             return new HollowLaws.Sim.Core.Vec2(p.x, p.z, _floor);
+        }
+
+        /// <summary>Apply the master's correction (client prediction): shift by the error, onto the authoritative floor.</summary>
+        private void Correct(HollowLaws.Sim.Core.Vec2 delta)
+        {
+            var cc = GetComponent<CharacterController>();
+            if (cc != null) cc.enabled = false;
+            transform.position += new Vector3(delta.X, (delta.Floor - _floor) * SimSpace.FloorHeight, delta.Y);
+            _floor = delta.Floor;
+            if (cc != null) cc.enabled = true;
         }
 
         /// <summary>Puts the player back at a spawn point (after being taken).</summary>

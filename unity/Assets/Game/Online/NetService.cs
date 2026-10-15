@@ -1,0 +1,227 @@
+using System;
+using System.Collections.Generic;
+using System.Security.Cryptography;
+using HollowLaws.Game.Maps;
+using HollowLaws.Game.Perf;
+using HollowLaws.Game.Sim;
+using HollowLaws.Net;
+using HollowLaws.Net.Fusion;
+using HollowLaws.Net.Loopback;
+using HollowLaws.Sim;
+using UnityEngine;
+
+namespace HollowLaws.Game.Online
+{
+    /// <summary>
+    /// Online play's home for the whole app run (DontDestroyOnLoad): one <see cref="INetSession"/> and its
+    /// <see cref="NetMatchDriver"/>, updated every frame before the views read the match. Picks the transport: the in-process
+    /// loopback cloud with fake phones in development builds launched with <c>-loopback</c>, else Photon Fusion (a stub
+    /// until the SDK is imported, which reports "online play needs the Photon SDK"). Handles the app going to the
+    /// background (an AI takes over; on return it always tears down and rejoins with the stored room and token,
+    /// research/12 rule 6) and writes join, master and reconnect telemetry to the perf JSON. Adapter only: no rules.
+    /// </summary>
+    [DefaultExecutionOrder(-40)]
+    public sealed class NetService : MonoBehaviour, INetTelemetry
+    {
+        public static NetService Instance { get; private set; }
+
+        /// <summary>Tests: use the loopback cloud without the launch flag.</summary>
+        public static bool ForceLoopback;
+        /// <summary>Tests: do not load the map when the match starts.</summary>
+        public static bool LoadSceneOnStart = true;
+
+        public static bool LoopbackMode => ForceLoopback || ((Debug.isDebugBuild || Application.isEditor) && LaunchOptions.Has("-loopback"));
+        public static bool OnlineAvailable => LoopbackMode || FusionNetSession.SdkPresent;
+        public static string BuildKey => NetVersion.BuildKey(Application.version);
+
+        public NetMatchDriver Driver { get; private set; }
+        public INetSession Session => Driver?.Session;
+        /// <summary>Loopback only: the fake cloud and its phones.</summary>
+        public LoopbackRig Rig { get; private set; }
+        /// <summary>Loopback only: codes to try on the join screen (one per failure, and a fake host's room).</summary>
+        public readonly List<(string label, RoomCode code)> DevRooms = new List<(string, RoomCode)>();
+        public string PlayerName { get; private set; }
+        public string LastNetEvent { get; private set; } = "";
+
+        private RoomCode _resumeRoom;
+        private bool _inMatchScene;
+        private readonly List<(float at, Action act)> _later = new List<(float, Action)>();
+        private float _clock;
+
+        public static NetService Ensure()
+        {
+            if (Instance != null) return Instance;
+            var go = new GameObject("NetService");
+            DontDestroyOnLoad(go);
+            return go.AddComponent<NetService>();
+        }
+
+        private void Awake()
+        {
+            if (Instance != null && Instance != this) { Destroy(gameObject); return; }
+            Instance = this;
+            PlayerName = PlayerPrefs.GetString("hl.net.name", "");
+            if (string.IsNullOrEmpty(PlayerName)) PlayerName = "Warden " + Token().Substring(0, 4).ToUpperInvariant();
+            NewDriver();
+        }
+
+        private void OnDestroy()
+        {
+            if (Instance != this) return;
+            Driver?.Leave();
+            Driver?.Dispose();
+            Instance = null;
+        }
+
+        /// <summary>A stable id for this install (later: the UGS account id), so a dropped phone gets its seat back.</summary>
+        private static string Token()
+        {
+            var t = PlayerPrefs.GetString("hl.net.token", "");
+            if (string.IsNullOrEmpty(t))
+            {
+                t = Guid.NewGuid().ToString("N");
+                PlayerPrefs.SetString("hl.net.token", t);
+                PlayerPrefs.Save();
+            }
+            return t;
+        }
+
+        private static ulong CryptoSeed()
+        {
+            var b = new byte[8];
+            using (var rng = RandomNumberGenerator.Create()) rng.GetBytes(b);
+            return BitConverter.ToUInt64(b, 0) | 1UL;
+        }
+
+        private void NewDriver()
+        {
+            if (Driver != null) { Driver.MatchStarted -= OnMatchStarted; Driver.Dispose(); }
+            var content = SimContent.Load();
+            INetSession session;
+            if (LoopbackMode)
+            {
+                if (Rig == null) BuildRig(content);
+                session = Rig.Cloud.Connect(PlayerName, new LinkProfile(60f, 10f, 0.01f));
+            }
+            else session = new FusionNetSession();
+            var settings = new NetMatchSettings
+            {
+                Who = new NetJoinRequest { PlayerName = PlayerName, PlayerToken = Token(), BuildKey = BuildKey },
+                BaseOptions = new MatchOptions(),       // the Saltmarsh case, Laws drawn by the seed
+                NewSeed = CryptoSeed,
+            };
+            Driver = new NetMatchDriver(session, content, settings) { Telemetry = this };
+            Driver.MatchStarted += OnMatchStarted;
+        }
+
+        /// <summary>Dev cloud: rooms for every failure, and a fake host waiting in its own room for you to join.</summary>
+        private void BuildRig(HollowLaws.Sim.Data.Content content)
+        {
+            Rig = new LoopbackRig(content, BuildKey, CryptoSeed());
+            DevRooms.Clear();
+            var host = Rig.AddPhone("Night Nurse (fake)", new LinkProfile(40f, 5f));
+            host.AutoStart = true;
+            host.Driver.CreateRoom("eu");
+            Rig.Run(0.5f);
+            DevRooms.Add(("fake host, joinable", host.Session.Room));
+            DevRooms.AddRange(Rig.AddFailureRooms());
+        }
+
+        // ---------------------------------------------------------------- what the Friends screens ask for
+
+        public string BestRegion()
+        {
+            var r = Session != null ? QuickPlay.BestRegion(Session.RegionPings) : null;
+            return r ?? "eu";
+        }
+
+        public void Create()
+        {
+            if (Driver.Phase != NetPhase.Idle && Driver.Phase != NetPhase.Failed) Reset();
+            Driver.CreateRoom(BestRegion());
+            if (Rig != null)
+            {
+                // two fake friends come in a moment later and get ready
+                Later(1.5f, () => FakeJoin("Fake friend 1"));
+                Later(3.0f, () => FakeJoin("Fake friend 2"));
+            }
+        }
+
+        public void Join(RoomCode code)
+        {
+            if (Driver.Phase != NetPhase.Idle && Driver.Phase != NetPhase.Failed) Reset();
+            Driver.JoinRoom(code);
+        }
+
+        public void StartQuickPlay()
+        {
+            if (Driver.Phase != NetPhase.Idle && Driver.Phase != NetPhase.Failed) Reset();
+            Driver.StartQuickPlay();
+            if (Rig != null) Later(2f, () => { var p = Rig.AddPhone("Fake stranger"); p.Driver.StartQuickPlay(); });
+        }
+
+        /// <summary>Leave the room (or give up a failed attempt) and get a fresh connection ready.</summary>
+        public void Reset()
+        {
+            Driver.Leave();
+            _inMatchScene = false;
+            NewDriver();
+        }
+
+        private void FakeJoin(string name)
+        {
+            if (Session == null || !Session.Room.IsValid) return;
+            Rig.AddPhone(name, new LinkProfile(80f, 15f, 0.02f)).Driver.JoinRoom(Session.Room);
+        }
+
+        private void Later(float seconds, Action act) => _later.Add((_clock + seconds, act));
+
+        // ---------------------------------------------------------------- the frame
+
+        private void Update()
+        {
+            float dt = Time.unscaledDeltaTime;
+            _clock += dt;
+            for (int i = _later.Count - 1; i >= 0; i--)
+                if (_clock >= _later[i].at) { var a = _later[i].act; _later.RemoveAt(i); a(); }
+            Rig?.Update(dt);
+            Driver?.Update(dt);
+        }
+
+        private void OnMatchStarted()
+        {
+            if (_inMatchScene || !LoadSceneOnStart) return;
+            _inMatchScene = true;
+            GameSession.Mode = Driver.Session.IsQuickPlayRoom ? GameMode.QuickMatch : GameMode.Friends;
+            GameSession.Teammates = 0;
+            SceneFlow.Go(MapKeys.Playable, "Saltmarsh Sanatorium  ·  ward wing  ·  2 a.m.  ·  " + Driver.Session.Room);
+        }
+
+        /// <summary>Background: an AI takes the Warden at once. Back: always tear down and rejoin with the stored room.</summary>
+        private void OnApplicationPause(bool paused)
+        {
+            if (Driver == null || Driver.Phase != NetPhase.Playing) return;
+            if (paused)
+            {
+                _resumeRoom = Driver.Session.Room;
+                Driver.NotifyBackground();
+                NetEvent("background", "app paused in " + _resumeRoom);
+                return;
+            }
+            if (!_resumeRoom.IsValid) return;
+            NetEvent("resume", "rejoining " + _resumeRoom);
+            var room = _resumeRoom;
+            _resumeRoom = default;
+            Driver.Leave();
+            NewDriver();
+            Driver.JoinRoom(room);       // SimRunner follows the new driver once it is playing again
+        }
+
+        public void NetEvent(string kind, string detail)
+        {
+            LastNetEvent = kind + ": " + detail;
+            Debug.Log("[Net] " + LastNetEvent);
+            if (PerfRecorder.Instance != null) PerfRecorder.Instance.AddEvent("net." + kind, detail);
+        }
+    }
+}

@@ -191,7 +191,9 @@ namespace HollowLaws.Net
                     s.Pending.SaidName = false;
                 }
                 while (_commands.Count > 0) m.Apply(_commands.Dequeue());   // player actions land between ticks, in order
+                var before = m.Outcome;
                 m.Step();
+                if (before == MatchOutcome.Running && m.Outcome != MatchOutcome.Running) Session.SetRoomOpen(false);   // the case is over: nobody new joins
                 PublishEvents();
                 if (m.Tick % Settings.DigestEveryTicks == 0) SendDigest();
                 if (m.Tick % Settings.KeyframeEveryTicks == 0) SendKeyframe(NetTarget.Others);

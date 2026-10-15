@@ -105,10 +105,9 @@ namespace HollowLaws.Game.Case
         private void Tap()
         {
             string me = runner.LocalPlayerId;
-            if (_in != null) { runner.Queue(m => m.Unhide(me)); Haptics.Tap(); return; }
+            if (_in != null) { runner.Command(new MatchCommand(CommandKind.Unhide, me)); Haptics.Tap(); return; }
             if (_near == null) return;
-            string id = _near.Id;
-            runner.Queue(m => m.Hide(me, id));
+            runner.Command(new MatchCommand(CommandKind.Hide, me, _near.Id));
             Haptics.Tap();
         }
 

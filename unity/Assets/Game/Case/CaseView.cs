@@ -198,8 +198,7 @@ namespace HollowLaws.Game.Case
             string me = runner.LocalPlayerId;
             if (mk.IsClue)
             {
-                int index = mk.Index;
-                runner.Queue(match => Debug.Log($"[Case] read clue {index}: {(match.Inspect(me, index) ? "found" : "refused")}"));
+                runner.Command(new MatchCommand(CommandKind.Inspect, me, index: mk.Index));
                 Haptics.Tap();
             }
             else if (m.MarkedLaws.Count == 0 && !m.HiddenLawRevealed)

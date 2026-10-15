@@ -239,8 +239,7 @@ namespace HollowLaws.Game.Case
         {
             var m = runner.Match;
             if (m == null || m.MarkedLaws.Contains(lawId) || (m.BoardConfidence.TryGetValue(lawId, out var v) && v < 0f)) return;
-            string me = runner.LocalPlayerId;
-            runner.Queue(match => match.MarkLaw(lawId, me));
+            runner.Command(new MatchCommand(CommandKind.MarkLaw, runner.LocalPlayerId, lawId));
         }
 
         private void Refresh()

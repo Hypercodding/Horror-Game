@@ -68,6 +68,8 @@ namespace HollowLaws.Net.Loopback
         /// <summary>False: the outside feeds input (the person on the dev phone).</summary>
         public bool Scripted = true;
         public bool AutoReady = true;
+        /// <summary>A scripted host: starts the match once at least two are in and everyone is ready.</summary>
+        public bool AutoStart;
 
         public FakePhone(LoopbackNetSession session, NetMatchDriver driver)
         {
@@ -87,6 +89,7 @@ namespace HollowLaws.Net.Loopback
             Driver.Update(dt);
             if (Scripted && Driver.TakeCorrection(out var delta)) Warden.Correct(delta);
             if (AutoReady && Driver.Phase == NetPhase.Lobby && !Driver.LocalReady && !Session.IsMaster) Driver.SetReady(true);
+            if (AutoStart && Session.IsMaster && Driver.Phase == NetPhase.Lobby && Driver.Lobby.Count >= 2 && Driver.AllReady) Driver.StartMatch();
         }
     }
 
