@@ -42,6 +42,10 @@ namespace HollowLaws.Game.Office
         private RectTransform _canvas;
         private CanvasGroup _home;
         private GameObject _play, _cases, _settings, _friends, _warden;
+        /// <summary>Tomorrow's Files in the office: the drawer, the phone, the paper, coming home (OfficeStory).</summary>
+        private OfficeStory _story;
+        private readonly List<GameObject> _extra = new List<GameObject>();
+        public OfficeStory Story => _story;
         private FriendsPanel _friendsPanel;
         private WardenRoom _wardenRoom;
         /// <summary>The Warden Room screen (tests drive it).</summary>
@@ -77,10 +81,15 @@ namespace HollowLaws.Game.Office
             // -flowtest: the player's own path, office -> TUTORIAL, so the office-to-map transition is tested too
             // (every other test starts in the map and missed the loader breaking after the office unloads)
             if (HollowLaws.Game.Perf.LaunchOptions.Has("-flowtest")) Invoke(nameof(GoTutorial), 2f);
+            // -tomorrowtest: the story mode's own path, office -> drawer -> Tomorrow -> home -> Today -> Deadline -> home
+            if (HollowLaws.Game.Perf.LaunchOptions.Has("-tomorrowtest")) HollowLaws.Game.Story.TomorrowTestDriver.Ensure();
+            // back from a story stage: what came back (the evidence, or the paper and the voicemail) before anything else
+            bool storyHome = _story.OnArrive();
+            if (storyHome) OfficeReturn.ToLobby = false;                  // its own BACK TO THE LOBBY button takes them there
             // -online create | join CODE | quick: straight into a room (two-phone and emulator tests)
             if (HollowLaws.Game.Perf.LaunchOptions.Has("-online")) Invoke(nameof(GoOnline), 1f);
             // back from an online case: straight to the room's lobby (the host starts the next case from there)
-            else if (OfficeReturn.ToLobby || HollowLaws.Game.Online.NetService.Instance?.Driver?.Phase == HollowLaws.Net.NetPhase.Lobby)
+            else if (!storyHome && (OfficeReturn.ToLobby || HollowLaws.Game.Online.NetService.Instance?.Driver?.Phase == HollowLaws.Net.NetPhase.Lobby))
             {
                 OfficeReturn.ToLobby = false;
                 OpenFriends();
@@ -104,7 +113,9 @@ namespace HollowLaws.Game.Office
             switch (spot.kind)
             {
                 case OfficeHotspot.Kind.Board: OpenPlay(); break;
-                case OfficeHotspot.Kind.Cabinet: OpenCases(); break;
+                case OfficeHotspot.Kind.Cabinet: _story.OpenCabinet(); break;
+                case OfficeHotspot.Kind.Phone: _story.OpenPhone(); break;
+                case OfficeHotspot.Kind.Newspaper: _story.OpenPaper(); break;
                 case OfficeHotspot.Kind.Lamp:
                     if (incidents != null) incidents.Toggle();
                     Sound(click);
@@ -177,6 +188,7 @@ namespace HollowLaws.Game.Office
             _settings.SetActive(false);
             _friends.SetActive(false);
             _warden.SetActive(false);
+            foreach (var g in _extra) g.SetActive(false);
             _home.alpha = 1f;
             _home.blocksRaycasts = true;
             if (fromWarden && isActiveAndEnabled)
@@ -199,9 +211,22 @@ namespace HollowLaws.Game.Office
             _settings.SetActive(false);
             _friends.SetActive(false);
             _warden.SetActive(false);
+            foreach (var g in _extra) g.SetActive(false);
             panel.SetActive(true);
             if (view != null && views != null) views.Show(view);
         }
+
+        /// <summary>A screen built by another office part (OfficeStory): the menu's panel look, hidden by BACK like the rest.</summary>
+        public RectTransform MakePanel(string name, string heading, string sub)
+        {
+            var p = Panel(name, heading, sub);
+            _extra.Add(p.gameObject);
+            p.gameObject.SetActive(false);
+            return p;
+        }
+
+        /// <summary>Show one of those screens (and move the eyes to a view).</summary>
+        public void ShowPanel(string name, GameObject panel, Transform view) => Show(name, panel, view);
 
         private void GoOnline()
         {
@@ -237,7 +262,7 @@ namespace HollowLaws.Game.Office
             if (_muffle.enabled != want) _muffle.enabled = want;
         }
 
-        private void Sound(AudioClip c)
+        public void Sound(AudioClip c)
         {
             if (ui != null && c != null) ui.PlayOneShot(c, 1f);
         }
@@ -287,6 +312,7 @@ namespace HollowLaws.Game.Office
             _wardenRoom = WardenRoom.Attach(this, warden, stage);
             _warden = warden.gameObject;
             _warden.SetActive(false);
+            _story = OfficeStory.Attach(this);
             var fade = Ui.Img("Fade", _canvas, null, new Color(0, 0, 0, 0), stretch: true);
             _fade = fade.GetComponent<Image>();
             if (officeCamera != null)
@@ -341,7 +367,7 @@ namespace HollowLaws.Game.Office
 
             var hp = Ui.Img("Headphones", root, icHeadphones, new Color(1, 1, 1, 0.55f));
             Ui.Anchor(hp, new Vector2(0, 0), new Vector2(80, 70), new Vector2(44, 44));
-            var hint = Ui.Label("Hint", root, font, "Headphones recommended.   Tap the board, the cabinet or the lamp.", 24, TextAnchor.MiddleLeft, new Color(1, 1, 1, 0.5f));
+            var hint = Ui.Label("Hint", root, font, "Headphones recommended.   Tap the board, the cabinet, the phone or the lamp.", 24, TextAnchor.MiddleLeft, new Color(1, 1, 1, 0.5f));
             Ui.Anchor((RectTransform)hint.transform, new Vector2(0, 0), new Vector2(620, 70), new Vector2(1060, 40));
             DevHarrowEntry(root);
         }

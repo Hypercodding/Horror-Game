@@ -120,7 +120,7 @@ namespace HollowLaws.Game.Online
 
         private void NewDriver(bool disposeOld = true)
         {
-            if (Driver != null && disposeOld) { Driver.MatchStarted -= OnMatchStarted; Driver.Dispose(); }
+            if (Driver != null && disposeOld) { Driver.MatchStarted -= OnMatchStarted; Driver.StoryStarted -= OnStoryStarted; Driver.Dispose(); }
             var content = SimContent.Load();
             INetSession session;
             if (LoopbackMode)
@@ -137,6 +137,8 @@ namespace HollowLaws.Game.Online
             };
             Driver = new NetMatchDriver(session, content, settings) { Telemetry = this };
             Driver.MatchStarted += OnMatchStarted;
+            Driver.StoryStarted += OnStoryStarted;
+            Driver.StoryProgressOf = HollowLaws.Game.Story.StorySaves.Load;     // a story room plays from the host's own save
         }
 
         /// <summary>Dev cloud: rooms for every failure, and a fake host waiting in its own room for you to join.</summary>
@@ -222,6 +224,7 @@ namespace HollowLaws.Game.Online
             _inMatchScene = false;
             var old = Driver;
             old.MatchStarted -= OnMatchStarted;
+            old.StoryStarted -= OnStoryStarted;
             old.LeaveGracefully();
             if (old.Phase != NetPhase.Idle) _retiring.Add(old);
             else old.Dispose();
@@ -291,6 +294,15 @@ namespace HollowLaws.Game.Online
             GameSession.Mode = Driver.Session.IsQuickPlayRoom ? GameMode.QuickMatch : GameMode.Friends;
             GameSession.Teammates = 0;
             SceneFlow.Go(MapKeys.Playable, "Saltmarsh Sanatorium  ·  ward wing  ·  2 a.m.  ·  " + Driver.Session.Room);
+        }
+
+        /// <summary>The host started a Tomorrow's Files stage: into Harrow Court (StoryStage joins the driver's story).</summary>
+        private void OnStoryStarted()
+        {
+            if (_inMatchScene || !LoadSceneOnStart) return;
+            _inMatchScene = true;
+            GameSession.Teammates = 0;
+            HollowLaws.Game.Story.StorySession.BeginOnline(Driver.Mode.CaseId, Driver.Mode.Stage);
         }
 
         private float _pausedAt = -1f;

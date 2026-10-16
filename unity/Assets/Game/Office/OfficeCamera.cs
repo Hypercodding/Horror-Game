@@ -6,6 +6,8 @@ namespace HollowLaws.Game.Office
     public sealed class OfficeCamera : MonoBehaviour
     {
         public Transform home, board, cabinet;
+        [Tooltip("Looking down at the desk: the phone and the paper (Tomorrow's Files).")]
+        public Transform desk;
         [Tooltip("Seconds to settle on a new view.")]
         public float ease = 0.9f;
 

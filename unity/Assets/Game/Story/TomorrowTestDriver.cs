@@ -1,0 +1,289 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
+using HollowLaws.Game.Office;
+using HollowLaws.Game.Perf;
+using HollowLaws.Sim.Story;
+using UnityEngine;
+
+namespace HollowLaws.Game.Story
+{
+    /// <summary>
+    /// Test only (-tomorrowtest): the story mode's whole loop on a device with no human (research/31 P3 "full loop"):
+    /// office -> cabinet -> drawer -> the opening call -> Tomorrow (read the scene, understood too much, leave) -> home
+    /// (the evidence, the between-stages call) -> Today (talk to Irene, lock the hatch, swap the milk) -> the Deadline
+    /// (the save point) -> home (the paper, the voicemail, the drawer). A screenshot per step
+    /// (tomorrow_shell_NN_name.png in the app's files folder: adb pull), "[TomorrowTest]" log lines and a JSON summary.
+    /// Starts from a clean case save. Lives across scene loads.
+    /// </summary>
+    public sealed class TomorrowTestDriver : MonoBehaviour
+    {
+        public const string Case = "scenario.case1_kitchen_2b";
+        private static TomorrowTestDriver _instance;
+        private int _shot;
+        private readonly List<string> _checks = new List<string>();
+        private int _failed;
+        private readonly StringBuilder _json = new StringBuilder();
+
+        /// <summary>The run's result (tests read it): null while running.</summary>
+        public static string Result { get; private set; }
+        /// <summary>Screenshots go here instead of the app's folder (editor tests).</summary>
+        public static string ShotFolder;
+        /// <summary>The run finished (passed or not).</summary>
+        public static bool Done { get; private set; }
+
+        public static void Ensure()
+        {
+            if (_instance != null) return;
+            var go = new GameObject("TomorrowTestDriver");
+            DontDestroyOnLoad(go);
+            _instance = go.AddComponent<TomorrowTestDriver>();
+        }
+
+        private void Start()
+        {
+            Result = null;
+            Done = false;
+            StorySaves.EraseAll(Case);
+            StartCoroutine(Run());
+        }
+
+        private static void Log(string s) => Debug.Log("[TomorrowTest] " + s);
+
+        private void Check(string what, bool ok, string detail = "")
+        {
+            _checks.Add((ok ? "ok   " : "FAIL ") + what + (detail.Length > 0 ? "  (" + detail + ")" : ""));
+            if (!ok) _failed++;
+            Log((ok ? "ok: " : "FAIL: ") + what + (detail.Length > 0 ? " (" + detail + ")" : ""));
+        }
+
+        private IEnumerator Shot(string name)
+        {
+            yield return new WaitForEndOfFrame();
+            string file = $"tomorrow_shell_{++_shot:00}_{name}.png";
+            if (ShotFolder != null) file = Path.Combine(ShotFolder, file);
+            ScreenCapture.CaptureScreenshot(file);
+            Log("shot " + file);
+            yield return new WaitForSecondsRealtime(0.4f);
+        }
+
+        private static IEnumerator WaitFor(System.Func<bool> until, float seconds)
+        {
+            float t = 0f;
+            while (!until() && t < seconds) { t += Time.unscaledDeltaTime; yield return null; }
+        }
+
+        private static OfficeMenu Office => FindAnyObjectByType<OfficeMenu>();
+
+        private IEnumerator Run()
+        {
+            Log("start");
+            // ---------------------------------------------------------------- the office
+            yield return WaitFor(() => Office != null && Office.Story != null, 60f);
+            yield return new WaitForSecondsRealtime(4f);                 // the splash fades off, the room settles
+            var office = Office;
+            Check("office up with the story parts", office != null && office.Story != null);
+            if (office == null) { Finish(); yield break; }
+            yield return Shot("office");
+            Check("the phone rings for the opening call", office.Story.PhoneRinging);
+            office.Story.OpenCabinet();
+            yield return new WaitForSecondsRealtime(1.2f);
+            yield return Shot("cabinet_drawers");
+            office.Story.OpenDrawer();
+            yield return new WaitForSecondsRealtime(1.2f);
+            Check("drawer shows case 1 unopened with BEGIN", office.Story.DrawerText.Contains(Case + "|UNOPENED|BEGIN"), office.Story.DrawerText);
+            yield return Shot("drawer");
+            office.Story.Begin(Case, FileAction.Begin);                 // the opening call comes first
+            yield return new WaitForSecondsRealtime(1f);
+            Check("BEGIN waits for the ringing phone", office.Story.PhoneText.StartsWith("ringing call.case1.opening"), office.Story.PhoneText);
+            yield return Shot("phone_ringing");
+            office.Story.PickUp();
+            yield return new WaitForSecondsRealtime(0.6f);
+            for (int i = 0; i < 4; i++) office.Story.NextLine();
+            yield return new WaitForSecondsRealtime(0.4f);
+            Check("the call plays as subtitles", office.Story.CallLine.Length > 0, office.Story.CallLine);
+            yield return Shot("opening_call");
+            for (int i = 0; i < 40 && office.Story.CallPlaying; i++) office.Story.NextLine();
+            Check("the phone is quiet after the call", !office.Story.PhoneRinging);
+            office.Story.Begin(Case, FileAction.Begin);
+
+            // ---------------------------------------------------------------- Tomorrow
+            yield return WaitFor(() => StoryStage.Instance != null && StoryStage.Instance.Match != null, 90f);
+            var stage = StoryStage.Instance;
+            Check("Tomorrow loads", stage != null && stage.Tomorrow, StorySession.LoadedKey);
+            if (stage == null) { Finish(); yield break; }
+            Log("stage scene: " + StorySession.LoadedKey);
+            yield return new WaitForSecondsRealtime(2.5f);
+            var hud = stage.GetComponent<StoryHud>();
+            Check("the title card shows TOMORROW", hud != null && hud.TitleText == "TOMORROW");
+            yield return Shot("tomorrow_title");
+            stage.Invulnerable(true);
+            var m = stage.Match;
+            bool firstCard = true;
+            foreach (var room in new[] { "room.2b_kitchen", "room.2b_living", "room.2b_bedroom", "room.lobby", "room.laundry", "room.2_stair", "room.3d_darkroom" })
+            {
+                stage.TeleportTo(room);
+                yield return new WaitForSecondsRealtime(0.5f);
+                foreach (var c in m.Scenario.Def.Clues)
+                {
+                    if (c.Room != room) continue;
+                    stage.Command(new StoryCommand(StoryCommandKind.InspectClue, stage.LocalId, c.Id));
+                    yield return new WaitForSecondsRealtime(0.4f);
+                    if (firstCard && hud.CardOpen) { firstCard = false; yield return Shot("clue_card"); }
+                    hud.CloseCard();
+                }
+                if (room == "room.2b_kitchen") yield return Shot("kitchen_tomorrow");
+            }
+            Check("clues read in Tomorrow", m.Progress.Clues.Count >= 6, m.Progress.Clues.Count + " clues");
+            Check("understood too much", m.Understood);
+            yield return new WaitForSecondsRealtime(1f);
+            yield return Shot("understood");
+            stage.TeleportTo("room.lobby");
+            yield return new WaitForSecondsRealtime(0.6f);
+            stage.Command(new StoryCommand(StoryCommandKind.LeaveScene, stage.LocalId));
+            yield return WaitFor(() => stage.Ended, 5f);
+            Check("leaving by the lobby ends Tomorrow", stage.Ended && stage.EndProgress.Stage == CaseStage.TomorrowDone);
+            yield return new WaitForSecondsRealtime(0.8f);
+            yield return Shot("tomorrow_end");
+
+            // ---------------------------------------------------------------- home: the evidence
+            yield return WaitFor(() => Office != null && Office.Story != null && Office.Story.HomeText.StartsWith("evidence"), 60f);
+            office = Office;
+            yield return new WaitForSecondsRealtime(2.5f);
+            Check("home shows the evidence", office != null && office.Story.HomeText.StartsWith("evidence"), office != null ? office.Story.HomeText.Replace("\n", ",") : "");
+            Check("the save says Tomorrow is done", StorySaves.Load(Case)?.Stage == CaseStage.TomorrowDone);
+            Check("the board pins the evidence", office.Story.Board != null && office.Story.Board.Pinned > 0, office.Story.Board != null ? office.Story.Board.Pinned + " cards" : "no board");
+            yield return Shot("home_evidence");
+            Check("the phone rings between the stages", office.Story.PhoneRinging);
+            office.Story.PickUp();
+            yield return new WaitForSecondsRealtime(0.5f);
+            office.Story.NextLine();
+            yield return new WaitForSecondsRealtime(0.3f);
+            yield return Shot("between_call");
+            for (int i = 0; i < 40 && office.Story.CallPlaying; i++) office.Story.NextLine();
+            office.Story.OpenDrawer();
+            yield return new WaitForSecondsRealtime(1f);
+            Check("the drawer offers CONTINUE", office.Story.DrawerText.Contains("TOMORROW DONE|CONTINUE"), office.Story.DrawerText);
+            yield return Shot("drawer_tomorrow_done");
+            office.Story.Begin(Case, FileAction.Continue);
+
+            // ---------------------------------------------------------------- Today
+            yield return WaitFor(() => StoryStage.Instance != null && StoryStage.Instance != stage && StoryStage.Instance.Match != null, 90f);
+            stage = StoryStage.Instance;
+            m = stage != null ? stage.Match : null;
+            Check("Today loads", m != null && m.Stage == Stage.Today, StorySession.LoadedKey);
+            if (m == null) { Finish(); yield break; }
+            hud = stage.GetComponent<StoryHud>();
+            yield return new WaitForSecondsRealtime(2.5f);
+            Check("the clock reads 21:00", hud.ClockText.Contains("21:0"), hud.ClockText);
+            yield return Shot("today_title");
+            stage.TeleportTo("room.2b_living");
+            yield return new WaitForSecondsRealtime(1.5f);
+            Face(stage, "person.irene_vale");
+            yield return new WaitForSecondsRealtime(0.8f);
+            var actors = stage.GetComponent<StoryActors>();
+            Check("the people stand in", actors != null && actors.PeopleShown >= 4, actors != null ? actors.PeopleShown + " shown" : "");
+            yield return Shot("today_irene");
+            hud.OpenDialogue("person.irene_vale");
+            yield return new WaitForSecondsRealtime(0.5f);
+            Check("Irene has a line for you", hud.CardOpen, hud.CardText);
+            yield return Shot("dialogue");
+            var irene = m.Person("person.irene_vale");
+            var line = m.CurrentLine(irene);
+            if (line != null)
+            {
+                string choice = line.Choices[0].Id;
+                foreach (var ch in line.Choices) if (ch.Trust > 0) { choice = ch.Id; break; }
+                hud.CloseCard();
+                stage.Command(new StoryCommand(StoryCommandKind.Talk, stage.LocalId, irene.Id, choice));
+            }
+            yield return new WaitForSecondsRealtime(0.6f);
+            Check("the line was said", m.UsedDialogue.Count > 0);
+            stage.TeleportTo("room.2b_kitchen");
+            yield return new WaitForSecondsRealtime(0.8f);
+            stage.Command(new StoryCommand(StoryCommandKind.Intervene, stage.LocalId, "intervention.lock_hatch"));
+            yield return new WaitForSecondsRealtime(0.6f);
+            Check("the hatch is locked", m.HasFlag("hatch_locked"), m.WhyNot(stage.LocalId, "intervention.lock_hatch") ?? "");
+            yield return Shot("hatch_locked");
+            stage.RunUntil("22:57");
+            stage.TeleportTo("room.laundry");
+            yield return new WaitForSecondsRealtime(0.8f);
+            string why = m.WhyNot(stage.LocalId, "intervention.swap_milk");
+            stage.Command(new StoryCommand(StoryCommandKind.Intervene, stage.LocalId, "intervention.swap_milk"));
+            yield return new WaitForSecondsRealtime(0.6f);
+            Check("the milk is swapped", m.HasFlag("milk_swapped"), why ?? "");
+            yield return Shot("milk_swapped");
+
+            // ---------------------------------------------------------------- the Deadline
+            stage.RunUntil("23:11");
+            yield return new WaitForSecondsRealtime(1.5f);
+            Check("the Deadline begins at 23:10", m.Stage == Stage.Deadline, hud.ClockText);
+            Check("the save point is written", stage.SavePointWritten && StorySaves.Load(Case)?.Resume != null);
+            yield return Shot("deadline");
+            stage.RunUntil("23:40");
+            yield return WaitFor(() => stage.Ended, 5f);
+            Check("the night ends with an outcome", m.Outcome != null, m.Outcome?.Id ?? "");
+            Log("outcome " + (m.Outcome?.Id ?? "-") + (m.Outcome != null && m.Outcome.Best ? " (best)" : ""));
+            yield return new WaitForSecondsRealtime(1f);
+            yield return Shot("deadline_end");
+
+            // ---------------------------------------------------------------- home: the consequence
+            yield return WaitFor(() => Office != null && Office.Story != null && Office.Story.HomeText.StartsWith("consequence"), 60f);
+            office = Office;
+            yield return new WaitForSecondsRealtime(2.5f);
+            var save = StorySaves.Load(Case);
+            Check("home shows the consequence", office != null && office.Story.HomeText.StartsWith("consequence"), office != null ? office.Story.HomeText.Replace("\n", ",") : "");
+            Check("the save has the outcome on file", save != null && save.Stage == CaseStage.Finished && save.OutcomeId == m.Outcome?.Id);
+            yield return Shot("home_consequence");
+            Check("the phone rings with the voicemail", office.Story.PhoneRinging);
+            office.Story.PickUp();
+            yield return new WaitForSecondsRealtime(0.5f);
+            office.Story.NextLine();
+            yield return new WaitForSecondsRealtime(0.3f);
+            yield return Shot("voicemail");
+            for (int i = 0; i < 40 && office.Story.CallPlaying; i++) office.Story.NextLine();
+            office.Story.OpenPaper();
+            yield return new WaitForSecondsRealtime(1f);
+            var paper = CaseDesk.Paper(m.Scenario.Def, HollowLaws.Game.Sim.SimContent.Load().StoryTexts.TryGetValue(Case, out var t) ? t : null, save);
+            Check("the paper's headline is the outcome's", paper != null && office.Story.PaperText == paper.Headline, office.Story.PaperText);
+            Check("the desk paper prop prints it", office.Story.PaperProp == null || office.Story.PaperProp.Shown.Replace("\n", " ") == paper?.Headline, office.Story.PaperProp != null ? office.Story.PaperProp.Shown : "no prop");
+            yield return Shot("paper");
+            office.Back();
+            yield return new WaitForSecondsRealtime(1.2f);
+            yield return Shot("office_after");
+            office.Story.OpenDrawer();
+            yield return new WaitForSecondsRealtime(1f);
+            Check("the drawer offers REPLAY FROM TODAY", office.Story.DrawerText.Contains("OUTCOME ON FILE|REPLAY FROM TODAY"), office.Story.DrawerText);
+            yield return Shot("drawer_outcome");
+            _json.Append("\"outcome\":\"").Append(m.Outcome?.Id).Append("\",");
+            Finish();
+        }
+
+        private static void Face(StoryStage stage, string personId)
+        {
+            var m = stage.Match;
+            var a = m.Person(personId);
+            var at = stage.ToUnity(a.Pos, 1.5f);
+            var from = stage.player.position;
+            var dir = at - from; dir.y = 0f;
+            if (dir.sqrMagnitude < 0.01f) return;
+            stage.Respawn(from, Quaternion.LookRotation(dir).eulerAngles.y);
+            var cam = stage.playerCamera != null ? stage.playerCamera.transform : null;
+            if (cam != null && cam.parent != null) cam.localRotation = Quaternion.Euler(5f, 0f, 0f);
+        }
+
+        private void Finish()
+        {
+            Done = true;
+            Result = _failed == 0 ? "PASS" : $"FAIL ({_failed})";
+            Log($"{Result}: {_checks.Count - _failed}/{_checks.Count} checks");
+            foreach (var c in _checks) Log("  " + c);
+            _json.Insert(0, "{").Append("\"result\":\"").Append(Result).Append("\",\"checks\":[");
+            for (int i = 0; i < _checks.Count; i++) _json.Append(i > 0 ? "," : "").Append('"').Append(_checks[i].Replace("\"", "'").Replace("\\", "/")).Append('"');
+            _json.Append("]}");
+            try { File.WriteAllText(Path.Combine(ShotFolder ?? Application.persistentDataPath, "tomorrow_shell.json"), _json.ToString()); }
+            catch (IOException e) { Log("could not write the summary: " + e.Message); }
+        }
+    }
+}

@@ -32,7 +32,10 @@ namespace HollowLaws.Game.Office
         private Text _homeStatus, _joinError, _busyText, _code, _region, _lobbyStatus, _devHint, _primaryLabel, _aiNote;
         private InputField _input;
         private RectTransform _joinButton, _createInstead, _primary, _share, _spinner, _aiSwitch;
-        private Text _aiSwitchLabel;
+        private Text _aiSwitchLabel, _modeLabel;
+        private RectTransform _modeSwitch;
+        private HollowLaws.Net.RoomMode _lastMode;
+        private bool _modeShownOnce;
         private Image _aiSwitchLamp;
         private readonly SeatCard[] _cards = new SeatCard[Seats];
         private readonly List<int> _humanBodies = new List<int>();
@@ -163,6 +166,11 @@ namespace HollowLaws.Game.Office
             ((RectTransform)_aiSwitchLabel.transform).offsetMin = new Vector2(56, 0);
             _aiSwitchLamp = Ui.Img("Lamp", _aiSwitch, HudSprites.Disc(64, 0f), new Color(1, 1, 1, 0.25f)).GetComponent<Image>();
             Ui.Anchor((RectTransform)_aiSwitchLamp.transform, new Vector2(0, 0.5f), new Vector2(44, 0), new Vector2(22, 22));
+            // the host's mode switch (protocol 4): Hollow Laws, or Tomorrow's Files case N (Tomorrow / Today); guests see it
+            var mode = Button(_lobby, "HOLLOW LAWS", false, new Vector2(-480, 345), new Vector2(760, 70), CycleMode);
+            _modeSwitch = mode.rect;
+            _modeLabel = mode.label;
+            _modeLabel.fontSize = 26;
             var primary = Button(_lobby, "READY", true, new Vector2(150, -440), new Vector2(460, 104), Primary);
             _primary = primary.rect;
             _primaryLabel = primary.label;
@@ -563,6 +571,7 @@ namespace HollowLaws.Game.Office
                 else card.ShowOpen();
             }
 
+            RefreshMode(d);
             bool master = d.Session.IsMaster;
             int countdown = d.QuickPlayCountdown >= 0 ? Mathf.CeilToInt(d.QuickPlayCountdown) : -1;
             bool hold = Time.unscaledTime < _statusHoldUntil;
@@ -606,6 +615,35 @@ namespace HollowLaws.Game.Office
 
         private bool _lastLocalReady, _lastHold, _lastAiFill;
         private int _lastPeople = -1;
+
+        /// <summary>What the room plays, on the switch and on every seat card (only when it changed).</summary>
+        private void RefreshMode(NetMatchDriver d)
+        {
+            var mode = d.Mode;
+            bool quick = d.Session.IsQuickPlayRoom;
+            if (_modeSwitch.gameObject.activeSelf == quick) _modeSwitch.gameObject.SetActive(!quick);
+            Enable(_modeSwitch, d.Session.IsMaster);
+            if (_modeShownOnce && mode.SameAs(_lastMode)) return;
+            _modeShownOnce = true;
+            _lastMode = mode;
+            _modeLabel.text = "PLAYING:  " + mode.Label + (d.Session.IsMaster ? "" : "   (the host's choice)");
+            string seat = mode.IsStory ? "TOMORROW'S FILES · " + mode.CaseNumber + " · " + (mode.Stage == HollowLaws.Sim.Story.Stage.Tomorrow ? "TOMORROW" : "TODAY") : "";
+            foreach (var c in _cards) c.ShowMode(seat);
+        }
+
+        /// <summary>The room's mode as shown (tests and screenshots).</summary>
+        public string ModeText => _modeLabel != null ? _modeLabel.text : "";
+
+        /// <summary>The host's mode switch: Hollow Laws -> Tomorrow's Files case 1 (its next stage by the host's save) ->
+        /// the other stage -> Hollow Laws. Later cases join the cycle once unlocked.</summary>
+        public void CycleMode()
+        {
+            var d = NetService.Instance?.Driver;
+            if (d == null || !d.Session.IsMaster || d.Phase != NetPhase.Lobby || d.Session.IsQuickPlayRoom) return;
+            d.SetMode(HollowLaws.Game.Story.StoryLobby.Next(d.Mode));
+            _modeShownOnce = false;
+            RefreshLobby(d);
+        }
 
         /// <summary>The host's lobby switch (tests call it too).</summary>
         public void ToggleAiFill()

@@ -168,6 +168,8 @@ namespace HollowLaws.EditorTools
             rig.board = View("View_Board", new Vector3(0f, 1.62f, wallZ - 1.25f), new Vector3(0f, 1.62f, wallZ));
             rig.cabinet = View("View_Cabinet", new Vector3(0.55f, 1.35f, 2.2f), new Vector3(1.5f, 0.85f, 3.45f));
             camGo.transform.SetPositionAndRotation(rig.home.position, rig.home.rotation);
+            // Tomorrow's Files: the desk phone, the evening paper, the drawer's label, the desk view (research/31 §8)
+            HollowLaws.EditorTools.Story.OfficeStoryProps.Build(_root, rig, cabinet);
 
             var budget = new GameObject("TierLightBudget").AddComponent<TierLightBudget>();
             budget.flashlights = new[] { spot };

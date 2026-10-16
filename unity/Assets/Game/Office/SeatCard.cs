@@ -26,7 +26,7 @@ namespace HollowLaws.Game.Office
         public readonly RectTransform Root;
         private readonly Image _card, _frame, _light, _glow;
         private readonly RawImage _portrait;
-        private readonly Text _name, _role, _state, _ping, _host, _you, _initial, _change;
+        private readonly Text _name, _role, _state, _ping, _host, _you, _initial, _change, _mode;
         private readonly RectTransform _hostTag, _youTag, _status;
         private readonly Image[] _bars = new Image[4];
 
@@ -72,6 +72,7 @@ namespace HollowLaws.Game.Office
 
             _name = Line(Root, menu.fontBold, 36, Paper, -372f, 46f);
             _role = Line(Root, menu.font, 21, new Color(WardenHud.Amber.r, WardenHud.Amber.g, WardenHud.Amber.b, 0.85f), -420f, 28f);
+            _mode = Line(Root, menu.font, 17, Faint, -452f, 24f);          // what the room plays: guests see the host's choice
 
             // the status row: a lamp and its word on the left, the ping on the right
             _status = new GameObject("Status", typeof(RectTransform)).GetComponent<RectTransform>();
@@ -137,6 +138,10 @@ namespace HollowLaws.Game.Office
             Ui.Stretch((RectTransform)label.transform);
             return tag;
         }
+
+        /// <summary>The room's mode under the role ("TOMORROW'S FILES · CASE 1 · TODAY"); empty for Hollow Laws.</summary>
+        public void ShowMode(string mode) => Set(_mode, mode ?? "");
+        public string ModeShown => _mode.text;
 
         private static void Set(Text t, string s) { if (!ReferenceEquals(t.text, s) && t.text != s) t.text = s; }
 
