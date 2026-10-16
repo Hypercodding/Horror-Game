@@ -16,6 +16,10 @@ namespace HollowLaws.Game.Presentation
         public float startAngle;
         public float seconds = 1.2f;
         public bool locked;
+        [Tooltip("Optional: what using it does instead of swinging (a lift button); return false when nothing happened.")]
+        public System.Func<bool> onUse;
+        [Tooltip("Optional: the prompt's word instead of OPEN / CLOSE (a lift button: \"LIFT 2\").")]
+        public string useLabel;
         [Header("Sound (optional)")]
         public AudioSource audioSource;
         public AudioClip creakOpen, creakClose, shut, rattle;
@@ -54,6 +58,7 @@ namespace HollowLaws.Game.Presentation
         /// <summary>Opens or shuts the door. Returns false (and rattles it) when locked.</summary>
         public bool Use()
         {
+            if (onUse != null) return onUse();
             if (locked) { _rattle = 0.45f; Play(rattle); return false; }
             IsOpen = !IsOpen;
             Play(IsOpen ? creakOpen : creakClose);

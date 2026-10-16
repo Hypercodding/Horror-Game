@@ -20,9 +20,13 @@ namespace HollowLaws.Game.Maps
         [Tooltip("Played once as the title appears.")]
         public AudioClip sting;
 
-        public static bool SkipsOffice => LaunchOptions.Has("-benchmark") || LaunchOptions.Has("-sandbox") || LaunchOptions.Has("-selftest") || LaunchOptions.Has("-play");
+        /// <summary>-map harrow [-state tomorrow|today]: straight into the Harrow Court greybox (Tomorrow's Files, P2).</summary>
+        public static bool HarrowRequested => LaunchOptions.Value("-map") == "harrow";
 
-        public static string RequestedMap => LaunchOptions.Has("-benchmark") ? MapKeys.Benchmark : LaunchOptions.Has("-sandbox") ? MapKeys.Sandbox
+        public static bool SkipsOffice => HarrowRequested || LaunchOptions.Has("-benchmark") || LaunchOptions.Has("-sandbox") || LaunchOptions.Has("-selftest") || LaunchOptions.Has("-play");
+
+        public static string RequestedMap => HarrowRequested ? MapKeys.Harrow(LaunchOptions.Value("-state") ?? "tomorrow")
+            : LaunchOptions.Has("-benchmark") ? MapKeys.Benchmark : LaunchOptions.Has("-sandbox") ? MapKeys.Sandbox
             : LaunchOptions.Has("-selftest") && !LaunchOptions.Has("-play") ? MapKeys.LookTest   // the scripted checks know the corridor's layout
             : SkipsOffice ? MapKeys.Playable : MapKeys.Office;
 

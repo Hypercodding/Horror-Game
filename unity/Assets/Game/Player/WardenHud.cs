@@ -150,10 +150,17 @@ namespace HollowLaws.Game.Player
             // keep it on screen and out of the thumbs' corners (the same middle band as every world prompt: at 12 % it
             // could sit on the sprint chevron)
             _prompt.position = WorldPrompt.Clamp(sp);
-            int action = door.locked ? 3 : door.IsOpen ? 2 : 1;
-            if (action != _shownAction)
+            int action = door.useLabel != null ? 4 : door.locked ? 3 : door.IsOpen ? 2 : 1;
+            if (action != _shownAction || (action == 4 && !ReferenceEquals(door.useLabel, _promptLabel.text)))
             {
                 _shownAction = action;
+                if (action == 4)
+                {
+                    _promptIcon.sprite = icDoorOpen;
+                    _promptLabel.text = door.useLabel;       // a lift button: its own word (set on change, not per frame)
+                    _promptIcon.color = Line;
+                    return;
+                }
                 _promptIcon.sprite = action == 2 ? icDoorClosed : icDoorOpen;
                 _promptLabel.text = action == 1 ? "OPEN" : action == 2 ? "CLOSE" : "LOCKED";
                 _promptIcon.color = action == 3 ? new Color(1f, 0.45f, 0.4f) : Line;

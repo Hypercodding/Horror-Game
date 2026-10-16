@@ -29,6 +29,8 @@ namespace HollowLaws.EditorTools
             public string Group = "";
             /// <summary>A development map (look test, sandbox, benchmark): left out of release builds.</summary>
             public bool Dev;
+            /// <summary>Its group packs each scene into its own bundle (streamed sections: Harrow Court's levels).</summary>
+            public bool Separate;
         }
 
         /// <summary>Release builds ship only the game's maps (scripts/build_android.sh --release).</summary>
@@ -38,14 +40,28 @@ namespace HollowLaws.EditorTools
         /// download stays under Play's 200 MB while the player still installs everything at once (--release --aab).</summary>
         public static bool AppBundle;
 
-        public static readonly Map[] Maps =
+        public static readonly Map[] Maps = new Map[]
         {
             new Map { ScenePath = "Assets/Maps/Office/Office.unity", Key = MapKeys.Office, Group = "Map_Office" },
             new Map { ScenePath = "Assets/Maps/Saltmarsh/Saltmarsh.unity", Key = MapKeys.Playable, Group = "Map_Saltmarsh" },
             new Map { ScenePath = "Assets/Maps/Saltmarsh/LookTest_Corridor.unity", Key = MapKeys.LookTest, Group = "Map_LookTestCorridor", Dev = true },
             new Map { ScenePath = "Assets/Sandbox/TouchCorridor.unity", Key = MapKeys.Sandbox, Group = "Map_TouchCorridor", Dev = true },
             new Map { ScenePath = "Assets/Benchmarks/DarkCorridor/DarkCorridor.unity", Key = MapKeys.Benchmark, Group = "Map_DarkCorridor", Dev = true },
-        };
+        }.Concat(HarrowMaps()).ToArray();
+
+        /// <summary>Harrow Court greybox (Tomorrow's Files P2): per state a core scene (the map key) and six level sections,
+        /// one bundle each so the streamer loads only the player's level and its neighbours. Dev until the mode ships.</summary>
+        private static System.Collections.Generic.IEnumerable<Map> HarrowMaps()
+        {
+            foreach (var state in new[] { "tomorrow", "today" })
+            {
+                string group = "Map_Harrow_" + char.ToUpperInvariant(state[0]) + state.Substring(1);
+                string folder = "Assets/Maps/Harrow/" + state;
+                yield return new Map { ScenePath = $"{folder}/Harrow_{state}_Core.unity", Key = MapKeys.Harrow(state), Group = group, Dev = true, Separate = true };
+                for (int f = 0; f < 6; f++)
+                    yield return new Map { ScenePath = $"{folder}/Harrow_{state}_L{f}.unity", Key = MapKeys.HarrowLevel(state, f), Group = group, Dev = true, Separate = true };
+            }
+        }
 
         /// <summary>Idempotent: creates the Addressables settings, one group per map, the Boot scene, and sets the
         /// build's scene list to Boot only.</summary>
@@ -60,7 +76,7 @@ namespace HollowLaws.EditorTools
                 var group = settings.FindGroup(map.Group) ?? settings.CreateGroup(map.Group, false, false, true, null,
                     typeof(BundledAssetGroupSchema), typeof(ContentUpdateGroupSchema));
                 var bundled = group.GetSchema<BundledAssetGroupSchema>();
-                bundled.BundleMode = BundledAssetGroupSchema.BundlePackingMode.PackTogether;
+                bundled.BundleMode = map.Separate ? BundledAssetGroupSchema.BundlePackingMode.PackSeparately : BundledAssetGroupSchema.BundlePackingMode.PackTogether;
                 bundled.Compression = BundledAssetGroupSchema.BundleCompressionMode.LZ4;
                 bundled.BuildPath.SetVariableByName(settings, AddressableAssetSettings.kLocalBuildPath);
                 bundled.LoadPath.SetVariableByName(settings, AddressableAssetSettings.kLocalLoadPath);

@@ -1,0 +1,118 @@
+using HollowLaws.Game.Presentation;
+using HollowLaws.Sim.World;
+using UnityEngine;
+
+namespace HollowLaws.Game.Harrow
+{
+    /// <summary>
+    /// Presents Harrow Court's cage lift from the sim's LiftCar (HarrowRuntime.Links): the car rides at the sim's height,
+    /// the landing gates and the car gate slide with its gate state and block the shaft while shut, a rider standing in
+    /// the car moves with it. Standing at a landing gate calls the car (the landing button); the car's button sends it on
+    /// to the next floor (the prompt says which). Tomorrow the sim holds it jammed between floors 1 and 2: nothing moves.
+    /// Presentation only: the sim decides where the car is and when the gates open.
+    /// </summary>
+    public sealed class LiftView : MonoBehaviour
+    {
+        public string linkId = "link.lift";
+        public Transform car;
+        [Tooltip("The car's floor plate (the rider stands on it).")]
+        public BoxCollider carFloor;
+        [Tooltip("Blocks the car's open side while the gate is shut.")]
+        public Collider carGateBlock;
+        public Transform carGate;
+        [Tooltip("Per stop, bottom to top: the landing gate leaf and its blocking collider.")]
+        public Transform[] landingGates;
+        public Collider[] landingBlocks;
+        [Tooltip("Per stop: the point in front of the landing gate (outside the shaft).")]
+        public Vector3[] callSpots;
+        public DoorView carButton;
+        public Transform player;
+        [Tooltip("How far the gates slide open (m).")]
+        public float slide = 0.9f;
+
+        private LiftCar _car;
+        private float _lastY;
+        private CharacterController _body;
+        private int _shownTarget = -2;
+        private static readonly string[] Names = { "G", "1", "2", "3", "4", "5" };
+        private readonly string[] _labels = new string[8];
+
+        public LiftCar Car => _car;
+
+        private void Start()
+        {
+            var rt = HarrowRuntime.Instance;
+            if (rt == null) { enabled = false; return; }
+            _car = rt.Links.LiftOf(rt.Map.Link(linkId));
+            if (player != null) _body = player.GetComponent<CharacterController>();
+            for (int i = 0; i < _labels.Length; i++) _labels[i] = "LIFT  " + (i < Names.Length ? Names[i] : i.ToString());
+            if (carButton != null) carButton.onUse = PressInCar;
+            _lastY = _car.HeightM;
+            Place();
+        }
+
+        /// <summary>The next floor up (from the top: back to the ground).</summary>
+        private int NextStop() => (_car.StopIndex + 1) % _car.StopCount;
+
+        private bool PressInCar()
+        {
+            if (_car.Stuck) return false;
+            _car.Call(NextStop());
+            return true;
+        }
+
+        private void Place()
+        {
+            if (car != null) car.position = new Vector3(car.position.x, _car.HeightM, car.position.z);
+        }
+
+        private void LateUpdate()
+        {
+            if (_car == null) return;
+            float y = _car.HeightM, dy = y - _lastY;
+            _lastY = y;
+            Place();
+            // the rider goes with the car (standing on its plate, inside the cage)
+            if (dy != 0f && player != null && carFloor != null)
+            {
+                var b = carFloor.bounds;
+                var p = player.position;
+                float before = y - dy;                                   // the plate's top (the car's pivot) before this move
+                if (p.x > b.min.x && p.x < b.max.x && p.z > b.min.z && p.z < b.max.z && p.y > before - 0.35f && p.y < before + 0.6f)
+                {
+                    bool was = _body != null && _body.enabled;
+                    if (_body != null) _body.enabled = false;
+                    player.position = new Vector3(p.x, y + 0.02f, p.z);
+                    if (_body != null) _body.enabled = was;
+                }
+            }
+            // gates: the car's slides with its state; a landing's only while the car stands there
+            float open = _car.GateOpen01;
+            if (carGate != null) carGate.localPosition = new Vector3(-slide * open, carGate.localPosition.y, carGate.localPosition.z);
+            if (carGateBlock != null) carGateBlock.enabled = open < 0.95f;
+            int at = _car.Phase == LiftPhase.Stuck || _car.Phase == LiftPhase.Moving ? -1 : _car.StopIndex;
+            for (int i = 0; i < landingGates.Length; i++)
+            {
+                float o = i == at ? open : 0f;
+                if (landingGates[i] != null) landingGates[i].localPosition = new Vector3(-slide * o, landingGates[i].localPosition.y, landingGates[i].localPosition.z);
+                if (landingBlocks[i] != null) landingBlocks[i].enabled = o < 0.95f;
+            }
+            // the landing button: standing at a gate calls the car there
+            if (player != null && callSpots != null && !_car.Stuck)
+                for (int i = 0; i < callSpots.Length; i++)
+                {
+                    var d = player.position - callSpots[i];
+                    if (Mathf.Abs(d.y) < 1.2f && d.x * d.x + d.z * d.z < 1.0f && !_car.OpenAt(i) && !_car.Called(i)) _car.Call(i);
+                }
+            if (carButton != null)
+            {
+                int target = _car.Stuck ? -1 : NextStop();
+                if (target != _shownTarget)
+                {
+                    _shownTarget = target;
+                    carButton.useLabel = target < 0 ? "STUCK" : _labels[target];
+                }
+            }
+        }
+    }
+}

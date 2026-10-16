@@ -12,5 +12,15 @@ namespace HollowLaws.Game.Maps
         /// <summary>The home screen: the Warden's office.</summary>
         public const string Office = "map.office";
         public const string Benchmark = "map.dark_corridor";
+        /// <summary>Tomorrow's Files, Harrow Court greybox (research/31 P2): the core scene of each state; its levels stream in
+        /// as their own scenes (HarrowKeys). Development builds only for now.</summary>
+        public const string HarrowTomorrow = "map.harrow_tomorrow";
+        public const string HarrowToday = "map.harrow_today";
+
+        /// <summary>The core scene's key for a Harrow state ("tomorrow" or "today").</summary>
+        public static string Harrow(string state) => state == "today" ? HarrowToday : HarrowTomorrow;
+
+        /// <summary>Addressable key of one level's section of Harrow Court (floor 0 = basement .. 5 = roof).</summary>
+        public static string HarrowLevel(string state, int floor) => (state == "today" ? HarrowToday : HarrowTomorrow) + "_l" + floor;
     }
 }
