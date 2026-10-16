@@ -279,7 +279,7 @@ namespace HollowLaws.Game.Office
             CaseDef c = null;
             foreach (var x in _content.Scenarios.Values) if (x.Id == caseId) c = x;
             if (c == null) return;
-            if (action == FileAction.Begin && CaseDesk.OpeningPending(c, TextOf(c.Id), StorySaves.Load(c.Id), _log))
+            if (CaseDesk.OpeningPending(c, TextOf(c.Id), StorySaves.Load(c.Id), _log))
             {
                 _drawerNote = "The phone on the desk is ringing.";
                 BuildDrawer();

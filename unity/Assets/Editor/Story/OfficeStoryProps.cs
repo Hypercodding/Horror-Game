@@ -148,24 +148,25 @@ namespace HollowLaws.EditorTools.Story
         private static void DrawerLabel(Transform root, GameObject cabinet)
         {
             var b = OfficeBuilder.Bounds(cabinet);
-            // the cabinet faces -X (towards the desk): the label sits on that face, low, on the bottom drawer
-            var face = new Vector3(b.min.x - 0.004f, b.min.y + Mathf.Min(0.3f, b.size.y * 0.2f), b.center.z);
+            // the drawers face the room (-Z, seen from the desk; the capture of 2026-10-17 showed the -X side is the cabinet's
+            // flank): the label on the bottom drawer, under the old holders
+            var face = new Vector3(b.center.x, b.min.y + b.size.y * 0.13f, b.min.z - 0.004f);
             var card = GameObject.CreatePrimitive(PrimitiveType.Quad);
             Object.DestroyImmediate(card.GetComponent<Collider>());
             card.name = "DrawerLabel_TomorrowsFiles";
             card.transform.SetParent(root, false);
-            card.transform.SetPositionAndRotation(face, Quaternion.Euler(0f, 90f, 0f));
-            card.transform.localScale = new Vector3(0.16f, 0.05f, 1f);
+            card.transform.SetPositionAndRotation(face, Quaternion.identity);
+            card.transform.localScale = new Vector3(0.22f, 0.06f, 1f);
             card.GetComponent<MeshRenderer>().sharedMaterial = Mat("M_LabelCard", new Color(0.86f, 0.83f, 0.74f), 0.15f);
             var font = AssetDatabase.LoadAssetAtPath<Font>("Assets/Art/UI/Fonts/SpecialElite-Regular.ttf") ?? Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             var g = new GameObject("Text");
             g.transform.SetParent(root, false);
-            g.transform.SetPositionAndRotation(face + new Vector3(-0.002f, 0f, 0f), Quaternion.Euler(0f, 90f, 0f));
+            g.transform.SetPositionAndRotation(face + new Vector3(0f, 0f, -0.002f), Quaternion.identity);
             var tm = g.AddComponent<TextMesh>();
             tm.font = font;
             tm.text = "TOMORROW'S FILES";
             tm.fontSize = 48;
-            tm.characterSize = 0.0028f;
+            tm.characterSize = 0.0036f;
             tm.anchor = TextAnchor.MiddleCenter;
             tm.color = new Color(0.12f, 0.1f, 0.08f);
             g.GetComponent<MeshRenderer>().sharedMaterial = font.material;

@@ -391,7 +391,7 @@ namespace HollowLaws.EditorTools
                 string dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "reports", "screens"));
                 Directory.CreateDirectory(dir);
                 QualitySettings.SetQualityLevel(2, true);
-                foreach (var v in new[] { rig.home, rig.board, rig.cabinet })
+                foreach (var v in new[] { rig.home, rig.board, rig.cabinet, rig.desk })
                 {
                     cam.transform.SetPositionAndRotation(v.position, v.rotation);
                     var rt = new RenderTexture(1920, 1080, 24);

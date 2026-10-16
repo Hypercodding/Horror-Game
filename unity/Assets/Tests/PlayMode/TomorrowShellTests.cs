@@ -152,7 +152,7 @@ namespace HollowLaws.Tests
         /// <summary>A bare Warden rig like the stage scenes' (controller, eyes, HUD) for StoryStage to install into.</summary>
         private StoryStage MakeStage(HollowLaws.Sim.Story.Stage stage, bool resume = false)
         {
-            if (_rig != null) Object.Destroy(_rig);
+            if (_rig != null) Object.DestroyImmediate(_rig);                     // the next stage must not find the last rig
             if (StoryStage.Instance != null) Object.DestroyImmediate(StoryStage.Instance.gameObject);
             _rig = new GameObject("Warden");
             _rig.AddComponent<CharacterController>();

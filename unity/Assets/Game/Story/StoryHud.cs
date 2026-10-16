@@ -423,7 +423,9 @@ namespace HollowLaws.Game.Story
             _talkingTo = null;
             _modal.gameObject.SetActive(true);
             var doc = c.Document;
-            string hand = doc != null && doc.Hand != null && m.Scenario.HasPerson(doc.Hand) ? "  ·  IN " + m.Person(doc.Hand).Def.Name.ToUpperInvariant() + "'S HAND" : "";
+            string hand = "";
+            if (doc != null && doc.Hand != null)                                       // people exist as data in Tomorrow too
+                foreach (var who in m.Scenario.Def.People) if (who.Id == doc.Hand) hand = "  ·  IN " + who.Name.ToUpperInvariant() + "'S HAND";
             _cardHead.text = (c.Key ? "KEY CLUE  ·  " : "CLUE  ·  ") + (doc != null ? doc.Title.ToUpperInvariant() : RoomName(m, c.Room).ToUpperInvariant()) + hand;
             _cardBody.text = doc != null && doc.Lines.Count > 0 ? string.Join("\n", doc.Lines) : c.Text;
             Ui.Anchor((RectTransform)_cardBody.transform, new Vector2(0.5f, 1f), new Vector2(0, -250), new Vector2(980, 340));
