@@ -1,0 +1,42 @@
+# The Echo: the presence in Tomorrow's Files' "tomorrow" scenes (research/31 §6). PROVISIONAL for P1: it reuses the
+# Matron's honest senses and attacks (windups >= 0.6 s) at a slower pace so the headless story sim can run the
+# Tomorrow stage. P4 gives it its own Laws (stopped clocks, the victim's last movements, reflected light), structure
+# movement (lift shaft, dumbwaiter, chute) and the imitation scare.
+id: body.echo
+name: The Echo
+description: Something wearing the building like a coat. You hear it travel between floors before you ever see it.
+speeds:
+  patrol: 1.2
+  investigate: 1.7
+  chase: 2.8
+  chase_ramp_per_s: 0.08
+  chase_max: 3.6
+senses:
+  close_radius_m: 2.5
+  focused: {half_angle_deg: 24, range_m: 20, rate: 1.8}
+  peripheral: {half_angle_deg: 70, range_m: 12, rate: 0.8}
+  hearing_range_m: 22
+  door_occlusion_db: 6
+  memory_s: 30
+  stalk_from_m: 9
+  stalk_max_s: 5
+  search_s: 12
+attacks:
+  - {id: grab, windup_s: 0.9, range_m: 1.5, effect: down, cooldown_s: 3}
+  - {id: swipe, windup_s: 0.7, range_m: 1.8, effect: injure, cooldown_s: 2, stun_s: 1.0}
+recover_s: 3
+can_use_backstage: true
+tells:
+  far_audio: Cable creaking in the lift shaft, somewhere above or below.
+  near_audio: A hatch knocking in its frame; the radiators go quiet.
+  chase_audio: Footsteps that match yours a beat late.
+  chase_visual: The light bends around a shape the size of a person.
+  approach_visual: Every clock in the corridor stops.
+law_pool:
+  - law.drawn_to_loudest
+  - law.bolder_in_darkness
+  - law.counts_before_striking
+  - law.unobserved_motion
+  - law.blind_to_candlelight
+  - law.mimics_last_voice
+animations: [idle_still, walk_slow, investigate_turn, lunge, grab, swipe, search_look, stagger_recover, retreat]

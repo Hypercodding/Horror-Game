@@ -1,0 +1,409 @@
+# Tomorrow's Files, case 1: "The Kitchen at 2B" (research/31 §4). Source of truth for the story sim (sim/.../Story).
+# Times are story time "HH:MM" (Today 21:00 -> 23:10, Deadline 23:10 -> 23:40). The sim converts them to whole ticks
+# with each stage's ticks_per_minute, so nothing compares float seconds. Conditions are flag names: an event or an
+# intervention needs every flag in `requires` set and every flag in `blocked_by` clear. Events are checked in this
+# file's order each tick, so a flag one event sets is seen by the events after it in the same tick.
+# Room ids are the contract with data/maps/harrow_court.yaml (P2): docs/tomorrow/sim.md lists them.
+id: scenario.case1_kitchen_2b
+name: The Kitchen at 2B
+case_number: 1
+map: map.harrow_court
+victim: person.irene_vale
+
+stages:
+  tomorrow:
+    label: "Thursday, 23:52 - the scene"
+    length_s: 720
+    body: body.echo
+    # provisional: three existing Laws until the Echo Laws land (P4)
+    laws: [law.drawn_to_loudest, law.bolder_in_darkness, law.counts_before_striking]
+    director: director.default
+    exit_room: room.lobby
+    understood_after_key_clues: 3
+    # Irene's last movements replay as sound and small physics (presentation keys; the sim only times them)
+    echoes:
+      - {at_s: 40, room: room.2b_kitchen, presentation: echo.chair_scrape}
+      - {at_s: 75, room: room.2b_kitchen, presentation: echo.kettle_click}
+      - {at_s: 130, room: room.2b_kitchen, presentation: echo.plate_breaks}
+      - {at_s: 190, room: room.2_stair, presentation: echo.hatch_knock}
+  today:
+    label: "Thursday, 21:00 - the building, alive"
+    from: "21:00"
+    to: "23:10"
+    ticks_per_minute: 100     # 5 s a story minute: 130 min = 10.8 min
+  deadline:
+    label: "23:10 - the deadline"
+    from: "23:10"
+    to: "23:40"
+    ticks_per_minute: 240     # 12 s a story minute: 30 min = 6 min
+
+truths:
+  - {id: truth.poison, text: "Irene was poisoned before she was stabbed."}
+  - {id: truth.milk_from_laundry, text: "The poison was in the milk, and the milk sat in the laundry crate store."}
+  - {id: truth.hatch_route, text: "The killer came and went through the dumbwaiter hatch."}
+  - {id: truth.time_of_death, text: "She died at 23:20."}
+  - {id: truth.martin_innocent, text: "Martin came home after she was dead."}
+  - {id: truth.harker, text: "Dennis Harker in 3D did it."}
+  - {id: truth.motive, text: "Irene saw his photographs, and one of them was of your sister."}
+
+clues:
+  - {id: clue.body, room: room.2b_kitchen, key: false, reveals: [truth.time_of_death],
+     text: "Under the sheet: she fell from the chair first. The wound came after."}
+  - {id: clue.knife, room: room.2b_kitchen, key: false, reveals: [truth.martin_innocent],
+     text: "The Vales' own knife. Martin's prints on the handle, smeared, as if he picked it up."}
+  - {id: clue.almond_teacup, room: room.2b_kitchen, key: true, reveals: [truth.poison],
+     text: "A teacup that smells of bitter almonds."}
+  - {id: clue.milk_bottle, room: room.2b_kitchen, key: false, reveals: [truth.poison, truth.milk_from_laundry],
+     text: "The milk bottle in the fridge: the foil cap was lifted and pressed back."}
+  - {id: clue.wet_footprints, room: room.2b_kitchen, key: false, reveals: [truth.hatch_route],
+     text: "Wet footprints from the hatch to the table. They smell of fixer."}
+  - {id: clue.unlatched_hatch, room: room.2b_kitchen, key: true, reveals: [truth.hatch_route],
+     text: "The dumbwaiter hatch is unlatched from the shaft side."}
+  - {id: clue.coroner_tag, room: room.2b_kitchen, key: false, reveals: [truth.time_of_death, truth.martin_innocent],
+     text: "The coroner's tag: time of death 23:20."}
+  - {id: clue.cctv_tape, room: room.lobby, key: true, reveals: [truth.martin_innocent],
+     text: "The lobby tape: Martin Vale comes in at 23:31. Nobody else comes in all night."}
+  - {id: clue.crate_tag, room: room.laundry, key: false, reveals: [truth.milk_from_laundry],
+     text: "The milk crate rota: 2B's bottle sits here from the 21:00 delivery until somebody fetches it."}
+  - {id: clue.chemical_stain, room: room.3d_darkroom, key: true, reveals: [truth.harker, truth.poison],
+     text: "Darkroom trays, one empty, and a cyanide toner tin with a fresh thumbprint."}
+  - {id: clue.contact_sheet_scrap, room: room.3d_darkroom, key: false, reveals: [truth.harker, truth.motive],
+     text: "A torn contact sheet: the residents through their windows. In the last frame, your sister."}
+  - {id: clue.police_letter, room: room.2b_living, key: false, reveals: [truth.motive, truth.harker],
+     text: "A letter to the police, unfinished: 'The man in 3D photographs all of us. One of the girls in his pictures went missing.'"}
+  - {id: clue.hatch_scrape, room: room.2_stair, key: false, reveals: [truth.hatch_route, truth.harker],
+     text: "Fresh scrapes inside the shaft door on 2, and a smear of fixer."}
+
+people:
+  - id: person.irene_vale
+    name: Irene Vale
+    role: victim
+    home: room.2b_living
+    start_room: room.2b_living
+    trust: 0
+    awareness: {sight_m: 8, hear_m: 6}
+    schedule:
+      - {from: "21:00", to: "21:40", room: room.2b_living}
+      - {from: "21:40", to: "22:10", room: room.lobby}          # collects the post, talks to the porter
+      - {from: "22:10", to: "23:05", room: room.2b_living}
+      - {from: "23:05", to: "23:40", room: room.2b_kitchen}
+    on_notice:
+      - {rooms: [room.2b_hall, room.2b_kitchen, room.2b_living], trust: -1, once: true, unless_trust_at_least: 2}
+    dialogue:
+      - id: dlg.irene.post
+        line: "You're not from this building. Who are you looking for?"
+        from: "21:00"
+        to: "23:10"
+        choices:
+          - {id: council, text: "The council sent me about the hatches.", trust: 1}
+          - {id: photos, text: "Someone here takes photographs of people.", trust: 1, sets: [irene_warned]}
+          - {id: martin, text: "Your husband asked me to look in on you.", trust: -1}
+      - id: dlg.irene.again
+        line: "You again. Say what you came to say."
+        min_trust: 1
+        from: "21:00"
+        to: "23:40"
+        choices:
+          - {id: honest, text: "I think you're in danger tonight.", trust: 1}
+          - {id: deflect, text: "Just being neighbourly.", trust: 0}
+      - id: dlg.irene.kitchen
+        line: "I was about to make tea. How do you know my name?"
+        min_trust: 2
+        from: "23:05"
+        to: "23:40"
+        choices:
+          - {id: sister, text: "My sister knew you.", trust: 1}
+          - {id: lie, text: "Martin talks about you.", trust: -1}
+
+  - id: person.martin_vale
+    name: Martin Vale
+    role: suspect
+    home: room.2b_living
+    start_room: offsite        # on the night shift at the docks
+    trust: 0
+    awareness: {sight_m: 8, hear_m: 6}
+    schedule: []
+
+  - id: person.dennis_harker
+    name: Dennis Harker
+    role: killer
+    home: room.3d_living
+    start_room: room.3d_darkroom
+    trust: 0
+    awareness: {sight_m: 9, hear_m: 8}
+    schedule:
+      - {from: "21:00", to: "22:40", room: room.3d_darkroom}
+      - {from: "22:40", to: "22:55", room: room.laundry}
+      - {from: "22:55", to: "23:40", room: room.3d_darkroom}
+    hunt:
+      while: harker_searching
+      seek_item: story.contact_sheets
+      route: [room.3_corridor, room.2_corridor, room.2b_hall, room.1_corridor, room.b_passage, room.laundry]
+      catch_m: 1.2
+      speed: 1.9
+      on_catch_sets: [carrier_caught]
+      on_catch_clears: [harker_searching]
+    on_notice:
+      - {rooms: [room.3d_living, room.3d_darkroom], trust: -2, sets: [harker_alerted]}
+    dialogue:
+      - id: dlg.harker.stairs
+        line: "Evening. Lovely light tonight, isn't it? Are you new?"
+        from: "21:00"
+        to: "23:40"
+        choices:
+          - {id: visiting, text: "Just visiting.", trust: 0}
+          - {id: camera, text: "Nice camera. Do you photograph the neighbours?", trust: -1, sets: [harker_alerted]}
+
+  - id: person.ade_okafor
+    name: Ade Okafor
+    role: porter
+    home: room.g1_living
+    start_room: room.lobby
+    trust: 0
+    awareness: {sight_m: 10, hear_m: 8}
+    schedule:
+      - {from: "21:00", to: "21:30", room: room.lobby}
+      - {from: "21:30", to: "21:55", route: [room.1_corridor, room.2_corridor, room.3_corridor, room.b_passage, room.laundry]}
+      - {from: "21:55", to: "23:00", room: room.lobby}
+      - {from: "23:00", to: "23:12", route: [room.1_corridor, room.2_corridor, room.3_corridor]}
+      - {from: "23:12", to: "23:40", room: room.lobby}
+    on_notice:
+      - {rooms: [room.2b_hall, room.2b_kitchen, room.2b_living, room.3d_living, room.3d_darkroom, room.1a_hall, room.2a_living],
+         trust: -1, sets: [porter_suspicious]}
+      - {rooms: [room.1_corridor, room.2_corridor, room.3_corridor, room.b_passage, room.laundry], trust: 0, sets: [porter_saw_players], once: true}
+    dialogue:
+      - id: dlg.ade.desk
+        line: "Can I help you? Visitors sign the book."
+        from: "21:00"
+        to: "23:40"
+        choices:
+          - {id: sign, text: "Of course. (Sign the book.)", trust: 1}
+          - {id: refuse, text: "I'd rather not.", trust: -1}
+
+  - id: person.dorothy_rook
+    name: Dorothy Rook
+    role: witness
+    home: room.1a_hall
+    start_room: room.1a_hall
+    trust: -1
+    awareness: {sight_m: 6, hear_m: 9, peephole: room.1_corridor}
+    schedule:
+      - {from: "21:00", to: "23:40", room: room.1a_hall}
+    on_notice:
+      - {rooms: [room.1_corridor], trust: 0, sets: [rook_saw_players], once: true}
+    dialogue:
+      - id: dlg.rook.door
+        line: "(Through the chain.) I know every face in this building. Not yours."
+        from: "21:00"
+        to: "23:40"
+        choices:
+          - {id: polite, text: "I'm sorry to disturb you, Mrs Rook.", trust: 1}
+          - {id: watch, text: "Keep an eye on the stairs tonight.", trust: 1, sets: [rook_watching]}
+
+  - id: person.leonard_hurst
+    name: Leonard Hurst
+    role: neighbour
+    home: room.2a_living
+    start_room: room.2a_living
+    trust: 0
+    awareness: {sight_m: 6, hear_m: 5}
+    schedule:
+      - {from: "21:00", to: "23:40", room: room.2a_living}
+    dialogue:
+      - id: dlg.hurst.hatch
+        line: "You hear things in these walls. A hatch, some nights. Somebody going up and down."
+        from: "21:00"
+        to: "23:40"
+        choices:
+          - {id: when, text: "Which nights?", trust: 1}
+          - {id: ignore, text: "Old buildings.", trust: 0}
+
+# The authored truth, and its branches. `actor` + `room`: fires only while that person is in that room (a person can be
+# late; the window `at`..`until` waits for them). Without `until` an event may fire during its own story minute only.
+events:
+  - {id: event.piano, at: "22:00", actor: person.leonard_hurst, presentation: sound.piano_starts}
+  - {id: event.baby_cries, at: "22:30", presentation: sound.baby_3b}
+  - {id: event.milk_poisoned, at: "22:46", until: "22:55", actor: person.dennis_harker, room: room.laundry,
+     sets: [milk_poisoned], presentation: sound.bottle_clink}
+  - {id: event.harker_misses_sheets, at: "22:55", until: "23:19", actor: person.dennis_harker, room: room.3d_darkroom,
+     requires: [sheets_taken], sets: [harker_searching]}
+  - {id: event.harker_alerted_search, at: "21:00", until: "23:19", requires: [harker_alerted, sheets_taken], blocked_by: [harker_searching],
+     sets: [harker_searching]}
+  - {id: event.tea_drunk, at: "23:15", actor: person.irene_vale, room: room.2b_kitchen, blocked_by: [irene_engaged],
+     sets: [tea_drunk], presentation: sound.kettle_click}
+  - {id: event.tea_skipped, at: "23:15", requires: [irene_engaged], blocked_by: [tea_drunk], sets: [tea_skipped]}
+  - {id: event.irene_poisoned, at: "23:15", requires: [tea_drunk, milk_poisoned], blocked_by: [milk_swapped], sets: [irene_poisoned]}
+  - {id: event.martin_early, at: "23:16", requires: [martin_called], blocked_by: [martin_home], sets: [martin_home],
+     moves: [{person: person.martin_vale, from: room.lobby, to: room.2b_kitchen}]}
+  - {id: event.collapse, at: "23:20", requires: [irene_poisoned], sets: [irene_collapsed], presentation: sound.chair_falls}
+  - {id: event.harker_via_dumbwaiter, at: "23:20", blocked_by: [hatch_locked, harker_searching], sets: [harker_in_flat, harker_used_hatch],
+     moves: [{person: person.dennis_harker, from: room.2b_kitchen, to: room.2b_kitchen}], presentation: sound.hatch_opens}
+  - {id: event.harker_via_stairs, at: "23:20", requires: [hatch_locked], blocked_by: [harker_searching], sets: [harker_on_stairs, harker_seen],
+     moves: [{person: person.dennis_harker, to: room.2b_hall}], witness: person.dorothy_rook}
+  - {id: event.harker_lets_himself_in, at: "23:20", until: "23:30", actor: person.dennis_harker, room: room.2b_hall,
+     requires: [harker_on_stairs, irene_collapsed], blocked_by: [harker_in_flat], sets: [harker_in_flat],
+     moves: [{person: person.dennis_harker, to: room.2b_kitchen}]}
+  - {id: event.harker_turned_away, at: "23:20", until: "23:30", actor: person.dennis_harker, room: room.2b_hall,
+     requires: [harker_on_stairs], blocked_by: [irene_collapsed, harker_in_flat], sets: [harker_turned_away],
+     moves: [{person: person.dennis_harker, to: room.3d_darkroom}], presentation: sound.knock_no_answer}
+  - {id: event.martin_attacked, at: "23:20", until: "23:30", actor: person.dennis_harker, room: room.2b_kitchen,
+     requires: [harker_in_flat, martin_home], blocked_by: [martin_dead], sets: [martin_dead]}
+  - {id: event.irene_killed, at: "23:20", until: "23:30", actor: person.dennis_harker, room: room.2b_kitchen,
+     requires: [harker_in_flat, irene_collapsed], blocked_by: [irene_dead], sets: [irene_dead, knife_used]}
+  - {id: event.irene_killed_defending, at: "23:20", until: "23:30", actor: person.dennis_harker, room: room.2b_kitchen,
+     requires: [harker_in_flat, martin_dead], blocked_by: [irene_dead], sets: [irene_dead, knife_used]}
+  - {id: event.photos_taken, at: "23:20", until: "23:30", actor: person.dennis_harker, room: room.2b_kitchen,
+     requires: [harker_in_flat], blocked_by: [harker_gone], sets: [photos_stolen, harker_gone],
+     moves: [{person: person.dennis_harker, to: room.3d_darkroom}]}
+  - {id: event.police_called, at: "23:25", requires: [porter_told], sets: [police_called], presentation: sound.phone_dial}
+  - {id: event.irene_dies_of_poison, at: "23:30", requires: [irene_collapsed], blocked_by: [irene_dead], sets: [irene_dead, poison_death]}
+  - {id: event.martin_arrives, at: "23:31", blocked_by: [martin_home], sets: [martin_home],
+     moves: [{person: person.martin_vale, from: room.lobby, to: room.2b_kitchen}], presentation: sound.street_door}
+  - {id: event.martin_finds_body, at: "23:31", until: "23:40", actor: person.martin_vale, room: room.2b_kitchen,
+     requires: [irene_dead], blocked_by: [martin_dead, martin_suspect], sets: [martin_suspect]}
+  - {id: event.police_arrive, at: "23:33", requires: [police_called], sets: [police_on_scene], presentation: sound.sirens}
+  - {id: event.police_arrest_harker, at: "23:34", requires: [police_on_scene, harker_seen], sets: [harker_arrested]}
+  - {id: event.police_take_martin, at: "23:35", requires: [police_on_scene, martin_suspect], blocked_by: [harker_arrested], sets: [martin_arrested]}
+
+# What players can do (§4.3). kind act: done once, where and when it is possible. kind engage: held while the player
+# stays within range of the person. `needs_clues_any`: you must have read one of these in Tomorrow to know to do it.
+interventions:
+  - id: intervention.swap_milk
+    name: Swap the milk
+    kind: act
+    rooms: [room.laundry]
+    from: "22:46"
+    to: "23:15"
+    requires: [milk_poisoned]
+    blocked_by: [milk_swapped]
+    blocked_if_present: [person.dennis_harker]
+    needs_clues_any: [clue.almond_teacup, clue.milk_bottle, clue.crate_tag]
+    sets: [milk_swapped]
+    seen_trust: {person.ade_okafor: -1}
+  - id: intervention.lock_hatch
+    name: Lock the dumbwaiter hatch
+    kind: act
+    rooms: [room.2_stair, room.2b_kitchen]
+    from: "21:00"
+    to: "23:20"
+    blocked_by: [hatch_locked]
+    needs_clues_any: [clue.unlatched_hatch, clue.wet_footprints, clue.hatch_scrape]
+    sets: [hatch_locked]
+    seen_trust: {person.irene_vale: -1}
+  - id: intervention.keep_irene_talking
+    name: Keep Irene talking
+    kind: engage
+    person: person.irene_vale
+    min_trust: 2
+    range_m: 3
+    from: "23:10"
+    to: "23:16"
+    needs_clues_any: [clue.almond_teacup, clue.coroner_tag, clue.body]
+    sets_while: [irene_engaged]
+  - id: intervention.tell_porter
+    name: Tell the porter
+    kind: act
+    rooms: [room.lobby]
+    from: "21:00"
+    to: "23:24"
+    requires_present: [person.ade_okafor]
+    person: person.ade_okafor
+    min_trust: 0
+    blocked_by: [porter_told]
+    sets: [porter_told]
+  - id: intervention.take_sheets
+    name: Take Harker's contact sheets
+    kind: act
+    rooms: [room.3d_darkroom]
+    from: "21:00"
+    to: "23:19"
+    blocked_by: [sheets_taken]
+    blocked_if_present: [person.dennis_harker]
+    needs_clues_any: [clue.contact_sheet_scrap, clue.chemical_stain]
+    sets: [sheets_taken]
+    gives: story.contact_sheets
+    bot_after_room: room.lobby
+  - id: intervention.bring_martin_early
+    name: Bring Martin home early
+    kind: act
+    rooms: [room.lobby]
+    from: "21:00"
+    to: "23:12"
+    requires_present: [person.ade_okafor]
+    person: person.ade_okafor
+    min_trust: 1
+    blocked_by: [martin_called]
+    needs_clues_any: [clue.cctv_tape, clue.knife]
+    sets: [martin_called]
+
+# Checked in order at 23:40; the first whose conditions hold is the outcome. The last has none (the fallback).
+outcomes:
+  - id: outcome.two_bodies
+    requires: [irene_dead, martin_dead]
+    headline: "TWO DEAD IN HARROW COURT FLAT"
+    photo: photo.case1.two_bodies
+    voicemail: vm.case1.silence
+    summary: "Martin came home early and Harker came through the hatch. The photo shows two bodies."
+  - id: outcome.killer_arrested_too_late
+    requires: [irene_dead, harker_arrested]
+    headline: "NEIGHBOUR HELD AFTER TEACHER'S DEATH"
+    photo: photo.case1.body_harker_cuffed
+    voicemail: vm.case1.porter
+    summary: "Irene still died, but Mrs Rook saw Harker on the stairs and the police took him."
+  - id: outcome.dead_killer_named
+    requires: [irene_dead, harker_seen]
+    headline: "WITNESS SAW MAN ON STAIRS, SAYS WIDOW, 81"
+    photo: photo.case1.body_rook_door
+    voicemail: vm.case1.rook
+    summary: "The hatch was locked; Harker came by the stairs and Mrs Rook saw him. Irene still died."
+  - id: outcome.wrong_man
+    requires: [irene_dead, martin_arrested]
+    headline: "HUSBAND ARRESTED AT SCENE"
+    photo: photo.case1.martin_cuffed
+    voicemail: vm.case1.porter
+    summary: "The porter called the police; they took Martin, the obvious suspect. Wrong man in the photo."
+  - id: outcome.dead_sheets_kept
+    requires: [irene_dead, sheets_taken]
+    blocked_by: [carrier_caught]
+    headline: "TEACHER FOUND DEAD; HUSBAND QUESTIONED"
+    photo: photo.case1.body_sheets
+    voicemail: vm.case1.harker_breathing
+    summary: "You have Harker's contact sheets and your sister's face in them. Irene died of the poison."
+  - id: outcome.unchanged
+    requires: [irene_dead]
+    headline: "HUSBAND HELD FOR KITCHEN KILLING"
+    photo: photo.case1.body
+    voicemail: vm.case1.sister
+    summary: "Nothing changed. Martin came home at 23:31, touched the knife, and was convicted."
+  - id: outcome.saved_arrested
+    requires: [harker_arrested]
+    best: true
+    headline: "PHOTOGRAPHER HELD; NEIGHBOUR SAFE"
+    photo: photo.case1.empty_kitchen
+    voicemail: vm.case1.irene_alive
+    summary: "Irene lives. Mrs Rook saw Harker on the stairs and the police took him away."
+  - id: outcome.saved_named
+    requires: [harker_seen]
+    best: true
+    headline: "QUIET NIGHT AT HARROW COURT"
+    photo: photo.case1.empty_kitchen
+    voicemail: vm.case1.irene_alive
+    summary: "Irene lives. Harker came by the stairs, found the door shut, and Mrs Rook saw his face."
+  - id: outcome.saved_hunted
+    requires: [carrier_caught]
+    headline: "QUIET NIGHT AT HARROW COURT"
+    photo: photo.case1.empty_kitchen_you
+    voicemail: vm.case1.harker_breathing
+    summary: "Irene lives, but Harker caught you with his sheets and took them back. He knows your face now."
+  - id: outcome.saved_sheets
+    requires: [sheets_taken]
+    best: true
+    headline: "QUIET NIGHT AT HARROW COURT"
+    photo: photo.case1.empty_kitchen
+    voicemail: vm.case1.irene_alive
+    summary: "Irene lives, and you hold the contact sheets: the residents, and your sister."
+  - id: outcome.saved_harker_free
+    headline: "QUIET NIGHT AT HARROW COURT"
+    photo: photo.case1.empty_kitchen_hatch
+    voicemail: vm.case1.irene_alive_footsteps
+    summary: "Irene lives, but Harker came through the hatch and took the photographs back. He is still upstairs."

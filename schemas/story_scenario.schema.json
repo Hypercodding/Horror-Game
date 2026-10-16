@@ -1,0 +1,288 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "story_scenario.schema.json",
+  "title": "Tomorrow's Files case",
+  "description": "One story case (research/31 §4): the Tomorrow scene's clues, the people of Today with schedules and dialogue, the authored timeline, the interventions and the outcomes. Loaded by sim/HollowLaws.Sim/Story/ScenarioLoader.cs. (Not the Law test scenario: that is scenario.schema.json.)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "name", "map", "victim", "stages", "truths", "clues", "people", "events", "interventions", "outcomes"],
+  "$defs": {
+    "time": {"type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$", "description": "Story time HH:MM."},
+    "flag": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+    "flags": {"type": "array", "items": {"$ref": "#/$defs/flag"}, "uniqueItems": true},
+    "room": {"type": "string", "pattern": "^room\\.[a-z0-9_]+$"},
+    "rooms": {"type": "array", "items": {"$ref": "#/$defs/room"}, "minItems": 1, "uniqueItems": true},
+    "person": {"type": "string", "pattern": "^person\\.[a-z0-9_]+$"},
+    "living_stage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from", "to", "ticks_per_minute"],
+      "properties": {
+        "label": {"type": "string"},
+        "from": {"$ref": "#/$defs/time"},
+        "to": {"$ref": "#/$defs/time"},
+        "ticks_per_minute": {"type": "integer", "minimum": 20, "maximum": 1200, "description": "Sim ticks (20 Hz) per story minute."}
+      }
+    }
+  },
+  "properties": {
+    "id": {"type": "string", "pattern": "^scenario\\.[a-z0-9_]+$"},
+    "name": {"type": "string"},
+    "case_number": {"type": "integer", "minimum": 1},
+    "map": {"type": "string", "pattern": "^map\\.[a-z0-9_]+$"},
+    "victim": {"$ref": "#/$defs/person"},
+    "stages": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tomorrow", "today", "deadline"],
+      "properties": {
+        "tomorrow": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["length_s", "body", "exit_room"],
+          "properties": {
+            "label": {"type": "string"},
+            "length_s": {"type": "integer", "minimum": 60, "maximum": 1800},
+            "body": {"type": "string", "pattern": "^body\\.[a-z0-9_]+$"},
+            "laws": {"type": "array", "items": {"type": "string", "pattern": "^law\\.[a-z0-9_]+$"}, "minItems": 3, "maxItems": 3},
+            "director": {"type": "string", "pattern": "^director\\.[a-z0-9_]+$"},
+            "exit_room": {"$ref": "#/$defs/room"},
+            "understood_after_key_clues": {"type": "integer", "minimum": 1},
+            "echoes": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["at_s", "room", "presentation"],
+                "properties": {
+                  "at_s": {"type": "integer", "minimum": 0},
+                  "room": {"$ref": "#/$defs/room"},
+                  "presentation": {"type": "string"}
+                }
+              }
+            }
+          }
+        },
+        "today": {"$ref": "#/$defs/living_stage"},
+        "deadline": {"$ref": "#/$defs/living_stage"}
+      }
+    },
+    "truths": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "text"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^truth\\.[a-z0-9_]+$"},
+          "text": {"type": "string"}
+        }
+      }
+    },
+    "clues": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "room", "text", "reveals"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^clue\\.[a-z0-9_]+$"},
+          "room": {"$ref": "#/$defs/room"},
+          "key": {"type": "boolean", "default": false, "description": "Counts toward 'understood too much'."},
+          "reveals": {"type": "array", "items": {"type": "string", "pattern": "^truth\\.[a-z0-9_]+$"}, "minItems": 1},
+          "text": {"type": "string"}
+        }
+      }
+    },
+    "people": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "role", "home", "start_room", "schedule"],
+        "properties": {
+          "id": {"$ref": "#/$defs/person"},
+          "name": {"type": "string"},
+          "role": {"enum": ["victim", "suspect", "killer", "porter", "witness", "neighbour"]},
+          "home": {"$ref": "#/$defs/room"},
+          "start_room": {"type": "string", "pattern": "^(room\\.[a-z0-9_]+|offsite)$"},
+          "trust": {"type": "integer", "minimum": -2, "maximum": 3, "default": 0},
+          "speed": {"type": "number", "exclusiveMinimum": 0, "maximum": 3, "default": 1.4},
+          "awareness": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "sight_m": {"type": "number", "minimum": 0},
+              "hear_m": {"type": "number", "minimum": 0},
+              "peephole": {"$ref": "#/$defs/room"}
+            }
+          },
+          "schedule": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["from", "to"],
+              "properties": {
+                "from": {"$ref": "#/$defs/time"},
+                "to": {"$ref": "#/$defs/time"},
+                "room": {"type": "string", "pattern": "^(room\\.[a-z0-9_]+|offsite)$"},
+                "route": {"$ref": "#/$defs/rooms"}
+              },
+              "oneOf": [{"required": ["room"]}, {"required": ["route"]}]
+            }
+          },
+          "hunt": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["while", "route"],
+            "properties": {
+              "while": {"$ref": "#/$defs/flag"},
+              "seek_item": {"type": "string"},
+              "route": {"$ref": "#/$defs/rooms"},
+              "catch_m": {"type": "number", "exclusiveMinimum": 0, "default": 1.2},
+              "speed": {"type": "number", "exclusiveMinimum": 0, "maximum": 4},
+              "on_catch_sets": {"$ref": "#/$defs/flags"},
+              "on_catch_clears": {"$ref": "#/$defs/flags"}
+            }
+          },
+          "on_notice": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["rooms"],
+              "properties": {
+                "rooms": {"$ref": "#/$defs/rooms"},
+                "trust": {"type": "integer", "minimum": -5, "maximum": 5, "default": 0},
+                "sets": {"$ref": "#/$defs/flags"},
+                "once": {"type": "boolean", "default": false},
+                "unless_trust_at_least": {"type": "integer", "minimum": -2, "maximum": 3}
+              }
+            }
+          },
+          "dialogue": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["id", "line", "choices"],
+              "properties": {
+                "id": {"type": "string", "pattern": "^dlg\\.[a-z0-9_]+\\.[a-z0-9_]+$"},
+                "line": {"type": "string"},
+                "from": {"$ref": "#/$defs/time"},
+                "to": {"$ref": "#/$defs/time"},
+                "min_trust": {"type": "integer", "minimum": -2, "maximum": 3},
+                "requires": {"$ref": "#/$defs/flags"},
+                "blocked_by": {"$ref": "#/$defs/flags"},
+                "choices": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 3,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["id", "text"],
+                    "properties": {
+                      "id": {"type": "string", "pattern": "^[a-z0-9_]+$"},
+                      "text": {"type": "string"},
+                      "trust": {"type": "integer", "minimum": -3, "maximum": 3, "default": 0},
+                      "sets": {"$ref": "#/$defs/flags"}
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "events": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "at"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^event\\.[a-z0-9_]+$"},
+          "at": {"$ref": "#/$defs/time"},
+          "until": {"$ref": "#/$defs/time"},
+          "actor": {"$ref": "#/$defs/person"},
+          "room": {"$ref": "#/$defs/room"},
+          "requires": {"$ref": "#/$defs/flags"},
+          "blocked_by": {"$ref": "#/$defs/flags"},
+          "sets": {"$ref": "#/$defs/flags"},
+          "clears": {"$ref": "#/$defs/flags"},
+          "witness": {"$ref": "#/$defs/person"},
+          "presentation": {"type": "string"},
+          "moves": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["person", "to"],
+              "properties": {
+                "person": {"$ref": "#/$defs/person"},
+                "from": {"$ref": "#/$defs/room"},
+                "to": {"$ref": "#/$defs/room"}
+              }
+            }
+          }
+        }
+      }
+    },
+    "interventions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "kind", "from", "to"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^intervention\\.[a-z0-9_]+$"},
+          "name": {"type": "string"},
+          "kind": {"enum": ["act", "engage"]},
+          "rooms": {"$ref": "#/$defs/rooms"},
+          "from": {"$ref": "#/$defs/time"},
+          "to": {"$ref": "#/$defs/time"},
+          "person": {"$ref": "#/$defs/person"},
+          "min_trust": {"type": "integer", "minimum": -2, "maximum": 3},
+          "range_m": {"type": "number", "exclusiveMinimum": 0},
+          "requires": {"$ref": "#/$defs/flags"},
+          "blocked_by": {"$ref": "#/$defs/flags"},
+          "requires_present": {"type": "array", "items": {"$ref": "#/$defs/person"}},
+          "blocked_if_present": {"type": "array", "items": {"$ref": "#/$defs/person"}},
+          "needs_clues_any": {"type": "array", "items": {"type": "string", "pattern": "^clue\\.[a-z0-9_]+$"}},
+          "sets": {"$ref": "#/$defs/flags"},
+          "sets_while": {"$ref": "#/$defs/flags"},
+          "gives": {"type": "string"},
+          "seen_trust": {"type": "object", "propertyNames": {"pattern": "^person\\.[a-z0-9_]+$"}, "additionalProperties": {"type": "integer"}},
+          "bot_after_room": {"$ref": "#/$defs/room"}
+        }
+      }
+    },
+    "outcomes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "headline", "photo", "voicemail", "summary"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^outcome\\.[a-z0-9_]+$"},
+          "requires": {"$ref": "#/$defs/flags"},
+          "blocked_by": {"$ref": "#/$defs/flags"},
+          "best": {"type": "boolean", "default": false},
+          "headline": {"type": "string"},
+          "photo": {"type": "string"},
+          "voicemail": {"type": "string"},
+          "summary": {"type": "string"}
+        }
+      }
+    }
+  }
+}

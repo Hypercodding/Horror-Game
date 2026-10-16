@@ -25,6 +25,7 @@ FOLDER_SCHEMA = {
     "puzzles": "puzzle_template.schema.json",
     "controller": "controller.schema.json",
     "obstacles": "obstacles.schema.json",
+    "scenarios": "story_scenario.schema.json",   # Tomorrow's Files cases (tools/hl/story_check.py)
 }
 
 
@@ -117,6 +118,8 @@ def check_cross_refs(docs, report: Report):
         return {d.data.get("id"): d for d in docs[folder] if isinstance(d.data.get("id"), str)}
 
     laws, items, bodies, maps = ids("laws"), ids("items"), ids("bodies"), ids("maps")
+    from tools.hl import story_check
+    story_check.check(docs, report, ids)
 
     # duplicate ids and file name convention
     for folder in FOLDER_SCHEMA:
