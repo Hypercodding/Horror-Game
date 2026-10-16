@@ -67,7 +67,7 @@ namespace HollowLaws.Game.Story
                 t.transform.localPosition = new Vector3(0, height + 0.3f, 0);
                 tag = t.AddComponent<TextMesh>();
                 tag.text = label;
-                tag.characterSize = 0.05f;
+                tag.characterSize = 0.012f;            // ~10 cm letters: a name, not a sign
                 tag.fontSize = 48;
                 tag.anchor = TextAnchor.MiddleCenter;
                 tag.alignment = TextAlignment.Center;
@@ -144,6 +144,22 @@ namespace HollowLaws.Game.Story
             if (!b.Placed || (b.Root.position - b.Target).sqrMagnitude > 9f) { b.Root.position = b.Target; b.Placed = true; }
             else b.Root.position = Vector3.Lerp(b.Root.position, b.Target, k);
             b.Root.rotation = Quaternion.Slerp(b.Root.rotation, Quaternion.Euler(0, b.Yaw, 0), k);
+            if (b.Tag != null) TagVisibility(b);
+        }
+
+        /// <summary>The text shader draws over everything: a name shows only for someone close and in plain sight.</summary>
+        private void TagVisibility(Body b)
+        {
+            var cam = stage.playerCamera;
+            bool on = false;
+            if (cam != null)
+            {
+                var at = b.Tag.transform.position;
+                var from = cam.transform.position;
+                float d = Vector3.Distance(at, from);
+                on = d < 7f && !Physics.Linecast(from, at - (at - from).normalized * 0.4f, ~0, QueryTriggerInteraction.Ignore);
+            }
+            if (b.Tag.gameObject.activeSelf != on) b.Tag.gameObject.SetActive(on);
         }
 
         private static Color RoleColor(string role)

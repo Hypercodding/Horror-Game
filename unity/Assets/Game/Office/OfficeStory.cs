@@ -412,7 +412,7 @@ namespace HollowLaws.Game.Office
             var mast = Ui.Label("Masthead", page, _menu.fontBold, "THE EVENING POST", 34, TextAnchor.UpperCenter, Ink);
             Ui.Anchor((RectTransform)mast.transform, new Vector2(0.5f, 1f), new Vector2(0, -34), new Vector2(1100, 44));
             var rule = Ui.Img("Rule", page, null, Ink);
-            Ui.Anchor(rule, new Vector2(0.5f, 1f), new Vector2(0, -86), new Vector2(1100, 3));
+            Ui.Anchor(rule, new Vector2(0.5f, 1f), new Vector2(0, -74), new Vector2(1100, 3));
             if (p == null)
             {
                 var none = Ui.Label("None", page, _menu.font, "Nothing in it yet that matters to you.", 34, TextAnchor.MiddleCenter, new Color(0.1f, 0.08f, 0.06f, 0.6f));
@@ -420,8 +420,10 @@ namespace HollowLaws.Game.Office
                 return;
             }
             var head = Ui.Label("Headline", page, _menu.fontBold, p.Headline, 60, TextAnchor.UpperLeft, Ink);
-            Ui.Anchor((RectTransform)head.transform, new Vector2(0.5f, 1f), new Vector2(0, -120), new Vector2(1100, 150));
+            Ui.Anchor((RectTransform)head.transform, new Vector2(0.5f, 1f), new Vector2(0, -160), new Vector2(1100, 150));
             head.horizontalOverflow = HorizontalWrapMode.Wrap;
+            head.verticalOverflow = VerticalWrapMode.Truncate;
+            head.resizeTextForBestFit = true; head.resizeTextMinSize = 32; head.resizeTextMaxSize = 60;
             var photo = Ui.Img("Photo", page, null, new Color(0.12f, 0.12f, 0.12f));
             Ui.Anchor(photo, new Vector2(0, 0), new Vector2(230, 190), new Vector2(380, 280));
             var pid = Ui.Label("PhotoId", photo, _menu.font, PhotoLabel(p.Photo), 20, TextAnchor.MiddleCenter, new Color(1, 1, 1, 0.5f));
@@ -434,8 +436,10 @@ namespace HollowLaws.Game.Office
                 cap.horizontalOverflow = HorizontalWrapMode.Wrap;
             }
             var body = Ui.Label("Body", page, _menu.font, (string.IsNullOrEmpty(p.Sub) ? "" : p.Sub + "\n\n") + (p.Body ?? ""), 26, TextAnchor.UpperLeft, Ink);
-            Ui.Anchor((RectTransform)body.transform, new Vector2(1, 0), new Vector2(-370, 200), new Vector2(660, 300));
+            Ui.Anchor((RectTransform)body.transform, new Vector2(1, 0), new Vector2(-370, 190), new Vector2(660, 320));
             body.horizontalOverflow = HorizontalWrapMode.Wrap;
+            body.verticalOverflow = VerticalWrapMode.Truncate;
+            body.resizeTextForBestFit = true; body.resizeTextMinSize = 16; body.resizeTextMaxSize = 26;
         }
 
         // ---------------------------------------------------------------- coming home
@@ -466,11 +470,13 @@ namespace HollowLaws.Game.Office
                 {
                     if (!p.Clues.Contains(clue.Id)) continue;
                     var card = Ui.Img("Clue" + i, _homeBody, _menu.RoundedSprite, clue.Key ? Manila : new Color(0.86f, 0.82f, 0.72f, 0.96f), sliced: true);
-                    Ui.Anchor(card, new Vector2(0.5f, 0.5f), new Vector2(-560 + (i % 4) * 375, 200 - (i / 4) * 200), new Vector2(355, 180));
-                    var t = Ui.Label("Text", card, _menu.font, (clue.Key ? "KEY  ·  " : "") + clue.Text, 21, TextAnchor.UpperLeft, Ink);
+                    Ui.Anchor(card, new Vector2(0.5f, 0.5f), new Vector2(-662 + (i % 6) * 265, 270 - (i / 6) * 165), new Vector2(250, 155));
+                    var t = Ui.Label("Text", card, _menu.font, (clue.Key ? "KEY  ·  " : "") + clue.Text, 19, TextAnchor.UpperLeft, Ink);
                     Ui.Stretch((RectTransform)t.transform);
                     ((RectTransform)t.transform).offsetMin = new Vector2(18, 14); ((RectTransform)t.transform).offsetMax = new Vector2(-18, -14);
                     t.horizontalOverflow = HorizontalWrapMode.Wrap;
+                    t.verticalOverflow = VerticalWrapMode.Truncate;
+                    t.resizeTextForBestFit = true; t.resizeTextMinSize = 14; t.resizeTextMaxSize = 19;
                     sb.Append(clue.Id).Append('\n');
                     i++;
                 }
@@ -485,13 +491,15 @@ namespace HollowLaws.Game.Office
                     foreach (var clue in c.Clues)
                         if (p.Clues.Contains(clue.Id) && clue.Reveals.Contains(t.Id)) { truths.Add("·  " + t.Text); break; }
                 var tt = Ui.Label("Truths", _homeBody, _menu.font, string.Join("\n", truths), 26, TextAnchor.UpperLeft, WardenHud.Amber);
-                Ui.Anchor((RectTransform)tt.transform, new Vector2(0.5f, 0.5f), new Vector2(-180, -250), new Vector2(1100, 170));
+                Ui.Anchor((RectTransform)tt.transform, new Vector2(0.5f, 0.5f), new Vector2(-260, -300), new Vector2(1050, 200));
                 tt.horizontalOverflow = HorizontalWrapMode.Wrap;
-                if (online) Button(_homeBody, "BACK TO THE LOBBY", true, new Vector2(560, -330), new Vector2(460, 100), ToLobby);
+                tt.verticalOverflow = VerticalWrapMode.Truncate;
+                tt.resizeTextForBestFit = true; tt.resizeTextMinSize = 16; tt.resizeTextMaxSize = 26;
+                if (online) Button(_homeBody, "BACK TO THE LOBBY", true, new Vector2(620, -300), new Vector2(420, 100), ToLobby);
                 else
                 {
-                    Button(_homeBody, "INTO TODAY", true, new Vector2(560, -280), new Vector2(420, 100), () => Begin(c.Id, FileAction.Continue));
-                    Button(_homeBody, "LATER", false, new Vector2(560, -395), new Vector2(420, 86), _menu.Back);
+                    Button(_homeBody, "INTO TODAY", true, new Vector2(620, -255), new Vector2(380, 90), () => Begin(c.Id, FileAction.Continue));
+                    Button(_homeBody, "LATER", false, new Vector2(620, -365), new Vector2(380, 80), _menu.Back);
                 }
                 sb.Insert(0, "evidence\n");
             }
@@ -503,7 +511,7 @@ namespace HollowLaws.Game.Office
                 NewsPage(_homeBody, paper, new Vector2(-230, -40));
                 var o = p.OutcomeId != null ? CaseDesk.FindOutcome(c, p.OutcomeId) : null;
                 var sum = Ui.Label("Summary", _homeBody, _menu.font, o != null ? o.Summary : "", 26, TextAnchor.UpperLeft, Paper);
-                Ui.Anchor((RectTransform)sum.transform, new Vector2(0.5f, 0.5f), new Vector2(620, 160), new Vector2(560, 260));
+                Ui.Anchor((RectTransform)sum.transform, new Vector2(0.5f, 0.5f), new Vector2(680, 160), new Vector2(500, 260));
                 sum.horizontalOverflow = HorizontalWrapMode.Wrap;
                 if (RingingCall().HasValue) Button(_homeBody, "THE PHONE IS RINGING", true, new Vector2(620, -60), new Vector2(520, 100), OpenPhone);
                 if (online) Button(_homeBody, "BACK TO THE LOBBY", false, new Vector2(620, -190), new Vector2(520, 90), ToLobby);
