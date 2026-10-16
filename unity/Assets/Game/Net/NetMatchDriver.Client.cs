@@ -43,6 +43,8 @@ namespace HollowLaws.Net
             var options = MatchSnapshot.ReadOptions(r);
             NetCodec.ReadSlots(r, Slots);
             SlotsVersion++;
+            Story = null;
+            Mode = default;
             Match = new Match(Content, options);
             LocalPlayerId = MySeat();
             Phase = NetPhase.Playing;

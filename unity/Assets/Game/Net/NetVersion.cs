@@ -16,7 +16,8 @@ namespace HollowLaws.Net
     public static class NetVersion
     {
         /// <summary>Bump when any message layout in <see cref="NetMessages"/> changes.</summary>
-        public const int Protocol = 3;            // 2: names and looks (Hello, Lobby, Profile, seats); 3: Bye, AI fill, Refused reason, back to the lobby
+        public const int Protocol = 4;            // 2: names and looks (Hello, Lobby, Profile, seats); 3: Bye, AI fill, Refused reason, back to the lobby;
+                                                  // 4: room mode in Lobby (Hollow Laws | Tomorrow's Files case + stage), Story* messages
 
         public const string PropertyKey = "v";
         public const string QuickPlayKey = "qp";

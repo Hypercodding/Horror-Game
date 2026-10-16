@@ -41,6 +41,19 @@ namespace HollowLaws.Net
         Profile = 12,
         /// <summary>peer -> master, reliable: I am leaving this case for good (LEAVE, or quitting): my Warden leaves.</summary>
         Bye = 13,
+        // ---- Tomorrow's Files (protocol 4): the master runs a StoryMatch; NetMatchDriver.Story.cs
+        /// <summary>master -> all (or one returning peer), reliable: epoch, room mode, seats, StorySnapshot (with the host's case save).</summary>
+        StoryStart = 14,
+        /// <summary>peer -> master, unreliable, every tick: the last three inputs, as Input.</summary>
+        StoryInput = 15,
+        /// <summary>peer -> master, reliable: a story action (seq, kind, A, B). Resent until a frame acknowledges it.</summary>
+        StoryCommand = 16,
+        /// <summary>master -> all, reliable, 4 Hz: epoch, seats (with the command acks), StorySnapshot.</summary>
+        StoryFrame = 17,
+        /// <summary>master -> all, reliable, per tick with events: the story's events (sounds, dialogue, interventions).</summary>
+        StoryEvents = 18,
+        /// <summary>master -> all, reliable, once: the stage is over; epoch and the host's case save (guests keep a copy).</summary>
+        StoryEnd = 19,
     }
 
     /// <summary>A seat in the match: which player id a person (token) has, and on which peer they are now.</summary>

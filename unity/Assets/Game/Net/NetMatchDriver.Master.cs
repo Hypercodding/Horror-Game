@@ -24,6 +24,8 @@ namespace HollowLaws.Net
         public void StartMatch()
         {
             if (!Session.IsMaster || Phase != NetPhase.Lobby) return;
+            if (Mode.IsStory) { StartStory(); return; }
+            Story = null;
             var o = Settings.BaseOptions;
             var options = new MatchOptions
             {
@@ -105,6 +107,7 @@ namespace HollowLaws.Net
                 BroadcastLobby();
                 return;
             }
+            if (Phase == NetPhase.Playing && StoryHello(sender, key, name, look)) return;
             if (Phase != NetPhase.Playing || !Acting || Match == null) return;
 
             // a seat for someone arriving mid-match: their own (reconnect), else an AI's (late join), else a new one
@@ -408,6 +411,7 @@ namespace HollowLaws.Net
         /// </summary>
         private void BecomeMaster()
         {
+            if (Story != null) { StoryBecomeMaster(); return; }
             // nothing to run from (just joined): stay a replica; the others' handover timeout passes master on
             if (Match == null || (_keyframeLen == 0 && !_wasMaster))
             {

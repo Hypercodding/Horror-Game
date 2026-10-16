@@ -188,6 +188,14 @@ namespace HollowLaws.Net
         public void LeaveGracefully(float flushSeconds = 0.5f)
         {
             if (Leaving) return;
+            if (Phase == NetPhase.Playing && Story != null)
+            {
+                // a story stage: the next phone carries on from the newest frame (nothing in the story to remove)
+                if (Acting) { SendStoryFrame(NetTarget.Others); int next = Successor(); if (next >= 0) Session.HandOverMaster(next); }
+                _leaveAt = _now + flushSeconds;
+                Note("leave", "left the story stage on purpose");
+                return;
+            }
             if (Phase != NetPhase.Playing || Match == null || LocalPlayerId == null) { Leave(); return; }
             if (Acting)
             {
@@ -375,6 +383,7 @@ namespace HollowLaws.Net
                 _w.Int(e.PeerId); _w.Str(e.Name); _w.Str(e.SeatKey); _w.Bool(e.Ready);
                 _w.Byte(e.Look.Character); _w.Byte(e.Look.Tint); _w.Byte(NetCodec.PingByte(e.PingMs));
             }
+            Mode.Write(_w);                                   // protocol 4: what the room plays next
             Send(NetTarget.Others, NetChannel.Reliable);
             _lobbyDirty = false;
             _lobbySentAt = _now;
@@ -384,7 +393,8 @@ namespace HollowLaws.Net
         private void ReadLobby(StateReader r)
         {
             // a lobby during a case that is still running is stale (a reordered packet): the match goes on
-            if (Phase == NetPhase.Playing && Match != null && Match.Outcome == MatchOutcome.Running) return;
+            if (Phase == NetPhase.Playing && Story == null && Match != null && Match.Outcome == MatchOutcome.Running) return;
+            if (Phase == NetPhase.Playing && Story != null && !Story.Finished) return;
             if (Phase == NetPhase.Playing)
             {
                 // the case is over and the host took the room back to its lobby: get ready for the next one
@@ -405,6 +415,7 @@ namespace HollowLaws.Net
                 e.IsMaster = e.PeerId == Session.MasterPeerId;
                 Lobby.Add(e);
             }
+            if (r.Remaining > 0) Mode = RoomMode.Read(r);
             LobbyChanged?.Invoke();
         }
 
@@ -420,6 +431,13 @@ namespace HollowLaws.Net
             if (Phase == NetPhase.Lobby) PingTick();
             if ((Phase == NetPhase.Lobby || Phase == NetPhase.Playing) && !Session.IsMaster && !Acting && NeedsHello() && _now - _lastHelloAt > 1.0)
                 SendHello();                                    // a Hello lost to a leaving or stalled master: say it again
+            if (Phase == NetPhase.Playing && Story != null)
+            {
+                if (Leaving) return;
+                if (Acting) StoryMasterUpdate(dt);
+                else StoryClientUpdate(dt);
+                return;
+            }
             if (Phase != NetPhase.Playing || Match == null) return;
             if (Leaving) return;                                // the Bye is out; nothing more from this phone
             if (Acting) MasterUpdate(dt);
@@ -482,6 +500,14 @@ namespace HollowLaws.Net
         public void NotifyBackground()
         {
             _backgrounded = true;
+            if (Acting && Phase == NetPhase.Playing && Story != null)
+            {
+                SendStoryFrame(NetTarget.Others);
+                int next = Successor();
+                if (next >= 0) Session.HandOverMaster(next);
+                Note("master_handover", $"app going to the background (story); to peer {next}");
+                return;
+            }
             if (Acting && Phase == NetPhase.Playing && Match != null)
             {
                 // the master is leaving the stage: its own Warden is out of play ("away", not a lost link), everyone gets the
@@ -550,6 +576,12 @@ namespace HollowLaws.Net
                     case NetMsg.Digest: OnDigest(sender, data); break;
                     case NetMsg.Events: OnEvents(sender, _r); break;
                     case NetMsg.Keyframe: OnKeyframe(sender, data); break;
+                    case NetMsg.StoryStart: OnStoryStart(sender, data); break;
+                    case NetMsg.StoryInput: if (Acting && Story != null) OnStoryInput(sender, _r); break;
+                    case NetMsg.StoryCommand: if (Acting && Story != null) OnStoryCommand(sender, _r); break;
+                    case NetMsg.StoryFrame: OnStoryFrame(sender, data); break;
+                    case NetMsg.StoryEvents: OnStoryEvents(sender, _r); break;
+                    case NetMsg.StoryEnd: OnStoryEnd(sender, data); break;
                 }
             }
             catch (Exception e)
