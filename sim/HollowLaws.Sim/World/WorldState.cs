@@ -115,7 +115,7 @@ namespace HollowLaws.Sim.World
             if (LightsOff.Contains(room.Id)) return 0.25f;
             switch (room.Def.Light)
             {
-                case "lit": return 1.0f;
+                case "lit": return DimRooms.Contains(room.Id) ? 0.6f : 1.0f;
                 case "dark": return 0.25f;
                 default: return 0.6f;
             }
@@ -135,6 +135,7 @@ namespace HollowLaws.Sim.World
             Wear(SaltLines, _saltLeft, "salt_faded");
             Wear(CandlesLit, _candleLeft, "candles_out");
             Wear(ValvesOn, _valveLeft, "valve_closed");
+            TickFixtures();
             if (BlockedForPlayers.Count > 0)
             {
                 var expired = new List<string>();

@@ -21,6 +21,7 @@ namespace HollowLaws.Sim.World
             w.SortedMap(_candleLeft);
             w.SortedMap(_valveLeft);
             w.SortedMap(BlockedForPlayers);
+            WriteFixtureState(w);
         }
 
         internal void ReadState(StateReader r)
@@ -38,6 +39,7 @@ namespace HollowLaws.Sim.World
             Bots.ReadMap(r, _candleLeft);
             Bots.ReadMap(r, _valveLeft);
             Bots.ReadMap(r, BlockedForPlayers);
+            ReadFixtureState(r);
         }
 
         internal static void ReadSet(StateReader r, System.Collections.Generic.HashSet<string> set)

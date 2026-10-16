@@ -11,7 +11,9 @@ namespace HollowLaws.Sim.Model
     public enum EntityState
     {
         Dormant, Idle, Patrol, Investigate, Sense, Stalk, Ambush, Chase,
-        Attack, Search, LoseTarget, Reposition, Retreat, Recover
+        Attack, Search, LoseTarget, Reposition, Retreat, Recover,
+        /// <summary>The Echo wears a Warden: it walks a stretch of route that Warden really walked (appended: byte values kept).</summary>
+        Imitate
     }
 
     /// <summary>One tick of a human player's input. Voice is a level 0..1 or a keyword flag only (CLAUDE.md rule 5).</summary>
@@ -127,6 +129,27 @@ namespace HollowLaws.Sim.Model
         public HashSet<string> Unlocked { get; } = new HashSet<string>();
         /// <summary>Hiding places she saw someone go into: she will come and open them.</summary>
         public HashSet<string> SawHide { get; } = new HashSet<string>();
+
+        // ---- the Echo inside the building's structure (EntityBrain.Structure.cs)
+        /// <summary>Per waypoint of <see cref="Path"/>: the index (WorldMap.AllLinkEdges) of the shaft it enters there, or -1.</summary>
+        public List<int> PathEdges { get; } = new List<int>();
+        /// <summary>The shaft it is travelling (WorldMap.AllLinkEdges index), or -1: out in the rooms.</summary>
+        public int ShaftEdge = -1;
+        public int ShaftTick;
+        public int ShaftTicks;
+        /// <summary>Knocking at the hatch it will come out of: it comes out at this tick (-1: still travelling).</summary>
+        public int EmergeAtTick = -1;
+        public int NextShaftSoundTick;
+        public bool InStructure => ShaftEdge >= 0;
+
+        // ---- the imitation (EntityBrain.Imitation.cs)
+        /// <summary>The Warden it wears, or null.</summary>
+        public string? ImitatingId;
+        /// <summary>The recorded window it repeats (match ticks of the recording) and where the replay is.</summary>
+        public int ImitFromTick, ImitToTick, ImitClock;
+        public int ImitationsDone;
+        /// <summary>Recorded voice bursts already replayed (count), and whether the first one was said twice (the tell).</summary>
+        public int ImitBursts;
 
         public Entity(BodyDef body) { Body = body; }
 

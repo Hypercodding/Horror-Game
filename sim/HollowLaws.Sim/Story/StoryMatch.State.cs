@@ -26,6 +26,7 @@ namespace HollowLaws.Sim.Story
             {
                 w.Bool(Understood);
                 w.Int(_echoNext);
+                WriteTomorrowState(w);
                 var inner = MatchSnapshot.Take(Tomorrow);
                 w.VarU((ulong)inner.Length);
                 w.Bytes(inner, 0, inner.Length);
@@ -79,6 +80,7 @@ namespace HollowLaws.Sim.Story
             {
                 Understood = r.Bool();
                 _echoNext = r.Int();
+                ReadTomorrowState(r);
                 int len = r.Count(1 << 24);
                 var bytes = new byte[len];
                 for (int i = 0; i < len; i++) bytes[i] = r.Byte();

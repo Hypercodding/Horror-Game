@@ -20,6 +20,8 @@ namespace HollowLaws.Sim.AI
         public float Aggression = 1f;
         public string? HintRoom;
         public bool FinaleMode;
+        /// <summary>A story cue (Tomorrow's "understood too much"): it no longer keeps its distance. A budget, not a position.</summary>
+        public bool Roused;
 
         public const float SpottedThreshold = 1f;
         private const float SuspicionDecayPerS = 0.4f;
@@ -106,6 +108,7 @@ namespace HollowLaws.Sim.AI
                 float dist = _m.Map.PathLength(E.Pos, n.Pos, d => !d.Backstage, out int doors);
                 if (dist > range) continue;
                 float perceived = n.Loudness * hearMult * (1f - dist / range) - doors * (senses.DoorOcclusionDb / 50f);
+                if (E.InStructure) perceived *= E.Body.Structure?.HearingInShaft ?? 0.7f;
                 if (perceived < HearThreshold) continue;
                 var mem = E.MemoryOf(p.Id);
                 mem.LastHeardPos = n.Pos;
@@ -118,6 +121,7 @@ namespace HollowLaws.Sim.AI
         public float SightRate(Player p)
         {
             if (!p.Present || p.HiddenIn != null) return 0f;
+            if (E.InStructure) return 0f;                                  // inside a shaft it sees nothing
             if (p.Pos.Floor != E.Pos.Floor) return 0f;
             var senses = E.Body.Senses;
             float d = Vec2.Distance(E.Pos, p.Pos);
@@ -183,8 +187,12 @@ namespace HollowLaws.Sim.AI
         private void Think()
         {
             var tick = _m.Tick;
+            if (E.InStructure) return;                                     // in a shaft: it travels on (Move)
             switch (E.State)
             {
+                case EntityState.Imitate:
+                    TickImitation();
+                    return;
                 case EntityState.Attack:
                     if (tick >= E.AttackResolveTick) ResolveAttack();
                     return;
@@ -229,7 +237,7 @@ namespace HollowLaws.Sim.AI
                         float d = Vec2.Distance(E.Pos, tp.Pos);
                         // calm phases: she stalks only from afar, and only for a while; nearer, or after that, she comes
                         bool stalkedEnough = E.State == EntityState.Stalk && tick - E.StateEnteredTick > SimTime.Seconds(E.Body.Senses.StalkMaxS);
-                        if (Aggression < 0.5f && !FinaleMode && d > E.Body.Senses.StalkFromM && !stalkedEnough)
+                        if (Aggression < 0.5f && !FinaleMode && !Roused && d > E.Body.Senses.StalkFromM && !stalkedEnough)
                         {
                             if (E.State != EntityState.Stalk) ChangeTo(EntityState.Stalk, "target seen but director says calm");
                         }
@@ -294,9 +302,18 @@ namespace HollowLaws.Sim.AI
             if (E.HoldPosition && E.ForcedGoalRoom == null) { if (E.State != EntityState.Idle) ChangeTo(EntityState.Idle, "holding position"); return; }
             if (E.ForcedGoalRoom != null)
             {
-                E.Goal = _m.Map.Room(E.ForcedGoalRoom).Center;
+                E.Goal = _m.Map.Unblock(_m.Map.Room(E.ForcedGoalRoom).Center);
                 if (E.State != EntityState.Patrol) ChangeTo(EntityState.Patrol, "walking to goal room");
                 return;
+            }
+            if (_m.StructureBody && E.State == EntityState.Patrol && E.TargetId == null)
+            {
+                if (TryStartImitation()) return;
+                if (_m.Tick - E.IdleSinceTick > SimTime.Seconds(E.Body.Structure?.RestAfterS ?? 75f))
+                {
+                    OrderRetreat(E.Body.Structure?.RestS ?? 20f, "rests in the structure");
+                    return;
+                }
             }
             bool arrived = E.Goal == null || Vec2.Distance(E.Pos, E.Goal.Value) < 1f;
             if (E.State == EntityState.Sense && _m.Tick - E.StateEnteredTick > SimTime.Seconds(3))
@@ -328,7 +345,7 @@ namespace HollowLaws.Sim.AI
             if (arrived)
             {
                 // pick a patrol room: director hint (an area, never a position) or random
-                var rooms = _m.Map.Rooms.Where(r => r.Def.Kind != "entry").ToList();
+                var rooms = _m.StructureBody ? StructureRooms() : _m.Map.Rooms.Where(r => r.Def.Kind != "entry").ToList();
                 Room next = HintRoom != null && _m.RngEntity.NextFloat() < 0.6f && _m.Map.TryRoom(HintRoom, out var hr)
                     ? hr : rooms[_m.RngEntity.Next(rooms.Count)];
                 E.Goal = _m.Map.Unblock(next.Clamp(new Vec2(next.Center.X + _m.RngEntity.Range(-2, 2), next.Center.Y + _m.RngEntity.Range(-2, 2), next.Floor)));
@@ -389,7 +406,8 @@ namespace HollowLaws.Sim.AI
             // backstage = the room farthest (by walking distance) from every active player
             var active = _m.Players.Where(p => p.Active).ToList();
             Room dest = _m.Map.Room(_m.LairRoomId.Length > 0 ? _m.LairRoomId : _m.Map.Hub.Id);
-            if (active.Count > 0)
+            if (_m.StructureBody) dest = RestRoom(active);
+            else if (active.Count > 0)
             {
                 float best = -1f;
                 foreach (var r in _m.Map.Rooms)
@@ -438,6 +456,7 @@ namespace HollowLaws.Sim.AI
 
         private void Move()
         {
+            if (E.InStructure) { if (_m.EntityCanMove()) TravelShaft(); return; }   // in a shaft: climbing, whatever its state
             var s = E.Body.Speeds;
             float speed;
             switch (E.State)
@@ -455,6 +474,8 @@ namespace HollowLaws.Sim.AI
                     speed = s.Patrol; break;
                 case EntityState.Stalk:
                     speed = s.Patrol; break;
+                case EntityState.Imitate:
+                    speed = s.ChaseMax; break;
                 case EntityState.Attack:
                     // the lunge: keep closing on the target during the windup
                     speed = s.Chase + E.ChaseSpeedBonus;
@@ -470,6 +491,8 @@ namespace HollowLaws.Sim.AI
             if (tp != null && E.MemoryOf(tp.Id).SeenNow && (E.State == EntityState.Attack || E.State == EntityState.Chase || E.State == EntityState.Stalk || E.State == EntityState.Sense))
                 E.Facing = Vec2.Heading(E.Pos, tp.Pos);
 
+            if (E.State == EntityState.Imitate) { MoveImitation(speed); return; }
+
             if (E.State == EntityState.Stalk && tp != null)
             {
                 // keep ~8 m away, out of the light
@@ -482,6 +505,7 @@ namespace HollowLaws.Sim.AI
             if (!_m.EntityCanMove()) return;
 
             bool backstage = E.State == EntityState.Retreat || E.State == EntityState.Reposition;
+            if (_m.StructureBody) { WalkStructure(speed, backstage); return; }
             if (E.Path == null || E.Path.Count == 0 || _m.Tick % 10 == 0)
             {
                 E.Path = _m.Map.FindPath(E.Pos, E.Goal.Value, d => _m.EntityDoorPassable(d, backstage));
@@ -542,6 +566,11 @@ namespace HollowLaws.Sim.AI
         public void ChangeTo(EntityState next, string reason)
         {
             if (E.State == next) return;
+            if (E.State == EntityState.Imitate && E.ImitatingId != null)
+            {
+                _m.Emit("imitation_end", E.ImitatingId, reason);
+                E.ImitatingId = null;
+            }
             if (_m.Options.LogTransitions) _m.Emit("transition", "entity", $"{E.State}->{next}: {reason}");
             if (next == EntityState.Idle || next == EntityState.Patrol) E.IdleSinceTick = _m.Tick;
             E.State = next;

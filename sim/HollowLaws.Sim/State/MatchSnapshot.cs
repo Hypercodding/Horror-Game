@@ -15,7 +15,8 @@ namespace HollowLaws.Sim.State
     public static class MatchSnapshot
     {
         /// <summary>Bump whenever the layout changes. Older or newer snapshots are refused, never half-read.</summary>
-        public const byte FormatVersion = 2;            // 2: LifeState.Left; away Wardens are out of play (owner 2026-10-15)
+        public const byte FormatVersion = 3;            // 2: LifeState.Left; away Wardens are out of play (owner 2026-10-15)
+                                                        // 3: the Echo (structure travel, imitation, trails, fixtures, map state)
         private const byte M0 = (byte)'H', M1 = (byte)'L', M2 = (byte)'S';
 
         /// <summary>Write the match into <paramref name="w"/> (which is reset first). Does not allocate once warm.</summary>
@@ -87,6 +88,19 @@ namespace HollowLaws.Sim.State
             if (o.Laws != null) { w.VarU((ulong)o.Laws.Count); foreach (var l in o.Laws) w.Str(l); }
             w.Int(o.Bots); w.Int(o.Humans);
             w.Bool(o.ScenarioMode); w.Bool(o.LogTransitions);
+            w.Str(o.MapState);
+            w.VarU((ulong)(o.Fixtures?.Count ?? 0));
+            if (o.Fixtures != null)
+                foreach (var f in o.Fixtures)
+                {
+                    w.Str(f.Id); w.Str(f.Kind); w.Str(f.Room); w.Str(f.Name);
+                    w.Bool(f.Pos != null && f.Pos.Count >= 2);
+                    if (f.Pos != null && f.Pos.Count >= 2) { w.Float(f.Pos[0]); w.Float(f.Pos[1]); }
+                    w.Float(f.RadiusM); w.Bool(f.Ticking); w.Bool(f.Lit);
+                }
+            w.VarU((ulong)(o.VictimRoute?.Count ?? 0));
+            if (o.VictimRoute != null)
+                foreach (var s in o.VictimRoute) { w.Int(s.AtTick); w.Str(s.Room); w.Str(s.Cue); }
         }
 
         public static MatchOptions ReadOptions(StateReader r)
@@ -100,6 +114,25 @@ namespace HollowLaws.Sim.State
             }
             o.Bots = r.Int(); o.Humans = r.Int();
             o.ScenarioMode = r.Bool(); o.LogTransitions = r.Bool();
+            o.MapState = r.Str();
+            int fixtures = r.Count(256);
+            if (fixtures > 0)
+            {
+                o.Fixtures = new List<FixtureDef>();
+                for (int i = 0; i < fixtures; i++)
+                {
+                    var f = new FixtureDef { Id = r.StrNotNull(), Kind = r.StrNotNull(), Room = r.StrNotNull(), Name = r.Str() };
+                    if (r.Bool()) f.Pos = new List<float> { r.Float(), r.Float() };
+                    f.RadiusM = r.Float(); f.Ticking = r.Bool(); f.Lit = r.Bool();
+                    o.Fixtures.Add(f);
+                }
+            }
+            int route = r.Count(256);
+            if (route > 0)
+            {
+                o.VictimRoute = new List<RouteStopDef>();
+                for (int i = 0; i < route; i++) o.VictimRoute.Add(new RouteStopDef { AtTick = r.Int(), Room = r.StrNotNull(), Cue = r.Str() });
+            }
             return o;
         }
     }

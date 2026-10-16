@@ -10,6 +10,7 @@ namespace HollowLaws.Sim.AI
             w.Float(Aggression);
             w.Str(HintRoom);
             w.Bool(FinaleMode);
+            w.Bool(Roused);
         }
 
         internal void ReadState(StateReader r)
@@ -17,6 +18,7 @@ namespace HollowLaws.Sim.AI
             Aggression = r.Float();
             HintRoom = r.Str();
             FinaleMode = r.Bool();
+            Roused = r.Bool();
         }
     }
 }

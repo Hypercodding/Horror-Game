@@ -134,6 +134,10 @@ namespace HollowLaws.Sim.Data
         public BodyTellsDef Tells { get; set; } = new BodyTellsDef();
         public List<string> LawPool { get; set; } = new List<string>();
         public List<string> Animations { get; set; } = new List<string>();
+        /// <summary>"walk" (doors and stairs, like the Matron) or "structure": shafts between floors, never stairs (the Echo).</summary>
+        public string Moves { get; set; } = "walk";
+        public StructureDef? Structure { get; set; }
+        public ImitationDef? Imitation { get; set; }
     }
 
     public sealed class ItemDef

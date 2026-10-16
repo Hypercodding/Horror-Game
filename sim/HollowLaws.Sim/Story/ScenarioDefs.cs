@@ -69,14 +69,32 @@ namespace HollowLaws.Sim.Story
         public string ExitRoom { get; set; } = "";
         public int UnderstoodAfterKeyClues { get; set; } = 3;
         public List<EchoDef> Echoes { get; set; } = new List<EchoDef>();
+        /// <summary>The map's state for the scene (Harrow Court: state.tomorrow); ignored on a map without it.</summary>
+        public string? MapState { get; set; }
+        /// <summary>The scene's world objects the Echo's Laws read: clocks (stopped at the time of death; wind one), mirrors,
+        /// the darkroom safelight.</summary>
+        public List<Data.FixtureDef> Fixtures { get; set; } = new List<Data.FixtureDef>();
+        /// <summary>"Understood too much": the sounds of someone coming in from the street and up the stairs, timed from the
+        /// moment, each in a room (for spatial audio). Sound only: it never places the Echo.</summary>
+        public List<UnderstoodSoundDef> UnderstoodSounds { get; set; } = new List<UnderstoodSoundDef>();
     }
 
-    /// <summary>The victim's last movements replayed in tomorrow as sound and small physics (presentation only).</summary>
+    /// <summary>The victim's last movements replayed in tomorrow as sound and small physics (presentation only). The Echo
+    /// follows them when the case gives it law.repeats_victims_route.</summary>
     public sealed class EchoDef
     {
         public int AtS { get; set; }
         public string Room { get; set; } = "";
         public string Presentation { get; set; } = "";
+        /// <summary>[x, y] where the sound or the moving object is (the kettle, the chair); null: the room's centre.</summary>
+        public List<float>? Pos { get; set; }
+    }
+
+    public sealed class UnderstoodSoundDef
+    {
+        public string Cue { get; set; } = "";
+        public string Room { get; set; } = "";
+        public float AtS { get; set; }
     }
 
     /// <summary>Today or the Deadline: a span of story time and how many sim ticks one story minute lasts.</summary>

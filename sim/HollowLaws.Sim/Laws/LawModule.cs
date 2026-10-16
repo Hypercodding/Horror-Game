@@ -30,6 +30,12 @@ namespace HollowLaws.Sim.Laws
         /// <summary>nav_filter hook: return false if the entity may not pass this door now.</summary>
         public virtual bool DoorPassable(Match m, Door door) => true;
 
+        /// <summary>nav_filter hook for a building's shafts (Tomorrow's Files): false if the entity may not use this link edge now.</summary>
+        public virtual bool LinkPassable(Match m, LinkEdge edge) => true;
+
+        /// <summary>nav_filter hook: false if the entity may not come into this room now (out of a shaft's opening).</summary>
+        public virtual bool CanEnterRoom(Match m, Room room) => true;
+
         /// <summary>targeting hook: extra score for choosing this player as the target.</summary>
         public virtual float TargetBonus(Match m, Player p) => 0f;
 
@@ -71,6 +77,10 @@ namespace HollowLaws.Sim.Laws
             ["mimics_last_voice"] = () => new MimicsLastVoice(),
             ["hides_among_ordinary"] = () => new HidesAmongOrdinary(),
             ["counts_before_striking"] = () => new CountsBeforeStriking(),
+            // the Echo's (Tomorrow's Files, research/31 §6): Laws/EchoLaws.cs
+            ["cannot_cross_ticking_clock"] = () => new CannotCrossTickingClock(),
+            ["repeats_victims_route"] = () => new RepeatsVictimsRoute(),
+            ["blind_in_reflected_light"] = () => new BlindInReflectedLight(),
         };
 
         public static IEnumerable<string> Modules => Factories.Keys;

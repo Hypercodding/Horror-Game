@@ -71,6 +71,7 @@ namespace HollowLaws.Sim
             Director.WriteState(w);
             Brain.WriteState(w);
             Bots.WriteState(w);
+            WriteTrails(w);
         }
 
         internal void ReadState(StateReader r)
@@ -121,6 +122,7 @@ namespace HollowLaws.Sim
             Director.ReadState(r);
             Brain.ReadState(r);
             Bots.ReadState(r);
+            ReadTrails(r);
             _input.Clear();
             Noises.Clear();
         }
@@ -231,6 +233,10 @@ namespace HollowLaws.Sim
             w.Bool(e.Bound);
             w.SortedSet(e.Unlocked);
             w.SortedSet(e.SawHide);
+            w.VarU((ulong)e.PathEdges.Count);
+            foreach (var x in e.PathEdges) w.Int(x);
+            w.Int(e.ShaftEdge); w.Int(e.ShaftTick); w.Int(e.ShaftTicks); w.Int(e.EmergeAtTick); w.Int(e.NextShaftSoundTick);
+            w.Str(e.ImitatingId); w.Int(e.ImitFromTick); w.Int(e.ImitToTick); w.Int(e.ImitClock); w.Int(e.ImitationsDone); w.Int(e.ImitBursts);
         }
 
         private void ReadEntity(StateReader r, Entity e)
@@ -293,6 +299,10 @@ namespace HollowLaws.Sim
             e.Bound = r.Bool();
             HollowLaws.Sim.World.WorldState.ReadSet(r, e.Unlocked);
             HollowLaws.Sim.World.WorldState.ReadSet(r, e.SawHide);
+            e.PathEdges.Clear();
+            for (int n = r.Count(4096); n > 0; n--) e.PathEdges.Add(r.Int());
+            e.ShaftEdge = r.Int(); e.ShaftTick = r.Int(); e.ShaftTicks = r.Int(); e.EmergeAtTick = r.Int(); e.NextShaftSoundTick = r.Int();
+            e.ImitatingId = r.Str(); e.ImitFromTick = r.Int(); e.ImitToTick = r.Int(); e.ImitClock = r.Int(); e.ImitationsDone = r.Int(); e.ImitBursts = r.Int();
         }
     }
 }

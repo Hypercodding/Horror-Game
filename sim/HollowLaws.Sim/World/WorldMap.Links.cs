@@ -102,13 +102,19 @@ namespace HollowLaws.Sim.World
         /// With no links and doors open to everyone it finds the same route as FindPath.
         /// </summary>
         public List<Vec2>? FindRoute(Vec2 from, Vec2 to, Walker walker, Func<Door, bool> doorPassable, Func<LinkEdge, bool>? linkPassable, out int hops)
+            => FindRoute(from, to, walker, doorPassable, linkPassable, out hops, null);
+
+        /// <summary>As above; <paramref name="edgesOut"/> (cleared first) gets one entry per waypoint: the link edge that
+        /// leaves from that waypoint (a shaft's entry opening), else null. The Echo travels a shaft on such an edge.</summary>
+        public List<Vec2>? FindRoute(Vec2 from, Vec2 to, Walker walker, Func<Door, bool> doorPassable, Func<LinkEdge, bool>? linkPassable, out int hops, List<LinkEdge?>? edgesOut)
         {
+            edgesOut?.Clear();
             hops = 0;
             to = Unblock(to);
             var atDoor = DoorAt(from);
             var starts = atDoor != null ? DoorRooms(atDoor, from.Floor) : RoomsTouching(from);
             var goals = RoomsTouching(to);
-            foreach (var g in goals) if (starts.Contains(g)) return new List<Vec2> { to };
+            foreach (var g in goals) if (starts.Contains(g)) { edgesOut?.Add(null); return new List<Vec2> { to }; }
 
             int n = _rooms.Count;
             var dist = new float[n];
@@ -158,6 +164,7 @@ namespace HollowLaws.Sim.World
             if (reached == null) return null;
 
             var path = new List<Vec2> { to };
+            void Tag(LinkEdge? e) { if (edgesOut != null) { while (edgesOut.Count < path.Count - 1) edgesOut.Add(null); edgesOut.Add(e); } }
             var cur = reached;
             Door? first = null;
             while (prevDoor[cur.Index] != null || prevEdge[cur.Index] != null)
@@ -168,6 +175,7 @@ namespace HollowLaws.Sim.World
                 {
                     path.Add(edge.To.Pos);
                     path.Add(edge.From.Pos);
+                    Tag(edge);
                     first = null;
                     cur = edge.From.Room;
                     continue;
@@ -184,6 +192,11 @@ namespace HollowLaws.Sim.World
             }
             if (atDoor != null && atDoor != first && Approach(atDoor, cur, out var off)) path.Add(off);
             path.Reverse();
+            if (edgesOut != null)
+            {
+                while (edgesOut.Count < path.Count) edgesOut.Add(null);
+                edgesOut.Reverse();
+            }
             return path;
         }
 

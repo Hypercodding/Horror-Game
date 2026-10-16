@@ -25,6 +25,12 @@ namespace HollowLaws.Sim
         /// <summary>Scenario mode: no director, no objectives, players are static and invulnerable.</summary>
         public bool ScenarioMode;
         public bool LogTransitions = true;
+        /// <summary>The map's state to play in (Harrow Court: state.tomorrow = dark, the lift stuck); null: as built.</summary>
+        public string? MapState;
+        /// <summary>World objects the Echo's Laws read (clocks, mirrors, a safelight): a case's dressing of the scene.</summary>
+        public List<FixtureDef>? Fixtures;
+        /// <summary>The victim's last movements (a case's echoes) as rooms at scene ticks: what law.repeats_victims_route follows.</summary>
+        public List<RouteStopDef>? VictimRoute;
     }
 
     public enum MatchOutcome { Running, Bound, Wiped, TimedOut }
@@ -122,6 +128,7 @@ namespace HollowLaws.Sim
             if (content.Obstacles.TryGetValue(options.MapId, out var obstacles)) Map.SetObstacles(obstacles);
             World = new WorldState(Map);
             World.Expired = (kind, id) => Emit(kind, "world", id);
+            SetupEcho();
             Body = content.Bodies[options.BodyId];
             DirectorDef = content.Directors.TryGetValue(options.DirectorId, out var dd) ? dd : new DirectorDef();
             Controller = content.Controllers.TryGetValue(options.ControllerId, out var cd) ? cd : new ControllerDef();
@@ -300,7 +307,7 @@ namespace HollowLaws.Sim
         /// <summary>True if this player is looking at the entity with clear line of sight (server-evaluated).</summary>
         public bool IsWatching(Player p, float maxDist = 30f, float maxAngleDeg = 35f)
         {
-            if (!p.Active || p.HiddenIn != null) return false;
+            if (!p.Active || p.HiddenIn != null || Entity.InStructure) return false;   // nobody watches it inside a shaft
             float d = Vec2.Distance(p.Pos, Entity.Pos);
             if (d > maxDist) return false;
             if (!Map.LineOfSight(p.Pos, Entity.Pos, World.DoorOpenForPlayers)) return false;
@@ -336,7 +343,7 @@ namespace HollowLaws.Sim
         /// <summary>This player can see the entity: same floor, within range, clear line of sight, not disguised.</summary>
         public bool SeesEntity(Player p, float maxDist)
         {
-            if (!p.Active || p.HiddenIn != null || Entity.Disguised || p.Pos.Floor != Entity.Pos.Floor) return false;
+            if (!p.Active || p.HiddenIn != null || Entity.Disguised || Entity.InStructure || p.Pos.Floor != Entity.Pos.Floor) return false;
             return Vec2.Distance(p.Pos, Entity.Pos) <= maxDist && Map.LineOfSight(p.Pos, Entity.Pos, World.DoorOpenForPlayers);
         }
 
@@ -400,11 +407,13 @@ namespace HollowLaws.Sim
                 if (p.Present) p.VisitedRooms.Add(RoomOf(p.Pos).Id);
             }
             World.Tick();
+            Links?.Tick();
             UpdateAway();
 
             ApplyHumanInput();
             if (!Options.ScenarioMode) Bots.Tick();
             GeneratePlayerNoise();
+            RecordTrails();
             if (!Options.ScenarioMode) Director.Tick();
             foreach (var l in Laws) l.Tick(this);
             Brain.Tick();
@@ -750,7 +759,7 @@ namespace HollowLaws.Sim
                     Emit("valve_opened", p.Id, target);
                     return true;
             }
-            return false;
+            return UseFixture(p, room, kind, target);
         }
 
         private float LawParam(string lawId, string key, float fallback) =>

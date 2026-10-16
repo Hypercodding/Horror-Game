@@ -74,6 +74,7 @@ namespace HollowLaws.Sim.Story
                 {
                     Seed = options.Seed, BodyId = t.Body, MapId = mapId, DirectorId = t.Director,
                     Laws = t.Laws != null ? new List<string>(t.Laws) : null, Humans = total, Bots = 0, LogTransitions = false,
+                    MapState = t.MapState, Fixtures = t.Fixtures.Count > 0 ? t.Fixtures : null, VictimRoute = VictimRoute(t),
                 });
                 Map = Tomorrow.Map;
             }
