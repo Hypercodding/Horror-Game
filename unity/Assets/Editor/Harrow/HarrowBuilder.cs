@@ -226,15 +226,20 @@ namespace HollowLaws.EditorTools.Harrow
                         cam.clearFlags = CameraClearFlags.SolidColor;
                         cam.backgroundColor = new Color(0.08f, 0.08f, 0.09f);
                         foreach (var c in Object.FindObjectsByType<Camera>(FindObjectsSortMode.None)) if (c != cam) c.enabled = false;
-                        // the plan: from just under the ceiling, straight down, flat light
+                        // the plan: from above, everything over this level's walls hidden (ceilings, the floors above), flat light
                         var amb = RenderSettings.ambientLight;
+                        bool fog = RenderSettings.fog;
                         RenderSettings.ambientLight = new Color(0.6f, 0.6f, 0.6f);
                         RenderSettings.fog = false;
-                        cam.orthographic = true; cam.orthographicSize = 8.2f; cam.aspect = 26f / 15f;
-                        cam.nearClipPlane = 0.05f; cam.farClipPlane = 3.2f;
-                        cam.transform.SetPositionAndRotation(new Vector3(13f, f * storey + 2.55f, 7.5f), Quaternion.Euler(90, 0, 0));
+                        var hidden = Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None).Where(r => r.enabled && r.bounds.min.y > f * storey + 2.5f).ToList();
+                        foreach (var r in hidden) r.enabled = false;
+                        cam.orthographic = true; cam.orthographicSize = 8.2f;
+                        cam.nearClipPlane = 0.05f; cam.farClipPlane = 8f;
+                        cam.transform.SetPositionAndRotation(new Vector3(13f, f * storey + 6f, 7.5f), Quaternion.Euler(90, 0, 0));
                         Shot(cam, Path.Combine(dir, $"editor_{state}_plan_L{f}.jpg"), 1600, 940);
+                        foreach (var r in hidden) r.enabled = true;
                         RenderSettings.ambientLight = amb;
+                        RenderSettings.fog = fog;
                         cam.orthographic = false; cam.fieldOfView = 70f; cam.nearClipPlane = 0.05f; cam.farClipPlane = 60f;
                         foreach (var v in views.Where(v => v.floor == f))
                         {

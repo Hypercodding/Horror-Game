@@ -305,7 +305,7 @@ namespace HollowLaws.EditorTools.Harrow
                 bool along = r.W >= r.D;
                 float lenM = Mathf.Max(r.W, r.D);
                 int n = r.Def.Kind == "corridor" ? Mathf.Max(2, Mathf.RoundToInt(lenM / 6.5f)) : level == "lit" ? Mathf.Clamp(Mathf.RoundToInt(r.W * r.D / 14f), 1, 3) : 1;
-                if (level == "dim" && r.Def.Kind == "corridor") n = Mathf.Max(1, n / 2);
+                if (level == "dim" && r.Def.Kind == "corridor" && state.Lights != "on") n = Mathf.Max(1, n / 2);   // tomorrow: one left on
                 for (int i = 0; i < n; i++)
                 {
                     float t = (i + 0.5f) / n;
@@ -321,7 +321,7 @@ namespace HollowLaws.EditorTools.Harrow
                     l.transform.position = new Vector3(s.x, hy, s.y);
                     l.type = LightType.Point;
                     l.color = Tungsten;
-                    l.intensity = level == "lit" ? 1.6f : 0.7f;
+                    l.intensity = state.Lights == "on" ? (level == "lit" ? 2.4f : 1.2f) : 0.6f;   // today alive; tomorrow a lamp left on
                     l.range = range;
                     l.shadows = LightShadows.Soft;
                     l.lightmapBakeType = LightmapBakeType.Baked;

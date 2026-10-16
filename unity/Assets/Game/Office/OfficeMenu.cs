@@ -343,6 +343,33 @@ namespace HollowLaws.Game.Office
             Ui.Anchor(hp, new Vector2(0, 0), new Vector2(80, 70), new Vector2(44, 44));
             var hint = Ui.Label("Hint", root, font, "Headphones recommended.   Tap the board, the cabinet or the lamp.", 24, TextAnchor.MiddleLeft, new Color(1, 1, 1, 0.5f));
             Ui.Anchor((RectTransform)hint.transform, new Vector2(0, 0), new Vector2(620, 70), new Vector2(1060, 40));
+            DevHarrowEntry(root);
+        }
+
+        /// <summary>Development builds that carry the Harrow Court greybox (Tomorrow's Files P2): two small links bottom
+        /// right that walk straight into it (tomorrow / today). Release builds leave the map out, so nothing shows there.</summary>
+        private void DevHarrowEntry(RectTransform root)
+        {
+            bool has = false;
+            foreach (var loc in UnityEngine.AddressableAssets.Addressables.ResourceLocators)
+                if (loc.Locate(MapKeys.HarrowTomorrow, null, out _)) { has = true; break; }
+            if (!has) return;
+            int i = 0;
+            foreach (var state in new[] { "tomorrow", "today" })
+            {
+                var b = Ui.Img("DevHarrow_" + state, root, RoundedSprite, new Color(0.04f, 0.045f, 0.05f, 0.72f), sliced: true);
+                Ui.Anchor(b, new Vector2(1, 0), new Vector2(-190, 70 + 70 * i++), new Vector2(320, 56));
+                var l = Ui.Label("Label", b, font, "DEV  ·  HARROW " + state.ToUpperInvariant(), 24, TextAnchor.MiddleCenter, new Color(1, 1, 1, 0.6f));
+                Ui.Stretch((RectTransform)l.transform);
+                string s = state;
+                Ui.AddButton(b, () =>
+                {
+                    if (_going) return;
+                    _going = true;
+                    Sound(paper);
+                    SceneFlow.Go(MapKeys.Harrow(s), s == "today" ? "Harrow Court  ·  Thursday  ·  21:00" : "Harrow Court  ·  Thursday  ·  23:52");
+                });
+            }
         }
 
         private void Big(RectTransform parent, string text, bool primary, Vector2 pos, Action onClick)
