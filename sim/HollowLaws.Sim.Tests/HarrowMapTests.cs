@@ -216,6 +216,8 @@ namespace HollowLaws.Sim.Tests
         public void NoRouteCrossesAWallOrASolid()
         {
             var m = Map();
+            // with the greybox's furniture (data/obstacles, written by HarrowBuilder): walkers steer round it
+            if (TestContent.Get().Obstacles.TryGetValue(MapId, out var furniture)) m.SetObstacles(furniture);
             var state = new LinkState(m, "state.today");
             var rooms = m.Rooms.Where(r => r.Def.Kind != "lift" && !LockedFlats.Contains(r.Id) && !Risers.Contains(r.Id)).ToList();
             var targets = new[] { "room.2b_kitchen", "room.3d_darkroom", "room.laundry", "room.bin_store", "room.water_tanks", "room.1a_bedroom", "room.g1_box", "room.b_stair" };
@@ -247,6 +249,7 @@ namespace HollowLaws.Sim.Tests
                                 pos = next;
                             }
                         }
+                        Assert.True(pos.Floor == goal.Floor && Vec2.Distance(pos, m.Unblock(goal)) < 0.6f, $"{w} {start.Id}->{goalId}: stuck at {pos}");
                     }
             Assert.True(checkedSteps > 500, $"only {checkedSteps} steps checked");
         }

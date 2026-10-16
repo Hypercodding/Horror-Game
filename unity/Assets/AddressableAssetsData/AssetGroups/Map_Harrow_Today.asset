@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: Map_Harrow_Today
+  m_EditorClassIdentifier: Unity.Addressables.Editor::UnityEditor.AddressableAssets.Settings.AddressableAssetGroup
+  m_GroupName: Map_Harrow_Today
+  m_GUID: 202120c95e0454311ac9681b6429b6b9
+  m_SerializeEntries:
+  - m_GUID: 1d246a013160c4c3eae4936460b1a766
+    m_Address: map.harrow_today_l0
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 1d3fa42df3d5044fdbd5f0f1df048b83
+    m_Address: map.harrow_today_l3
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: bcc947c1e6dae4d0886b6a1e43f1debb
+    m_Address: map.harrow_today_l4
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: be054556eb54f4a0a93600fb0060c0e4
+    m_Address: map.harrow_today_l2
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ce2262e4e4dd8498b972ba9222693909
+    m_Address: map.harrow_today
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: eae07be0c45ef4674a9d5b1b0a0d1949
+    m_Address: map.harrow_today_l5
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ec9d489a7623b4c998c78b4c5dc9cbb9
+    m_Address: map.harrow_today_l1
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  m_ReadOnly: 0
+  m_Settings: {fileID: 11400000, guid: bf2ef6bb6f8b1481390638848724ce61, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: bdf9bdaea17124447923835dff49a3fe, type: 2}
+    - {fileID: 11400000, guid: e2c0e36db7e1e44f4b651a491d99acf9, type: 2}
