@@ -8,6 +8,13 @@ namespace HollowLaws.Sim.Story
     /// <summary>The session's own fields in a <see cref="StorySnapshot"/>. Everything that changes after construction.</summary>
     public sealed partial class StoryMatch
     {
+        /// <summary>A replica takes the host's case save with its state (StorySnapshot.Restore).</summary>
+        internal void ReplaceProgress(CaseProgress p)
+        {
+            if (p.CaseId != Scenario.Id) throw new StateException("case save is for another case");
+            Progress = p;
+        }
+
         internal void WriteState(StateWriter w)
         {
             w.Int(Tick);

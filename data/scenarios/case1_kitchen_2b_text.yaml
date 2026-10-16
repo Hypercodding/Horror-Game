@@ -1,0 +1,17 @@
+# Tomorrow's Files, case 1: the office's words (research/31 §4.4, §8). PLACEHOLDER lines from the mode shell (P3) so the
+# phone, voicemail and paper read from data; the story writers replace them (P7). Format: schemas/story_text.schema.json.
+# calls of kind "call" ring before the case is opened; a "voicemail" is left by the outcome whose `voicemail` names it.
+# papers/photos: per outcome; a missing paper falls back to the outcome's headline in case1_kitchen_2b.yaml.
+id: scenario_text.case1_kitchen_2b
+calls:
+  - id: call.case1.opening
+    kind: call
+    from: Unknown caller
+    lines:
+      - {who: "Caller", text: "(placeholder) You have eleven minutes. Find out how she died."}
+      - {who: "Caller", text: "(placeholder) Don't look under the bed."}
+  - id: vm.case1.irene_alive
+    kind: voicemail
+    from: Irene Vale
+    lines:
+      - {who: "Irene Vale", text: "(placeholder) It's Irene Vale. From Harrow Court. Where did you get that photograph?"}

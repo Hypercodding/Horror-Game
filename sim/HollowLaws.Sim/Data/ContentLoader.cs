@@ -20,6 +20,8 @@ namespace HollowLaws.Sim.Data
         public Dictionary<string, ObstacleSetDef> Obstacles { get; } = new Dictionary<string, ObstacleSetDef>();
         /// <summary>Tomorrow's Files cases (data/scenarios/), run by Story.StoryMatch after Story.ScenarioLoader checks them.</summary>
         public Dictionary<string, Story.CaseDef> Scenarios { get; } = new Dictionary<string, Story.CaseDef>();
+        /// <summary>The words of each case's office (calls, voicemails, papers): data/scenarios/*_text.yaml, by case id.</summary>
+        public Dictionary<string, Story.StoryTextDef> StoryTexts { get; } = new Dictionary<string, Story.StoryTextDef>();
     }
 
     public static class ContentLoader
@@ -41,6 +43,9 @@ namespace HollowLaws.Sim.Data
             }
             throw new DirectoryNotFoundException("Could not find data/laws above " + (start ?? AppContext.BaseDirectory));
         }
+
+        /// <summary>data/scenarios/&lt;case&gt;_text.yaml: a case's office text, not a case.</summary>
+        public const string StoryTextSuffix = "_text.yaml";
 
         public static readonly string[] Folders = { "laws", "bodies", "items", "maps", "director", "puzzles", "controller", "obstacles", "scenarios" };
 
@@ -81,7 +86,11 @@ namespace HollowLaws.Sim.Data
                     case "puzzles": Add(c.Puzzles, f.Value, (PuzzleDef d) => d.Id); break;
                     case "controller": Add(c.Controllers, f.Value, (ControllerDef d) => d.Id); break;
                     case "obstacles": Add(c.Obstacles, f.Value, (ObstacleSetDef d) => d.Map); break;
-                    case "scenarios": Add(c.Scenarios, f.Value, (Story.CaseDef d) => d.Id); break;
+                    case "scenarios":
+                        // a case's office text sits beside it as <case>_text.yaml (its own schema: story_text)
+                        if (f.Key.EndsWith(StoryTextSuffix, StringComparison.Ordinal)) Add(c.StoryTexts, f.Value, (Story.StoryTextDef d) => d.CaseId);
+                        else Add(c.Scenarios, f.Value, (Story.CaseDef d) => d.Id);
+                        break;
                 }
             }
             foreach (var law in c.Laws.Values)

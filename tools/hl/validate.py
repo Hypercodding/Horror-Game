@@ -26,7 +26,11 @@ FOLDER_SCHEMA = {
     "controller": "controller.schema.json",
     "obstacles": "obstacles.schema.json",
     "scenarios": "story_scenario.schema.json",   # Tomorrow's Files cases (tools/hl/story_check.py)
+    "scenario_texts": "story_text.schema.json",  # their office text: data/scenarios/<case>_text.yaml
 }
+# docs kinds that live in another kind's folder, picked by file name suffix
+SUFFIX_KIND = {"scenarios": ("_text.yaml", "scenario_texts")}
+FOLDER_OF = {"scenario_texts": None}
 
 
 @dataclass
@@ -85,6 +89,8 @@ def _registry() -> Registry:
 def load_docs(data_dir: Path, report: Report) -> dict[str, list[Doc]]:
     docs: dict[str, list[Doc]] = {k: [] for k in FOLDER_SCHEMA}
     for folder in FOLDER_SCHEMA:
+        if folder in FOLDER_OF:
+            continue
         for path in sorted((data_dir / folder).glob("*.yaml")):
             text = path.read_text()
             try:
@@ -98,7 +104,10 @@ def load_docs(data_dir: Path, report: Report) -> dict[str, list[Doc]]:
             if not isinstance(data, dict):
                 report.add(path, [], "file must contain a mapping (key: value pairs)")
                 continue
-            docs[folder].append(Doc(path, data, node))
+            kind = folder
+            if folder in SUFFIX_KIND and path.name.endswith(SUFFIX_KIND[folder][0]):
+                kind = SUFFIX_KIND[folder][1]
+            docs[kind].append(Doc(path, data, node))
     return docs
 
 
@@ -132,7 +141,12 @@ def check_cross_refs(docs, report: Report):
                 report.add(d, ["id"], f"duplicate id {i} (also in {rel(seen[i])})")
             seen[i] = d.path
             expected = i.split(".", 1)[-1] + ".yaml"
-            if d.path.name != expected:
+            if folder == "scenario_texts":
+                expected = i.split(".", 1)[-1] + "_text.yaml"
+                if d.path.name == expected:
+                    continue
+                expected = None                      # tools/hl/story_check.py says what the name must be
+            if expected is not None and d.path.name != expected:
                 report.add(d, ["id"], f"file should be named {expected} to match id {i}")
 
     clue_ids = {}
@@ -316,7 +330,7 @@ def main() -> int:
             print(f"provenance warning: {w} (tools/provenance rehash after a deliberate change)")
     for e in errors:
         print(e)
-    counts = {f: len(list((data_dir / f).glob("*.yaml"))) for f in FOLDER_SCHEMA}
+    counts = {f: len(list((data_dir / f).glob("*.yaml"))) for f in FOLDER_SCHEMA if f not in FOLDER_OF}
     summary = ", ".join(f"{n} {f}" for f, n in counts.items() if n)
     if errors:
         print(f"tools/validate: {len(errors)} error(s) in {summary or 'no files'}")

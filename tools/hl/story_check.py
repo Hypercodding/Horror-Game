@@ -16,6 +16,40 @@ def check(docs, report, ids) -> None:
     directors = ids("director")
     for d in docs["scenarios"]:
         _check_case(d, report, laws, bodies, maps, directors)
+    cases = {d.data.get("id"): d for d in docs["scenarios"]}
+    for d in docs.get("scenario_texts", []):
+        _check_text(d, report, cases)
+
+
+def _check_text(d, report, cases) -> None:
+    """A case's office text (<case>_text.yaml): it names its case, its ids are unique, its outcomes are the case's."""
+    s = d.data
+    tid = str(s.get("id", ""))
+    case_id = "scenario." + tid[len("scenario_text."):] if tid.startswith("scenario_text.") else None
+    expected = d.path.name[: -len("_text.yaml")]
+    if case_id is None or case_id not in cases:
+        report.add(d, ["id"], f"{tid} names no case (expected scenario_text.<case> beside data/scenarios/<case>.yaml)")
+        return
+    if case_id != "scenario." + expected:
+        report.add(d, ["id"], f"id {tid} must match the file name ({expected}_text.yaml)")
+    outcomes = {o.get("id"): o for o in cases[case_id].data.get("outcomes", []) or [] if isinstance(o, dict)}
+    seen = set()
+    for i, c in enumerate(s.get("calls", []) or []):
+        cid = c.get("id") if isinstance(c, dict) else None
+        if cid in seen:
+            report.add(d, ["calls", i, "id"], f"duplicate call id {cid}")
+        seen.add(cid)
+        if isinstance(c, dict) and c.get("kind") == "voicemail" and not any(o.get("voicemail") == cid for o in outcomes.values()):
+            report.add(d, ["calls", i, "id"], f"voicemail {cid} is not any outcome's voicemail in {case_id}")
+    for key in ("papers", "photos"):
+        done = set()
+        for i, x in enumerate(s.get(key, []) or []):
+            oid = x.get("outcome") if isinstance(x, dict) else None
+            if oid not in outcomes:
+                report.add(d, [key, i, "outcome"], f"unknown outcome {oid} (not in {case_id})")
+            if oid in done:
+                report.add(d, [key, i, "outcome"], f"two {key} for {oid}")
+            done.add(oid)
 
 
 def _check_case(d, report, laws, bodies, maps, directors) -> None:

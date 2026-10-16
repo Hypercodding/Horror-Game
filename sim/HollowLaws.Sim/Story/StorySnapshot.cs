@@ -50,6 +50,37 @@ namespace HollowLaws.Sim.Story
             return m;
         }
 
+        /// <summary>
+        /// Restore a snapshot into a running session of the same case and kind (Tomorrow or living): the network replica
+        /// (a guest's copy of the host's session, research/31 §9) takes the host's state without building a new session.
+        /// Throws <see cref="StateException"/> when the snapshot is for another case, kind or build.
+        /// </summary>
+        public static void Restore(StoryMatch m, byte[] data, int offset, int count)
+        {
+            var r = new StateReader();
+            r.Begin(data, offset, count);
+            if (r.Remaining < 4 || r.Byte() != M0 || r.Byte() != M1 || r.Byte() != M2) throw new StateException("not a story snapshot");
+            byte v = r.Byte();
+            if (v != FormatVersion) throw new StateException($"story snapshot format {v}, this build reads {FormatVersion}");
+            var options = ReadOptions(r);
+            if (options.ScenarioId != m.Options.ScenarioId || (options.Stage == Stage.Tomorrow) != (m.Options.Stage == Stage.Tomorrow)
+                || options.Humans + options.Bots != m.Options.Humans + m.Options.Bots)
+                throw new StateException("story snapshot is for another session");
+            if (r.U64() != m.Scenario.Hash()) throw new StateException("story snapshot is for another build of the case");
+            m.ReplaceProgress(CaseProgress.Read(r));
+            m.ReadState(r, m.Content);
+        }
+
+        /// <summary>The options a snapshot was taken with (to build a replica before restoring into it).</summary>
+        public static StoryOptions PeekOptions(byte[] data, int offset, int count)
+        {
+            var r = new StateReader();
+            r.Begin(data, offset, count);
+            if (r.Remaining < 4 || r.Byte() != M0 || r.Byte() != M1 || r.Byte() != M2) throw new StateException("not a story snapshot");
+            if (r.Byte() != FormatVersion) throw new StateException("story snapshot format differs");
+            return ReadOptions(r);
+        }
+
         private static void WriteOptions(StateWriter w, StoryOptions o)
         {
             w.U64(o.Seed);
