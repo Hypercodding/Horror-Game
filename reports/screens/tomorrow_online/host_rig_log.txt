@@ -1,0 +1,114 @@
+[net] join_ok: created UAE-MGDF7
+[net] story_start: TOMORROW'S FILES  ·  CASE 1  ·  TOMORROW: 2 players, seed 777
+Tomorrow started: 2 wardens; host is p1
+t=0 Tomorrow 23:52 tick=1 frame=0B echo=Dormant@(20.6,11.6,f5) clues=0 | p1 Healthy (12.1,3.5,f1) room=room.lobby | p2 Healthy (13.0,3.5,f1) room=room.lobby
+    ev 0 stage story tomorrow
+t=1 Tomorrow 23:52 tick=21 frame=3302B echo=Dormant@(20.6,11.6,f5) clues=0 | p1 Healthy (13.0,3.5,f1) room=room.lobby | p2 Healthy (13.0,3.5,f1) room=room.lobby
+t=2 Tomorrow 23:52 tick=41 frame=3335B echo=Dormant@(20.6,11.6,f5) clues=0 | p1 Healthy (13.0,3.5,f1) room=room.lobby | p2 Healthy (13.0,3.5,f1) room=room.lobby
+t=3 Tomorrow 23:52 tick=61 frame=3367B echo=Dormant@(20.6,11.6,f5) clues=0 | p1 Healthy (13.0,3.5,f1) room=room.lobby | p2 Healthy (13.0,3.5,f1) room=room.lobby
+t=4 Tomorrow 23:52 tick=81 frame=3403B echo=Dormant@(20.6,11.6,f5) clues=0 | p1 Healthy (13.0,3.5,f1) room=room.lobby | p2 Healthy (13.0,3.5,f1) room=room.lobby
+t=5 Tomorrow 23:52 tick=101 frame=3439B echo=Dormant@(20.6,11.6,f5) clues=0 | p1 Healthy (13.0,3.5,f1) room=room.lobby | p2 Healthy (13.0,3.5,f1) room=room.lobby
+t=6 Tomorrow 23:52 tick=121 frame=3475B echo=Dormant@(20.6,11.6,f5) clues=0 | p1 Healthy (13.0,3.5,f1) room=room.lobby | p2 Healthy (13.0,3.5,f1) room=room.lobby
+t=7 Tomorrow 23:52 tick=141 frame=3511B echo=Dormant@(20.6,11.6,f5) clues=0 | p1 Healthy (13.0,3.5,f1) room=room.lobby | p2 Healthy (13.0,3.5,f1) room=room.lobby
+t=8 Tomorrow 23:52 tick=161 frame=3547B echo=Dormant@(20.6,11.6,f5) clues=0 | p1 Healthy (13.0,3.5,f1) room=room.lobby | p2 Healthy (13.0,3.5,f1) room=room.lobby
+t=9 Tomorrow 23:52 tick=181 frame=3583B echo=Dormant@(20.6,11.6,f5) clues=0 | p1 Healthy (13.0,3.5,f1) room=room.lobby | p2 Healthy (13.0,3.5,f1) room=room.lobby
+t=10 Tomorrow 23:52 tick=201 frame=3619B echo=Dormant@(20.6,11.6,f5) clues=0 | p1 Healthy (13.0,3.5,f1) room=room.lobby | p2 Healthy (13.0,3.5,f1) room=room.lobby
+t=11 Tomorrow 23:52 tick=221 frame=3656B echo=Dormant@(20.6,11.6,f5) clues=0 | p1 Healthy (13.0,3.5,f1) room=room.lobby | p2 Healthy (13.0,3.5,f1) room=room.lobby
+t=12 Tomorrow 23:52 tick=241 frame=3692B echo=Dormant@(20.6,11.6,f5) clues=0 | p1 Healthy (13.0,3.5,f1) room=room.lobby | p2 Healthy (13.0,3.5,f1) room=room.lobby
+t=13 Tomorrow 23:52 tick=261 frame=3728B echo=Dormant@(20.6,11.6,f5) clues=0 | p1 Healthy (13.0,3.5,f1) room=room.lobby | p2 Healthy (13.0,3.5,f1) room=room.lobby
+t=14 Tomorrow 23:52 tick=281 frame=3764B echo=Dormant@(20.6,11.6,f5) clues=0 | p1 Healthy (13.0,3.5,f1) room=room.lobby | p2 Healthy (13.0,3.5,f1) room=room.lobby
+t=15 Tomorrow 23:52 tick=301 frame=3800B echo=Dormant@(20.6,11.6,f5) clues=0 | p1 Healthy (13.0,3.5,f1) room=room.lobby | p2 Healthy (13.0,3.5,f1) room=room.lobby
+t=16 Tomorrow 23:52 tick=321 frame=3836B echo=Dormant@(20.6,11.6,f5) clues=0 | p1 Healthy (13.0,3.5,f1) room=room.lobby | p2 Healthy (13.0,3.5,f1) room=room.lobby
+t=17 Tomorrow 23:52 tick=341 frame=3872B echo=Dormant@(20.6,11.6,f5) clues=0 | p1 Healthy (13.0,3.5,f1) room=room.lobby | p2 Healthy (13.0,3.5,f1) room=room.lobby
+t=18 Tomorrow 23:52 tick=361 frame=3908B echo=Dormant@(20.6,11.6,f5) clues=0 | p1 Healthy (13.0,3.5,f1) room=room.lobby | p2 Healthy (13.0,3.5,f1) room=room.lobby
+t=19 Tomorrow 23:52 tick=381 frame=3944B echo=Dormant@(20.6,11.6,f5) clues=0 | p1 Healthy (13.0,3.5,f1) room=room.lobby | p2 Healthy (13.0,3.5,f1) room=room.lobby
+t=20 Tomorrow 23:52 tick=401 frame=3980B echo=Dormant@(20.6,11.6,f5) clues=0 | p1 Healthy (13.0,3.5,f1) room=room.lobby | p2 Healthy (13.0,3.5,f1) room=room.lobby
+t=21 Tomorrow 23:52 tick=421 frame=4017B echo=Dormant@(20.6,11.6,f5) clues=0 | p1 Healthy (13.0,3.5,f1) room=room.lobby | p2 Healthy (13.0,3.5,f1) room=room.lobby
+t=22 Tomorrow 23:52 tick=441 frame=4053B echo=Dormant@(20.6,11.6,f5) clues=0 | p1 Healthy (13.0,3.5,f1) room=room.lobby | p2 Healthy (13.0,3.5,f1) room=room.lobby
+t=23 Tomorrow 23:52 tick=461 frame=4089B echo=Dormant@(20.6,11.6,f5) clues=0 | p1 Healthy (13.0,3.5,f1) room=room.lobby | p2 Healthy (13.0,3.5,f1) room=room.lobby
+t=24 Tomorrow 23:52 tick=481 frame=4125B echo=Dormant@(20.6,11.6,f5) clues=0 | p1 Healthy (13.0,3.5,f1) room=room.lobby | p2 Healthy (13.0,3.5,f1) room=room.lobby
+t=25 Tomorrow 23:52 tick=501 frame=4161B echo=Dormant@(20.6,11.6,f5) clues=0 | p1 Healthy (13.0,3.5,f1) room=room.lobby | p2 Healthy (13.0,3.5,f1) room=room.lobby
+t=26 Tomorrow 23:52 tick=521 frame=4196B echo=Dormant@(20.6,11.6,f5) clues=0 | p1 Healthy (13.0,3.5,f1) room=room.lobby | p2 Healthy (13.0,3.5,f1) room=room.lobby
+t=27 Tomorrow 23:52 tick=541 frame=4232B echo=Dormant@(20.6,11.6,f5) clues=0 | p1 Healthy (13.0,3.5,f1) room=room.lobby | p2 Healthy (13.0,3.5,f1) room=room.lobby
+t=28 Tomorrow 23:52 tick=561 frame=4268B echo=Dormant@(20.6,11.6,f5) clues=0 | p1 Healthy (13.0,3.5,f1) room=room.lobby | p2 Healthy (13.0,3.5,f1) room=room.lobby
+t=29 Tomorrow 23:52 tick=581 frame=4304B echo=Dormant@(20.6,11.6,f5) clues=0 | p1 Healthy (13.0,3.5,f1) room=room.lobby | p2 Healthy (13.0,3.5,f1) room=room.lobby
+t=30 Tomorrow 23:52 tick=601 frame=4340B echo=Patrol@(20.6,11.6,f5) clues=0 | p1 Healthy (13.0,3.5,f1) room=room.lobby | p2 Healthy (13.0,3.5,f1) room=room.lobby
+t=31 Tomorrow 23:52 tick=621 frame=4528B echo=Patrol@(19.5,11.1,f5) clues=0 | p1 Healthy (13.0,3.5,f1) room=room.lobby | p2 Healthy (13.0,3.5,f1) room=room.lobby
+t=32 Tomorrow 23:52 tick=641 frame=4564B echo=Patrol@(18.4,10.7,f5) clues=0 | p1 Healthy (13.0,3.5,f1) room=room.lobby | p2 Healthy (13.0,3.5,f1) room=room.lobby
+t=33 Tomorrow 23:52 tick=661 frame=4600B echo=Patrol@(17.3,10.2,f5) clues=0 | p1 Healthy (13.0,3.5,f1) room=room.lobby | p2 Healthy (13.0,3.5,f1) room=room.lobby
+t=34 Tomorrow 23:52 tick=681 frame=4636B echo=Patrol@(16.1,9.8,f5) clues=0 | p1 Healthy (13.0,3.5,f1) room=room.lobby | p2 Healthy (13.0,3.5,f1) room=room.lobby
+t=35 Tomorrow 23:52 tick=701 frame=4654B echo=Patrol@(15.5,9.5,f5) clues=0 | p1 Healthy (13.0,3.5,f1) room=room.lobby | p2 Healthy (13.0,3.5,f1) room=room.lobby
+    ev 692 echo_enter entity link.lift shaft.lift_motor 15.50 9.50 5.00
+t=36 Tomorrow 23:52 tick=721 frame=4689B echo=Patrol@(15.4,9.5,f5) clues=0 | p1 Healthy (13.0,3.5,f1) room=room.lobby | p2 Healthy (13.0,3.5,f1) room=room.lobby
+    ev 707 echo_travel entity lift link.lift - 15.44 9.49 4.70
+t=37 Tomorrow 23:52 tick=741 frame=4725B echo=Patrol@(15.3,9.5,f5) clues=0 | p1 Healthy (13.0,3.5,f1) room=room.lobby | p2 Healthy (13.0,3.5,f1) room=room.lobby
+    ev 737 echo_travel entity lift link.lift - 15.32 9.47 4.10
+t=38 Tomorrow 23:52 tick=761 frame=4762B echo=Patrol@(15.2,9.4,f5) clues=0 | p1 Healthy (13.0,3.5,f1) room=room.lobby | p2 Healthy (13.0,3.5,f1) room=room.lobby
+t=39 Tomorrow 23:52 tick=781 frame=4798B echo=Patrol@(15.1,9.4,f5) clues=0 | p1 Healthy (13.0,3.5,f1) room=room.lobby | p2 Healthy (13.0,3.5,f1) room=room.lobby
+    ev 767 echo_travel entity lift link.lift - 15.20 9.44 3.50
+t=40 Tomorrow 23:52 tick=801 frame=4834B echo=Patrol@(15.1,9.4,f1) clues=0 | p1 Healthy (13.0,3.5,f1) room=room.lobby | p2 Healthy (13.0,3.5,f1) room=room.lobby
+    ev 797 echo_travel entity lift link.lift - 15.08 9.42 2.90
+    ev 797 lift_rattle entity link.lift 2.50
+    ev 800 ability entity repeats_route room.2b_kitchen echo.chair_scrape
+    ev 800 echo room.2b_kitchen echo.chair_scrape
+t=41 Tomorrow 23:52 tick=821 frame=4887B echo=Patrol@(15.0,9.4,f1) clues=0 | p1 Healthy (13.0,3.5,f1) room=room.lobby | p2 Healthy (13.0,3.5,f1) room=room.lobby
+t=42 Tomorrow 23:52 tick=841 frame=4923B echo=Patrol@(14.9,9.4,f1) clues=0 | p1 Healthy (13.0,3.5,f1) room=room.lobby | p2 Healthy (13.0,3.5,f1) room=room.lobby
+    ev 827 echo_travel entity lift link.lift - 14.96 9.40 2.30
+    ev 827 lift_rattle entity link.lift 2.50
+t=43 Tomorrow 23:52 tick=861 frame=4959B echo=Patrol@(14.8,9.4,f1) clues=0 | p1 Healthy (13.0,3.5,f1) room=room.lobby | p2 Healthy (13.0,3.5,f1) room=room.lobby
+    ev 857 echo_travel entity lift link.lift - 14.84 9.38 1.70
+t=44 Tomorrow 23:52 tick=881 frame=4995B echo=Patrol@(14.7,9.4,f1) clues=0 | p1 Healthy (13.0,3.5,f1) room=room.lobby | p2 Healthy (13.0,3.5,f1) room=room.lobby
+t=45 Tomorrow 23:52 tick=901 frame=5032B echo=Patrol@(14.7,9.4,f1) clues=0 | p1 Healthy (13.0,3.5,f1) room=room.lobby | p2 Healthy (13.0,3.5,f1) room=room.lobby
+    ev 887 echo_travel entity lift link.lift - 14.72 9.35 1.10
+    ev 892 echo_windup entity link.lift stop.lift_g 14.70 9.35 1.00
+[net] story_end: TomorrowDone 
+stage end: TomorrowDone, 0 clues, outcome -
+Tomorrow finished: True after 0 s more
+[net] back_to_lobby: 2 in the lobby
+back in the lobby: Lobby, next TOMORROW'S FILES  ·  CASE 1  ·  TODAY
+lobby ready again: 2 in, all ready True
+[net] story_start: TOMORROW'S FILES  ·  CASE 1  ·  TODAY: 2 players, seed 777
+Today started at 21:00, 0 clues known
+t=0 Today 21:00 tick=0 frame=5050B | p1 (11.8,3.5,f1) room=room.lobby | p2 (13.0,3.5,f1) room=room.lobby | flags=0 done=0
+t=1 Today 21:00 tick=20 frame=734B | p1 (13.0,3.5,f1) room=room.lobby | p2 (13.0,3.5,f1) room=room.lobby | flags=0 done=0
+    ev 0 stage story today
+    ev 0 noticed person.ade_okafor p1 room.lobby
+    ev 0 noticed person.ade_okafor p2 room.lobby
+t=2 Today 21:00 tick=40 frame=734B | p1 (13.0,3.5,f1) room=room.lobby | p2 (13.0,3.5,f1) room=room.lobby | flags=0 done=0
+t=3 Today 21:00 tick=60 frame=735B | p1 (13.0,3.5,f1) room=room.lobby | p2 (13.0,3.5,f1) room=room.lobby | flags=0 done=0
+t=4 Today 21:00 tick=80 frame=736B | p1 (13.0,3.5,f1) room=room.lobby | p2 (13.0,3.5,f1) room=room.lobby | flags=0 done=0
+t=5 Today 21:01 tick=100 frame=736B | p1 (13.0,3.5,f1) room=room.lobby | p2 (13.0,3.5,f1) room=room.lobby | flags=0 done=0
+t=6 Today 21:01 tick=120 frame=736B | p1 (13.0,3.5,f1) room=room.lobby | p2 (13.0,3.5,f1) room=room.lobby | flags=0 done=0
+t=7 Today 21:01 tick=140 frame=736B | p1 (13.0,3.5,f1) room=room.lobby | p2 (13.0,3.5,f1) room=room.lobby | flags=0 done=0
+t=8 Today 21:01 tick=160 frame=736B | p1 (13.0,3.5,f1) room=room.lobby | p2 (13.0,3.5,f1) room=room.lobby | flags=0 done=0
+t=9 Today 21:01 tick=180 frame=736B | p1 (13.0,3.5,f1) room=room.lobby | p2 (13.0,3.5,f1) room=room.lobby | flags=0 done=0
+t=10 Today 21:02 tick=200 frame=736B | p1 (13.0,3.5,f1) room=room.lobby | p2 (13.0,3.5,f1) room=room.lobby | flags=0 done=0
+t=11 Today 21:02 tick=220 frame=736B | p1 (13.0,3.5,f1) room=room.lobby | p2 (13.0,3.5,f1) room=room.lobby | flags=0 done=0
+t=12 Today 21:02 tick=240 frame=736B | p1 (13.0,3.5,f1) room=room.lobby | p2 (13.0,3.5,f1) room=room.lobby | flags=0 done=0
+t=13 Today 21:02 tick=260 frame=737B | p1 (13.0,3.5,f1) room=room.lobby | p2 (13.0,3.5,f1) room=room.lobby | flags=0 done=0
+t=14 Today 21:02 tick=280 frame=737B | p1 (13.0,3.5,f1) room=room.lobby | p2 (13.0,3.5,f1) room=room.lobby | flags=0 done=0
+t=15 Today 21:03 tick=300 frame=737B | p1 (13.0,3.5,f1) room=room.lobby | p2 (13.0,3.5,f1) room=room.lobby | flags=0 done=0
+t=16 Today 21:03 tick=320 frame=737B | p1 (13.0,3.5,f1) room=room.lobby | p2 (13.0,3.5,f1) room=room.lobby | flags=0 done=0
+t=17 Today 21:03 tick=340 frame=737B | p1 (13.0,3.5,f1) room=room.lobby | p2 (13.0,3.5,f1) room=room.lobby | flags=0 done=0
+t=18 Today 21:03 tick=360 frame=737B | p1 (13.0,3.5,f1) room=room.lobby | p2 (13.0,3.5,f1) room=room.lobby | flags=0 done=0
+t=19 Today 21:03 tick=380 frame=737B | p1 (13.0,3.5,f1) room=room.lobby | p2 (13.0,3.5,f1) room=room.lobby | flags=0 done=0
+t=20 Today 21:04 tick=400 frame=737B | p1 (13.0,3.5,f1) room=room.lobby | p2 (13.0,3.5,f1) room=room.lobby | flags=0 done=0
+t=21 Today 21:04 tick=420 frame=737B | p1 (13.0,3.5,f1) room=room.lobby | p2 (13.0,3.5,f1) room=room.lobby | flags=0 done=0
+t=22 Today 21:04 tick=440 frame=737B | p1 (13.0,3.5,f1) room=room.lobby | p2 (13.0,3.5,f1) room=room.lobby | flags=0 done=0
+t=23 Today 21:04 tick=460 frame=737B | p1 (13.0,3.5,f1) room=room.lobby | p2 (13.0,3.5,f1) room=room.lobby | flags=0 done=0
+t=24 Today 21:04 tick=480 frame=737B | p1 (13.0,3.5,f1) room=room.lobby | p2 (13.0,3.5,f1) room=room.lobby | flags=0 done=0
+t=25 Today 21:05 tick=500 frame=737B | p1 (13.0,3.5,f1) room=room.lobby | p2 (13.0,3.5,f1) room=room.lobby | flags=0 done=0
+t=26 Today 21:05 tick=520 frame=737B | p1 (13.0,3.5,f1) room=room.lobby | p2 (13.0,3.5,f1) room=room.lobby | flags=0 done=0
+t=27 Today 21:05 tick=540 frame=737B | p1 (13.0,3.5,f1) room=room.lobby | p2 (13.0,3.5,f1) room=room.lobby | flags=0 done=0
+t=28 Today 21:05 tick=560 frame=737B | p1 (13.0,3.5,f1) room=room.lobby | p2 (13.0,3.5,f1) room=room.lobby | flags=0 done=0
+t=29 Today 21:05 tick=580 frame=737B | p1 (13.0,3.5,f1) room=room.lobby | p2 (13.0,3.5,f1) room=room.lobby | flags=0 done=0
+t=30 Today 21:06 tick=600 frame=737B | p1 (13.0,3.5,f1) room=room.lobby | p2 (13.0,3.5,f1) room=room.lobby | flags=0 done=0
+t=31 Today 21:06 tick=620 frame=737B | p1 (13.0,3.5,f1) room=room.lobby | p2 (13.0,3.5,f1) room=room.lobby | flags=0 done=0
+t=32 Today 21:06 tick=640 frame=737B | p1 (13.0,3.5,f1) room=room.lobby | p2 (13.0,3.5,f1) room=room.lobby | flags=0 done=0
+t=33 Today 21:06 tick=660 frame=737B | p1 (13.0,3.5,f1) room=room.lobby | p2 (13.0,3.5,f1) room=room.lobby | flags=0 done=0
+t=34 Today 21:06 tick=680 frame=737B | p1 (13.0,3.5,f1) room=room.lobby | p2 (13.0,3.5,f1) room=room.lobby | flags=0 done=0
+t=35 Today 21:07 tick=700 frame=737B | p1 (13.0,3.5,f1) room=room.lobby | p2 (13.0,3.5,f1) room=room.lobby | flags=0 done=0
+t=36 Today 21:07 tick=720 frame=737B | p1 (13.0,3.5,f1) room=room.lobby | p2 (13.0,3.5,f1) room=room.lobby | flags=0 done=0
+t=37 Today 21:07 tick=740 frame=737B | p1 (13.0,3.5,f1) room=room.lobby | p2 (13.0,3.5,f1) room=room.lobby | flags=0 done=0
+t=38 Today 21:07 tick=760 frame=737B | p1 (13.0,3.5,f1) room=room.lobby | p2 (13.0,3.5,f1) room=room.lobby | flags=0 done=0
+t=39 Today 21:07 tick=780 frame=737B | p1 (13.0,3.5,f1) room=room.lobby | p2 (13.0,3.5,f1) room=room.lobby | flags=0 done=0

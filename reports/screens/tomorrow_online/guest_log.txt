@@ -1,0 +1,12 @@
+10-17 01:52:31.414  4184  4199 I Unity   : [Net] launch flag -online join
+10-17 01:52:35.254  4184  4199 I Unity   : [Net] join_ok: joined UAE-MGDF7
+10-17 01:52:40.216  4184  4199 I Unity   : [Story] stage Tomorrow of scenario.case1_kitchen_2b online: map.harrow_tomorrow
+10-17 01:52:43.377  4184  4199 I Unity   : [Story] stage up: scenario.case1_kitchen_2b Tomorrow at 23:52, online as p2, map map.harrow_court
+10-17 01:53:25.669  4184  4199 I Unity   : [Net] story_end: host's save: TomorrowDone 
+10-17 01:53:25.686  4184  4199 I Unity   : [Story] stage over: TomorrowDone, outcome -, 0 clues
+10-17 01:53:29.198  4184  4199 I Unity   : [Story] saved scenario.case1_kitchen_2b: TomorrowDone, 0 clues, outcome -, resume none
+10-17 01:53:36.706  4184  4199 I Unity   : [Net] launch flag -online join
+10-17 01:53:38.987  4184  4199 I Unity   : [Net] join_ok: joined UAE-MGDF7
+10-17 01:53:39.407  4184  4199 I Unity   : [Story] stage Today of scenario.case1_kitchen_2b online: map.harrow_today
+10-17 01:53:44.971  4184  4199 I Unity   : [Story] stage up: scenario.case1_kitchen_2b Today at 21:01, online as p2, map map.harrow_court
+10-17 01:54:19.447  4184  4199 I Unity   : [Net] master_change: 1 -> 3 (this phone), story tick 795
