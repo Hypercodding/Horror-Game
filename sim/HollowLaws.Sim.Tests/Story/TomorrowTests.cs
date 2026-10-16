@@ -55,9 +55,12 @@ namespace HollowLaws.Sim.Tests.Story
         public void TheVictimsEchoesReplayOnTime()
         {
             var m = StoryFixture.Tomorrow(bots: 0, humans: 1);
-            m.Run(SimTime.Seconds(200));
+            m.Run(SimTime.Seconds(m.Scenario.Def.Stages.Tomorrow.Echoes.Max(e => e.AtS) + 1));
             var echoes = m.Events.Where(e => e.Kind == "echo").ToList();
-            Assert.Equal(m.Scenario.Def.Stages.Tomorrow.Echoes.Select(e => SimTime.Seconds(e.AtS)), echoes.Select(e => e.Tick));
+            // every echo due before the scene ended (an idle Warden may be taken before the late ones), and the first 200 s
+            var due = m.Scenario.Def.Stages.Tomorrow.Echoes.Select(e => SimTime.Seconds(e.AtS)).Where(t => t < m.Tick).ToList();
+            Assert.Equal(due, echoes.Select(e => e.Tick));
+            Assert.True(due.Count(t => t <= SimTime.Seconds(200)) == m.Scenario.Def.Stages.Tomorrow.Echoes.Count(e => e.AtS <= 200));
             Assert.Equal("echo.chair_scrape", echoes[0].Detail);
         }
 

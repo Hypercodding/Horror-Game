@@ -50,6 +50,7 @@ rooms:
   - {id: room.2b_kitchen, name: 2B kitchen, floor: 3, rect: [15.5, 8.4, 3.7, 2.9], kind: room, light: lit}
   - {id: room.2b_hall, name: 2B hall, floor: 3, rect: [19.2, 8.4, 2.5, 2.5], kind: room, light: dim}
   - {id: room.2b_living, name: 2B living room, floor: 3, rect: [21.7, 8.4, 4.0, 6.3], kind: room, light: lit}
+  - {id: room.2b_bedroom, name: 2B bedroom, floor: 3, rect: [19.2, 10.9, 2.5, 2.2], kind: room, light: dark}
   - {id: room.2c, name: 2C, floor: 3, rect: [0.3, 0.3, 10.2, 6.3], kind: room, light: dark, clue_sockets: 2}
   # 3 (floor 4)
   - {id: room.3_corridor, name: Corridor 3, floor: 4, rect: [0.3, 6.6, 25.4, 1.8], kind: corridor, light: dim}
@@ -82,6 +83,7 @@ doors:
   - {id: door.2b_front, a: room.2_corridor, b: room.2b_hall, pos: [20.45, 8.4]}
   - {id: door.2b_kitchen, a: room.2b_hall, b: room.2b_kitchen, pos: [19.2, 9.65], kind: opening}
   - {id: door.2b_living, a: room.2b_hall, b: room.2b_living, pos: [21.7, 9.65], kind: opening}
+  - {id: door.2b_bedroom, a: room.2b_hall, b: room.2b_bedroom, pos: [20.45, 10.9]}
   - {id: door.2c_front, a: room.2_corridor, b: room.2c, pos: [5.0, 6.6]}
   - {id: door.3d_front, a: room.3_corridor, b: room.3d_hall, pos: [20.45, 8.4]}
   - {id: door.3d_living, a: room.3d_hall, b: room.3d_living, pos: [21.7, 9.65], kind: opening}

@@ -19,7 +19,7 @@ namespace HollowLaws.Sim.Tests.Story
             var s = StoryFixture.Scenario;
             Assert.Equal("The Kitchen at 2B", s.Def.Name);
             Assert.Equal("person.irene_vale", s.Def.Victim);
-            Assert.Equal(6, s.Def.People.Count);
+            Assert.Equal(7, s.Def.People.Count);
             Assert.Equal(6, s.Def.Interventions.Count);
             Assert.True(s.Def.Clues.Count >= 10);
             Assert.Contains(s.Def.Events, e => e.Id == "event.milk_poisoned" && e.At == "22:46" && e.Actor == "person.dennis_harker");
@@ -100,7 +100,7 @@ namespace HollowLaws.Sim.Tests.Story
         [Fact]
         public void TheLoaderRefusesARoomTheMapDoesNotHave()
         {
-            var bad = Mutated(t => t.Replace("{id: clue.crate_tag, room: room.laundry", "{id: clue.crate_tag, room: room.nowhere"));
+            var bad = Mutated(t => t.Replace("id: clue.crate_tag\n    room: room.laundry", "id: clue.crate_tag\n    room: room.nowhere"));
             Assert.Contains(ScenarioLoader.Check(StoryFixture.Content, bad, StoryFixture.MapId), e => e.Contains("room.nowhere"));
         }
 
@@ -115,7 +115,7 @@ namespace HollowLaws.Sim.Tests.Story
         public void TheLoaderRefusesAnUnknownPersonAndAnUnknownClue()
         {
             var bad = Mutated(t => t.Replace("witness: person.dorothy_rook", "witness: person.nobody")
-                                    .Replace("needs_clues_any: [clue.cctv_tape, clue.knife]", "needs_clues_any: [clue.nothing]"));
+                                    .Replace("needs_clues_any: [clue.cctv_tape, clue.knife, clue.coroner_tag]", "needs_clues_any: [clue.nothing]"));
             var errors = ScenarioLoader.Check(StoryFixture.Content, bad, StoryFixture.MapId);
             Assert.Contains(errors, e => e.Contains("person.nobody"));
             Assert.Contains(errors, e => e.Contains("clue.nothing"));

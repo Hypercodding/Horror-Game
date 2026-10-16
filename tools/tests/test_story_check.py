@@ -47,7 +47,7 @@ def test_flag_typo_is_caught(data):
 
 
 def test_every_truth_needs_two_clues(data):
-    edit(data, lambda d: d.update(clues=[c for c in d["clues"] if c["id"] != "clue.police_letter"]))
+    edit(data, lambda d: d.update(clues=[c for c in d["clues"] if c["id"] not in ("clue.police_letter", "clue.under_bed")]))
     assert any("truth.motive is revealed by 1 clue" in e for e in errors(data))
 
 

@@ -17,7 +17,8 @@ namespace HollowLaws.Sim.Tests.Story
             m.RunToEnd();
             Assert.Equal(new[]
             {
-                "event.piano", "event.baby_cries", "event.milk_poisoned", "event.tea_drunk", "event.irene_poisoned",
+                "event.nurse_leaves", "event.pryces_argue_1", "event.piano", "event.pryces_argue_2", "event.lobby_phone",
+                "event.baby_cries", "event.milk_poisoned", "event.pryces_argue_3", "event.tea_drunk", "event.irene_poisoned",
                 "event.collapse", "event.harker_via_dumbwaiter", "event.irene_killed", "event.photos_taken",
                 "event.martin_arrives", "event.martin_finds_body",
             }, TimelineOf(m));
