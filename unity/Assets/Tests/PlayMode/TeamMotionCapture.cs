@@ -37,6 +37,7 @@ namespace HollowLaws.Tests
         private readonly List<(Vec2 goal, float wait, bool sprint, bool crouch)> _legs = new List<(Vec2, float, bool, bool)>();
         private int _leg;
         private bool _close;
+        private float _angle = 90f;
         private Vector3 _dolly;
         private float _waitLeft;
 
@@ -53,6 +54,8 @@ namespace HollowLaws.Tests
             if (q >= 0) QualitySettings.SetQualityLevel(q, true);
             var only = Environment.GetEnvironmentVariable("HL_SHOTS");
             _close = Environment.GetEnvironmentVariable("HL_VIEW") == "close";
+            // HL_ANGLE: where the judging camera stands round them (90 their side, 0 in front, 180 behind)
+            if (float.TryParse(Environment.GetEnvironmentVariable("HL_ANGLE") ?? "", System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var ang)) _angle = ang;
             PlayerPrefs.SetInt(HollowLaws.Game.Case.CaseBriefing.SeenKey, 1);
             int teammatesBefore = HollowLaws.Game.Maps.GameSession.Teammates;
             HollowLaws.Game.Maps.GameSession.Teammates = 3;
@@ -182,7 +185,7 @@ namespace HollowLaws.Tests
                 if (_close)
                 {
                     // judging the motion: a camera 3.4 m to their side, dollying with them, a lamp on it
-                    var side = Quaternion.Euler(0f, 90f, 0f) * (TeammateView.TryShownYaw(_puppet, out var yawNow) ? Quaternion.Euler(0f, yawNow, 0f) * Vector3.forward : Vector3.forward);
+                    var side = Quaternion.Euler(0f, _angle, 0f) * (TeammateView.TryShownYaw(_puppet, out var yawNow) ? Quaternion.Euler(0f, yawNow, 0f) * Vector3.forward : Vector3.forward);
                     var wantFrom = at + side * 2.8f + Vector3.up * 0.25f;
                     _dolly = first ? wantFrom : Vector3.Lerp(_dolly, wantFrom, 0.2f);
                     from = _dolly;
