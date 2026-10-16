@@ -27,7 +27,6 @@ namespace HollowLaws.Game.Story
         private readonly Dictionary<string, Body> _people = new Dictionary<string, Body>();
         private readonly Dictionary<string, Body> _wardens = new Dictionary<string, Body>();
         private Body _echo;
-        private static Material _base;
 
         /// <summary>Stand-ins showing now (tests read it).</summary>
         public int PeopleShown { get { int n = 0; foreach (var b in _people.Values) if (b.Root.gameObject.activeSelf) n++; return n; } }
@@ -42,23 +41,7 @@ namespace HollowLaws.Game.Story
             return true;
         }
 
-        internal static Material Mat(Color c, float emission = 0f)
-        {
-            if (_base == null)
-            {
-                var sh = Shader.Find("Universal Render Pipeline/Lit");
-                _base = sh != null ? new Material(sh) : new Material(Shader.Find("Standard"));
-            }
-            var m = new Material(_base);
-            m.SetColor("_BaseColor", c);
-            m.color = c;
-            if (emission > 0f)
-            {
-                m.EnableKeyword("_EMISSION");
-                m.SetColor("_EmissionColor", c * emission);
-            }
-            return m;
-        }
+        internal static Material Mat(Color c, float emission = 0f) => LitMaterial.Make(c, emission);
 
         private Body Make(string name, Color color, float height, string label)
         {

@@ -20,9 +20,8 @@ namespace HollowLaws.Game.Office
             _cards.Clear();
             if (_card == null)
             {
-                var sh = Shader.Find("Universal Render Pipeline/Lit");
-                _card = new Material(sh); _card.SetColor("_BaseColor", new Color(0.86f, 0.82f, 0.7f));
-                _key = new Material(sh); _key.SetColor("_BaseColor", new Color(0.92f, 0.78f, 0.55f));
+                _card = HollowLaws.Game.Story.LitMaterial.Make(new Color(0.86f, 0.82f, 0.7f));
+                _key = HollowLaws.Game.Story.LitMaterial.Make(new Color(0.92f, 0.78f, 0.55f));
             }
             var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             const int cols = 4;
