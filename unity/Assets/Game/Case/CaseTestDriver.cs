@@ -360,6 +360,17 @@ namespace HollowLaws.Game.Case
             runner.Queue(x => x.MarkLaw(TutorialGuide.Law, me));
             yield return new WaitForSeconds(1.5f);
             yield return Shot("tut_05_salt");
+            // the player opens the case panel: the tutorial card moves beside it, nothing covers the controls (HUD QA)
+            var tutPanels = FindAnyObjectByType<HollowLaws.Game.Player.HudPanels>();
+            if (tutPanels != null)
+            {
+                tutPanels.TogglePanel();
+                yield return new WaitForSeconds(0.8f);
+                Log($"tutorial panel open: {tutPanels.PanelRect}, NEXT heading shown {tutPanels.NextHeadingShown}");
+                yield return Shot("tut_05b_panel_open");
+                tutPanels.TogglePanel();
+                yield return new WaitForSeconds(0.6f);
+            }
             yield return Tp(SimSpace.ToUnity(m.Map.Room("room.linen_store").Center), -90f);
             runner.Queue(x => x.UseCounter(me, "salt_take"));
             yield return new WaitForSeconds(1.5f);
@@ -529,6 +540,7 @@ namespace HollowLaws.Game.Case
             yield return Shot("start");
 
             // 1. read every clue that is out (as a player would: stand in the room, tap READ)
+            bool panelShots = false;
             for (int i = 0; i < m.Clues.Count; i++)
             {
                 var c = m.Clues[i];
@@ -542,6 +554,17 @@ namespace HollowLaws.Game.Case
                 var inspect = FindAnyObjectByType<ClueInspect>();
                 if (inspect != null) inspect.Close();
                 Log($"read {c.Clue.Id} in {c.RoomId}: found={c.Found}");
+                if (!panelShots)
+                {
+                    panelShots = true;
+                    // the case panel comes up by itself when an objective moves on, then clears off (HUD QA 2026-10-16)
+                    var panels = FindAnyObjectByType<HollowLaws.Game.Player.HudPanels>();
+                    yield return new WaitForSeconds(0.8f);
+                    yield return Shot("panel_auto_open");
+                    yield return new WaitForSeconds(HollowLaws.Game.Player.HudPanels.AutoShowS + 2f);
+                    Log($"panel after {HollowLaws.Game.Player.HudPanels.AutoShowS + 2.8f:0.0} s: alpha {(panels != null ? panels.PanelAlpha : -1f):0.00}");
+                    yield return Shot("panel_auto_closed");
+                }
             }
 
             // 2. mark the visible Laws; wait for the hidden one's sign, read its clues, mark it

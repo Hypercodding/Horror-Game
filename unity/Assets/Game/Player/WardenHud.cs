@@ -48,7 +48,7 @@ namespace HollowLaws.Game.Player
         private Text _promptLabel, _status;
         private readonly List<RectTransform> _buttons = new List<RectTransform>();
         private readonly List<(RectTransform r, Vector2 pos, float anchorX)> _edgeButtons = new List<(RectTransform, Vector2, float)>();
-        private Rect _shownSafe;
+        private Vector2 _shownCut = new Vector2(-1f, -1f);
         private GameObject _settings;
         private float _fps = 30f, _nextStatus, _promptAlpha, _staminaAlpha;
         private int _shownAction = -1, _shownCrouch = -1, _shownSprint = -1;
@@ -122,10 +122,11 @@ namespace HollowLaws.Game.Player
             var safe = Screen.safeArea;
             float k = HudLayout.H / Mathf.Max(1f, Screen.height);
             var s = input != null ? input.Settings : null;
-            HudLayout.Current = new HudLayout.Frame(_canvas.rect.width, safe.xMin * k, (Screen.width - safe.xMax) * k,
+            var cut = HudLayout.CutoutOverride ?? new Vector2(safe.xMin * k, (Screen.width - safe.xMax) * k);
+            HudLayout.Current = new HudLayout.Frame(_canvas.rect.width, cut.x, cut.y,
                 s != null ? s.joystickSize : 0.13f, s != null ? s.sprintPull : 1.65f);
-            if (safe == _shownSafe) return;
-            _shownSafe = safe;
+            if (cut == _shownCut) return;
+            _shownCut = cut;
             foreach (var (r, pos, ax) in _edgeButtons)
                 if (r != null) r.anchoredPosition = pos + new Vector2(HudLayout.EdgeShift(HudLayout.Current, ax), 0f);
         }

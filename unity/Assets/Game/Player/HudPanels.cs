@@ -346,9 +346,10 @@ namespace HollowLaws.Game.Player
                 }
             }
             // the panel clears off the screen when nothing changes (owner: an always-on list clutters the view)
-            // (never over the briefing or a clue held up to read)
-            bool want = (_pinned || Time.time < _showUntil || HollowLaws.Game.Case.CaseBoard.Open || AnyOpen)
-                        && !HollowLaws.Game.Case.CaseBriefing.Open && !HollowLaws.Game.Case.ClueInspect.Open;
+            // (never over the briefing or a clue held up to read: a show held back by them runs its full time after)
+            bool held = HollowLaws.Game.Case.CaseBriefing.Open || HollowLaws.Game.Case.ClueInspect.Open;
+            if (held && Time.time < _showUntil) _showUntil = Time.time + AutoShowS;
+            bool want = (_pinned || Time.time < _showUntil || HollowLaws.Game.Case.CaseBoard.Open || AnyOpen) && !held;
             _cardGroup.alpha = Mathf.MoveTowards(_cardGroup.alpha, want ? 1f : 0f, Time.deltaTime * (want ? 4f : 1.5f));
             PlaceCard();
             _cardGroup.blocksRaycasts = _pinned;

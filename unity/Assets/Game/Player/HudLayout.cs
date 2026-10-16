@@ -25,6 +25,8 @@ namespace HollowLaws.Game.Player
 
         /// <summary>The live frame (WardenHud refreshes it every frame) and the case panel's rect while it shows (else empty).</summary>
         public static Frame Current = Frame.Default(1920f);
+        /// <summary>Captures and tests only: pretend the screen has a cutout of (left, right) canvas units.</summary>
+        public static Vector2? CutoutOverride;
         public static Rect PanelShown;
 
         public static Rect Centred(float cx, float cy, float w, float h) => new Rect(cx - w * 0.5f, cy - h * 0.5f, w, h);
