@@ -49,3 +49,7 @@ blender/matron/gown_base.png
 blender/warden/fp_src.blend
 blender/warden/fp_grip.blend
 blender/warden/fp_skin.blend
+
+# mocap stage output (scripts/warden_game.sh; rebuilt from warden_final.blend + CMU takes)
+blender/warden/**/warden_mocap.blend
+blender/warden/warden_mocap.blend
