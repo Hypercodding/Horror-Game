@@ -45,11 +45,12 @@ namespace HollowLaws.Game.Player
         // the case panel
         private RectTransform _card, _tasksPage, _crewPage, _hitArea, _tabLine, _howTo;
         private CanvasGroup _cardGroup;
-        private Text _tabTasks, _tabCrew, _header, _nextLong;
+        private Text _tabTasks, _tabCrew, _nextHead, _nextLong;
         private bool _pinned, _crewTab;
         private float _showUntil;
         // the NEXT ribbon
         private CanvasGroup _ribbonGroup;
+        private RectTransform _ribbonBar;
         private Text _ribbon;
         private float _ribbonUntil;
         private int _ribbonStep = -1;
@@ -75,6 +76,8 @@ namespace HollowLaws.Game.Player
             StartCoroutine(BuildWhenReady());
         }
 
+        private void OnDestroy() => HudLayout.PanelShown = Rect.zero;
+
         private System.Collections.IEnumerator BuildWhenReady()
         {
             while (hud == null || hud.Canvas == null) yield return null;   // the HUD builds its canvas in Start
@@ -85,17 +88,27 @@ namespace HollowLaws.Game.Player
 
         // ---------------------------------------------------------------- the case panel
 
-        private const float CardW = 560f, RowH = 46f, CrewRowH = 52f, TopY = -86f;
+        // card-local layout (canvas units, measured down from the card's top-left corner). Compact (owner QA 2026-10-16:
+        // the panel covered a third of the screen) but every body line is at least 22 px on a 2400x1080 phone.
+        private const float Pad = 22f, TabsTop = 8f, TabsH = 46f, RowsTop = 66f, RowH = 40f, CrewRowH = 46f, NextGap = 8f;
+        private const float NextMaxH = 3 * 29f;          // three lines of the next step at most
+
+        /// <summary>Puts r at (x, y) down from the card's top-left, w by h.</summary>
+        private static void At(RectTransform r, float x, float y, float w, float h)
+        {
+            r.anchorMin = r.anchorMax = r.pivot = new Vector2(0, 1);
+            r.anchoredPosition = new Vector2(x, -y);
+            r.sizeDelta = new Vector2(w, h);
+        }
 
         private void BuildPanel()
         {
             if (_obj == null) return;
             hud.RoundButton("Tasks", hud.Canvas, new Vector2(0, 1), new Vector2(80, -80), 96, HudSprites.Checklist(128), TogglePanel);
 
-            _card = Ui.Img("CasePanel", hud.Canvas, hud.RoundedSprite, new Color(0.04f, 0.05f, 0.06f, 0.74f), sliced: true);
-            _card.anchorMin = _card.anchorMax = new Vector2(0, 1);
+            _card = Ui.Img("CasePanel", hud.Canvas, hud.RoundedSprite, new Color(0.04f, 0.05f, 0.06f, 0.78f), sliced: true);
+            _card.anchorMin = _card.anchorMax = Vector2.zero;            // placed by HudLayout.Panel (bottom-left origin)
             _card.pivot = new Vector2(0, 1);
-            _card.anchoredPosition = new Vector2(146, -30);
             _cardGroup = _card.gameObject.AddComponent<CanvasGroup>();
             _cardGroup.alpha = 0f;
             _cardGroup.blocksRaycasts = false;
@@ -104,71 +117,67 @@ namespace HollowLaws.Game.Player
             hud.RegisterButton(_hitArea);
             _hitArea.gameObject.SetActive(false);
 
-            // tabs
-            _tabTasks = Tab("TASKS", 26f, () => SetTab(false));
-            _tabCrew = Tab(_crew != null ? "CREW" : "", 166f, () => SetTab(true));
+            // tabs, and How to play on the same row (it sat on the sprint chevron at the panel's foot)
+            _tabTasks = Tab("TASKS", Pad, 92f, () => SetTab(false));
+            _tabCrew = Tab(_crew != null ? "CREW" : "", Pad + 112f, 84f, () => SetTab(true));
             _tabLine = Ui.Img("TabLine", _card, null, WardenHud.Amber);
-            _tabLine.anchorMin = _tabLine.anchorMax = new Vector2(0, 1);
-            _tabLine.pivot = new Vector2(0, 0.5f);
-            _tabLine.sizeDelta = new Vector2(96, 3);
-            _header = Ui.Label("Header", _card, hud.font, _obj.Header, 20, TextAnchor.MiddleRight, new Color(1, 1, 1, 0.4f));
-            Ui.Anchor((RectTransform)_header.transform, new Vector2(1, 1), new Vector2(-150, -34), new Vector2(270, 30));
+            _howTo = Ui.Img("HowToPlay", _card, hud.RoundedSprite, new Color(1, 1, 1, 0.1f), sliced: true);
+            At(_howTo, HudLayout.PanelW - Pad + 8f - 164f, TabsTop + 2f, 164f, 42f);
+            var how = Ui.Label("Label", _howTo, hud.font, "How to play", 22, TextAnchor.MiddleCenter, new Color(1, 1, 1, 0.85f));
+            Ui.Stretch((RectTransform)how.transform);
+            Ui.AddButton(_howTo, HowToPlay);
 
-            // TASKS: the list, the next step, how to play
+            // TASKS: the list and the next step
             _tasksPage = Page("Tasks");
             for (int i = 0; i < _obj.Count; i++)
             {
-                float y = TopY - RowH * i;
+                float y = RowsTop + RowH * i;
                 var tickBg = Ui.Img("Tick" + i, _tasksPage, hud.ThinRingSprite, new Color(1, 1, 1, 0.6f));
-                Ui.Anchor(tickBg, new Vector2(0, 1), new Vector2(42, y), new Vector2(28, 28));
+                At(tickBg, Pad, y + 7f, 26f, 26f);
                 var tick = Ui.Img("Check", tickBg, icCheck, WardenHud.Amber, inset: 0.12f).GetComponent<Image>();
-                var title = Ui.Label("Title" + i, _tasksPage, hud.font, _obj.Title(i), 28, TextAnchor.MiddleLeft, new Color(1, 1, 1, 0.92f));
-                Ui.Anchor((RectTransform)title.transform, new Vector2(0, 1), new Vector2(230, y), new Vector2(320, 40));
-                var progress = Ui.Label("Progress" + i, _tasksPage, hud.font, "", 26, TextAnchor.MiddleRight, new Color(1, 1, 1, 0.55f));
-                Ui.Anchor((RectTransform)progress.transform, new Vector2(1, 1), new Vector2(-62, y), new Vector2(100, 40));
+                var title = Ui.Label("Title" + i, _tasksPage, hud.font, _obj.Title(i), 26, TextAnchor.MiddleLeft, new Color(1, 1, 1, 0.92f));
+                At((RectTransform)title.transform, Pad + 40f, y, 330f, RowH);
+                var progress = Ui.Label("Progress" + i, _tasksPage, hud.font, "", 24, TextAnchor.MiddleRight, new Color(1, 1, 1, 0.6f));
+                At((RectTransform)progress.transform, HudLayout.PanelW - Pad - 90f, y, 90f, RowH);
                 _rows.Add((tick, title, progress));
             }
-            float ny = TopY - RowH * _obj.Count - 6f;
             if (_next != null)
             {
-                var nextHead = Ui.Label("NextHead", _tasksPage, hud.font, "NEXT", 22, TextAnchor.UpperLeft, WardenHud.Amber);
-                Ui.Anchor((RectTransform)nextHead.transform, new Vector2(0, 1), new Vector2(84, ny - 4), new Vector2(120, 30));
+                float ny = RowsTop + RowH * _obj.Count + NextGap;
+                _nextHead = Ui.Label("NextHead", _tasksPage, hud.font, "NEXT", 22, TextAnchor.UpperLeft, WardenHud.Amber);
+                At((RectTransform)_nextHead.transform, Pad, ny + 2f, 64f, 30f);
                 _nextLong = Ui.Label("Next", _tasksPage, hud.font, "", 24, TextAnchor.UpperLeft, new Color(1, 1, 1, 0.88f));
-                Ui.Anchor((RectTransform)_nextLong.transform, new Vector2(0, 1), new Vector2(278, ny - 92), new Vector2(500, 120));
+                At((RectTransform)_nextLong.transform, Pad + 70f, ny, HudLayout.PanelW - 2f * Pad - 70f, NextMaxH);
                 _nextLong.horizontalOverflow = HorizontalWrapMode.Wrap;
                 _nextLong.verticalOverflow = VerticalWrapMode.Truncate;
-                _nextLong.lineSpacing = 1.05f;
-                _howTo = Ui.Img("HowToPlay", _tasksPage, hud.RoundedSprite, new Color(1, 1, 1, 0.08f), sliced: true);
-                Ui.Anchor(_howTo, new Vector2(0, 1), new Vector2(148, ny - 184), new Vector2(240, 54));
-                var how = Ui.Label("Label", _howTo, hud.font, "How to play", 24, TextAnchor.MiddleCenter, new Color(1, 1, 1, 0.8f));
-                Ui.Stretch((RectTransform)how.transform);
-                Ui.AddButton(_howTo, HowToPlay);
+                _nextHead.gameObject.SetActive(false);
+                _nextLong.gameObject.SetActive(false);
             }
 
             // CREW: everyone on the case
             _crewPage = Page("Crew");
             for (int i = 0; i < HollowLaws.Sim.Match.MaxPlayers; i++)
             {
-                float y = TopY - CrewRowH * i;
+                float y = RowsTop + CrewRowH * i;
                 var dot = Ui.Img("Dot" + i, _crewPage, hud.DiscSprite, Color.white).GetComponent<Image>();
-                Ui.Anchor((RectTransform)dot.transform, new Vector2(0, 1), new Vector2(42, y), new Vector2(20, 20));
-                var name = Ui.Label("Name" + i, _crewPage, hud.font, "", 28, TextAnchor.MiddleLeft, new Color(1, 1, 1, 0.92f));
-                Ui.Anchor((RectTransform)name.transform, new Vector2(0, 1), new Vector2(200, y), new Vector2(280, 40));
-                var tag = Ui.Label("Tag" + i, _crewPage, hud.font, "", 20, TextAnchor.MiddleLeft, new Color(1, 1, 1, 0.45f));
-                Ui.Anchor((RectTransform)tag.transform, new Vector2(0, 1), new Vector2(375, y), new Vector2(70, 30));
+                At((RectTransform)dot.transform, Pad + 3f, y + 13f, 20f, 20f);
+                var name = Ui.Label("Name" + i, _crewPage, hud.font, "", 26, TextAnchor.MiddleLeft, new Color(1, 1, 1, 0.92f));
+                At((RectTransform)name.transform, Pad + 40f, y, 210f, CrewRowH);
+                var tag = Ui.Label("Tag" + i, _crewPage, hud.font, "", 22, TextAnchor.MiddleLeft, new Color(1, 1, 1, 0.5f));
+                At((RectTransform)tag.transform, Pad + 256f, y, 56f, CrewRowH);
                 var state = Ui.Label("State" + i, _crewPage, hud.font, "", 22, TextAnchor.MiddleRight, Color.white);
-                Ui.Anchor((RectTransform)state.transform, new Vector2(1, 1), new Vector2(-104, y), new Vector2(190, 36));
+                At((RectTransform)state.transform, HudLayout.PanelW - Pad - 170f, y, 170f, CrewRowH);
                 _crewRows.Add((dot, name, tag, state));
                 dot.gameObject.SetActive(false); name.gameObject.SetActive(false); tag.gameObject.SetActive(false); state.gameObject.SetActive(false);
             }
             SetTab(false);
-            _showUntil = Time.time + 10f;                                   // at the start: what the case is about
+            // no show at the start: the briefing explains the case, then the NEXT ribbon says the first step
         }
 
-        private Text Tab(string text, float x, System.Action onClick)
+        private Text Tab(string text, float x, float w, System.Action onClick)
         {
             var r = Ui.Img("Tab_" + text, _card, null, new Color(0, 0, 0, 0));
-            Ui.Anchor(r, new Vector2(0, 1), new Vector2(x + 60, -34), new Vector2(130, 50));
+            At(r, x, TabsTop, w, TabsH);
             var t = Ui.Label("Label", r, hud.font, text, 24, TextAnchor.MiddleLeft, Color.white);
             Ui.Stretch((RectTransform)t.transform);
             if (text.Length > 0) Ui.AddButton(r, () => onClick());
@@ -199,18 +208,41 @@ namespace HollowLaws.Game.Player
             _crewPage.gameObject.SetActive(_crewTab);
             _tabTasks.color = !_crewTab ? Color.white : new Color(1, 1, 1, 0.45f);
             _tabCrew.color = _crewTab ? Color.white : new Color(1, 1, 1, 0.45f);
-            _tabLine.anchoredPosition = new Vector2(_crewTab ? 166f : 26f, -58f);
+            At(_tabLine, _crewTab ? Pad + 112f : Pad, TabsTop + TabsH - 2f, _crewTab ? 54f : 66f, 3f);
             _shownCrewCount = -1;
             Resize();
         }
 
+        /// <summary>Height for what the page shows: the rows, and the next step only when there is one (the tutorial has none:
+        /// its own card guides you, so an empty NEXT heading is never left hanging).</summary>
         private void Resize()
         {
             float h;
-            if (_crewTab) { int n = _crew != null ? Mathf.Min(_crew.CrewCount, _crewRows.Count) : 0; h = -TopY + CrewRowH * Mathf.Max(1, n) - 14f; }
-            else h = -TopY + RowH * _obj.Count + (_next != null ? 216f : 0f) - 14f;
-            _card.sizeDelta = new Vector2(CardW, h);
+            if (_crewTab) { int n = _crew != null ? Mathf.Min(_crew.CrewCount, _crewRows.Count) : 0; h = RowsTop + CrewRowH * Mathf.Max(1, n) + 12f; }
+            else
+            {
+                h = RowsTop + RowH * _obj.Count + 10f;
+                if (_nextLong != null && _nextLong.gameObject.activeSelf)
+                    h += NextGap + Mathf.Min(NextMaxH, Mathf.Max(29f, _nextLong.preferredHeight)) + 6f;
+            }
+            _card.sizeDelta = new Vector2(HudLayout.PanelW, h);
+            PlaceCard();
         }
+
+        /// <summary>The card where HudLayout says: under the checklist button, clear of the stick and its sprint chevron,
+        /// right of a camera cutout. Only writes when it moved.</summary>
+        private void PlaceCard()
+        {
+            var at = HudLayout.Panel(HudLayout.Current, _card.sizeDelta.y);
+            var pos = new Vector2(at.xMin, at.yMax);
+            if ((_card.anchoredPosition - pos).sqrMagnitude > 0.25f) _card.anchoredPosition = pos;
+            HudLayout.PanelShown = _cardGroup.alpha > 0.02f ? at : Rect.zero;
+        }
+
+        /// <summary>The panel's rect on the canvas (bottom-left origin), for tests.</summary>
+        public Rect PanelRect => _card != null ? HudLayout.Panel(HudLayout.Current, _card.sizeDelta.y) : Rect.zero;
+        /// <summary>The NEXT heading shows (tests).</summary>
+        public bool NextHeadingShown => _nextHead != null && _nextHead.gameObject.activeSelf;
 
         private void HowToPlay()
         {
@@ -222,7 +254,8 @@ namespace HollowLaws.Game.Player
         {
             if (_next == null) return;
             var bar = Ui.Img("NextStep", hud.Canvas, hud.RoundedSprite, new Color(0.03f, 0.035f, 0.04f, 0.72f), sliced: true);
-            Ui.Anchor(bar, new Vector2(0.5f, 1f), new Vector2(0, -100), new Vector2(1060, 64));
+            Ui.Anchor(bar, new Vector2(0.5f, 1f), new Vector2(0, -HudLayout.RibbonY), new Vector2(1060, HudLayout.RibbonH));
+            _ribbonBar = bar;
             _ribbonGroup = bar.gameObject.AddComponent<CanvasGroup>();
             _ribbonGroup.alpha = 0f;
             _ribbonGroup.blocksRaycasts = false;
@@ -233,6 +266,7 @@ namespace HollowLaws.Game.Player
             rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one;
             rt.offsetMin = new Vector2(112, 0); rt.offsetMax = new Vector2(-24, 0);
             _ribbon.horizontalOverflow = HorizontalWrapMode.Wrap;
+            _ribbon.resizeTextForBestFit = true; _ribbon.resizeTextMinSize = 22; _ribbon.resizeTextMaxSize = 26;   // narrower beside a cutout
         }
 
         private void Update()
@@ -242,13 +276,18 @@ namespace HollowLaws.Game.Player
             if (_map != null && _map.activeSelf) UpdateMap();
         }
 
+        /// <summary>How long the panel shows itself when an objective moves on or someone drops out (then it closes itself).</summary>
+        public const float AutoShowS = 5f;
+
         private void UpdatePanel()
         {
             if (_card == null) return;
-            // TASKS: only real progress changes the list; it comes up for 8 s whenever an objective moves on
+            bool tutorial = HollowLaws.Game.Case.TutorialGuide.Active;
+            // TASKS: only real progress changes the list; it comes up for a few seconds whenever an objective moves on (not
+            // in the tutorial: its card already says what to do, and the panel kept covering a third of the screen)
             if (_obj.Version != _shownVersion)
             {
-                if (_shownVersion >= 0 && !_pinned) { _showUntil = Time.time + 8f; if (_crewTab) SetTab(false); }
+                if (_shownVersion >= 0 && !_pinned && !tutorial) { _showUntil = Time.time + AutoShowS; if (_crewTab) SetTab(false); }
                 _shownVersion = _obj.Version;
                 for (int i = 0; i < _rows.Count; i++)
                 {
@@ -261,7 +300,15 @@ namespace HollowLaws.Game.Player
             if (_next != null && _next.StepKey != _shownStep)
             {
                 _shownStep = _next.StepKey;
-                if (_nextLong != null) _nextLong.text = _next.StepShown ? _next.StepLong : "";
+                if (_nextLong != null)
+                {
+                    string text = _next.StepShown ? _next.StepLong : "";
+                    _nextLong.text = text;
+                    bool has = text.Length > 0;
+                    _nextHead.gameObject.SetActive(has);
+                    _nextLong.gameObject.SetActive(has);
+                    if (!_crewTab) Resize();
+                }
             }
             // CREW: someone dropped out, came back or left: the crew comes up for 6 s
             if (_crew != null)
@@ -269,7 +316,7 @@ namespace HollowLaws.Game.Player
                 if (_crew.CrewAlerts != _shownAlerts)
                 {
                     _shownAlerts = _crew.CrewAlerts;
-                    if (!_pinned) { _showUntil = Time.time + 6f; if (!_crewTab) SetTab(true); }
+                    if (!_pinned && !tutorial) { _showUntil = Time.time + AutoShowS; if (!_crewTab) SetTab(true); }
                 }
                 int key = _crew.CrewKey;
                 int count = Mathf.Min(_crew.CrewCount, _crewRows.Count);
@@ -299,8 +346,11 @@ namespace HollowLaws.Game.Player
                 }
             }
             // the panel clears off the screen when nothing changes (owner: an always-on list clutters the view)
-            bool want = (_pinned || Time.time < _showUntil || HollowLaws.Game.Case.CaseBoard.Open || AnyOpen) && !HollowLaws.Game.Case.CaseBriefing.Open;
-            _cardGroup.alpha = Mathf.MoveTowards(_cardGroup.alpha, want ? 1f : 0f, Time.deltaTime * (want ? 4f : 0.8f));
+            // (never over the briefing or a clue held up to read)
+            bool want = (_pinned || Time.time < _showUntil || HollowLaws.Game.Case.CaseBoard.Open || AnyOpen)
+                        && !HollowLaws.Game.Case.CaseBriefing.Open && !HollowLaws.Game.Case.ClueInspect.Open;
+            _cardGroup.alpha = Mathf.MoveTowards(_cardGroup.alpha, want ? 1f : 0f, Time.deltaTime * (want ? 4f : 1.5f));
+            PlaceCard();
             _cardGroup.blocksRaycasts = _pinned;
             if (_hitArea.gameObject.activeSelf != _pinned) _hitArea.gameObject.SetActive(_pinned);
         }
@@ -323,6 +373,8 @@ namespace HollowLaws.Game.Player
             if (_cardGroup != null && _cardGroup.alpha > 0.05f && Time.time < _ribbonUntil) _ribbonUntil = Time.time + 4f;   // and after the panel goes
             bool blocked = briefing || HollowLaws.Game.Case.CaseBoard.Open || AnyOpen || _pinned || (_cardGroup != null && _cardGroup.alpha > 0.05f) || !_next.StepShown;   // never beside the panel
             bool want = !blocked && Time.time < _ribbonUntil;
+            if (want || _ribbonGroup.alpha > 0f)
+                HudLayout.Apply(_ribbonBar, HudLayout.FitTop(HudLayout.Current, HudLayout.RibbonY, HudLayout.RibbonH, 1060f, HudLayout.PanelShown), HudLayout.Current);
             _ribbonGroup.alpha = Mathf.MoveTowards(_ribbonGroup.alpha, want ? 1f : 0f, Time.deltaTime * (want ? 3f : 1.2f));
         }
 
@@ -357,7 +409,7 @@ namespace HollowLaws.Game.Player
             var title = Ui.Label("Title", shade, hud.font, m.Map.Def.Name + (floors ? (_mapFloor == 0 ? "  ·  ground floor" : "  ·  first floor") : ""), 44, TextAnchor.MiddleLeft, Color.white);
             Ui.Anchor((RectTransform)title.transform, new Vector2(0, 1), new Vector2(380, -70), new Vector2(640, 60));
             var close = Ui.Img("Close", shade, hud.DiscSprite, WardenHud.Glass);
-            Ui.Anchor(close, new Vector2(1, 1), new Vector2(-80, -80), new Vector2(96, 96));
+            Ui.Anchor(close, new Vector2(1, 1), new Vector2(-80 - HudLayout.Current.SafeRight, -80), new Vector2(96, 96));   // off a cutout
             Ui.Img("Ring", close, hud.RingSprite, new Color(1, 1, 1, 0.55f), stretch: true);
             Ui.Img("Icon", close, icClose, WardenHud.Line, inset: 0.3f);
             Ui.AddButton(close, CloseMap);

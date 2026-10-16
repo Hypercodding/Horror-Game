@@ -30,6 +30,10 @@ namespace HollowLaws.Game.Player
         public static Vector2 Home(float screenHeight, float radiusPx) =>
             new Vector2(radiusPx + 0.11f * screenHeight, radiusPx + 0.10f * screenHeight);
 
+        /// <summary>Home, moved right of a camera cutout on the left edge (Screen.safeArea.xMin, pixels).</summary>
+        public static Vector2 Home(float screenHeight, float radiusPx, float safeLeftPx) =>
+            Home(screenHeight, radiusPx) + new Vector2(safeLeftPx, 0f);
+
         /// <summary>A touch this close to the resting stick grabs it where it is; anywhere else on the left half,
         /// the stick jumps to the thumb (fixed when you aim for it, floating when you don't).</summary>
         public const float GrabRadii = 1.25f;

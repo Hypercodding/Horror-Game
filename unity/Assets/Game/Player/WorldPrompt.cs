@@ -25,20 +25,31 @@ namespace HollowLaws.Game.Player
             return true;
         }
 
+        /// <summary>A screen point (pixels) kept in the middle band: right of the stick and its sprint chevron, left of the
+        /// right-hand action buttons (both moved off a camera cutout), between the bottom lines and the top buttons.</summary>
+        public static Vector2 Clamp(Vector3 sp)
+        {
+            float k = Screen.height / HudLayout.H;                       // canvas units to pixels
+            var band = HudLayout.PromptBand(HudLayout.Current, HudLayout.TopCardBottom);
+            return new Vector2(Mathf.Clamp(sp.x, band.xMin * k, band.xMax * k), Mathf.Clamp(sp.y, band.yMin * k, band.yMax * k));
+        }
+
         /// <summary>Puts a button on the thing's screen position, clamped to the safe middle band.</summary>
         public static bool Place(RectTransform button, Camera cam, Vector3 focus, RectTransform avoid = null)
         {
             var sp = cam.WorldToScreenPoint(focus);
             if (sp.z < 0.2f) return false;
             button.anchorMin = button.anchorMax = new Vector2(0.5f, 0.5f);
-            var at = new Vector2(Mathf.Clamp(sp.x, Screen.width * 0.26f, Screen.width * 0.74f),
-                                 Mathf.Clamp(sp.y, Screen.height * 0.28f, Screen.height * 0.8f));
+            var at = Clamp(sp);
             // never on top of another prompt (POUR SALT sat on the door's OPEN button): step to its right
             if (avoid != null)
             {
                 float gap = (avoid.rect.width + button.rect.width) * 0.5f * avoid.lossyScale.x + 16f;
                 if (Mathf.Abs(at.x - avoid.position.x) < gap && Mathf.Abs(at.y - avoid.position.y) < gap)
-                    at.x = Mathf.Min(avoid.position.x + gap, Screen.width * 0.8f);
+                {
+                    float max = Clamp(new Vector3(Screen.width, at.y, 1f)).x;
+                    at.x = avoid.position.x + gap <= max ? avoid.position.x + gap : avoid.position.x - gap;   // no room right: left
+                }
             }
             button.position = at;
             return true;

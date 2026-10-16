@@ -22,6 +22,7 @@ namespace HollowLaws.Game.Case
 
         private readonly Queue<(float at, string kind, string actor, string detail)> _queue = new Queue<(float, string, string, string)>();
         private CanvasGroup _group;
+        private RectTransform _bar;
         private Text _text;
         private float _until;
 
@@ -90,13 +91,16 @@ namespace HollowLaws.Game.Case
                     if (source != null && click != null) source.PlayOneShot(click, 0.35f);
                 }
             }
+            if (_group.alpha > 0f || Time.time < _until)
+                HudLayout.Apply(_bar, HudLayout.FitTop(HudLayout.Current, HudLayout.NoticeY(TutorialGuide.Active), HudLayout.NoticeH, 980f, HudLayout.PanelShown), HudLayout.Current);
             _group.alpha = Mathf.MoveTowards(_group.alpha, Time.time < _until ? 1f : 0f, Time.deltaTime * 3f);
         }
 
         private void Build()
         {
             var bar = Ui.Img("CrewNotice", hud.Canvas, hud.RoundedSprite, new Color(0.04f, 0.045f, 0.05f, 0.85f), sliced: true);
-            Ui.Anchor(bar, new Vector2(0.5f, 1f), new Vector2(0, -276), new Vector2(980, 66));
+            Ui.Anchor(bar, new Vector2(0.5f, 1f), new Vector2(0, -HudLayout.NoticeY(TutorialGuide.Active)), new Vector2(980, HudLayout.NoticeH));   // under the board's toast
+            _bar = bar;
             _group = bar.gameObject.AddComponent<CanvasGroup>();
             _group.alpha = 0f;
             _group.blocksRaycasts = false;
@@ -104,7 +108,11 @@ namespace HollowLaws.Game.Case
             Ui.Anchor(dot, new Vector2(0, 0.5f), new Vector2(40, 0), new Vector2(14, 14));
             _text = Ui.Label("Text", bar, hud.font, "", 30, TextAnchor.MiddleCenter, new Color(1, 1, 1, 0.95f));
             _text.supportRichText = true;
-            Ui.Stretch((RectTransform)_text.transform);
+            var tr = (RectTransform)_text.transform;
+            Ui.Stretch(tr);
+            tr.offsetMin = new Vector2(60, 4); tr.offsetMax = new Vector2(-24, -4);
+            _text.horizontalOverflow = HorizontalWrapMode.Wrap;
+            _text.resizeTextForBestFit = true; _text.resizeTextMinSize = 22; _text.resizeTextMaxSize = 30;
         }
     }
 }

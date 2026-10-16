@@ -44,7 +44,7 @@ namespace HollowLaws.Game.Case
         private readonly List<Step> _steps = new List<Step>();
         private int _index = -1;
         private Text _card, _count;
-        private RectTransform _marker, _arrow;
+        private RectTransform _marker, _arrow, _bar;
         private CanvasGroup _group;
         private float _doneFlash;
 
@@ -57,6 +57,7 @@ namespace HollowLaws.Game.Case
 
         private void OnDestroy()
         {
+            HudLayout.TopCardBottom = HudLayout.H;
             if (runner != null) runner.EventRaised -= OnEvent;
         }
 
@@ -154,7 +155,7 @@ namespace HollowLaws.Game.Case
             _index++;
             _doneFlash = 1f;
             if (source != null && stepClip != null && _index > 0) source.PlayOneShot(stepClip, 0.6f);
-            if (_index >= _steps.Count) { _group.alpha = 0f; return; }
+            if (_index >= _steps.Count) { _group.alpha = 0f; HudLayout.TopCardBottom = HudLayout.H; return; }
             _steps[_index].OnStart?.Invoke(m);
             _card.text = _steps[_index].Text.Replace("{lair}", m.Map.Room(m.LairRoomId).Def.Name.ToLowerInvariant());
             _count.text = $"TUTORIAL  ·  STEP {_index + 1} OF {_steps.Count}";
@@ -178,8 +179,28 @@ namespace HollowLaws.Game.Case
             if (s.DoneWhen != null && s.DoneWhen(m)) { Next(m); return; }
             _doneFlash = Mathf.MoveTowards(_doneFlash, 0f, Time.deltaTime * 1.5f);
             _card.color = Color.Lerp(Color.white, WardenHud.Amber, _doneFlash);
+            PlaceCard();
             Point(s.Target(m));
         }
+
+        /// <summary>The card sits in the free top band: beside the case panel when the player opens it (it hid the panel's
+        /// counts), and steps aside altogether when there is not room for it next to the panel.</summary>
+        private void PlaceCard()
+        {
+            var f = HudLayout.Current;
+            var at = HudLayout.FitTop(f, HudLayout.TutorialY, HudLayout.TutorialH, CardW, HudLayout.PanelShown);
+            bool room = at.width >= MinCardW;
+            if (room) HudLayout.Apply(_bar, at, f);
+            _group.alpha = Mathf.MoveTowards(_group.alpha, room ? 1f : 0f, Time.deltaTime * 4f);
+            HudLayout.TopCardBottom = _group.alpha > 0.02f ? HudLayout.H - HudLayout.TutorialY - HudLayout.TutorialH * 0.5f : HudLayout.H;
+        }
+
+        private const float CardW = 1180f, MinCardW = 640f;
+
+        /// <summary>The card's rect on the canvas while it shows (tests).</summary>
+        public Rect CardRect => _bar != null && _group.alpha > 0.02f
+            ? new Rect(_bar.anchoredPosition.x + HudLayout.Current.W * 0.5f - _bar.sizeDelta.x * 0.5f, HudLayout.H + _bar.anchoredPosition.y - _bar.sizeDelta.y * 0.5f, _bar.sizeDelta.x, _bar.sizeDelta.y)
+            : Rect.zero;
 
         /// <summary>The marker sits on the target when it is on screen; otherwise an arrow at the screen edge points to it.</summary>
         private void Point(Vector3? target)
@@ -209,14 +230,22 @@ namespace HollowLaws.Game.Case
         private void BuildUi()
         {
             var bar = Ui.Img("Tutorial", hud.Canvas, hud.RoundedSprite, new Color(0.04f, 0.045f, 0.05f, 0.86f), sliced: true);
-            Ui.Anchor(bar, new Vector2(0.5f, 1f), new Vector2(0, -150), new Vector2(1180, 132));
+            Ui.Anchor(bar, new Vector2(0.5f, 1f), new Vector2(0, -HudLayout.TutorialY), new Vector2(CardW, HudLayout.TutorialH));
+            _bar = bar;
             _group = bar.gameObject.AddComponent<CanvasGroup>();
             _group.blocksRaycasts = false;
+            // text follows the card's width (it narrows beside the case panel or a cutout)
             _count = Ui.Label("Count", bar, hud.font, "", 22, TextAnchor.UpperLeft, WardenHud.Amber);
-            Ui.Anchor((RectTransform)_count.transform, new Vector2(0, 1), new Vector2(570, -26), new Vector2(1100, 30));
+            var cr = (RectTransform)_count.transform;
+            cr.anchorMin = new Vector2(0, 1); cr.anchorMax = new Vector2(1, 1); cr.pivot = new Vector2(0.5f, 1f);
+            cr.offsetMin = new Vector2(40, -41); cr.offsetMax = new Vector2(-40, -11);
             _card = Ui.Label("Text", bar, hud.font, "", 30, TextAnchor.UpperLeft, Color.white);
-            Ui.Anchor((RectTransform)_card.transform, new Vector2(0, 1), new Vector2(570, -84), new Vector2(1100, 80));
+            var tr = (RectTransform)_card.transform;
+            tr.anchorMin = Vector2.zero; tr.anchorMax = Vector2.one;
+            tr.offsetMin = new Vector2(40, 12); tr.offsetMax = new Vector2(-40, -44);
             _card.horizontalOverflow = HorizontalWrapMode.Wrap;
+            _card.verticalOverflow = VerticalWrapMode.Truncate;
+            _card.resizeTextForBestFit = true; _card.resizeTextMinSize = 22; _card.resizeTextMaxSize = 30;
 
             _marker = Ui.Img("TutorialMarker", hud.Canvas, hud.RingSprite, WardenHud.Amber);
             _marker.sizeDelta = new Vector2(110, 110);

@@ -92,7 +92,7 @@ namespace HollowLaws.Game.Player
             if (hud != null)
             {
                 float r = Settings.joystickSize * Screen.height;
-                var home = StickMath.Home(Screen.height, r);
+                var home = StickMath.Home(Screen.height, r, Screen.safeArea.xMin);
                 bool touching = _stickFinger >= 0;
                 hud.ShowStick(touching ? _stickOrigin : home, touching ? CurrentStickFinger() : home + (_sprintLock ? Vector2.up * r * Settings.sprintPull : Vector2.zero),
                     touching, _sprintZone || _sprintLock, _sprintLock);
@@ -139,7 +139,7 @@ namespace HollowLaws.Game.Player
                     {
                         _stickFinger = id;
                         _sprintLock = false;
-                        var home = StickMath.Home(Screen.height, radius);
+                        var home = StickMath.Home(Screen.height, radius, Screen.safeArea.xMin);
                         _stickOrigin = (t.startScreenPosition - home).magnitude <= StickMath.GrabRadii * radius ? home : t.startScreenPosition;
                     }
                     else if (_lookFinger < 0) _lookFinger = id;

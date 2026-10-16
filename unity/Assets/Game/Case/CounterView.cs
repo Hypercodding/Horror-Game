@@ -122,7 +122,7 @@ namespace HollowLaws.Game.Case
         private void BuildButton()
         {
             _button = Ui.Img("CounterPrompt", hud.Canvas, hud.DiscSprite, WardenHud.Glass);
-            Ui.Anchor(_button, new Vector2(1f, 0.5f), new Vector2(-330f, 280f), new Vector2(150, 150));
+            Ui.Anchor(_button, new Vector2(1f, 0.5f), new Vector2(-330f - HudLayout.Current.SafeRight, 280f), new Vector2(150, 150));
             _group = _button.gameObject.AddComponent<CanvasGroup>();
             _group.alpha = 0f;
             _group.blocksRaycasts = false;

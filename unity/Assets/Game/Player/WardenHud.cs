@@ -47,6 +47,8 @@ namespace HollowLaws.Game.Player
         private Image _sprintRing, _sprintIcon, _crouchIcon, _promptIcon, _knobImage;
         private Text _promptLabel, _status;
         private readonly List<RectTransform> _buttons = new List<RectTransform>();
+        private readonly List<(RectTransform r, Vector2 pos, float anchorX)> _edgeButtons = new List<(RectTransform, Vector2, float)>();
+        private Rect _shownSafe;
         private GameObject _settings;
         private float _fps = 30f, _nextStatus, _promptAlpha, _staminaAlpha;
         private int _shownAction = -1, _shownCrouch = -1, _shownSprint = -1;
@@ -88,6 +90,7 @@ namespace HollowLaws.Game.Player
         {
             float dt = Time.unscaledDeltaTime;
             _fps = Mathf.Lerp(_fps, 1f / Mathf.Max(dt, 1e-4f), 0.05f);
+            UpdateLayoutFrame();
             UpdatePrompt(dt);
             if (warden == null || _staminaGroup == null) return;
 
@@ -111,6 +114,22 @@ namespace HollowLaws.Game.Player
             }
         }
 
+        /// <summary>Feeds HudLayout the canvas width, the camera-cutout insets and the stick settings; moves the corner
+        /// buttons off a cutout when it changes (a phone turned the other way round puts the notch on the other side).</summary>
+        private void UpdateLayoutFrame()
+        {
+            if (_canvas == null) return;
+            var safe = Screen.safeArea;
+            float k = HudLayout.H / Mathf.Max(1f, Screen.height);
+            var s = input != null ? input.Settings : null;
+            HudLayout.Current = new HudLayout.Frame(_canvas.rect.width, safe.xMin * k, (Screen.width - safe.xMax) * k,
+                s != null ? s.joystickSize : 0.13f, s != null ? s.sprintPull : 1.65f);
+            if (safe == _shownSafe) return;
+            _shownSafe = safe;
+            foreach (var (r, pos, ax) in _edgeButtons)
+                if (r != null) r.anchoredPosition = pos + new Vector2(HudLayout.EdgeShift(HudLayout.Current, ax), 0f);
+        }
+
         /// <summary>The door icon follows the door in reach (screen-projected) and fades in and out.</summary>
         private void UpdatePrompt(float dt)
         {
@@ -127,9 +146,9 @@ namespace HollowLaws.Game.Player
             _promptGroup.alpha = _promptAlpha;
             _promptGroup.blocksRaycasts = _promptAlpha > 0.5f;
             if (!show) return;
-            // keep it on screen and out of the thumbs' corners
-            _prompt.position = new Vector2(Mathf.Clamp(sp.x, Screen.width * 0.12f, Screen.width * 0.88f),
-                                           Mathf.Clamp(sp.y, Screen.height * 0.3f, Screen.height * 0.85f));
+            // keep it on screen and out of the thumbs' corners (the same middle band as every world prompt: at 12 % it
+            // could sit on the sprint chevron)
+            _prompt.position = WorldPrompt.Clamp(sp);
             int action = door.locked ? 3 : door.IsOpen ? 2 : 1;
             if (action != _shownAction)
             {
@@ -257,7 +276,7 @@ namespace HollowLaws.Game.Player
 
             _settings = SettingsPanel.Build(this, _canvas, input != null ? input.Settings : GameSettings.Load());
             _settings.SetActive(false);
-            var home = StickMath.Home(Screen.height, (input != null ? input.Settings.joystickSize : 0.13f) * Screen.height);
+            var home = StickMath.Home(Screen.height, (input != null ? input.Settings.joystickSize : 0.13f) * Screen.height, Screen.safeArea.xMin);
             ShowStick(home, home, false, false, false);
         }
 
@@ -288,6 +307,11 @@ namespace HollowLaws.Game.Player
             Ui.Img("Icon", r, icon, Line, inset: 0.25f);
             Ui.AddButton(r, onClick);
             _buttons.Add(r);
+            if (anchor.x <= 0.01f || anchor.x >= 0.99f)
+            {
+                _edgeButtons.Add((r, pos, anchor.x));
+                r.anchoredPosition = pos + new Vector2(HudLayout.EdgeShift(HudLayout.Current, anchor.x), 0f);
+            }
             return r;
         }
     }

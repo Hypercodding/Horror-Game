@@ -27,6 +27,7 @@ namespace HollowLaws.Game.Case
         private float _warnQuietUntil;
         private Text _text;
         private CanvasGroup _group;
+        private RectTransform _bar;
         private static TeamRadio _live;
         private static readonly Vector3[] Corners = new Vector3[4];
 
@@ -142,6 +143,8 @@ namespace HollowLaws.Game.Case
                 var key = ki >= 0 && ki < keys.Length && keys[ki] != null ? keys[ki] : click;
                 if (source != null && key != null) source.PlayOneShot(key, 0.35f);
             }
+            if (_group.alpha > 0f || Time.time < _until)
+                HudLayout.Apply(_bar, HudLayout.FitBottom(HudLayout.Current, HudLayout.RadioY, HudLayout.RadioH, 1100f), HudLayout.Current);
             _group.alpha = Mathf.MoveTowards(_group.alpha, Time.time < _until ? 1f : 0f, Time.deltaTime * 4f);
         }
 
@@ -172,13 +175,18 @@ namespace HollowLaws.Game.Case
         private void Build()
         {
             var bar = Ui.Img("Radio", hud.Canvas, hud.RoundedSprite, new Color(0.03f, 0.035f, 0.04f, 0.7f), sliced: true);
-            Ui.Anchor(bar, new Vector2(0.5f, 0f), new Vector2(0, 150), new Vector2(1100, 64));
+            Ui.Anchor(bar, new Vector2(0.5f, 0f), new Vector2(0, HudLayout.RadioY), new Vector2(1100, HudLayout.RadioH));
+            _bar = bar;
             _group = bar.gameObject.AddComponent<CanvasGroup>();
             _group.alpha = 0f;
             _group.blocksRaycasts = false;
             _text = Ui.Label("Line", bar, hud.font, "", 28, TextAnchor.MiddleCenter, new Color(1, 1, 1, 0.92f));
             _text.supportRichText = true;
-            Ui.Stretch((RectTransform)_text.transform);
+            var tr = (RectTransform)_text.transform;
+            Ui.Stretch(tr);
+            tr.offsetMin = new Vector2(24, 2); tr.offsetMax = new Vector2(-24, -2);
+            _text.horizontalOverflow = HorizontalWrapMode.Wrap;
+            _text.resizeTextForBestFit = true; _text.resizeTextMinSize = 22; _text.resizeTextMaxSize = 28;
         }
     }
 }

@@ -78,7 +78,7 @@ namespace HollowLaws.Game.Case
                 }
             }
             bool show = (_near != null || _in != null) && !hud.SettingsOpen;
-            if (_in != null) Ui.Anchor(_button, new Vector2(1f, 0.5f), new Vector2(-330f, -170f), new Vector2(150, 150));   // LEAVE: a fixed place
+            if (_in != null) Ui.Anchor(_button, new Vector2(1f, 0.5f), new Vector2(-330f - HudLayout.Current.SafeRight, -170f), new Vector2(150, 150));   // LEAVE: a fixed place
             else if (_near != null) show &= WorldPrompt.Place(_button, playerCamera, Focus(_near), hud.DoorPrompt);
             _alpha = Mathf.MoveTowards(_alpha, show ? 1f : 0f, Time.unscaledDeltaTime * 6f);
             _group.alpha = _alpha;
@@ -97,7 +97,7 @@ namespace HollowLaws.Game.Case
         private void BuildButton()
         {
             _button = Ui.Img("HidePrompt", hud.Canvas, hud.DiscSprite, WardenHud.Glass);
-            Ui.Anchor(_button, new Vector2(1f, 0.5f), new Vector2(-330f, -170f), new Vector2(150, 150));
+            Ui.Anchor(_button, new Vector2(1f, 0.5f), new Vector2(-330f - HudLayout.Current.SafeRight, -170f), new Vector2(150, 150));
             _group = _button.gameObject.AddComponent<CanvasGroup>();
             _group.alpha = 0f;
             Ui.Img("Ring", _button, hud.RingSprite, new Color(1, 1, 1, 0.75f), stretch: true);

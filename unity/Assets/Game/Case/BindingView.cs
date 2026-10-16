@@ -120,7 +120,7 @@ namespace HollowLaws.Game.Case
         private void BuildBar()
         {
             _bar = Ui.Img("BindingBar", hud.Canvas, hud.RoundedSprite, new Color(0, 0, 0, 0.6f), sliced: true);
-            Ui.Anchor(_bar, new Vector2(0.5f, 0f), new Vector2(0, 150), new Vector2(620, 14));
+            Ui.Anchor(_bar, new Vector2(0.5f, 0f), new Vector2(0, HudLayout.BindingY), new Vector2(620, 14));   // above the radio line and the revive banner
             _barGroup = _bar.gameObject.AddComponent<CanvasGroup>();
             _barGroup.alpha = 0f;
             _fill = Ui.Img("Fill", _bar, hud.RoundedSprite, WardenHud.Amber, sliced: true);

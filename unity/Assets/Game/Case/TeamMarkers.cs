@@ -112,7 +112,10 @@ namespace HollowLaws.Game.Case
             if (sp.z < 0) dir = -dir;
             if (dir.sqrMagnitude < 1f) dir = Vector2.down;
             dir.Normalize();
-            Place(_arrow[k], centre + dir * Mathf.Min(playerCamera.pixelWidth * 0.44f, playerCamera.pixelHeight * 0.36f));
+            var edge = centre + dir * Mathf.Min(playerCamera.pixelWidth * 0.44f, playerCamera.pixelHeight * 0.36f);
+            float px = playerCamera.pixelHeight / HudLayout.H;                       // canvas units to pixels
+            edge.x = HudLayout.ClampArrowX(HudLayout.Current, HudLayout.PanelShown, edge.x / px, 210f) * px;   // the label off the controls
+            Place(_arrow[k], edge);
             _arrow[k].rotation = Quaternion.Euler(0, 0, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg - 90f);
             _arrowLabel[k].transform.rotation = Quaternion.identity;                    // the words stay upright
             _arrow[k].GetComponent<Image>().color = new Color(Red.r, Red.g, Red.b, pulse);
@@ -188,7 +191,7 @@ namespace HollowLaws.Game.Case
                 _tag[k].gameObject.SetActive(false);
             }
             _revive = Ui.Img("Revive", hud.Canvas, hud.RoundedSprite, new Color(0.05f, 0.03f, 0.03f, 0.8f), sliced: true);
-            Ui.Anchor(_revive, new Vector2(0.5f, 0f), new Vector2(0, 250), new Vector2(560, 86));
+            Ui.Anchor(_revive, new Vector2(0.5f, 0f), new Vector2(0, HudLayout.ReviveY), new Vector2(560, HudLayout.ReviveH));
             var ringBg = Ui.Img("RingBg", _revive, hud.RingSprite, new Color(1, 1, 1, 0.25f));
             Ui.Anchor(ringBg, new Vector2(0, 0.5f), new Vector2(50, 0), new Vector2(58, 58));
             _reviveFill = Ui.Img("Fill", ringBg, hud.RingSprite, Red, stretch: true).GetComponent<Image>();

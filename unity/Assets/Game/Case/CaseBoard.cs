@@ -33,6 +33,7 @@ namespace HollowLaws.Game.Case
         private RectTransform _panel, _evidence, _laws, _card;
         private Text _cardTitle, _cardText, _toast, _status;
         private CanvasGroup _toastGroup;
+        private RectTransform _toastBar;
         private float _toastUntil, _cardUntil;
         private readonly List<(string law, Image tick, Text name, Image row)> _rows = new List<(string, Image, Text, Image)>();
         private readonly List<string> _found = new List<string>();
@@ -143,12 +144,17 @@ namespace HollowLaws.Game.Case
         private void BuildToast()
         {
             var bar = Ui.Img("Toast", hud.Canvas, hud.RoundedSprite, new Color(0.04f, 0.045f, 0.05f, 0.82f), sliced: true);
-            Ui.Anchor(bar, new Vector2(0.5f, 1f), new Vector2(0, TutorialGuide.Active ? -262 : -190), new Vector2(1100, 70));   // below the tutorial card
+            Ui.Anchor(bar, new Vector2(0.5f, 1f), new Vector2(0, -HudLayout.ToastY(TutorialGuide.Active)), new Vector2(1100, HudLayout.ToastH));   // below the tutorial card
+            _toastBar = bar;
             _toastGroup = bar.gameObject.AddComponent<CanvasGroup>();
             _toastGroup.alpha = 0f;
             _toastGroup.blocksRaycasts = false;
             _toast = Ui.Label("Text", bar, hud.font, "", 30, TextAnchor.MiddleCenter, new Color(1, 1, 1, 0.92f));
-            Ui.Stretch((RectTransform)_toast.transform);
+            var tr = (RectTransform)_toast.transform;
+            Ui.Stretch(tr);
+            tr.offsetMin = new Vector2(24, 4); tr.offsetMax = new Vector2(-24, -4);
+            _toast.horizontalOverflow = HorizontalWrapMode.Wrap;
+            _toast.resizeTextForBestFit = true; _toast.resizeTextMinSize = 22; _toast.resizeTextMaxSize = 30;   // narrower beside the case panel
         }
 
         private void CloseAll()
@@ -171,6 +177,8 @@ namespace HollowLaws.Game.Case
         private void Update()
         {
             if (_card != null && _card.gameObject.activeSelf && Time.unscaledTime > _cardUntil) _card.gameObject.SetActive(false);
+            if (_toastGroup != null && (_toastGroup.alpha > 0f || Time.unscaledTime < _toastUntil))
+                HudLayout.Apply(_toastBar, HudLayout.FitTop(HudLayout.Current, HudLayout.ToastY(TutorialGuide.Active), HudLayout.ToastH, 1100f, HudLayout.PanelShown), HudLayout.Current);
             if (_toastGroup != null)
                 _toastGroup.alpha = Mathf.MoveTowards(_toastGroup.alpha, Time.unscaledTime < _toastUntil ? 1f : 0f, Time.unscaledDeltaTime * 3f);
         }
@@ -203,7 +211,7 @@ namespace HollowLaws.Game.Case
             _status = Ui.Label("Status", _panel, hud.font, "", 26, TextAnchor.MiddleLeft, WardenHud.Amber);
             Ui.Anchor((RectTransform)_status.transform, new Vector2(0, 1), new Vector2(560, -122), new Vector2(1000, 40));
             var close = Ui.Img("Close", _panel, hud.DiscSprite, WardenHud.Glass);
-            Ui.Anchor(close, new Vector2(1, 1), new Vector2(-80, -80), new Vector2(96, 96));
+            Ui.Anchor(close, new Vector2(1, 1), new Vector2(-80 - HudLayout.Current.SafeRight, -80), new Vector2(96, 96));   // off a cutout
             Ui.Img("Ring", close, hud.RingSprite, new Color(1, 1, 1, 0.55f), stretch: true);
             Ui.Img("Icon", close, icClose, WardenHud.Line, inset: 0.3f);
             Ui.AddButton(close, HideBoard);
