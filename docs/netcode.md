@@ -128,6 +128,18 @@ the host ready, guests tap READY); the next Start is a new epoch. End screens on
 director never gets positions). Bots-only reference sweeps (`tools/run_match --sweep --seeds 30 --bots N`, every Law
 set; bots are a weaker instrument than people): see the table in reports/balance_team_size.md.
 
+## 5c. Tomorrow's Files (protocol 4)
+The host picks the room's mode in the lobby (`RoomMode`: Hollow Laws, or a case of Tomorrow's Files at Tomorrow or
+Today; carried at the end of `Lobby`). START in story mode runs a `StoryMatch` on the master from the host's case save.
+It uses snapshot replication, not lockstep:
+- `StoryStart`: epoch, mode, seats and a StorySnapshot.
+- `StoryFrame`: a snapshot about 1 KB, 4 times a second.
+- `StoryEvents`: every tick with events.
+- `StoryInput` / `StoryCommand`: from each phone (seq, resent until acked).
+- `StoryEnd`: the host's case save; guests keep a copy.
+
+A new master carries on from its newest frame. Details, limits and tests: `docs/tomorrow/shell.md`.
+
 ## 6. Rooms, versions, failures
 - **Codes:** `EU-K7Q9F`: region prefix + 4 random symbols + 1 check symbol from a 31-symbol alphabet without
   I L O U Z. The weighted mod-31 check catches every single wrong symbol and every swap of neighbours. Parsing accepts

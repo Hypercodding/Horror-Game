@@ -511,6 +511,8 @@ namespace HollowLaws.Game.Office
                 sb.Append("consequence\n").Append(paper != null ? paper.Headline : "").Append('\n').Append(o?.Id);
             }
             HomeText = sb.ToString();
+            // device tests (-online join CODE -online-ready): no hands on this phone, back to the lobby to get ready
+            if (online && HollowLaws.Game.Perf.LaunchOptions.Has("-online-ready")) Invoke(nameof(ToLobby), 8f);
             return true;
         }
 
