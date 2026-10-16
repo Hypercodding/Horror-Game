@@ -108,6 +108,16 @@ def test_door_point_inside_a_third_room_is_caught(data):
     assert any("does not touch room.ward_upper" in e or "lies inside room.matron_office" in e for e in errs), errs
 
 
+def test_a_solid_may_not_block_a_doorway_or_lie_outside_every_room(data):
+    def bad(d):
+        d["solids"].append({"id": "solid.over_the_door", "floor": 1, "box": [39.5, 0.8, 40.5, 1.6]})   # on door.upper_office
+        d["solids"].append({"id": "solid.nowhere", "floor": 1, "box": [100, 100, 101, 101]})
+    edit(data / "maps" / "saltmarsh_slice.yaml", bad)
+    errs = validate(data)
+    assert any("solid.over_the_door blocks the way through door.upper_office" in e for e in errs), errs
+    assert any("solid.nowhere lies in no room" in e for e in errs), errs
+
+
 def test_law_must_be_markable_without_witnessing(data):
     def weaken(d):
         for c in d["clues"]:

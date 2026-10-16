@@ -364,14 +364,15 @@ namespace HollowLaws.Sim.AI
             int k = (_m.Tick / SimTime.Seconds(4) + p.Index * 2) % 5;
             float inX = Math.Min(1.2f, r.W * 0.3f), inY = Math.Min(1.2f, r.D * 0.3f);
             float x0 = r.X + inX, x1 = r.X + r.W - inX, y0 = r.Y + inY, y1 = r.Y + r.D - inY;
-            return k switch
+            // (a corner can fall on furniture or a stair hole: the nearest spot that can be stood on)
+            return _m.Map.Unblock(k switch
             {
                 0 => new Vec2(x0, y0, r.Floor),
                 1 => new Vec2(x1, y0, r.Floor),
                 2 => new Vec2(x1, y1, r.Floor),
                 3 => new Vec2(x0, y1, r.Floor),
                 _ => r.Center,
-            };
+            });
         }
 
         private static Vec2 Jitter(Vec2 c, int i) => new Vec2(c.X + (i % 2 == 0 ? -1.2f : 1.2f), c.Y + (i < 2 ? -1f : 1f), c.Floor);

@@ -61,19 +61,36 @@ namespace HollowLaws.Sim.World
         private readonly Dictionary<string, Door> _doorById = new Dictionary<string, Door>();
         private RoomNav[]? _nav;
 
-        /// <summary>Furniture footprints (data/obstacles/): walkers steer around them inside rooms (RoomNav).</summary>
-        public void SetObstacles(ObstacleSetDef set)
+        /// <summary>Furniture footprints (data/obstacles/): walkers steer around them inside rooms (RoomNav). The map's
+        /// own solids (stair rails, a stair hole) are always there too.</summary>
+        public void SetObstacles(ObstacleSetDef set) => BuildNav(set);
+
+        private void BuildNav(ObstacleSetDef? set)
         {
+            if (set == null && Def.Solids.Count == 0) { _nav = null; return; }
             _nav = new RoomNav[_rooms.Count];
             for (int i = 0; i < _rooms.Count; i++) _nav[i] = new RoomNav(_rooms[i]);
+            foreach (var sd in Def.Solids)
+                if (sd.Box.Count >= 4) AddBox(sd.Floor, sd.Box[0], sd.Box[1], sd.Box[2], sd.Box[3]);
+            if (set == null) return;
             foreach (var b in set.Boxes)
-            {
-                if (b.Count < 5) continue;
-                int floor = (int)Math.Round(b[0]);
-                foreach (var r in _rooms)
-                    if (r.Floor == floor && b[1] < r.X + r.W && b[3] > r.X && b[2] < r.Y + r.D && b[4] > r.Y)
-                        _nav[r.Index].Add(b[1], b[2], b[3], b[4]);
-            }
+                if (b.Count >= 5) AddBox((int)Math.Round(b[0]), b[1], b[2], b[3], b[4]);
+        }
+
+        private void AddBox(int floor, float x0, float y0, float x1, float y1)
+        {
+            foreach (var r in _rooms)
+                if (r.Floor == floor && x0 < r.X + r.W && x1 > r.X && y0 < r.Y + r.D && y1 > r.Y)
+                    _nav![r.Index].Add(x0, y0, x1, y1);
+        }
+
+        /// <summary>The nearest point a walker can stand on: the point itself unless it is inside furniture or a solid
+        /// (a search corner over the stair hole), else the nearest free spot of the room it is in.</summary>
+        public Vec2 Unblock(Vec2 p)
+        {
+            if (_nav == null) return p;
+            foreach (var r in _rooms) if (r.Contains(p) && _nav[r.Index].Blocked(p)) return _nav[r.Index].NearestFreePoint(p);
+            return p;
         }
 
         /// <summary>
@@ -112,6 +129,7 @@ namespace HollowLaws.Sim.World
                 door.A.Doors.Add(door);
                 door.B.Doors.Add(door);
             }
+            BuildNav(null);
             Entry = _roomById[def.EntryRoom];
             Hub = _roomById[def.HubRoom];
             Escape = _roomById[def.EscapeRoom];
@@ -127,11 +145,28 @@ namespace HollowLaws.Sim.World
             return null;
         }
 
+        /// <summary>How far from a stair's head a point outside every room (its landing) still counts as the room the
+        /// stair opens into.</summary>
+        public const float DoorwayReach = 5.2f;
+
         /// <summary>Nearest room to a point (for points on door thresholds).</summary>
         public Room NearestRoom(Vec2 p)
         {
             var inside = RoomAt(p);
             if (inside != null) return inside;
+            // just through a doorway into space no room covers (the stair landing beside the upper ward): the doorway's room
+            // on this floor, not whichever room's wall happens to be nearer (that was the office, over the stair hole)
+            Room? byDoor = null;
+            float doorD = DoorwayReach;
+            foreach (var d in _doors)
+            {
+                if (!d.Stairs) continue;
+                var r = d.A.Floor == p.Floor ? d.A : d.B.Floor == p.Floor ? d.B : null;
+                if (r == null) continue;
+                float dd = Vec2.Distance(p, new Vec2(d.Def.Pos[0], d.Def.Pos[1], p.Floor));
+                if (dd < doorD) { doorD = dd; byDoor = r; }
+            }
+            if (byDoor != null) return byDoor;
             Room best = _rooms[0];
             float bestD = float.MaxValue;
             foreach (var r in _rooms)
@@ -177,11 +212,25 @@ namespace HollowLaws.Sim.World
             return count;
         }
 
-        public List<Vec2>? FindPath(Vec2 from, Vec2 to, Func<Door, bool> passable)
+        public List<Vec2>? FindPath(Vec2 from, Vec2 to, Func<Door, bool> passable) => FindPath(from, to, passable, out _);
+
+        /// <summary>
+        /// Shortest walking route between two points through doors: waypoints (for each doorway a step in front of it, the
+        /// doorway, a step past it) then the goal; null if unreachable. Walkers cross a doorway square to its wall, never
+        /// along the wall line (owner 2026-10-16: teammates went from the stair head along the ward wall and, once on the
+        /// Matron's office edge, straight through the stair rail into it). A goal inside furniture or a solid is moved to
+        /// the nearest free spot.
+        /// </summary>
+        public List<Vec2>? FindPath(Vec2 from, Vec2 to, Func<Door, bool> passable, out int doorsCrossed)
         {
-            // Points on a wall edge or doorway belong to every room they touch; search from all of
-            // them and stop at any room containing the goal, so the route never flip-flops.
-            var starts = RoomsTouching(from);
+            doorsCrossed = 0;
+            to = Unblock(to);
+            // A point inside a room's rectangle is in that room; a point on a shared edge is in every room it touches, so
+            // search from all of them and stop at any room containing the goal (the route never flip-flops). Except a
+            // doorway's own point: it belongs to that doorway's rooms only (the stair head at the ward wall is not in the
+            // stairwell below's neighbour, the lower ward, and is not a way into it through the wall).
+            var atDoor = DoorAt(from);
+            var starts = atDoor != null ? DoorRooms(atDoor, from.Floor) : RoomsTouching(from);
             var goals = RoomsTouching(to);
             foreach (var g in goals) if (starts.Contains(g)) return new List<Vec2> { to };
 
@@ -219,16 +268,60 @@ namespace HollowLaws.Sim.World
 
             var path = new List<Vec2> { to };
             var cur = reached;
+            Door? first = null;
             while (prevDoor[cur.Index] != null)
             {
                 var door = prevDoor[cur.Index]!;
                 var prev = door.Other(cur);
+                if (Approach(door, cur, out var past)) path.Add(past);
                 path.Add(door.PointIn(cur));
                 path.Add(door.PointIn(prev));
+                // line up in front of it, unless already there (between that spot and the doorway: no stepping back)
+                bool lined = prevDoor[prev.Index] == null && Vec2.Distance(from, door.PointIn(prev)) <= ApproachM + 0.05f;
+                if (!lined && Approach(door, prev, out var before)) path.Add(before);
+                doorsCrossed++;
+                first = door;
                 cur = prev;
             }
+            // standing in another doorway (just came up the stair): step off it into the room first
+            if (atDoor != null && atDoor != first && Approach(atDoor, cur, out var off)) path.Add(off);
             path.Reverse();
             return path;
+        }
+
+        /// <summary>How far in front of a doorway walkers line up to cross it.</summary>
+        public const float ApproachM = 0.5f;
+
+        /// <summary>The spot <see cref="ApproachM"/> in from a doorway, square to the wall it is in, inside room
+        /// <paramref name="r"/>; false when there is no free floor there (then the doorway point itself serves).</summary>
+        public bool Approach(Door d, Room r, out Vec2 at)
+        {
+            var p = d.PointIn(r);
+            float l = Math.Abs(p.X - r.X), rt = Math.Abs(p.X - (r.X + r.W)), b = Math.Abs(p.Y - r.Y), t = Math.Abs(p.Y - (r.Y + r.D));
+            float m = Math.Min(Math.Min(l, rt), Math.Min(b, t));
+            at = m == l ? new Vec2(p.X + ApproachM, p.Y, p.Floor) : m == rt ? new Vec2(p.X - ApproachM, p.Y, p.Floor)
+               : m == b ? new Vec2(p.X, p.Y + ApproachM, p.Floor) : new Vec2(p.X, p.Y - ApproachM, p.Floor);
+            return m < 0.05f && r.Contains(at) && !Blocked(at);
+        }
+
+        /// <summary>The doorway whose point this is (on that floor), if any.</summary>
+        public Door? DoorAt(Vec2 p)
+        {
+            foreach (var d in _doors)
+            {
+                if (d.A.Floor != p.Floor && d.B.Floor != p.Floor) continue;
+                float dx = p.X - d.Def.Pos[0], dy = p.Y - d.Def.Pos[1];
+                if (dx * dx + dy * dy < 0.0025f) return d;
+            }
+            return null;
+        }
+
+        private static List<Room> DoorRooms(Door d, int floor)
+        {
+            var list = new List<Room>(2);
+            if (d.A.Floor == floor) list.Add(d.A);
+            if (d.B.Floor == floor) list.Add(d.B);
+            return list;
         }
 
         /// <summary>All rooms whose rectangle contains the point (edges count); the nearest room if none.</summary>
@@ -242,13 +335,11 @@ namespace HollowLaws.Sim.World
 
         public float PathLength(Vec2 from, Vec2 to, Func<Door, bool> passable, out int doorsCrossed)
         {
-            doorsCrossed = 0;
-            var path = FindPath(from, to, passable);
+            var path = FindPath(from, to, passable, out doorsCrossed);
             if (path == null) return float.MaxValue;
             float len = 0;
             var p = from;
             foreach (var w in path) { len += Vec2.Distance(p, w); p = w; }
-            doorsCrossed = Math.Max(0, (path.Count - 1) / 2);
             return len;
         }
 

@@ -314,9 +314,9 @@ namespace HollowLaws.Sim.AI
                 if (arrived)
                 {
                     E.SearchRadius = Math.Max(3f, E.SearchRadius * 0.8f);
-                    E.Goal = _m.Map.NearestRoom(E.SearchCenter).Clamp(new Vec2(
+                    E.Goal = _m.Map.Unblock(_m.Map.NearestRoom(E.SearchCenter).Clamp(new Vec2(
                         E.SearchCenter.X + _m.RngEntity.Range(-E.SearchRadius, E.SearchRadius),
-                        E.SearchCenter.Y + _m.RngEntity.Range(-E.SearchRadius, E.SearchRadius), E.SearchCenter.Floor));
+                        E.SearchCenter.Y + _m.RngEntity.Range(-E.SearchRadius, E.SearchRadius), E.SearchCenter.Floor)));
                     E.Path = null;
                     TryCheckHide();
                 }
@@ -331,7 +331,7 @@ namespace HollowLaws.Sim.AI
                 var rooms = _m.Map.Rooms.Where(r => r.Def.Kind != "entry").ToList();
                 Room next = HintRoom != null && _m.RngEntity.NextFloat() < 0.6f && _m.Map.TryRoom(HintRoom, out var hr)
                     ? hr : rooms[_m.RngEntity.Next(rooms.Count)];
-                E.Goal = next.Clamp(new Vec2(next.Center.X + _m.RngEntity.Range(-2, 2), next.Center.Y + _m.RngEntity.Range(-2, 2), next.Floor));
+                E.Goal = _m.Map.Unblock(next.Clamp(new Vec2(next.Center.X + _m.RngEntity.Range(-2, 2), next.Center.Y + _m.RngEntity.Range(-2, 2), next.Floor)));
                 E.Path = null;
                 if (E.State != EntityState.Patrol) ChangeTo(EntityState.Patrol, "wandering");
             }

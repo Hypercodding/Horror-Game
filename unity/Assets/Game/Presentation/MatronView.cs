@@ -65,7 +65,7 @@ namespace HollowLaws.Game.Presentation
             // online on a non-master phone: her pose ~100 ms back, interpolated between digests (never predicted)
             if (runner.Net != null && runner.Net.EntityPose(out var np, out var nf)) { pos = SimSpace.ToUnity(np); yaw = SimSpace.FacingToYaw(nf); }
             // on Saltmarsh's ward stair she climbs it (the sim switches floors at the doorway; the body follows the steps)
-            if (m.Map.Def.Id == "map.saltmarsh_slice" && SaltmarshStairs.OnFlight(pos.x, pos.z) && pos.y < SimSpace.FloorHeight * 1.5f)
+            if (m.Map.Def.Id == "map.saltmarsh_slice" && SaltmarshStairs.OnFlight(pos.x, pos.z) && pos.y < SimSpace.FloorHeight * 0.5f)   // floor 0 only: on floor 1 that is the office
             {
                 pos.x = Mathf.Max(pos.x, SaltmarshStairs.X0 + 0.45f);
                 pos.y = SaltmarshStairs.HeightAt(pos.z);

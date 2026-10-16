@@ -46,7 +46,12 @@ namespace HollowLaws.Game.Sim
         {
             var p = transform.position;
             float h = SimSpace.FloorHeight;
-            if (p.y >= _floor * h + h - 0.6f) _floor++;
+            // Saltmarsh's ward stair: the whole flight is the stairwell's (floor 0) until its landing, as for the sim's own
+            // walkers. Near the top the flight runs under the Matron's office: on floor 1 there it was "in the office", and
+            // the teammates following you went for the office over the stair hole (owner 2026-10-16).
+            if (runner.Match.Map.Def.Id == "map.saltmarsh_slice" && HollowLaws.Game.Presentation.SaltmarshStairs.OnFlightProper(p.x, p.z) && p.y < h + 0.6f)
+                _floor = 0;
+            else if (p.y >= _floor * h + h - 0.6f) _floor++;
             else if (p.y <= _floor * h - h + 0.6f) _floor--;
             _floor = Mathf.Max(0, _floor);
             return new HollowLaws.Sim.Core.Vec2(p.x, p.z, _floor);

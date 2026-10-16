@@ -223,6 +223,34 @@ def check_cross_refs(docs, report: Report):
             wc = door.get("water_channel")
             if wc and wc not in valves:
                 report.add(d, ["doors", i, "water_channel"], f"unknown valve {wc}")
+        # solids (stair rails, a stair hole) lie in a room on their floor and leave every doorway and hiding place free
+        floor_of = {rid: r.get("floor", 0) for rid, r in rooms.items()}
+        for i, sd in enumerate(d.data.get("solids", [])):
+            x0, y0, x1, y1 = sd["box"]
+            if not (x0 < x1 and y0 < y1):
+                report.add(d, ["solids", i, "box"], f"solid box {sd['box']} is not [x0, y0, x1, y1] with x0 < x1, y0 < y1")
+                continue
+            def overlaps(r):
+                if not (isinstance(r.get("rect"), list) and len(r["rect"]) == 4):
+                    return False
+                x, y, w, dd = r["rect"]
+                return r.get("floor", 0) == sd["floor"] and x0 < x + w and x1 > x and y0 < y + dd and y1 > y
+            if not any(overlaps(r) for r in rooms.values()):
+                report.add(d, ["solids", i], f"{sd['id']} lies in no room on floor {sd['floor']}")
+            clear = 0.8   # a walker's radius plus the step in front of a doorway
+            def near(p):
+                return x0 - clear < p[0] < x1 + clear and y0 - clear < p[1] < y1 + clear
+            for door in d.data.get("doors", []):
+                if door.get("kind") == "backstage":
+                    continue
+                if sd["floor"] in (floor_of.get(door.get("a")), floor_of.get(door.get("b"))) and near(door.get("pos") or [0, 0]):
+                    report.add(d, ["solids", i], f"{sd['id']} blocks the way through {door['id']}")
+            for r in rooms.values():
+                if r.get("floor", 0) != sd["floor"]:
+                    continue
+                for h in r.get("hides", []) or []:
+                    if x0 - 0.3 < h["pos"][0] < x1 + 0.3 and y0 - 0.3 < h["pos"][1] < y1 + 0.3:
+                        report.add(d, ["solids", i], f"{sd['id']} covers hiding place {h['id']}")
         # every room reachable from the entry (players can walk it, ignoring backstage)
         adj = {r: set() for r in rooms}
         for door in d.data.get("doors", []):

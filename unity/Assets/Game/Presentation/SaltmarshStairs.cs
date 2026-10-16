@@ -20,6 +20,15 @@ namespace HollowLaws.Game.Presentation
 
         public static bool OnFlight(float x, float y) => x > 39.8f && x < X1 + 0.3f && y > Y0 - 0.2f && y < TopY;
 
+        /// <summary>On the steps themselves (between the stairwell's west wall and the rail, foot to landing): a person
+        /// here is on floor 0's stairwell in the sim, like the sim's own walkers (data solids: solid.stair_rail).</summary>
+        public static bool OnFlightProper(float x, float y) => x > 39.9f && x < RailX && y > Y0 - 0.2f && y < Y1;
+
+        /// <summary>The guard rail on the flight's open side, and the hole in the office floor (data/maps/saltmarsh_slice.yaml
+        /// solids; the scene builder builds them from these, an EditMode test keeps both in step).</summary>
+        public const float RailX = 41.75f;
+        public static readonly Rect OfficeHole = Rect.MinMaxRect(40.0f, 2.55f, 41.8f, 8.0f);
+
         /// <summary>Floor height under a point on the flight (0 at the foot, Rise on the landing).</summary>
         public static float HeightAt(float y) => Mathf.Clamp01((y - Y0) / (Y1 - Y0)) * Rise;
     }

@@ -72,6 +72,19 @@
         }
       }
     },
+    "solids": {
+      "type": "array",
+      "description": "Built structure the room rectangles cannot show (stair rails, a stair hole): nobody walks through it or stands in it.",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "floor", "box"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^solid\\.[a-z0-9_]+$"},
+          "floor": {"type": "integer", "minimum": 0},
+          "box": {"type": "array", "items": {"type": "number"}, "minItems": 4, "maxItems": 4, "description": "[x0, y0, x1, y1] in metres"},
+          "note": {"type": "string"}
+        }
+      }
+    },
     "voice_occlusion": {"type": "object"}
   }
 }

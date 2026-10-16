@@ -152,6 +152,13 @@ doors:
   # backstage: monster-only shafts (dumbwaiter and heating duct)
   - {id: door.shaft_boiler_linen, a: room.boiler, b: room.linen_store, pos: [22, 22], kind: backstage}
   - {id: door.shaft_morgue_solarium, a: room.morgue, b: room.solarium, pos: [8, 34], kind: backstage}
+# Built structure the room rectangles cannot show (owner 2026-10-16: teammates went from halfway up the stair into the
+# Matron's office through the rail). The flight runs north along the stairwell's west wall, x 40.1-41.7, foot y 2.6,
+# landing y 8.6-10 (unity SaltmarshStairs); a guard rail closes its open side and the office floor has a hole over it.
+# The stair is entered only at its foot (door.ward_stair) and left only at its head (door.stair_upper).
+solids:
+  - {id: solid.stair_rail, floor: 0, box: [41.7, 2.6, 41.8, 10.0], note: "guard rail on the flight's open side, foot to landing"}
+  - {id: solid.office_stair_hole, floor: 1, box: [40.0, 2.55, 41.8, 8.0], note: "the stair hole in the office floor and its rails"}
 valves:
   - {id: valve.channel_north, room: room.hydro_baths, default_on: false}
   - {id: valve.channel_south, room: room.hydro_baths, default_on: false}  # counters are windows: no channel runs by itself

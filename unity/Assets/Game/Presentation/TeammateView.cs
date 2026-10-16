@@ -294,7 +294,7 @@ namespace HollowLaws.Game.Presentation
             var target = Vector3.Lerp(t.Prev, t.Cur, a);
             // online on a non-master phone: their pose ~100 ms back, interpolated between digests
             if (runner.Net != null && runner.Net.PlayerPose(p.Index, out var pp, out _)) target = SimSpace.ToUnity(pp);
-            if (m.Map.Def.Id == "map.saltmarsh_slice" && SaltmarshStairs.OnFlight(target.x, target.z) && target.y < SimSpace.FloorHeight * 1.5f)
+            if (m.Map.Def.Id == "map.saltmarsh_slice" && SaltmarshStairs.OnFlight(target.x, target.z) && target.y < SimSpace.FloorHeight * 0.5f)   // floor 0 only: on floor 1 that is the office
             {
                 target.x = Mathf.Max(target.x, SaltmarshStairs.X0 + 0.45f);
                 target.y = SaltmarshStairs.HeightAt(target.z);

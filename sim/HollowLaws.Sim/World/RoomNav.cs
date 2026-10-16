@@ -41,6 +41,14 @@ namespace HollowLaws.Sim.World
             return false;
         }
 
+        /// <summary>The centre of the nearest free cell to a blocked point (the point itself when nothing is free).</summary>
+        public Vec2 NearestFreePoint(Vec2 p)
+        {
+            EnsureGrid();
+            int c = NearestFree(CellOf(p));
+            return c < 0 ? p : Centre(c);
+        }
+
         public void Add(float x0, float y0, float x1, float y1)
         {
             _boxes.Add((x0 - Radius, y0 - Radius, x1 + Radius, y1 + Radius));

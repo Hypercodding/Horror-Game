@@ -212,7 +212,20 @@ namespace HollowLaws.Sim.Data
         public List<RoomDef> Rooms { get; set; } = new List<RoomDef>();
         public List<DoorDef> Doors { get; set; } = new List<DoorDef>();
         public List<ValveDef> Valves { get; set; } = new List<ValveDef>();
+        /// <summary>Built structure the room rectangles cannot show (stair rails, a stair hole in a floor): nobody walks
+        /// through it or stands in it. Unlike data/obstacles (furniture, generated from the scene) these are authored with
+        /// the map, and the scene builds them from the same numbers.</summary>
+        public List<SolidDef> Solids { get; set; } = new List<SolidDef>();
         public Dictionary<string, object>? VoiceOcclusion { get; set; }
+    }
+
+    public sealed class SolidDef
+    {
+        public string Id { get; set; } = "";
+        public int Floor { get; set; }
+        /// <summary>[x0, y0, x1, y1] in sim metres.</summary>
+        public List<float> Box { get; set; } = new List<float>();
+        public string? Note { get; set; }
     }
 
     public sealed class PacingDef
