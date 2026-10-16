@@ -63,9 +63,10 @@ the sim it is pure C# (netstandard2.1). It runs at a fixed 20 Hz, has no wall cl
 
 ## Not in P1 (deferred)
 
-- Echo Laws and structure movement (P4).
+- Echo Laws and structure movement: done in P4, see `docs/tomorrow/echo.md` (the Echo, its Laws, the imitation, the
+  end-of-scene rule, the bots that learn its Laws, balance).
 - Crew votes (§9).
 - Photographing evidence.
 - Unity UI (P3/P5).
-- Tomorrow on the real Harrow Court map: the map has no `clue_sockets`/`component_sockets` yet, so the Echo's Law clues are not placed there. The tests use the fixture map in `StoryFixture.cs`.
+- Tomorrow on the real Harrow Court map: P4 runs it there (`EchoTests`); the P1 tests still use the fixture map in `StoryFixture.cs`, where the Echo walks the stairs (no links).
 - On the fixture the stairs cost one tick per storey; the real map's dog-leg stairs give them true length.
