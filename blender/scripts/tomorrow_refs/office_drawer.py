@@ -145,5 +145,5 @@ cab.location = (1.62, 3.62, 0)
 # dead pendant (the kit), dust in the lamp light
 lib.append_blend(KIT / "SM_LampPendant.blend", "SM_LampPendant_LOD0", (0, 2.0, HT - 0.95), (0, 0, 0))
 lib.fog((4, 4, HT), (0, 2, HT / 2), density=0.012, anisotropy=0.45)
-lib.camera((0.6, 1.85, 1.45), (1.3, 3.0, 0.45), lens=30, fstop=4.0, focus=1.45)
+lib.camera((0.6, 1.85, 1.45), (1.3, 3.0, 0.45), lens=30, fstop=8.0, focus=1.3)
 lib.finish("office_drawer")

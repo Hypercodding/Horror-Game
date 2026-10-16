@@ -141,8 +141,8 @@ def rotary_phone(name, loc, rot_z=0.0, colour=(0.012, 0.012, 0.012), handset_off
     rot = (slope, 0, 0)
     ring = cyl(f"{name}_DialRing", 0.05, 0.004, fc, (rot[0], 0, 0), card, verts=48, bevel_w=0.001, origin="center")
     objs.append(ring)
-    disc = cyl(f"{name}_Dial", 0.047, 0.006, fc, (rot[0], 0, 0), lib.glass("M_DialClear", (0.85, 0.85, 0.85), 0.05),
-               verts=48, bevel_w=0.001, origin="center")
+    # finger plate in the body colour; the white number ring shows through its ten holes
+    disc = cyl(f"{name}_Dial", 0.047, 0.006, fc, (rot[0], 0, 0), shell, verts=48, bevel_w=0.001, origin="center")
     n = Vector((0, 0, 1))
     n.rotate(disc.rotation_euler)
     disc.location = fc + n * 0.004
