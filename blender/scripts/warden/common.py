@@ -30,16 +30,21 @@ CHARS = {
                     hair="receding", beard="full", sculpt="heavy"),
 }
 CHAR = os.environ.get("HL_CHAR", "warden")
+if CHAR.startswith("person."):
+    # Tomorrow's Files people (blender/scripts/people): the character comes from data/people/<id>.yaml, converted by
+    # blender/scripts/people/make_spec.py into the JSON named by HL_PERSON_SPEC (work/out folders, base, hair...).
+    import json
+    CHARS[CHAR] = json.loads(Path(os.environ["HL_PERSON_SPEC"]).read_text())["char"]
 CH = CHARS[CHAR]
 TAG = CH["tag"]
 BASE = CH["base"]
-WORK = ROOT / "blender/warden" / CH["work"] if CH["work"] else ROOT / "blender/warden"
-OUT = ROOT / "blender/warden/out"
+WORK = Path(CH["work_dir"]) if "work_dir" in CH else (ROOT / "blender/warden" / CH["work"] if CH["work"] else ROOT / "blender/warden")
+OUT = Path(CH["out_dir"]) if "out_dir" in CH else ROOT / "blender/warden/out"
 
 BASE_HEIGHT = CH["base_height"]  # the bundle's body, bare feet to crown
 BARE_HEIGHT = CH["bare"]         # barefoot; boots (+2.5 cm sole) and hair add ~3 cm
 SCALE = BARE_HEIGHT / BASE_HEIGHT
-SOLE = 0.025                  # boot sole: the body stands this high inside the boots
+SOLE = CH.get("sole", 0.025)  # boot sole: the body stands this high inside the boots
 
 # joints in male base-mesh space (left side; the right side mirrors x)
 J = {

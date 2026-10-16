@@ -1,0 +1,43 @@
+# Ade Okafor, G1: 58, the porter. Formal, warm, proud. Says 'this building' like other people say 'my family'.
+id: look.ade_okafor
+person: person.ade_okafor
+tag: Ade
+notes: >-
+  A navy porter's uniform jacket, single-breasted with four brass buttons and brass collar badges, a white shirt and
+  black tie, navy trousers with a sharp crease, polished black shoes, a navy peaked porter's cap with a brass badge.
+  Deep brown skin, short greying hair cut close, a neat grey moustache.
+age: 58
+sex: male
+height_m: 1.77
+build: {weight: 0.3, muscle: 0.3, age: 0.5}
+face: {nose_width: 0.5, lips: 0.5, jaw: 0.3, cheekbones: 0.4, brow: 0.2}
+skin:
+  tone: ["#5C3B2B", "#6A4534", "#4E3224"]
+  redness: ["#5A2E24", 0.35]
+  lips: ["#4E2C27", 0.65]
+  under_eye: ["#3E281F", 0.5]
+  freckles: 0.0
+  age_spots: 0.1
+  wrinkles: 0.45
+  stubble: light
+  stubble_colour: ["#2A2220", "#9A948E"]
+  pores: 0.55
+eyes:
+  iris: ["#2B1B12", "#3E2A1C", "#1C120C"]
+  sclera: "#C9B9A8"
+hair:
+  style: coily
+  colour: ["#141110", "#4A4542", "#A8A39C"]
+  grey: 0.55
+  part: none
+  brows: ["#2A2422", "#5A5450"]
+  facial: moustache
+outfit:
+  top: {style: porter_jacket, colour: "#1A2233", second: "#E6E4DC", third: "#B48A3C", wear: 0.25}
+  legs: {style: trousers, colour: "#1B2232", wear: 0.25}
+  feet: {style: shoes, colour: "#0E0E0F", wear: 0.1}
+accessories:
+  - {kind: peaked_cap, colour: "#18202F", second: "#B48A3C"}
+  - {kind: watch, colour: "#C9C4BA", second: "#1A1A1A"}
+gait: {style: patrol, stoop_deg: 0, arm_swing: 0.5, head_tilt: 2, extra_clips: [hands_behind_back]}
+faces: [neutral, worried, afraid]

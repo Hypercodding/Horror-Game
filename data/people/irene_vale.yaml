@@ -1,0 +1,40 @@
+# Irene Vale, 2B: 41, primary teacher, at home on a Thursday night (case 1). Dry, quick, kind underneath.
+id: look.irene_vale
+person: person.irene_vale
+tag: Irene
+notes: >-
+  A cream blouse with a pointed collar under a moss-green cable cardigan, a brown wool A-line skirt to the knee,
+  American-tan tights, burgundy felt slippers. Collar-length layered 1970s hair, mid brown, side part.
+age: 41
+sex: female
+height_m: 1.64
+build: {weight: 0.05, thin: 0.15, age: 0.25}
+face: {nose_length: 0.2, lips: -0.1, cheekbones: 0.3, jaw: -0.1}
+skin:
+  tone: ["#C99A80", "#D3A68C", "#BC8C74"]
+  redness: ["#B8705F", 0.45]
+  lips: ["#A0605A", 0.6]
+  under_eye: ["#8E6A62", 0.4]
+  freckles: 0.3
+  wrinkles: 0.25
+  stubble: none
+  pores: 0.45
+eyes:
+  iris: ["#3F4B3C", "#6B7553", "#2A3326"]
+hair:
+  style: bob70
+  colour: ["#2A1810", "#4E3020", "#76503A"]
+  grey: 0.03
+  part: left
+  brows: ["#3A261C", "#24170F"]
+  facial: none
+outfit:
+  top: {style: blouse_cardigan, colour: "#4E5A35", second: "#E8DFC8", third: "#3B3A2E", pattern: cable, wear: 0.35}
+  legs: {style: skirt, colour: "#5A3F2C", pattern: tweed, wear: 0.25}
+  feet: {style: slippers, colour: "#5E1F24", wear: 0.4}
+  legwear: {colour: "#B08A72", opacity: 0.35}
+accessories:
+  - {kind: wedding_ring, colour: "#C9A55A"}
+  - {kind: watch, colour: "#B9B4A8", second: "#3A2A20"}
+gait: {style: brisk, stoop_deg: 0, arm_swing: 0.8, head_tilt: 2, extra_clips: [sit_table]}
+faces: [neutral, worried, afraid]

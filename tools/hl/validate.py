@@ -27,6 +27,7 @@ FOLDER_SCHEMA = {
     "obstacles": "obstacles.schema.json",
     "scenarios": "story_scenario.schema.json",   # Tomorrow's Files cases (tools/hl/story_check.py)
     "scenario_texts": "story_text.schema.json",  # their office text: data/scenarios/<case>_text.yaml
+    "people": "person_look.schema.json",         # how the story's people look (blender/scripts/people)
 }
 # docs kinds that live in another kind's folder, picked by file name suffix
 SUFFIX_KIND = {"scenarios": ("_text.yaml", "scenario_texts")}
@@ -127,6 +128,19 @@ def check_cross_refs(docs, report: Report):
         return {d.data.get("id"): d for d in docs[folder] if isinstance(d.data.get("id"), str)}
 
     laws, items, bodies, maps = ids("laws"), ids("items"), ids("bodies"), ids("maps")
+    # a look presents a person some case has, and only one look per person (or the prefab would be ambiguous)
+    persons = {p.get("id") for d in docs["scenarios"] for p in d.data.get("people", []) or [] if isinstance(p, dict)}
+    looked, tags = {}, {}
+    for d in docs["people"]:
+        who, tag = d.data.get("person"), d.data.get("tag")
+        if who not in persons:
+            report.add(d, ["person"], f"no case in data/scenarios/ has {who}")
+        elif who in looked:
+            report.add(d, ["person"], f"{who} already has a look ({rel(looked[who])})")
+        looked.setdefault(who, d.path)
+        if tag in tags:
+            report.add(d, ["tag"], f"tag {tag} is used by {rel(tags[tag])} too")
+        tags.setdefault(tag, d.path)
     from tools.hl import story_check
     story_check.check(docs, report, ids)
 

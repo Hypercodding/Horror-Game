@@ -1,0 +1,43 @@
+# Dennis Harker, 3D: 53, photographer. Soft, warm, unhurried. Always offering help. The killer.
+id: look.dennis_harker
+person: person.dennis_harker
+tag: Dennis
+notes: >-
+  Thin and neat: a pale blue shirt, a maroon knitted tie, a fawn V-neck sweater vest, grey flannel trousers, brown
+  leather shoes, thin gilt-rimmed glasses, a 35 mm camera on a black strap round his neck. Pale indoor skin, greying
+  short hair combed with a side parting. Nothing about him should look sinister.
+age: 53
+sex: male
+height_m: 1.76
+build: {thin: 0.65, age: 0.5}
+face: {nose_length: 0.3, nose_width: -0.3, lips: -0.4, jaw: -0.3, cheekbones: 0.4}
+skin:
+  tone: ["#CDA591", "#D7B19D", "#C29A86"]
+  redness: ["#B97A6C", 0.35]
+  lips: ["#A26C64", 0.45]
+  under_eye: ["#8D6E66", 0.5]
+  freckles: 0.15
+  age_spots: 0.15
+  wrinkles: 0.55
+  stubble: light
+  stubble_colour: ["#4A403A", "#A49A92"]
+  pores: 0.5
+eyes:
+  iris: ["#4D3826", "#6F5438", "#33251A"]
+hair:
+  style: crop
+  colour: ["#2C241F", "#4C4038", "#8A8078"]
+  grey: 0.35
+  part: left
+  brows: ["#4A3E36", "#2E2620"]
+  facial: none
+outfit:
+  top: {style: shirt_vest, colour: "#A88E66", second: "#B9C6D2", third: "#5A1E24", pattern: plain, wear: 0.2}
+  legs: {style: trousers, colour: "#55565A", wear: 0.2}
+  feet: {style: shoes, colour: "#3A2416", wear: 0.2}
+accessories:
+  - {kind: glasses, colour: "#B39A5E", thick_lenses: false}
+  - {kind: camera, colour: "#151515", second: "#B8B8B4"}
+  - {kind: watch, colour: "#C9B37A", second: "#2A1E16"}
+gait: {style: normal, stoop_deg: 4, arm_swing: 0.6, head_tilt: 6}
+faces: [neutral, worried, afraid]

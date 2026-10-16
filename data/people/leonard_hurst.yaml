@@ -1,0 +1,43 @@
+# Leonard Hurst, 2A: 74, retired music teacher, widower. Soft, careful, apologetic. Fills silences with 'well'.
+id: look.leonard_hurst
+person: person.leonard_hurst
+tag: Leonard
+notes: >-
+  A worn brown cardigan with leather buttons and baggy pockets over a checked shirt (no tie at home), grey trousers,
+  tartan slippers. Thin white hair, receding, combed back; pale ruddy skin, age spots, a red nose. Tall man shrunk a
+  little by age, slightly stooped.
+age: 74
+sex: male
+height_m: 1.74
+build: {thin: 0.25, weight: 0.1, age: 0.85, hump: 0.3}
+face: {nose_length: 0.4, nose_width: 0.1, lips: -0.4, brow: 0.2}
+skin:
+  tone: ["#CFA693", "#D8B19E", "#C49B88"]
+  redness: ["#C0705F", 0.6]
+  lips: ["#A87068", 0.4]
+  under_eye: ["#90706A", 0.55]
+  freckles: 0.1
+  age_spots: 0.5
+  thread_veins: 0.5
+  wrinkles: 0.85
+  stubble: light
+  stubble_colour: ["#9A948E", "#D0CBC4"]
+  pores: 0.6
+eyes:
+  iris: ["#5B6A72", "#7D8C94", "#3F4C54"]
+  sclera: "#D6CABE"
+hair:
+  style: receding
+  colour: ["#A8A39C", "#CFCAC2", "#EDEAE4"]
+  grey: 0.95
+  part: none
+  brows: ["#9A948E", "#6E6862"]
+  facial: none
+outfit:
+  top: {style: shirt_cardigan, colour: "#5A4433", second: "#9AA09A", third: "#3A2A1E", pattern: check, wear: 0.65}
+  legs: {style: trousers, colour: "#5C5A55", wear: 0.5}
+  feet: {style: slippers, colour: "#4A2A26", wear: 0.6}
+accessories:
+  - {kind: wedding_ring, colour: "#C9A55A"}
+gait: {style: elderly, stoop_deg: 8, arm_swing: 0.55, head_tilt: 2}
+faces: [neutral, worried, afraid]

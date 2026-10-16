@@ -1,0 +1,41 @@
+# Martin Vale, 2B: 44, night-shift docker. Loud, blunt, frightened underneath.
+id: look.martin_vale
+person: person.martin_vale
+tag: Martin
+notes: >-
+  A navy-black donkey jacket with a black PVC shoulder yoke over a grey crew-neck jumper, dark work trousers, black
+  steel-toe boots, a brown tweed flat cap. Weathered, ruddy outdoor skin, heavy stubble.
+age: 44
+sex: male
+height_m: 1.79
+build: {weight: 0.3, muscle: 0.6, age: 0.3}
+face: {nose_width: 0.3, jaw: 0.5, brow: 0.4, lips: -0.2}
+skin:
+  tone: ["#B6826A", "#C18F76", "#A8765E"]
+  redness: ["#B0614F", 0.7]
+  lips: ["#97584E", 0.55]
+  under_eye: ["#80594E", 0.45]
+  freckles: 0.35
+  thread_veins: 0.3
+  wrinkles: 0.45
+  stubble: heavy
+  stubble_colour: ["#2E241E", "#8F7F75"]
+  pores: 0.7
+eyes:
+  iris: ["#4A5D6A", "#6E8291", "#33424C"]
+hair:
+  style: crop
+  colour: ["#1E1611", "#33261C", "#4E3D30"]
+  grey: 0.08
+  part: none
+  brows: ["#2E231C", "#1A130F"]
+  facial: none
+outfit:
+  top: {style: donkey_jacket, colour: "#1C2026", second: "#5B5C5A", third: "#0E0E0F", wear: 0.7}
+  legs: {style: work_trousers, colour: "#2B2C2E", wear: 0.7}
+  feet: {style: work_boots, colour: "#151311", wear: 0.8}
+accessories:
+  - {kind: flat_cap, colour: "#4A3D30", second: "#2E261E"}
+  - {kind: wedding_ring, colour: "#C9A55A"}
+gait: {style: heavy, stoop_deg: 2, arm_swing: 1.0, head_tilt: 4}
+faces: [neutral, worried, afraid]

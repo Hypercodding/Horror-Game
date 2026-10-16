@@ -1,0 +1,146 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "person_look.schema.json",
+  "title": "Person look (Tomorrow's Files)",
+  "description": "How one story person looks and moves: the body (a CC0 base mesh with age/build morphs), skin, eyes, hair, clothes, accessories and gait. scripts/people_game.sh builds SK_<tag>.fbx from it with blender/scripts/people; PeopleSetup (Unity) makes the prefab. Pieces and styles name what the pipeline knows how to make (blender/scripts/people/garments.py); colours are sRGB hex.",
+  "type": "object", "additionalProperties": false,
+  "required": ["id", "person", "tag", "age", "sex", "height_m", "skin", "eyes", "hair", "outfit", "gait"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^look\\.[a-z0-9_]+$"},
+    "person": {"type": "string", "pattern": "^person\\.[a-z0-9_]+$", "description": "The story person (data/scenarios) this look presents."},
+    "tag": {"type": "string", "pattern": "^[A-Z][A-Za-z0-9]+$", "description": "Asset name stem: SK_<tag>.fbx, T_<tag>_*.png, <tag>.prefab."},
+    "notes": {"type": "string"},
+    "age": {"type": "integer", "minimum": 16, "maximum": 100},
+    "sex": {"enum": ["female", "male"], "description": "Which CC0 base body (Human Base Meshes v1.4.1 realistic female/male)."},
+    "height_m": {"type": "number", "minimum": 1.4, "maximum": 2.0, "description": "Barefoot, crown included, before any stoop."},
+    "build": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "weight": {"type": "number", "minimum": 0, "maximum": 1, "description": "Belly, girth, a heavier neck and jaw."},
+        "thin": {"type": "number", "minimum": 0, "maximum": 1, "description": "Narrower limbs and waist, a leaner face."},
+        "muscle": {"type": "number", "minimum": 0, "maximum": 1, "description": "Heavier shoulders, forearms and hands (manual work)."},
+        "age": {"type": "number", "minimum": 0, "maximum": 1, "description": "Ageing of the face and neck: jowls, hollow temples and cheeks, eye bags, a looser neck."},
+        "hump": {"type": "number", "minimum": 0, "maximum": 1, "description": "Rounded upper back (with gait.stoop_deg)."}
+      }
+    },
+    "face": {
+      "type": "object", "additionalProperties": false,
+      "description": "Small proportional changes (each about +-3 mm at 1): people differ. Never caricature.",
+      "properties": {
+        "nose_width": {"type": "number", "minimum": -1, "maximum": 1},
+        "nose_length": {"type": "number", "minimum": -1, "maximum": 1},
+        "lips": {"type": "number", "minimum": -1, "maximum": 1},
+        "jaw": {"type": "number", "minimum": -1, "maximum": 1},
+        "brow": {"type": "number", "minimum": -1, "maximum": 1},
+        "cheekbones": {"type": "number", "minimum": -1, "maximum": 1}
+      }
+    },
+    "skin": {
+      "type": "object", "additionalProperties": false, "required": ["tone"],
+      "properties": {
+        "tone": {"$ref": "#/$defs/ramp3"},
+        "redness": {"$ref": "#/$defs/tint"},
+        "lips": {"$ref": "#/$defs/tint"},
+        "under_eye": {"$ref": "#/$defs/tint"},
+        "freckles": {"type": "number", "minimum": 0, "maximum": 1},
+        "age_spots": {"type": "number", "minimum": 0, "maximum": 1},
+        "thread_veins": {"type": "number", "minimum": 0, "maximum": 1},
+        "wrinkles": {"type": "number", "minimum": 0, "maximum": 1, "description": "Depth of the age lines (forehead, crow's feet, nasolabial, mouth, neck)."},
+        "stubble": {"enum": ["none", "light", "heavy"]},
+        "stubble_colour": {"type": "array", "items": {"$ref": "#/$defs/hex"}, "minItems": 2, "maxItems": 2},
+        "pores": {"type": "number", "minimum": 0, "maximum": 1}
+      }
+    },
+    "eyes": {
+      "type": "object", "additionalProperties": false, "required": ["iris"],
+      "properties": {
+        "iris": {"$ref": "#/$defs/ramp3"},
+        "sclera": {"$ref": "#/$defs/hex"}
+      }
+    },
+    "hair": {
+      "type": "object", "additionalProperties": false, "required": ["style", "colour"],
+      "properties": {
+        "style": {"enum": ["crop", "receding", "coily", "bob70", "curlers", "tied"]},
+        "colour": {"$ref": "#/$defs/ramp3"},
+        "grey": {"type": "number", "minimum": 0, "maximum": 1, "description": "Share of grey/white strands."},
+        "part": {"enum": ["left", "right", "none"]},
+        "brows": {"type": "array", "items": {"$ref": "#/$defs/hex"}, "minItems": 2, "maxItems": 2},
+        "facial": {"enum": ["none", "moustache", "full"]}
+      }
+    },
+    "outfit": {
+      "type": "object", "additionalProperties": false, "required": ["top", "legs", "feet"],
+      "properties": {
+        "top": {"$ref": "#/$defs/piece_top"},
+        "legs": {"$ref": "#/$defs/piece_legs"},
+        "feet": {"$ref": "#/$defs/piece_feet"},
+        "legwear": {
+          "type": "object", "additionalProperties": false, "required": ["colour", "opacity"],
+          "description": "Tights or stockings over the visible legs (skirt, housecoat).",
+          "properties": {"colour": {"$ref": "#/$defs/hex"}, "opacity": {"type": "number", "minimum": 0, "maximum": 1}}
+        }
+      }
+    },
+    "accessories": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["kind"],
+        "properties": {
+          "kind": {"enum": ["glasses", "flat_cap", "peaked_cap", "camera", "hair_net", "curlers", "wedding_ring", "watch"]},
+          "colour": {"$ref": "#/$defs/hex"},
+          "second": {"$ref": "#/$defs/hex"},
+          "thick_lenses": {"type": "boolean"}
+        }
+      }
+    },
+    "gait": {
+      "type": "object", "additionalProperties": false, "required": ["style"],
+      "properties": {
+        "style": {"enum": ["normal", "elderly", "patrol", "brisk", "heavy"]},
+        "stoop_deg": {"type": "number", "minimum": 0, "maximum": 40, "description": "Forward bend of the upper back in every clip (the head is lifted back to the horizon)."},
+        "arm_swing": {"type": "number", "minimum": 0, "maximum": 1.5, "description": "Share of the captured arm swing."},
+        "head_tilt": {"type": "number", "minimum": -10, "maximum": 20},
+        "extra_clips": {"type": "array", "items": {"enum": ["sit_table", "sit_chair", "hands_behind_back"]}}
+      }
+    },
+    "faces": {
+      "type": "array", "items": {"enum": ["neutral", "worried", "afraid"]},
+      "description": "Expressions as blend shapes on the face (blink is always made)."
+    }
+  },
+  "$defs": {
+    "hex": {"type": "string", "pattern": "^#[0-9A-Fa-f]{6}$"},
+    "ramp3": {"type": "array", "items": {"$ref": "#/$defs/hex"}, "minItems": 3, "maxItems": 3},
+    "tint": {"type": "array", "prefixItems": [{"$ref": "#/$defs/hex"}, {"type": "number", "minimum": 0, "maximum": 1}], "minItems": 2, "maxItems": 2},
+    "wear": {"type": "number", "minimum": 0, "maximum": 1, "description": "Fading, pilling, shine and grime."},
+    "piece_top": {
+      "type": "object", "additionalProperties": false, "required": ["style", "colour"],
+      "properties": {
+        "style": {"enum": ["blouse_cardigan", "donkey_jacket", "shirt_vest", "porter_jacket", "housecoat", "shirt_cardigan", "jumper"]},
+        "colour": {"$ref": "#/$defs/hex"},
+        "second": {"$ref": "#/$defs/hex", "description": "The layer under it (blouse, shirt, jumper) or the yoke."},
+        "third": {"$ref": "#/$defs/hex", "description": "Tie, buttons or pattern."},
+        "pattern": {"enum": ["plain", "check", "floral", "stripe", "cable"]},
+        "wear": {"$ref": "#/$defs/wear"}
+      }
+    },
+    "piece_legs": {
+      "type": "object", "additionalProperties": false, "required": ["style", "colour"],
+      "properties": {
+        "style": {"enum": ["trousers", "work_trousers", "flares", "skirt", "housecoat_skirt"]},
+        "colour": {"$ref": "#/$defs/hex"},
+        "pattern": {"enum": ["plain", "tweed", "cord", "denim", "check", "floral"]},
+        "wear": {"$ref": "#/$defs/wear"}
+      }
+    },
+    "piece_feet": {
+      "type": "object", "additionalProperties": false, "required": ["style", "colour"],
+      "properties": {
+        "style": {"enum": ["work_boots", "shoes", "slippers"]},
+        "colour": {"$ref": "#/$defs/hex"},
+        "wear": {"$ref": "#/$defs/wear"}
+      }
+    }
+  }
+}

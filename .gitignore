@@ -53,3 +53,12 @@ blender/warden/fp_skin.blend
 # mocap stage output (scripts/warden_game.sh; rebuilt from warden_final.blend + CMU takes)
 blender/warden/**/warden_mocap.blend
 blender/warden/warden_mocap.blend
+
+# Tomorrow's Files people: intermediate Blender stages (scripts/people_game.sh rebuilds them; only person_final.blend is kept)
+blender/people/*/person_body.blend
+blender/people/*/person_dressed.blend
+blender/people/*/person_game.blend
+blender/people/*/person_baked.blend
+blender/people/*/person_mocap.blend
+blender/people/*/spec.json
+blender/people/*/warp.npz

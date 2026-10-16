@@ -1,0 +1,46 @@
+# Dorothy Rook, 1A: 81, widow. Sharp, precise, never raises her voice. Every sentence sounds like a verdict.
+id: look.dorothy_rook
+person: person.dorothy_rook
+tag: Dorothy
+notes: >-
+  A quilted dusty-rose nylon housecoat to mid-calf, thick beige stockings, fleece-lined slippers, thick glasses that
+  magnify her eyes, white hair set in pink plastic curlers under a fine brown hair net. Thin, very pale skin with age
+  spots and thread veins; a slight stoop.
+age: 81
+sex: female
+height_m: 1.56
+build: {thin: 0.35, age: 1.0, hump: 0.6}
+face: {nose_length: 0.4, lips: -0.6, jaw: -0.2, cheekbones: 0.2}
+skin:
+  tone: ["#D3B1A1", "#DDBDAD", "#C8A493"]
+  redness: ["#C07A70", 0.5]
+  lips: ["#B0807A", 0.35]
+  under_eye: ["#94716C", 0.6]
+  freckles: 0.05
+  age_spots: 0.7
+  thread_veins: 0.6
+  wrinkles: 1.0
+  stubble: none
+  pores: 0.6
+eyes:
+  iris: ["#5A6E80", "#8095A6", "#3E4E5C"]
+  sclera: "#D8CCC0"
+hair:
+  style: curlers
+  colour: ["#9E9890", "#C8C2B9", "#E8E3DC"]
+  grey: 0.9
+  part: none
+  brows: ["#8A847E", "#B5AFA8"]
+  facial: none
+outfit:
+  top: {style: housecoat, colour: "#B98B8C", second: "#E8DCD4", third: "#8C5E62", pattern: floral, wear: 0.45}
+  legs: {style: housecoat_skirt, colour: "#B98B8C", pattern: floral, wear: 0.45}
+  feet: {style: slippers, colour: "#6A4A3A", wear: 0.6}
+  legwear: {colour: "#C9A68E", opacity: 0.75}
+accessories:
+  - {kind: glasses, colour: "#3A2E2A", thick_lenses: true}
+  - {kind: hair_net, colour: "#5E4A3C"}
+  - {kind: curlers, colour: "#D89AA6"}
+  - {kind: wedding_ring, colour: "#C9A55A"}
+gait: {style: elderly, stoop_deg: 16, arm_swing: 0.35, head_tilt: -6}
+faces: [neutral, worried, afraid]

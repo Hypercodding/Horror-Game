@@ -8,14 +8,14 @@ set -euo pipefail
 here="$(cd "$(dirname "$0")/.." && pwd)"
 dst="$here/blender/incoming/cmu"
 mkdir -p "$dst"
-sums="$here/blender/scripts/warden/cmu_takes.sha256"
-while read -r sum file; do
+# the Wardens' takes and the Tomorrow's Files people's (blender/scripts/people/mocap_clips.py)
+cat "$here/blender/scripts/warden/cmu_takes.sha256" "$here/blender/scripts/people/cmu_takes.sha256" | while read -r sum file; do
   [ -n "$file" ] || continue
   if [ ! -f "$dst/$file" ] || [ "$(shasum -a 256 "$dst/$file" | cut -d' ' -f1)" != "$sum" ]; then
     subject="${file%%[_.]*}"
-    curl -sf -m 120 -o "$dst/$file" "http://mocap.cs.cmu.edu/subjects/$subject/$file"
+    curl -sf -m 900 -o "$dst/$file" "http://mocap.cs.cmu.edu/subjects/$subject/$file"
   fi
   got="$(shasum -a 256 "$dst/$file" | cut -d' ' -f1)"
   [ "$got" = "$sum" ] || { echo "checksum mismatch: $file" >&2; exit 1; }
-done < "$sums"
+done
 echo "CMU takes in $dst"

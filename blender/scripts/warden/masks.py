@@ -106,7 +106,13 @@ HAIRLINES = {   # (angle round the skull from the forehead, hairline height) in 
     "receding": [(0.0, 1.664), (0.3, 1.668), (0.55, 1.664), (0.8, 1.645), (1.05, 1.615), (1.30, 1.578), (1.42, 1.572),
                  (1.58, 1.594), (1.95, 1.590), (2.35, 1.535), (2.8, 1.49), (math.pi, 1.478)],
 }
-HAIR_THICK = {"crop": (0.0022, 0.0062), "tied": (0.0030, 0.0045), "receding": (0.0018, 0.0026)}
+# Tomorrow's Files people (blender/scripts/people): close grey coils, a 1970s collar-length cut and set curls share
+# the hairlines above
+HAIRLINES["coily"] = HAIRLINES["crop"]
+HAIRLINES["bob70"] = HAIRLINES["tied"]
+HAIRLINES["curlers"] = HAIRLINES["tied"]
+HAIR_THICK = {"crop": (0.0022, 0.0062), "tied": (0.0030, 0.0045), "receding": (0.0018, 0.0026),
+              "coily": (0.0020, 0.0028), "bob70": (0.0030, 0.0045), "curlers": (0.0030, 0.0040)}
 
 
 def _table():
@@ -119,12 +125,13 @@ def _hair_np(o):
     table = _table()
     # soften sideways too: average the edge over neighbouring angles (the sideburns' front edge is near vertical)
     w = np.zeros(len(o))
-    offs = (-0.16, -0.08, 0.0, 0.08, 0.16) if C.CH["hair"] == "crop" else (-0.3, -0.2, -0.1, 0.0, 0.1, 0.2, 0.3)
-    soft = 0.02 if C.CH["hair"] == "crop" else 0.03            # receding temples / pulled-back hair: a longer fade
+    crop = C.CH["hair"] in ("crop", "coily")
+    offs = (-0.16, -0.08, 0.0, 0.08, 0.16) if crop else (-0.3, -0.2, -0.1, 0.0, 0.1, 0.2, 0.3)
+    soft = 0.02 if crop else 0.03            # receding temples / pulled-back hair: a longer fade
     for d in offs:
         h = np.interp(np.clip(th + d, 0, math.pi), table[:, 0], table[:, 1])
         w += ss(h - 0.006, h + soft, o[:, 2]) / len(offs)
-    if C.CH["hair"] == "crop":
+    if crop:
         ear = (ax > 0.071) & (o[:, 2] > 1.515) & (o[:, 2] < 1.592) & (o[:, 1] > -0.072) & (o[:, 1] < 0.0)
         w[ear] = 0.0
     else:   # the same ear cut-out with soft sides (no vertical line in front of the ear)
