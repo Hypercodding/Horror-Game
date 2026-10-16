@@ -42,7 +42,7 @@ lib.wall("WallLeft", (-2, -0.2), (-2, 4.2), HT, M["plaster"], [(2.5, 3.9, 0.9, 2
 lib.wall("WallFront", (2.2, 0), (-2.2, 0), HT, M["plaster"], inside=(0.0, 2.0), **kw)
 # window: moonlit night, the kit's bars
 plane("NightCard", 3, 3, (-3.2, 3.2, 1.8), (0, 0, -90), lib.emit("M_NightSky", (0.12, 0.2, 0.24), 0.35))
-lib.area("Moon", (-2.4, 3.2, 1.8), (0.5, 2.5, 0.6), size=(1.4, 1.7), energy=40, color=(0.5, 0.72, 0.69))
+lib.area("Moon", (-2.4, 3.2, 1.8), (0.5, 2.5, 0.6), size=(1.4, 1.7), energy=20, color=(0.5, 0.72, 0.69))
 box("WinGlass", (0.005, 1.4, 1.7), (-2.12, 3.2, 1.75), mat=lib.glass("M_Win", rough=0.05, dirt=0.5), bevel=0)
 for z in (1.75,):
     box("WinBar", (0.04, 1.4, 0.04), (-2.1, 3.2, z), mat=M["chrome"], bevel=0.004)
@@ -64,13 +64,13 @@ lamp = lib.append_blend(KIT / "SM_DeskLamp.blend", "SM_DeskLamp_LOD0", (0.82, 2.
 shade = (0.95, 2.85, DESK_Z + 0.3)
 lib.spot("DeskLamp", shade, (1.55, 3.05, 0.3), energy=70, color=lib.kelvin(2700), angle=110, blend=0.8,
          radius=0.03)
-lib.point("LampBounce", (0.0, 2.4, 1.3), energy=4, color=lib.kelvin(2600), radius=0.4)
+lib.point("LampBounce", (0.4, 2.2, 1.3), energy=2.5, color=lib.kelvin(2600), radius=0.4)
 # old case folders on the desk (the home screen's two manila folders)
 for i, (x, y, r) in enumerate(((0.12, 2.45, 8), (0.18, 2.47, -4))):
     box(f"DeskFolder{i}", (0.24, 0.32, 0.012), (x, y, DESK_Z + 0.006 + i * 0.012), rot=(0, 0, r), mat=M["manila"],
         bevel=0.002)
 # the rotary phone at the desk's right end, receiver on
-props_own.rotary_phone("Phone", (0.66, 2.78, DESK_Z), rot_z=-30, colour=(0.01, 0.01, 0.01))
+props_own.rotary_phone("Phone", (0.8, 2.45, DESK_Z), rot_z=-40, colour=(0.01, 0.01, 0.01))
 plane("Newspaper", 0.3, 0.42, (0.45, 2.75, DESK_Z + 0.0015), (-90, 0, 100),
       lib.image_mat("M_News", lib.GEN / "newspaper.png", rough=0.9))
 
@@ -117,15 +117,17 @@ for k in range(9):
         mat=lib.basic(f"M_Tab{k % 2}", [lib.hexc("#e8e2cc"), lib.hexc("#b5c2cc")][k % 2], 0.6), bevel=0)
 # tomorrow's folder lying across the top of the files, the crime-scene print clipped to it
 fz = dz0 + DRW_H - 0.035
-folder = plane("TomorrowFolder", 0.33, 0.25, (FX - OPEN + 0.26, CY - 0.02, fz), (-90 + 6, 0, 84),
+folder = plane("TomorrowFolder", 0.33, 0.25, (FX - OPEN + 0.26, CY - 0.02, fz), (-90 + 6, 0, 264),   # top edge toward the drawer back
                lib.image_mat("M_FolderFront", lib.GEN / "folder_front.png", rough=0.75, bump=0.25))
 folder.modifiers.new("Solid", "SOLIDIFY").thickness = 0.003
-photo = plane("CrimePhoto", 0.127, 0.1, (FX - OPEN + 0.2, CY + 0.05, fz + 0.012), (-90 + 6, 0, 78),
+photo = plane("CrimePhoto", 0.127, 0.1, (FX - OPEN + 0.3, CY - 0.06, fz + 0.012), (-90 + 6, 0, 258),
               lib.image_mat("M_CrimePhoto", lib.GEN / "crime_photo.png", rough=0.25, coat=0.4))
 photo.modifiers.new("Solid", "SOLIDIFY").thickness = 0.0005
-lib.tube_path("PaperClip", [(FX - OPEN + 0.152, CY + 0.088, fz + 0.016), (FX - OPEN + 0.152, CY + 0.13, fz + 0.016),
-                            (FX - OPEN + 0.142, CY + 0.13, fz + 0.016), (FX - OPEN + 0.142, CY + 0.09, fz + 0.016)],
-              0.0009, M["chrome"])
+pcx, pcy = FX - OPEN + 0.3, CY - 0.06            # photo centre; its "up" points along (0.98, -0.21)
+ux, uy, sx_, sy_ = 0.98, -0.21, -0.21, -0.98
+clip = [(pcx + ux * u + sx_ * s_, pcy + uy * u + sy_ * s_, fz + 0.017) for u, s_ in
+        ((0.025, 0.006), (0.075, 0.006), (0.075, -0.006), (0.035, -0.006))]
+lib.tube_path("PaperClip", clip, 0.0009, M["chrome"])
 
 # the whole cabinet was built facing -x (as OfficeBuilder places it); turn it to face the room (-y) beside the desk so
 # the open drawer is not hidden behind the desk
@@ -143,5 +145,5 @@ cab.location = (1.62, 3.62, 0)
 # dead pendant (the kit), dust in the lamp light
 lib.append_blend(KIT / "SM_LampPendant.blend", "SM_LampPendant_LOD0", (0, 2.0, HT - 0.95), (0, 0, 0))
 lib.fog((4, 4, HT), (0, 2, HT / 2), density=0.012, anisotropy=0.45)
-lib.camera((0.92, 1.9, 1.42), (1.42, 3.05, 0.42), lens=30, fstop=3.5, focus=1.6)
+lib.camera((0.6, 1.85, 1.45), (1.3, 3.0, 0.45), lens=30, fstop=4.0, focus=1.45)
 lib.finish("office_drawer")

@@ -58,8 +58,8 @@ def flat_door(name, loc, rot_z=0.0, number=None, paint="#3d4f45", wall_mat=None,
         leaf.append(box(f"{name}_Letter", (0.26, 0.008, 0.06), (W / 2, -0.004, 0.95), mat=brass, bevel=0.003))
         leaf.append(box(f"{name}_LetterFlap", (0.22, 0.004, 0.034), (W / 2, -0.009, 0.95), mat=brass, bevel=0.002))
     if number:
-        lib.text(f"{name}_No", number, 0.085, (W / 2, -0.006, 1.66), (90, 0, 0), brass, lib.FONT_SANS,
-                 extrude=0.003, bevel_d=0.0006)
+        lib.text(f"{name}_No", number, 0.12, (W / 2, -0.007, 1.68), (90, 0, 0), brass, lib.FONT_SANS,
+                 extrude=0.004, bevel_d=0.0008)
         leaf.append(bpy.data.objects[f"{name}_No"])
     # handle + escutcheons + Yale-type night latch
     if knob == "lever":

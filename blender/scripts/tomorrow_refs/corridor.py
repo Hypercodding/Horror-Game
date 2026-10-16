@@ -21,12 +21,12 @@ M = {}
 M["lino"] = lib.pbr("M_Lino", "linoleum_brown", size=1.6, tint=(0.78, 0.62, 0.5), rough_mul=0.35, rough_add=0.02,
                     grime=0.6, sat=0.8)
 M["border"] = lib.pbr("M_LinoBorder", "linoleum_brown", size=1.6, tint=(0.25, 0.16, 0.12), rough_mul=0.4, grime=0.5)
-M["paint"] = lib.pbr("M_Wall", "painted_plaster_wall", size=2.0, tint=lib.hexc("#b9b7a2"), rough_mul=0.9, normal=0.6,
+M["paint"] = lib.pbr("M_Wall", "painted_plaster_wall", size=1.4, tint=lib.hexc("#b9b7a2"), rough_mul=0.9, normal=1.3,
                      grime=0.55, sat=0.5)
 M["gloss"] = lib.pbr("M_DadoGloss", "painted_plaster_wall", size=2.0, tint=lib.hexc("#5d4034"), rough_mul=0.3,
                      normal=0.5, grime=0.5, sat=0.35)
 M["rail"] = lib.pbr("M_DadoRail", "wood_table_001", size=0.8, tint=(0.45, 0.3, 0.2), rough_mul=0.5, coat=0.3)
-M["skirt"] = lib.basic("M_Skirt", (0.03, 0.025, 0.02), rough=0.3, coat=0.4, grime=0.4)
+M["skirt"] = lib.basic("M_Skirt", (0.03, 0.025, 0.02), rough=0.3, coat=0.4, grime=0.9, rough_var=0.25)
 M["ceiling"] = lib.pbr("M_Ceiling", "painted_plaster_wall", size=2.5, tint=lib.hexc("#d4d0c2"), grime=0.3, sat=0.4)
 M["red"] = lib.basic("M_HoseRed", lib.hexc("#9b2019"), rough=0.35, coat=0.3, grime=0.6)
 M["hose"] = lib.basic("M_Hose", lib.hexc("#7a1c14"), rough=0.6, noise_bump=0.2, noise_scale=120, grime=0.4)
@@ -66,12 +66,12 @@ paints = {"2A": "#33473c", "2B": "#5a2d26", "2C": "#2f3e4f", "2D": "#4b4a3a"}
 doors = {}
 for n, x in DOORS_N.items():
     doors[n] = props_own.flat_door(f"Door{n}", (x, W2, 0), rot_z=0, number=n, paint=paints[n],
-                                   ajar_deg=11 if n == "2A" else 0)
+                                   ajar_deg=15 if n == "2A" else 0)
 for n, x in DOORS_S.items():
     doors[n] = props_own.flat_door(f"Door{n}", (x, -W2, 0), rot_z=180, number=n, paint=paints[n])
 # 2A open on its chain: chain from the keeper on the lining to the track on the leaf's inside face
 W = 0.838
-a = math.radians(11)
+a = math.radians(15)
 x2a = DOORS_N["2A"]
 edge = (x2a - W / 2 + W * math.cos(a) - 0.02, W2 + W * math.sin(a) + 0.03, 1.45)
 props_own.door_chain("Chain2A", (x2a + W / 2 - 0.01, W2 + 0.14, 1.46), edge, sag=0.03, links=12)
@@ -82,7 +82,7 @@ for nm_, dims, loc in (("Hall2A_L", (0.1, 3.0, HT), (x2a - 1.0, W2 + 1.7, HT / 2
                        ("Hall2A_B", (2.0, 0.1, HT), (x2a, W2 + 3.2, HT / 2)),
                        ("Hall2A_T", (2.0, 3.0, 0.1), (x2a, W2 + 1.7, HT + 0.05))):
     box(nm_, dims, loc, mat=M["paint"], bevel=0)
-lib.point("Hall2A_lamp", (x2a + 0.6, W2 + 2.8, 1.1), energy=1.5, color=lib.kelvin(2400), radius=0.1)
+lib.point("Hall2A_lamp", (x2a + 0.5, W2 + 1.2, 1.5), energy=14, color=lib.kelvin(2400), radius=0.1)
 # 2D: the nurse is out (2D in the design is empty till 23:10) - so the TV is 2C, north, light under its door
 x2c = DOORS_N["2C"]
 hinge = bpy.data.objects["Door2C_Hinge"]
@@ -93,8 +93,8 @@ for nm_, dims, loc in (("Room2C_floor", (2.4, 3.5, 0.02), (x2c, W2 + 1.9, -0.01)
                        ("Room2C_B", (2.4, 0.1, HT), (x2c, W2 + 3.6, HT / 2)),
                        ("Room2C_T", (2.4, 3.5, 0.1), (x2c, W2 + 1.9, HT + 0.05))):
     box(nm_, dims, loc, mat=lib.basic("M_Room2C", (0.5, 0.48, 0.45), 0.8), bevel=0)
-tv_light = lib.area("TV2C", (x2c + 0.3, W2 + 1.4, 0.35), (x2c, W2 - 0.2, 0.0), size=(0.4, 0.3), energy=420,
-                    color=(0.55, 0.7, 1.0))
+tv_light = lib.area("TV2C", (x2c + 0.1, W2 + 0.5, 0.12), (x2c, W2 - 0.4, 0.0), size=(0.6, 0.15), energy=900,
+                    color=(1.0, 0.82, 0.62))   # a warm old set, flickering: the spill fans out under the door
 # doormat outside 2B (the Vales), and a pint of milk on the step
 box("Mat2B", (0.75, 0.45, 0.016), (DOORS_S["2B"], -W2 + 0.3, 0.008), rot=(0, 0, -3),
     mat=lib.basic("M_Mat", lib.hexc("#4e3c2a"), rough=0.95, noise_bump=1.2, noise_scale=280, grime=0.5), bevel=0.004)
@@ -140,6 +140,24 @@ for i, x in enumerate((1.4, 4.8, 8.2, 11.6)):
     if lit:
         lib.point(f"GlobeLight{i}", (x, 0, HT - 0.2), energy=(45, 50, 0, 18)[i], color=lib.kelvin(3200), radius=0.11)
 
+# a new mat at 2A, wellies at 2D, heel scuffs along the skirting, the timer switch by the stair door
+box("Mat2A", (0.7, 0.42, 0.014), (x2a, W2 - 0.28, 0.007), rot=(0, 0, 2),
+    mat=lib.basic("M_MatNew", lib.hexc("#7a2e25"), rough=0.9, noise_bump=0.8, noise_scale=300), bevel=0.004)
+lib.append_blend(lib.ROOT / "blender/props/SM_RubberBoots.blend", "SM_RubberBoots", (DOORS_S["2D"] + 0.62, -W2 + 0.2, 0.0),
+                 (0, 0, 160))
+for i in range(40):
+    sy = lib.RNG.choice((-1, 1))
+    x = lib.RNG.uniform(0.5, L - 0.5)
+    box(f"Scuff{i}", (lib.RNG.uniform(0.04, 0.2), 0.002, lib.RNG.uniform(0.006, 0.02)),
+        (x, sy * (W2 - 0.023), lib.RNG.uniform(0.03, 0.12)), rot=(0, lib.RNG.uniform(-15, 15), 0),
+        mat=lib.basic("M_ScuffMark", (0.015, 0.015, 0.015), 0.5, alpha=0.55), bevel=0)
+cyl("TimerBoxC", 0.045, 0.035, (1.15, -W2 + 0.018, 1.32), (90, 0, 0), lib.basic("M_Bakelite", (0.03, 0.022, 0.018), 0.25,
+    coat=0.4), bevel_w=0.006)
+cyl("TimerBtnC", 0.016, 0.02, (1.15, -W2 + 0.04, 1.32), (90, 0, 0), M["brass"], bevel_w=0.004)
+box("SwitchPlate", (0.085, 0.01, 0.085), (1.35, -W2 + 0.005, 1.32), mat=lib.basic("M_SwitchPlate", lib.hexc("#e9e4d6"),
+    0.3, grime=0.6), bevel=0.004)
+box("SwitchRocker", (0.02, 0.012, 0.035), (1.35, -W2 + 0.014, 1.33), rot=(8, 0, 0), mat=lib.basic("M_Rocker",
+    lib.hexc("#e9e4d6"), 0.3), bevel=0.003)
 lib.fog((L + 1, 2 * W2, HT), (L / 2, 0, HT / 2), density=0.008, anisotropy=0.3)
 lib.camera((0.15, -0.42, 1.65), (L, 0.3, 1.3), lens=30, fstop=4.0, focus=4.5)
 lib.finish("corridor")

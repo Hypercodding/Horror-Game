@@ -135,7 +135,7 @@ for k, m in curtains.items():   # back-lit curtain: emission through the cloth
     b = m.node_tree.nodes["Principled BSDF"]
     src = b.inputs["Base Color"].links[0].from_socket
     m.node_tree.links.new(src, b.inputs["Emission Color"])
-    b.inputs["Emission Strength"].default_value = 3.2 if k == "curtain_warm" else 1.4
+    b.inputs["Emission Strength"].default_value = 1.3 if k == "curtain_warm" else 0.6
 dark_room = lib.basic("M_DarkRoom", (0.015, 0.014, 0.013), rough=0.9)
 for s in (-1, 1):
     for fi, fz in enumerate(floors):
@@ -164,14 +164,14 @@ for s in (-1, 1):
                       lib.emit(f"M_TVRoom{s}{fi}{wi}", (0.45, 0.6, 1.0), 2.5))
             elif state == "lamp":
                 plane(f"Room{s}{fi}{wi}", WW + 1, WH + 1, (cx, yb + 3.0, zc), (0, 0, 0),
-                      lib.emit(f"M_LampRoom{s}{fi}{wi}", lib.kelvin(2400), 3.0))
+                      lib.emit(f"M_LampRoom{s}{fi}{wi}", lib.kelvin(2400), 1.2))
                 lib.point(f"RoomLamp{s}{fi}{wi}", (cx + 0.4, yb + 1.5, zc - 0.2), energy=25, color=lib.kelvin(2400),
                           radius=0.15)
             elif state == "net":
                 net = lib.basic(f"M_Net{s}{fi}{wi}", (0.9, 0.88, 0.82), rough=0.9, alpha=0.7)
                 plane(f"Net{s}{fi}{wi}", WW - 0.1, WH - 0.1, (cx, yb + 0.1, zc), (0, 0, 0), net)
                 plane(f"Room{s}{fi}{wi}", WW + 1, WH + 1, (cx, yb + 2.5, zc), (0, 0, 0),
-                      lib.emit(f"M_NetRoom{s}{fi}{wi}", lib.kelvin(2800), 2.0))
+                      lib.emit(f"M_NetRoom{s}{fi}{wi}", lib.kelvin(2800), 0.9))
             else:
                 plane(f"Room{s}{fi}{wi}", WW + 1, WH + 1, (cx, yb + 1.5, zc), (0, 0, 0), dark_room)
                 if R.random() < 0.5:   # drawn curtains, unlit
@@ -204,7 +204,7 @@ for sx in (-0.85, 0.85):
         box(f"SlitBar{sx}{fi}", (0.36, 0.05, 0.05), (sx, -CP + 0.1, z1), mat=M["frame"], bevel=0.003)
         on = stair_lit.get(fi, False)
         plane(f"StairIn{sx}{fi}", 0.6, z1 - z0, (sx, 0.6, (z0 + z1) / 2), (0, 0, 0),
-              lib.emit(f"M_StairIn{sx}{fi}", lib.kelvin(3400) if on else (0.1, 0.1, 0.1), 1.1 if on else 0.02))
+              lib.emit(f"M_StairIn{sx}{fi}", lib.kelvin(3400) if on else (0.1, 0.1, 0.1), 0.45 if on else 0.02))
     box(f"SlitSillTop{sx}", (0.4, 0.2, 0.08), (sx, -CP - 0.02, GF + 0.56), mat=M["band"], bevel=0.008)
 # concrete floor bands across the core too
 for fz in floors[1:] + [ROOF]:
@@ -231,7 +231,7 @@ for i in range(3):
     box(f"Step{i}", (2.6 - i * 0.2, 0.35 - 0.0, 0.15), (0, -CP - 0.4 - (2 - i) * 0.3, -0.38 + i * 0.15),
         mat=M["kerb"], bevel=0.01)
 letters = lib.basic("M_Letters", lib.hexc("#b8b4a8"), rough=0.35, metal=1.0, grime=0.5)
-text("Name", "HARROW  COURT", 0.32, (0, -CP - 0.03, 3.35), (90, 0, 0), letters, lib.FONT_SANS, extrude=0.02)
+text("Name", "HARROW  COURT", 0.42, (0, -CP - 0.03, 3.35), (90, 0, 0), letters, lib.FONT_SANS, extrude=0.02)
 box("DateStone", (0.6, 0.04, 0.35), (1.55, -CP - 0.02, 1.75), mat=M["band"], bevel=0.006)
 text("Date", "1964", 0.11, (1.55, -CP - 0.042, 1.75), (90, 0, 0), lib.basic("M_Incised", (0.15, 0.15, 0.14), 0.8),
      lib.FONT_SANS, extrude=0.003)
