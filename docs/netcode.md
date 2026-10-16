@@ -177,7 +177,9 @@ NOW; only ALLOW asks the OS (`VoiceConsent`, PlayerPrefs `hl.voice.consent.v1`).
 player agreed, the OS allows it and the voice room is joined; a recorder that cannot open its input (no meter after
 2.5 s) is stopped for the room with one log line. Declined / no mic: listen-only, "YOU · MIC OFF" in the crew list,
 Settings "Voice chat (mic)" asks again. Online, How to play is shown in the lobby (first time and a button), never over
-a running match. Device check (Mac host rig + emulator guest, reports/screens/qa/online2/): granted and revoked, no
+a running match. The app never lets the screen sleep (`Screen.sleepTimeout = NeverSleep`): an idle player (hiding,
+reading, waiting) touches nothing for minutes, and a sleeping screen pauses the app (reproduced: emulator with a 60 s
+screen timeout, idle guest away at t=54; with the screen awake, 0 away over 150 s). Device check (Mac host rig + emulator guest, reports/screens/qa/online2/): granted and revoked, no
 dialog in the match, 0 microphone errors, the guest walks, never AWAY on the host.
 
 **Launch flags (dev):** `-online create | join CODE | quick`, `-online-ready`, `-online-start N`, `-voice on|off` (see
