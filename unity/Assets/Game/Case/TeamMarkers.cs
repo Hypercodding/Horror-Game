@@ -36,6 +36,15 @@ namespace HollowLaws.Game.Case
         private int _namesFor = -1;
         /// <summary>Fallen teammates marked this frame (a ring on screen or an arrow at the edge; tests read it).</summary>
         public int DownedMarkers { get; private set; }
+        /// <summary>An off-screen downed teammate's edge label: shown, its words, upright against the HUD (tests).</summary>
+        public bool ArrowLabel(int k, out string text, out bool upright)
+        {
+            text = ""; upright = false;
+            if (k >= Max || _arrowLabel[k] == null || !_arrowLabel[k].gameObject.activeInHierarchy) return false;
+            text = _arrowLabel[k].text;
+            upright = Quaternion.Angle(_arrowLabel[k].transform.localRotation, Quaternion.identity) < 0.5f;
+            return true;
+        }
         /// <summary>The name tags shown this frame (tests read them).</summary>
         public string TagText(int k) => k < Max && _tag[k] != null && _tag[k].gameObject.activeSelf ? _tagText[k].text : "";
         private static readonly Color Red = new Color(0.86f, 0.16f, 0.12f, 1f);
@@ -64,7 +73,7 @@ namespace HollowLaws.Game.Case
                 else if (p.Active && p.HiddenIn == null && tags < Max) NameTag(tags++, m, p);
             }
             DownedMarkers = down + (helping != null ? 1 : 0);
-            for (int k = down; k < Max; k++) { _ring[k].gameObject.SetActive(false); _arrow[k].gameObject.SetActive(false); }
+            for (int k = down; k < Max; k++) { _ring[k].gameObject.SetActive(false); _arrow[k].gameObject.SetActive(false); _arrowLabel[k].gameObject.SetActive(false); }
             for (int k = tags; k < Max; k++) _tag[k].gameObject.SetActive(false);
             Revive(m, helping);
         }
@@ -90,6 +99,7 @@ namespace HollowLaws.Game.Case
             float pulse = 0.75f + 0.25f * Mathf.Sin(Time.time * 6f);
             _ring[k].gameObject.SetActive(onScreen);
             _arrow[k].gameObject.SetActive(!onScreen);
+            _arrowLabel[k].gameObject.SetActive(!onScreen);
             if (onScreen)
             {
                 // never over the radio line: the ring (and its label above it) sits just above the bar instead
@@ -115,9 +125,20 @@ namespace HollowLaws.Game.Case
             var edge = centre + dir * Mathf.Min(playerCamera.pixelWidth * 0.44f, playerCamera.pixelHeight * 0.36f);
             float px = playerCamera.pixelHeight / HudLayout.H;                       // canvas units to pixels
             edge.x = HudLayout.ClampArrowX(HudLayout.Current, HudLayout.PanelShown, edge.x / px, 210f) * px;   // the label off the controls
+            float overRadio = HudLayout.RadioY + HudLayout.RadioH * 0.5f + HudLayout.Gap;      // never on the radio line
+            edge.y = Mathf.Max(edge.y, (overRadio + 30f) * px);
             Place(_arrow[k], edge);
-            _arrow[k].rotation = Quaternion.Euler(0, 0, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg - 90f);
-            _arrowLabel[k].transform.rotation = Quaternion.identity;                    // the words stay upright
+            _arrow[k].localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg - 90f);
+            // the words: their own upright object beside the arrow on the screen's inner side (as a child of the turned
+            // arrow they came out at an angle, even mirrored), kept in the free middle band and under the top buttons
+            const float halfW = 210f, halfH = 16f;
+            float reach = 34f + Mathf.Abs(dir.x) * halfW + Mathf.Abs(dir.y) * halfH;
+            var lab = edge - dir * reach * px;
+            lab.x = HudLayout.ClampArrowX(HudLayout.Current, HudLayout.PanelShown, lab.x / px, halfW) * px;
+            lab.y = Mathf.Clamp(lab.y / px, overRadio + halfH, HudLayout.H - 128f - HudLayout.Gap - halfH) * px;
+            var lr = (RectTransform)_arrowLabel[k].transform;
+            Place(lr, lab);
+            lr.localRotation = Quaternion.identity;
             _arrow[k].GetComponent<Image>().color = new Color(Red.r, Red.g, Red.b, pulse);
         }
 
@@ -178,8 +199,9 @@ namespace HollowLaws.Game.Case
                 var img = _arrow[k].GetComponent<Image>();
                 img.raycastTarget = false;
                 img.sprite = Chevron();
-                _arrowLabel[k] = Ui.Label("Label", _arrow[k], hud.font, "", 22, TextAnchor.UpperCenter, Color.white);
-                Ui.Anchor((RectTransform)_arrowLabel[k].transform, new Vector2(0.5f, 0f), new Vector2(0, -26), new Vector2(420, 32));
+                _arrowLabel[k] = Ui.Label("DownedArrowLabel", hud.Canvas, hud.font, "", 22, TextAnchor.MiddleCenter, Color.white);
+                ((RectTransform)_arrowLabel[k].transform).sizeDelta = new Vector2(420, 32);
+                _arrowLabel[k].gameObject.SetActive(false);
                 _arrow[k].gameObject.SetActive(false);
 
                 _tag[k] = new GameObject("NameTag", typeof(RectTransform)).GetComponent<RectTransform>();

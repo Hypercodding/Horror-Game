@@ -271,8 +271,9 @@ namespace HollowLaws.Game.Player
             _staminaFill.anchorMin = Vector2.zero; _staminaFill.anchorMax = Vector2.one;
             _staminaFill.offsetMin = _staminaFill.offsetMax = Vector2.zero;
 
-            _status = Ui.Label("Status", _canvas, font, "", 22, TextAnchor.UpperLeft, new Color(1, 1, 1, 0.5f));
-            Ui.Anchor((RectTransform)_status.transform, new Vector2(0, 1), new Vector2(170, -30), new Vector2(300, 30));
+            // (test builds only: bottom centre, under the stamina bar; top left it sat on the checklist button)
+            _status = Ui.Label("Status", _canvas, font, "", 22, TextAnchor.MiddleCenter, new Color(1, 1, 1, 0.5f));
+            Ui.Anchor((RectTransform)_status.transform, new Vector2(0.5f, 0), new Vector2(0, 30), new Vector2(300, 30));
             _status.gameObject.SetActive(_showStatus);
 
             _settings = SettingsPanel.Build(this, _canvas, input != null ? input.Settings : GameSettings.Load());

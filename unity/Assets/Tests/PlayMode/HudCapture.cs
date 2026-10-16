@@ -76,6 +76,7 @@ namespace HollowLaws.Tests
                 yield return Wait(2.5f);
                 Assert.AreEqual(0f, panels.PanelAlpha, 0.01f, "the panel does not open by itself at the start");
                 bool first = true;
+                string bot = null;
                 foreach (var s in Shapes)
                 {
                     yield return Shape(s);
@@ -102,12 +103,54 @@ namespace HollowLaws.Tests
                         Assert.Less(panels.PanelAlpha, 0.05f, "and clears off by itself");
                         yield return Shot(s.tag + "_case_auto_closed");
                         // a teammate goes down: the downed marker or arrow, the radio line
-                        string bot = m.Players.Find(p => p.IsBot).Id;
+                        bot = m.Players.Find(p => p.IsBot).Id;
                         runner.Queue(x => { var b = x.PlayerById(bot); b.Invulnerable = false; x.HitPlayer(b, "down"); });
                         yield return Wait(1.0f);
                         first = false;
                     }
                     yield return Shot(s.tag + "_case_downed_radio");
+                    // the downed teammate off screen to the right, left, behind (bottom) and ahead while looking down (top):
+                    // the edge arrow's words stay upright, inside the screen and off the controls
+                    var marks = UnityEngine.Object.FindAnyObjectByType<TeamMarkers>();
+                    var mm = runner.Match;
+                    string downed = bot;
+                    var meP = mm.PlayerById(runner.LocalPlayerId).Pos;
+                    var room = mm.Map.NearestRoom(meP);
+                    var at = room.Clamp(new HollowLaws.Sim.Core.Vec2(meP.X + 3f, meP.Y + 0.5f, meP.Floor));
+                    runner.Queue(x => { var b = x.PlayerById(downed); if (b.Life != LifeState.Downed) x.HitPlayer(b, "down"); b.Pos = b.PrevPos = at; b.BleedOutTicks = Math.Max(b.BleedOutTicks, HollowLaws.Sim.Core.SimTime.Seconds(60)); });
+                    var body = UnityEngine.Object.FindAnyObjectByType<WardenController>().transform;
+                    yield return Wait(1.5f);                                                   // the body settles where it is drawn
+                    var shown = HollowLaws.Game.Presentation.TeammateView.TryShownPosition(downed, out var drawn) ? drawn : HollowLaws.Game.Sim.SimSpace.ToUnity(at);
+                    var flat = shown - _cam.transform.position;
+                    float toBot = Mathf.Atan2(flat.x, flat.z) * Mathf.Rad2Deg;                   // Unity yaw facing the body as drawn
+                    var yaw0 = body.rotation;
+                    var pitch = _cam.transform.localRotation;
+                    foreach (var (side, yaw, look) in new[] { ("right", toBot - 90f, 0f), ("left", toBot + 90f, 0f), ("behind", toBot + 180f, 0f), ("ahead_look_down", toBot, 80f) })
+                    {
+                        // still down, and nobody near enough to pull her up (the others wait in the morgue)
+                        var far = mm.Map.Room("room.morgue").Center;
+                        runner.Queue(x =>
+                        {
+                            foreach (var o in x.Players) if (o.IsBot && o.Id != downed) o.Pos = o.PrevPos = far;
+                            var b = x.PlayerById(downed);
+                            if (b.Life != LifeState.Downed) x.HitPlayer(b, "down");
+                            b.Pos = b.PrevPos = at;
+                        });
+                        float until = Time.realtimeSinceStartup + 1.2f;
+                        while (Time.realtimeSinceStartup < until)
+                        {
+                            body.rotation = Quaternion.Euler(0f, yaw, 0f);
+                            _cam.transform.localRotation = Quaternion.Euler(look, 0f, 0f);
+                            yield return null;
+                        }
+                        bool any = false;
+                        for (int k = 0; k < 4; k++)
+                            if (marks.ArrowLabel(k, out var text, out bool upright)) { any = true; Assert.IsTrue(upright, $"{side}: '{text}' is turned"); }
+                        Debug.Log($"[HudCapture] arrow {side}: shown {any}, markers {marks.DownedMarkers}, view yaw {body.eulerAngles.y:0} cam {_cam.transform.eulerAngles}");
+                        yield return Shot(s.tag + "_downed_arrow_" + side);
+                    }
+                    body.rotation = yaw0;
+                    _cam.transform.localRotation = pitch;
                 }
             }
             finally { HollowLaws.Game.Maps.GameSession.Teammates = teammates; HudLayout.CutoutOverride = null; }
@@ -131,6 +174,7 @@ namespace HollowLaws.Tests
             Assert.IsNotNull(runner.Match, "the match did not start");
             var input = UnityEngine.Object.FindAnyObjectByType<WardenInput>();
             if (input != null) input.enabled = false;
+            foreach (var c in UnityEngine.Object.FindObjectsByType<WardenController>(FindObjectsSortMode.None)) c.enabled = false;   // the capture turns the view
             _cam = Camera.main;
         }
 
