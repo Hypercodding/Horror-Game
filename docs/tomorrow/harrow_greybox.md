@@ -43,9 +43,11 @@ tools/hl/harrow_layout.py  ── the plans' numbers (footprint, corridor, core,
 
 ### Streaming (research/31 §3.2)
 
-- Each level is its own Addressables scene **and bundle** (groups `Map_Harrow_Tomorrow`/`_Today`, pack separately; dev
-  maps, left out of release builds). The core scene (stairwell, lift shaft and car, the player, the sim adapter) is what
-  `SceneFlow`/`Boot` load as the map; it stays loaded.
+- Each level is its own Addressables **scene** (keys `map.harrow_<state>_l0`..`_l5`); the core scene (stairwell, lift
+  shaft and car, the player, the sim adapter) is what `SceneFlow`/`Boot` load as the map (`map.harrow_<state>`) and it
+  stays loaded. All 14 scenes share one group and bundle, `Map_Harrow` (a dev map, left out of release builds): with a
+  bundle per scene the kit's textures were repeated in each (14 × 50–80 MB, a 2.2 GB APK). A bundle is read lazily, so
+  loading one section reads only that scene and what it uses.
 - `HarrowStreamer` keeps the player's floor and the floors either side loaded (radius 1), loads nearest first, one at a
   time, and unloads (releasing the bundle) anything two floors away. The player is held still until its floor and the
   neighbours are in. When the core unloads it takes the levels with it.

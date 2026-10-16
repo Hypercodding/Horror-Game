@@ -163,7 +163,8 @@ namespace HollowLaws.Game.Harrow
             {
                 var room = rt.Map.Room(Shots[f][i]);
                 var c = room.Center;
-                var stand = rt.Map.Unblock(new Vec2(room.X + room.W * 0.2f, room.Y + room.D * 0.2f, room.Floor));
+                // a step in from a corner (at least 0.7 m off both walls), looking across the room
+                var stand = rt.Map.Unblock(new Vec2(room.X + Mathf.Clamp(room.W * 0.2f, 0.7f, room.W / 2f), room.Y + Mathf.Clamp(room.D * 0.2f, 0.7f, room.D / 2f), room.Floor));
                 var look = new Vector3(c.X - stand.X, 0f, c.Y - stand.Y);
                 yield return Teleport(streamer, rt.ToUnity(stand, 0.05f), Quaternion.LookRotation(look.sqrMagnitude > 0.01f ? look : Vector3.forward).eulerAngles.y, f);
                 yield return new WaitForSeconds(1f);

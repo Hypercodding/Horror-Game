@@ -29,8 +29,9 @@ namespace HollowLaws.EditorTools
             public string Group = "";
             /// <summary>A development map (look test, sandbox, benchmark): left out of release builds.</summary>
             public bool Dev;
-            /// <summary>Its group packs each scene into its own bundle (streamed sections: Harrow Court's levels).</summary>
-            public bool Separate;
+            /// <summary>A streamed section (Harrow Court's core and levels): several scenes share the map's group and bundle,
+            /// so the kit's textures and materials they share are in it once; each scene still loads and unloads alone.</summary>
+            public bool Streamed;
         }
 
         /// <summary>Release builds ship only the game's maps (scripts/build_android.sh --release).</summary>
@@ -50,16 +51,17 @@ namespace HollowLaws.EditorTools
         }.Concat(HarrowMaps()).ToArray();
 
         /// <summary>Harrow Court greybox (Tomorrow's Files P2): per state a core scene (the map key) and six level sections,
-        /// one bundle each so the streamer loads only the player's level and its neighbours. Dev until the mode ships.</summary>
+        /// all in one group (one bundle: a bundle per scene repeated the kit's textures in each, 14 x 50-80 MB). The streamer
+        /// loads only the player's level and its neighbours. Dev until the mode ships.</summary>
         private static System.Collections.Generic.IEnumerable<Map> HarrowMaps()
         {
             foreach (var state in new[] { "tomorrow", "today" })
             {
-                string group = "Map_Harrow_" + char.ToUpperInvariant(state[0]) + state.Substring(1);
+                const string group = "Map_Harrow";
                 string folder = "Assets/Maps/Harrow/" + state;
-                yield return new Map { ScenePath = $"{folder}/Harrow_{state}_Core.unity", Key = MapKeys.Harrow(state), Group = group, Dev = true, Separate = true };
+                yield return new Map { ScenePath = $"{folder}/Harrow_{state}_Core.unity", Key = MapKeys.Harrow(state), Group = group, Dev = true, Streamed = true };
                 for (int f = 0; f < 6; f++)
-                    yield return new Map { ScenePath = $"{folder}/Harrow_{state}_L{f}.unity", Key = MapKeys.HarrowLevel(state, f), Group = group, Dev = true, Separate = true };
+                    yield return new Map { ScenePath = $"{folder}/Harrow_{state}_L{f}.unity", Key = MapKeys.HarrowLevel(state, f), Group = group, Dev = true, Streamed = true };
             }
         }
 
@@ -76,7 +78,7 @@ namespace HollowLaws.EditorTools
                 var group = settings.FindGroup(map.Group) ?? settings.CreateGroup(map.Group, false, false, true, null,
                     typeof(BundledAssetGroupSchema), typeof(ContentUpdateGroupSchema));
                 var bundled = group.GetSchema<BundledAssetGroupSchema>();
-                bundled.BundleMode = map.Separate ? BundledAssetGroupSchema.BundlePackingMode.PackSeparately : BundledAssetGroupSchema.BundlePackingMode.PackTogether;
+                bundled.BundleMode = BundledAssetGroupSchema.BundlePackingMode.PackTogether;
                 bundled.Compression = BundledAssetGroupSchema.BundleCompressionMode.LZ4;
                 bundled.BuildPath.SetVariableByName(settings, AddressableAssetSettings.kLocalBuildPath);
                 bundled.LoadPath.SetVariableByName(settings, AddressableAssetSettings.kLocalLoadPath);
@@ -86,7 +88,9 @@ namespace HollowLaws.EditorTools
                 EditorUtility.SetDirty(group);
             }
             // empty groups the template creates are noise in the delivery layout
-            foreach (var g in settings.groups.Where(g => g != null && g.Name == "Default Local Group" && g.entries.Count == 0 && !g.Default).ToList())
+            // ... and so are map groups nothing uses any more (renamed or merged map groups)
+            var current = new System.Collections.Generic.HashSet<string>(Maps.Select(m => m.Group));
+            foreach (var g in settings.groups.Where(g => g != null && g.entries.Count == 0 && !g.Default && (g.Name == "Default Local Group" || (g.Name.StartsWith("Map_") && !current.Contains(g.Name)))).ToList())
                 settings.RemoveGroup(g);
             EditorUtility.SetDirty(settings);
 

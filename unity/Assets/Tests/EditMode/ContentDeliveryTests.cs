@@ -75,7 +75,7 @@ namespace HollowLaws.Tests
             CollectionAssert.AreEqual(new[] { MapContent.BootScenePath }, EditorBuildSettings.scenes.Select(s => s.path).ToArray());
             var settings = AddressableAssetSettingsDefaultObject.Settings;
             Assert.IsNotNull(settings);
-            var groups = MapContent.Maps.Where(m => !m.Separate).Select(m =>
+            var groups = MapContent.Maps.Where(m => !m.Streamed).Select(m =>
             {
                 var entry = settings.FindAssetEntry(AssetDatabase.AssetPathToGUID(m.ScenePath));
                 Assert.IsNotNull(entry, m.ScenePath + " is not addressable");
@@ -85,17 +85,16 @@ namespace HollowLaws.Tests
             }).ToList();
             Assert.AreEqual(groups.Count, groups.Distinct().Count(), "two maps share a group (so a bundle)");
             foreach (var g in groups) Assert.AreEqual(1, g.entries.Count, g.Name + " holds more than its map scene");
-            // streamed maps (Harrow Court: a core and its level sections) share a group that bundles each scene apart
-            // (scenes the builder has not made yet are skipped: HarrowBuilder makes them, MapContent registers what exists)
-            foreach (var m in MapContent.Maps.Where(m => m.Separate && File.Exists(m.ScenePath)))
+            // streamed maps (Harrow Court: a core and its level sections, both states) share one group of their own
+            var streamed = MapContent.Maps.Where(m => m.Streamed && File.Exists(m.ScenePath)).ToList();
+            foreach (var m in streamed)
             {
                 var entry = settings.FindAssetEntry(AssetDatabase.AssetPathToGUID(m.ScenePath));
                 Assert.IsNotNull(entry, m.ScenePath + " is not addressable");
                 Assert.AreEqual(m.Key, entry.address);
                 StringAssert.StartsWith("map.", entry.address);
                 Assert.IsFalse(groups.Contains(entry.parentGroup), m.ScenePath + " shares a group with a whole map");
-                Assert.AreEqual(UnityEditor.AddressableAssets.Settings.GroupSchemas.BundledAssetGroupSchema.BundlePackingMode.PackSeparately,
-                    entry.parentGroup.GetSchema<UnityEditor.AddressableAssets.Settings.GroupSchemas.BundledAssetGroupSchema>().BundleMode, m.Group);
+                Assert.AreEqual(streamed.Count(x => x.Group == m.Group), entry.parentGroup.entries.Count, m.Group + " holds more than its sections");
             }
         }
     }

@@ -10,9 +10,9 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e5d17a21594effb4e9591490b009e7aa, type: 3}
-  m_Name: Map_Harrow_Tomorrow_BundledAssetGroupSchema
+  m_Name: Map_Harrow_BundledAssetGroupSchema
   m_EditorClassIdentifier: Unity.Addressables.Editor::UnityEditor.AddressableAssets.Settings.GroupSchemas.BundledAssetGroupSchema
-  m_Group: {fileID: 11400000, guid: b361f3749e4a147da8f70bf70ea64463, type: 2}
+  m_Group: {fileID: 11400000, guid: 96b8185b9c62643598bd72bab1305ea2, type: 2}
   m_InternalBundleIdMode: 1
   m_Compression: 1
   m_IncludeAddressInCatalog: 1
@@ -38,7 +38,7 @@ MonoBehaviour:
     m_Id: cf9ca0c47489241529576f29f1776eb6
   m_LoadPath:
     m_Id: 1d2686abcbffb41f299e9305cf6d1090
-  m_BundleMode: 1
+  m_BundleMode: 0
   m_AssetBundleProviderType:
     m_AssemblyName: Unity.ResourceManager, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
     m_ClassName: UnityEngine.ResourceManagement.ResourceProviders.AssetBundleProvider
