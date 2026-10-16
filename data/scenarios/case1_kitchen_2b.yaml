@@ -18,7 +18,7 @@ victim: person.irene_vale
 stages:
   tomorrow:
     label: "Thursday, 23:52 - the scene"
-    length_s: 720
+    length_s: 660          # eleven minutes, as the sister says on the phone
     body: body.echo
     # provisional: three existing Laws until the Echo Laws land (P4)
     laws: [law.drawn_to_loudest, law.bolder_in_darkness, law.counts_before_striking]

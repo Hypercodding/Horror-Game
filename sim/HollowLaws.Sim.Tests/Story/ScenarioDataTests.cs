@@ -50,7 +50,7 @@ namespace HollowLaws.Sim.Tests.Story
             Assert.Equal(StoryTime.Parse("23:14"), s.MinuteAt(s.TickAt("23:15") - 1));
             Assert.Equal(Stage.Today, s.StageAt(s.TodayTicks - 1));
             Assert.Equal(Stage.Deadline, s.StageAt(s.TodayTicks));
-            Assert.Equal(720 * 20, s.TomorrowTicks);
+            Assert.Equal(660 * 20, s.TomorrowTicks);
         }
 
         [Fact]
