@@ -26,9 +26,9 @@ SPECS = [
     dict(name="Warden_Walk", trial="35_01", kind="cycle", t0=0.6, t1=3.0, strides=1,
          arm=("carry", "Warden_Walk", 0.35), aim=(12.0, 0.7, None), head_tilt=5.0),
     dict(name="Warden_Jog", trial="16_35", kind="cycle", t0=0.0, t1=1.45, strides=1,
-         arm=("carry", "Warden_Run", 0.4), aim=(16.0, 0.5, None), head_tilt=4.0),
+         arm=("carry", "Warden_Run", 0.4), aim=(16.0, 0.5, None), head_tilt=4.0, carry="run"),
     dict(name="Warden_Run", trial="35_22", kind="cycle", t0=0.3, t1=1.4, strides=1,
-         arm=("carry", "Warden_Run", 0.5), aim=(18.0, 0.4, None), head_tilt=4.0),
+         arm=("carry", "Warden_Run", 0.5), aim=(18.0, 0.4, None), head_tilt=4.0, carry="run"),
     # crouched: standing takes lowered and leaning, the legs solved back onto the captured footfalls
     dict(name="Warden_Crouch", trial="77_28", kind="cycle", t0=30.0, t1=36.0, strides=1, crouch=(0.24, 18.0),
          arm=("carry", "Warden_Crouch", 0.2), aim=(18.0, 0.7, 0.3), head_tilt=4.0),

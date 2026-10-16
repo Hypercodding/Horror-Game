@@ -42,9 +42,10 @@ MAP = {
 }
 # Bones whose rest pose means the same in both skeletons (upright trunk and head, feet flat on the floor): the CMU
 # rest directions of these follow the subject's own build (a head carried forward, a foot's slope), so they map
-# rotation for rotation. The limbs differ (T-pose vs A-pose) and are first laid along the CMU rest direction.
-UPRIGHT = ("hips", "spine", "chest", "neck", "head", "foot.L", "toe.L", "foot.R", "toe.R")
-TORCH_ARM = ("clavicle.R", "upper_arm.R", "forearm.R", "hand.R")
+# rotation for rotation. The clavicles too: CMU's calibration lays them along a T-pose's raised shoulder line, and
+# aligning to it lifted every captured shoulder ~7 cm (owner 2026-10-16: "every character's right shoulder is down"). The limbs differ (T-pose vs A-pose) and are first laid along the CMU rest direction.
+UPRIGHT = ("hips", "spine", "chest", "neck", "head", "foot.L", "toe.L", "foot.R", "toe.R", "clavicle.L", "clavicle.R")
+TORCH_ARM = ("upper_arm.R", "forearm.R", "hand.R")       # the clavicle stays the captured one: shoulders level
 GRIP = ("fingers.R", "fingertips.R", "thumb.R", "thumb_tip.R")
 LEFT_HAND = ("fingers.L", "fingertips.L", "thumb.L", "thumb_tip.L")
 
@@ -472,26 +473,51 @@ def crouch(rig, drop, lean):
 
 
 # ---------------------------------------------------------------- the torch arm
-def torch_carry(rig, W, carry_clip, swing, srcS, m):
-    """Replace the right arm with the Warden's carry (from a hand-keyed clip), plus `swing` x the captured arm's
-    swing about its mean, so the torch is held, not swung like a free arm."""
+# The torch arm of a healthy person carrying a torch (owner 2026-10-16): the upper arm hangs relaxed by the side, a
+# little forward and out; the elbow is bent ~75 deg with the forearm forward and slightly in; the beam goes ahead and
+# down. Directions in the chest's rest frame (+X his left, -Y forward, +Z up). Running: the elbow bends to ~90.
+CARRY_POSE = {"walk": ((-0.10, -0.12, -1.0), (0.20, -1.0, -0.20)),
+              "run": ((-0.10, 0.02, -1.0), (0.22, -1.0, 0.05))}
+
+
+def _unit(v):
+    v = np.asarray(v, float)
+    return v / np.linalg.norm(v)
+
+
+def torch_carry(rig, W, carry_clip, swing, srcS, m, pose="walk"):
+    """Replace the right arm with a torch carry: the grip and the arm's twist from the hand-keyed clip, the upper arm
+    and forearm laid along CARRY_POSE in the chest's frame (so the trunk carries them), plus `swing` x the captured
+    arm's swing about its mean, so the torch is held, not swung like a free arm. The clavicle stays the captured one,
+    so the shoulders stay level."""
     n = len(W["hips"])
     Lc = {b: rig.clip_mean_local(carry_clip, b) for b in TORCH_ARM + GRIP}
-    # captured right upper arm relative to the captured right clavicle, about its mean
     rel = np.einsum("nji,njk->nik", srcS["rclavicle"], srcS["rhumerus"])
     relm = mean_rot(rel)
-    F = align(rig.Q["clavicle.R"][:, 1], src_dir(m, "rclavicle")) @ rig.Q["clavicle.R"]   # source clavicle -> local
-    for b in TORCH_ARM + GRIP:
-        p = rig.parent[b]
-        Wl = []
-        for i in range(n):
-            Lb = Lc[b]
-            if b == "upper_arm.R" and swing > 0:
-                D = scale_rot(rel[i] @ relm.T, swing)
-                Dl = F.T @ D @ F
-                Lb = rig.rel[b].T @ Dl @ rig.rel[b] @ Lb
-            Wl.append(W[p][i] @ rig.rel[b] @ Lb)
-        W[b] = np.array(Wl)
+    F = rig.Q["clavicle.R"]                                            # source clavicle frame -> its local (no offset)
+    ua_rest, fa_rest = (_unit(v) for v in CARRY_POSE[pose])
+    for i in range(n):
+        Wcl = W["clavicle.R"][i]
+        # the carry without swing, then the smallest turns that lay it along the pose
+        Wua0 = Wcl @ rig.rel["upper_arm.R"] @ Lc["upper_arm.R"]
+        Cw = W["chest"][i] @ rig.Q["chest"].T
+        R1 = align(Wua0[:, 1], Cw @ ua_rest)
+        Wua0 = R1 @ Wua0
+        Wfa0 = Wua0 @ rig.rel["forearm.R"] @ Lc["forearm.R"]
+        R2 = align(Wfa0[:, 1], Cw @ fa_rest)
+        R2u = Wua0.T @ R2 @ Wua0                                       # the elbow's bend, in the upper arm's frame
+        Lua = Lc["upper_arm.R"]
+        if swing > 0:
+            D = scale_rot(rel[i] @ relm.T, swing)
+            Dl = F.T @ D @ F
+            Lua = rig.rel["upper_arm.R"].T @ Dl @ rig.rel["upper_arm.R"] @ Lua
+        Wua = R1 @ (Wcl @ rig.rel["upper_arm.R"] @ Lua)
+        W["upper_arm.R"][i] = Wua
+        Wfa = (Wua @ R2u @ Wua.T) @ (Wua @ rig.rel["forearm.R"] @ Lc["forearm.R"])
+        W["forearm.R"][i] = Wfa
+        W["hand.R"][i] = Wfa @ rig.rel["hand.R"] @ Lc["hand.R"]
+        for b in GRIP:
+            W[b][i] = W[rig.parent[b]][i] @ rig.rel[b] @ Lc[b]
 
 
 def aim_torch(rig, W, H, pitch_deg, strength, yaw_follow=None, max_deg=40.0):
@@ -514,6 +540,33 @@ def aim_torch(rig, W, H, pitch_deg, strength, yaw_follow=None, max_deg=40.0):
         ang = rot_angle(R)
         f = strength * min(1.0, math.radians(max_deg) / max(ang, 1e-6))
         W["hand.R"][i] = scale_rot(R, f) @ W["hand.R"][i]
+
+
+def trunk_level(rig, W, keep=0.0):
+    """Shoulders level: a take's standing sideways lean of the trunk (the subject's habit, read on a Warden as a
+    dropped shoulder) is taken out, the sway about it kept. The roll about the body's forward axis is corrected 40 %
+    in the spine and 60 % in the chest; arms and head go with the chest."""
+    n = len(W["chest"])
+    lat = np.einsum("nij,j->ni", W["chest"], rig.Q["chest"].T @ np.array([1.0, 0, 0]))
+    roll = np.degrees(np.arcsin(np.clip(lat[:, 2], -1, 1)))          # + : his left shoulder higher
+    c = -(float(roll.mean()) - keep)
+    if abs(c) < 0.2:
+        return 0.0
+    upper = descendants(rig, "spine")
+    chest_up = descendants(rig, "chest")
+    for i in range(n):
+        f = W["hips"][i] @ (rig.Q["hips"].T @ np.array([0, -1.0, 0]))
+        f[2] = 0
+        f /= max(1e-6, np.linalg.norm(f))
+        Rt = axis_angle(f, math.radians(c))
+        if (Rt @ lat[i])[2] - lat[i][2] > 0 and c < 0 or (Rt @ lat[i])[2] - lat[i][2] < 0 and c > 0:
+            f = -f                                                   # the sense that moves the roll the right way
+        R1, R2 = axis_angle(f, math.radians(0.4 * c)), axis_angle(f, math.radians(0.6 * c))
+        for b in upper:
+            W[b][i] = R1 @ W[b][i]
+        for b in chest_up:
+            W[b][i] = R2 @ W[b][i]
+    return c
 
 
 def head_tilt(rig, W):
@@ -610,7 +663,8 @@ def build_clip(rig: Rig, spec: dict, m: A.Motion):
     W, hh, n = r["W"], r["hips_head"], r["n"]
     arm = spec.get("arm", ("carry", "Warden_Idle", 0.0))
     if arm[0] == "carry":
-        torch_carry(rig, W, arm[1], arm[2], r["S"], m)
+        torch_carry(rig, W, arm[1], arm[2], r["S"], m, spec.get("carry", "walk"))
+    trunk_level(rig, W)
     _, W2, H = fk_all(rig, W, hh)
     hh[:, 2] += ground_offset(rig, W2, H)
     cr = spec.get("crouch")
@@ -619,7 +673,9 @@ def build_clip(rig: Rig, spec: dict, m: A.Motion):
     _, W2, H = fk_all(rig, W, hh)
     pitch, strength, follow = spec.get("aim", (12.0, 0.75, None))
     if strength > 0:
-        aim_torch(rig, W, H, pitch, strength, follow)
+        # the carry pose sets the hand's place; the wrist puts the beam ahead and down (fully: a torch held at
+        # the belly points where its holder walks)
+        aim_torch(rig, W, H, pitch, 1.0 if arm[0] == "carry" else strength, follow, max_deg=90.0)
     t_src = np.arange(n) / fps
     meta = {"source": spec["trial"], "source_fps": fps, "source_window_s": [round(spec["t0"], 3), round(spec["t1"], 3)],
             "mirrored": bool(spec.get("mirror", False))}

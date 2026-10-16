@@ -82,7 +82,7 @@
         8.0
       ],
       "mirrored": false,
-      "loop_mismatch": 1.468,
+      "loop_mismatch": 1.467,
       "foot_drift_mm_per_frame": {
         "max": 4.0,
         "mean": 0.5
@@ -99,7 +99,7 @@
         15.5
       ],
       "mirrored": false,
-      "loop_mismatch": 0.772,
+      "loop_mismatch": 0.771,
       "foot_drift_mm_per_frame": {
         "max": 1.0,
         "mean": 0.3
