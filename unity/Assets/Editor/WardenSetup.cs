@@ -26,6 +26,17 @@ namespace HollowLaws.EditorTools
         public const string ArmsPrefabPath = Folder + "/FPArms.prefab";
         private const string Tex = Folder + "/Textures/";
         private static readonly string[] Looping = { "Warden_Idle", "Warden_Walk", "Warden_Run", "Warden_Crouch", "Warden_Downed", "Warden_Revive", "Warden_LookAround" };
+        /// <summary>The clips' measurements written by the Blender build (blender/warden/out/SK_&lt;Tag&gt;.json).</summary>
+        private static string InfoPath(string variant) => Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "blender", "warden", "out", variant + ".json"));
+        private static System.Collections.Generic.Dictionary<string, object> Clips(string variant)
+        {
+            string path = InfoPath(variant);
+            if (!File.Exists(path)) return new System.Collections.Generic.Dictionary<string, object>();
+            var root = MiniJson.Parse(File.ReadAllText(path)) as System.Collections.Generic.Dictionary<string, object>;
+            return root != null && root.TryGetValue("clips", out var c) && c is System.Collections.Generic.Dictionary<string, object> d ? d : new System.Collections.Generic.Dictionary<string, object>();
+        }
+        private static bool IsLoop(System.Collections.Generic.Dictionary<string, object> clips, string name) =>
+            clips.TryGetValue(name, out var c) && c is System.Collections.Generic.Dictionary<string, object> d && d.TryGetValue("loop", out var l) ? l is bool b && b : Looping.Contains(name);
 
         [MenuItem("Hollow Laws/Characters/Set Up The Warden")]
         public static void Run()
@@ -46,7 +57,7 @@ namespace HollowLaws.EditorTools
                 // each body plays the clips baked on its own skeleton (the warden's would impose his bone lengths)
                 RuntimeAnimatorController ctl = controller;
                 if (v != "SK_Warden") ctl = Override(controller, fbx, Folder + "/" + v.Replace("SK_", "") + ".overrideController");
-                BuildPrefab(ctl, fbx, PrefabFor(v));
+                BuildPrefab(ctl, fbx, PrefabFor(v), v);
             }
             if (File.Exists(ArmsPath)) BuildArms();
             AssetDatabase.SaveAssets();
@@ -61,11 +72,12 @@ namespace HollowLaws.EditorTools
             imp.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
             imp.SaveAndReimport();
             var clips = imp.defaultClipAnimations;
+            var info = Clips(Path.GetFileNameWithoutExtension(modelPath));
             foreach (var c in clips)
             {
                 string name = c.takeName.Contains("|") ? c.takeName.Substring(c.takeName.LastIndexOf('|') + 1) : c.takeName;
                 c.name = name;
-                c.loopTime = Looping.Contains(name);
+                c.loopTime = IsLoop(info, name);                   // the cycles and idles loop; stops and turns play once
                 c.loopPose = false;
             }
             imp.clipAnimations = clips;
@@ -155,38 +167,73 @@ namespace HollowLaws.EditorTools
             AssetDatabase.LoadAllAssetsAtPath(ModelPath).OfType<AnimationClip>().FirstOrDefault(c => c.name == name)
             ?? throw new Exception("clip missing in SK_Warden.fbx: " + name);
 
+        private static AnimationClip ClipOrNull(string name) =>
+            AssetDatabase.LoadAllAssetsAtPath(ModelPath).OfType<AnimationClip>().FirstOrDefault(c => c.name == name);
+
+        /// <summary>The thresholds of a blend tree: each clip's measured ground speed on the first Warden.</summary>
+        private static float Speed(System.Collections.Generic.Dictionary<string, object> info, string clip, float fallback) =>
+            info.TryGetValue(clip, out var c) && c is System.Collections.Generic.Dictionary<string, object> d && d.TryGetValue("speed_m_s", out var v) ? Convert.ToSingle(v) : fallback;
+
+        /// <summary>
+        /// The Warden's animator. TeammateLocomotion picks the state (it knows where the body is going); the controller
+        /// only holds them: Idle / Idle2 / LookAround (standing), Move (a 1D blend of the captured careful walk, walk,
+        /// jog and run at their own measured speeds, played at PlayRate), CrouchIdle and CrouchMove, the one-shots
+        /// WalkStop, TurnL, TurnR, Turn180L, Turn180R, and Downed / Revive (still entered from any state by the bools,
+        /// for any other user of the controller). Idle is the default (the office's Warden stage shows it).
+        /// </summary>
         private static AnimatorController BuildController()
         {
             AssetDatabase.DeleteAsset(ControllerPath);
+            var info = Clips("SK_Warden");
             var ac = AnimatorController.CreateAnimatorControllerAtPath(ControllerPath);
             ac.AddParameter("Speed", AnimatorControllerParameterType.Float);
+            ac.AddParameter("PlayRate", AnimatorControllerParameterType.Float);
             ac.AddParameter("Crouch", AnimatorControllerParameterType.Bool);
             ac.AddParameter("Downed", AnimatorControllerParameterType.Bool);
             ac.AddParameter("Reviving", AnimatorControllerParameterType.Bool);
+            var ps = ac.parameters;
+            foreach (var p in ps) if (p.name == "PlayRate") p.defaultFloat = 1f;
+            ac.parameters = ps;
             var sm = ac.layers[0].stateMachine;
 
-            var loco = sm.AddState("Locomotion");
-            var tree = new BlendTree { name = "Locomotion", blendType = BlendTreeType.Simple1D, blendParameter = "Speed", useAutomaticThresholds = false };
-            AssetDatabase.AddObjectToAsset(tree, ac);
-            tree.AddChild(Clip("Warden_Idle"), 0f);
-            tree.AddChild(Clip("Warden_Walk"), 1.4f);       // the clip's own pace: teammates search at 1.4 m/s (data/controller)
-            tree.AddChild(Clip("Warden_Run"), 4.0f);
-            loco.motion = tree;
-            sm.defaultState = loco;
+            AnimatorState One(string state, string clip)
+            {
+                var c = ClipOrNull(clip);
+                if (c == null) return null;
+                var st = sm.AddState(state);
+                st.motion = c;
+                return st;
+            }
+            AnimatorState Tree(string state, string[] clips, float[] fallback)
+            {
+                var st = sm.AddState(state);
+                var tree = new BlendTree { name = state, blendType = BlendTreeType.Simple1D, blendParameter = "Speed", useAutomaticThresholds = false };
+                AssetDatabase.AddObjectToAsset(tree, ac);
+                for (int i = 0; i < clips.Length; i++) tree.AddChild(Clip(clips[i]), Speed(info, clips[i], fallback[i]));
+                st.motion = tree;
+                st.speedParameter = "PlayRate";
+                st.speedParameterActive = true;                 // below / above the slowest / fastest clip: played slower / faster
+                return st;
+            }
 
-            var crouch = sm.AddState("Crouch");
-            var ctree = new BlendTree { name = "Crouch", blendType = BlendTreeType.Simple1D, blendParameter = "Speed", useAutomaticThresholds = false };
-            AssetDatabase.AddObjectToAsset(ctree, ac);
-            ctree.AddChild(Clip("Warden_Crouch"), 0f);
-            ctree.AddChild(Clip("Warden_Crouch"), 1.2f);
-            var kids = ctree.children;
-            kids[0].timeScale = 0.12f;                          // crouched and still: the crouch-walk almost frozen
-            ctree.children = kids;
-            crouch.motion = ctree;
+            var idle = One("Idle", "Warden_Idle");
+            sm.defaultState = idle;
+            One("Idle2", "Warden_Idle2");
+            One("LookAround", "Warden_LookAround");
+            Tree("Move", HollowLaws.Game.Presentation.WardenGait.MoveClips, new[] { 0.57f, 1.27f, 2.86f, 3.42f });
+            One("CrouchIdle", "Warden_CrouchIdle");
+            Tree("CrouchMove", HollowLaws.Game.Presentation.WardenGait.CrouchClips, new[] { 0.52f, 1.11f });
+            foreach (var (state, clip) in new[] { ("WalkStop", "Warden_WalkStop"), ("TurnL", "Warden_TurnL"), ("TurnR", "Warden_TurnR"),
+                                                  ("Turn180L", "Warden_Turn180L"), ("Turn180R", "Warden_Turn180R") })
+            {
+                var st = One(state, clip);
+                if (st == null) continue;
+                st.speedParameter = "PlayRate";                 // a quicker turn (a player spinning round) plays the steps quicker
+                st.speedParameterActive = true;
+            }
             var downed = sm.AddState("Downed");
             downed.motion = Clip("Warden_Downed");
-
-            var reviveClip = AssetDatabase.LoadAllAssetsAtPath(ModelPath).OfType<AnimationClip>().FirstOrDefault(c => c.name == "Warden_Revive");
+            var reviveClip = ClipOrNull("Warden_Revive");
             if (reviveClip != null)
             {
                 // kneeling beside someone who is down, pulling them up
@@ -196,24 +243,49 @@ namespace HollowLaws.EditorTools
                 toRevive.AddCondition(AnimatorConditionMode.If, 0, "Reviving");
                 toRevive.AddCondition(AnimatorConditionMode.IfNot, 0, "Downed");
                 toRevive.duration = 0.3f; toRevive.canTransitionToSelf = false;
-                var standUp = revive.AddTransition(loco);
+                var standUp = revive.AddTransition(idle);
                 standUp.AddCondition(AnimatorConditionMode.IfNot, 0, "Reviving");
                 standUp.duration = 0.4f;
             }
             var toDown = sm.AddAnyStateTransition(downed);
             toDown.AddCondition(AnimatorConditionMode.If, 0, "Downed");
             toDown.duration = 0.25f; toDown.canTransitionToSelf = false;
-            var up = downed.AddTransition(loco);
+            var up = downed.AddTransition(idle);
             up.AddCondition(AnimatorConditionMode.IfNot, 0, "Downed");
             up.duration = 0.6f;
-            var toCrouch = loco.AddTransition(crouch);
-            toCrouch.AddCondition(AnimatorConditionMode.If, 0, "Crouch");
-            toCrouch.duration = 0.25f;
-            var stand = crouch.AddTransition(loco);
-            stand.AddCondition(AnimatorConditionMode.IfNot, 0, "Crouch");
-            stand.duration = 0.25f;
             EditorUtility.SetDirty(ac);
             return ac;
+        }
+
+        /// <summary>Each body's own clip measurements onto its prefab (WardenGait), for TeammateLocomotion.</summary>
+        private static void Gait(GameObject inst, string variant)
+        {
+            var g = inst.GetComponent<HollowLaws.Game.Presentation.WardenGait>();
+            if (g == null) g = inst.AddComponent<HollowLaws.Game.Presentation.WardenGait>();
+            var own = Clips(variant);
+            var first = Clips("SK_Warden");
+            g.moveSpeeds = HollowLaws.Game.Presentation.WardenGait.MoveClips.Select((c, i) => Speed(own, c, g.moveSpeeds[i])).ToArray();
+            g.crouchSpeeds = HollowLaws.Game.Presentation.WardenGait.CrouchClips.Select((c, i) => Speed(own, c, g.crouchSpeeds[i])).ToArray();
+            g.moveThresholds = HollowLaws.Game.Presentation.WardenGait.MoveClips.Select((c, i) => Speed(first, c, g.moveThresholds[i])).ToArray();
+            g.crouchThresholds = HollowLaws.Game.Presentation.WardenGait.CrouchClips.Select((c, i) => Speed(first, c, g.crouchThresholds[i])).ToArray();
+            HollowLaws.Game.Presentation.WardenGait.OneShot Shot(string clip)
+            {
+                var o = new HollowLaws.Game.Presentation.WardenGait.OneShot { clip = clip };
+                if (!own.TryGetValue(clip, out var c) || !(c is System.Collections.Generic.Dictionary<string, object> d)) return o;
+                o.seconds = d.TryGetValue("seconds", out var sec) ? Convert.ToSingle(sec) : 0f;
+                if (d.TryGetValue("root_profile", out var rp) && rp is System.Collections.Generic.List<object> rows)
+                    o.profile = rows.Select(r => (System.Collections.Generic.List<object>)r)
+                                    .Select(r => new Vector3(Convert.ToSingle(r[0]), Convert.ToSingle(r[1]), Convert.ToSingle(r[2]))).ToArray();
+                return o;
+            }
+            g.walkStop = Shot("Warden_WalkStop");
+            g.turnLeft = Shot("Warden_TurnL");
+            g.turnRight = Shot("Warden_TurnR");
+            g.turn180Left = Shot("Warden_Turn180L");
+            g.turn180Right = Shot("Warden_Turn180R");
+            Debug.Log($"[WardenSetup] {variant} gait: move {string.Join("/", g.moveSpeeds.Select(v => v.ToString("0.00")))} m/s, " +
+                      $"crouch {string.Join("/", g.crouchSpeeds.Select(v => v.ToString("0.00")))} m/s, stop {g.walkStop.End.y:0.00} m, " +
+                      $"turns {g.turnLeft.End.z:0}/{g.turnRight.End.z:0}/{g.turn180Left.End.z:0}/{g.turn180Right.End.z:0} deg");
         }
 
         private static AnimatorOverrideController Override(AnimatorController baseController, string fbx, string path)
@@ -282,7 +354,7 @@ namespace HollowLaws.EditorTools
             Debug.Log("[WardenSetup] first-person arms: " + ArmsPrefabPath);
         }
 
-        private static void BuildPrefab(RuntimeAnimatorController controller, string modelPath, string prefabPath)
+        private static void BuildPrefab(RuntimeAnimatorController controller, string modelPath, string prefabPath, string variant)
         {
             var model = AssetDatabase.LoadAssetAtPath<GameObject>(modelPath);
             var root = new GameObject(Path.GetFileNameWithoutExtension(prefabPath));
@@ -314,6 +386,7 @@ namespace HollowLaws.EditorTools
             inst.transform.localRotation = Quaternion.Euler(0f, yaw, 0f) * inst.transform.localRotation;
             float height = smrs.Length > 0 ? smrs.Max(r => r.bounds.max.y) : 0f;
             Debug.Log($"[WardenSetup] forward {fwd}, yaw fix {yaw:0}, height {height:0.00} m, {smrs.Length} skinned meshes");
+            Gait(root, variant);
             PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
             UnityEngine.Object.DestroyImmediate(root);
         }

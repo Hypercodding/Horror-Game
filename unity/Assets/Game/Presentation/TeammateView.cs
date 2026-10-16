@@ -48,6 +48,11 @@ namespace HollowLaws.Game.Presentation
             public Vector3 DownPos;
             public float DownYaw, TorchOn = 1f, BaseIntensity;
             public bool CanSeeYou = true;
+            /// <summary>How the body moves (captured clips, human pacing, turns, gaze); null for a stand-in.</summary>
+            public TeammateLocomotion Loco;
+            public bool WasBusy;
+            public float SlideSeen, MoveSeen;
+            public SkinnedMeshRenderer[] Skins = new SkinnedMeshRenderer[0];
         }
 
         private readonly List<Mate> _mates = new List<Mate>();
@@ -84,6 +89,25 @@ namespace HollowLaws.Game.Presentation
                     if (t.P.Id == id && t.Body != null && t.Body.gameObject.activeSelf) { pos = t.WasDowned ? t.DownPos : t.Shown; return true; }
             pos = Vector3.zero;
             return false;
+        }
+
+        /// <summary>Which way a teammate's body faces (degrees), for tests and capture tools.</summary>
+        public static bool TryShownYaw(string id, out float yaw)
+        {
+            if (_instance != null)
+                foreach (var t in _instance._mates)
+                    if (t.P.Id == id && t.Body != null && t.Body.gameObject.activeSelf) { yaw = t.ShownYaw; return true; }
+            yaw = 0f;
+            return false;
+        }
+
+        /// <summary>The body's locomotion state as text, for capture tools (allocates: never per frame in play).</summary>
+        public static string DebugState(string id)
+        {
+            if (_instance != null)
+                foreach (var t in _instance._mates)
+                    if (t.P.Id == id && t.Loco != null) return t.Loco.Describe();
+            return "";
         }
 
         private static TeammateView _instance;
@@ -236,10 +260,15 @@ namespace HollowLaws.Game.Presentation
             t.Anim = t.Visual.GetComponentInChildren<Animator>();
             if (t.Anim != null)
             {
-                t.Anim.speed = t.Pace;
                 t.Anim.Update(0f);
                 t.Anim.Play(0, 0, r());                                                  // a different moment in the cycle
             }
+            // the captured clips' own speeds on this body (WardenGait): the feet are played at the speed they walk, so
+            // pace differs by body and build, not by a global speed-up; each Warden moves, turns and looks in their own way
+            var gait = t.Visual.GetComponentInChildren<WardenGait>();
+            if (t.Anim != null && gait != null)
+                t.Loco = new TeammateLocomotion(t.Visual, t.Anim, gait, who.Human, t.Visual.localScale.x, 7919 * (i + 1) + 17);
+            t.Skins = t.Visual.GetComponentsInChildren<SkinnedMeshRenderer>(true);
             // people wear the uniform tint they chose; the AI a slightly different worn one each
             var tint = who.Human ? HollowLaws.Game.Player.PlayerProfile.TintColor(who.Tint)
                                  : Color.HSVToRGB(0.25f + 0.06f * (r() - 0.5f), 0.08f * r(), 0.86f + 0.16f * r());
@@ -299,6 +328,7 @@ namespace HollowLaws.Game.Presentation
                 target.x = Mathf.Max(target.x, SaltmarshStairs.X0 + 0.45f);
                 target.y = SaltmarshStairs.HeightAt(target.z);
             }
+            if (t.Loco != null) { ShowMoving(m, t, target, downed); return; }
             if ((target - t.Shown).sqrMagnitude > 9f) { t.Shown = target; t.Vel = Vector3.zero; }   // a floor change or a respawn: no glide
             // a smooth path through the sim's 20 Hz points (no grid zig-zag); vertical follows at once (steps, stairs).
             // A person turning sharply slows, pivots, then walks on: while facing and travel disagree the glide eases off
@@ -369,6 +399,78 @@ namespace HollowLaws.Game.Presentation
                     t.Feet.PlayOneShot(steps[Random.Range(0, steps.Length)], p.Sprinting ? 0.9f : p.Crouching ? 0.25f : 0.55f);
                 }
             }
+        }
+
+        /// <summary>
+        /// A Warden body with captured clips: TeammateLocomotion walks it after the sim's position (human pacing, turns,
+        /// stops, gaze); fallen, it lies as before; kneeling to pull someone up, it holds still.
+        /// </summary>
+        private void ShowMoving(Match m, Mate t, Vector3 target, bool downed)
+        {
+            var p = t.P;
+            bool reviving = !downed && Reviving(m, p);
+            bool busy = downed || reviving;
+            if (downed)
+            {
+                if (!t.WasDowned) LayOut(t, m);
+                t.WasDowned = true;
+                t.Shown = target;
+                t.Body.SetPositionAndRotation(t.DownPos, Quaternion.Euler(0f, t.DownYaw, 0f));
+            }
+            else
+            {
+                if (t.WasBusy && !busy) t.Loco.Interrupted(t.WasDowned ? t.DownPos : t.Shown, t.ShownYaw);       // up again
+                t.WasDowned = false;
+                float facing = SimSpace.FacingToYaw(p.Facing);
+                if (runner.Net != null && runner.Net.PlayerPose(p.Index, out _, out var f)) facing = SimSpace.FacingToYaw(f);
+                if (!reviving)
+                {
+                    var room = m.Map.RoomAt(SimSpace.ToSim(target));
+                    Vector3? me = null;
+                    var lp = m.PlayerById(runner.LocalPlayerId);
+                    if (lp != null && lp.Pos.Floor == p.Pos.Floor) me = SimSpace.ToUnity(lp.Pos) + Vector3.up * 1.55f;
+                    t.Loco.Step(target, facing, room != null ? room.Index : -1, p.Crouching, p.Sprinting, me, Time.deltaTime);
+                }
+                t.Shown = t.Loco.Pos;
+                t.ShownYaw = t.Loco.Yaw;
+                t.Speed = t.Loco.Speed;
+                t.Body.SetPositionAndRotation(t.Shown, Quaternion.Euler(0f, t.ShownYaw, 0f));
+                // the slide metric (sideways travel against the facing, per metre walked)
+                SlideSum += t.Loco.SlideAcc - t.SlideSeen; MoveSum += t.Loco.MoveAcc - t.MoveSeen;
+                t.SlideSeen = t.Loco.SlideAcc; t.MoveSeen = t.Loco.MoveAcc;
+            }
+            t.WasBusy = busy;
+            if (t.Anim != null && t.Anim.runtimeAnimatorController != null)
+            {
+                t.Anim.SetBool(DownedId, downed);
+                t.Anim.SetBool(RevivingId, reviving);
+            }
+            // the additive pose (gaze, lean, feet on steps) only on a body the animator posed this frame
+            if (!busy && Visible(t)) t.Loco.Late(TierBudget.CurrentTier, t.Body);
+
+            t.TorchOn = Mathf.MoveTowards(t.TorchOn, t.CanSeeYou ? 1f : 0f, Time.deltaTime * 3f);
+            if (t.Torch != null)
+            {
+                t.Torch.intensity = t.BaseIntensity * t.TorchOn;
+                t.Torch.enabled = t.TorchOn > 0.01f;
+            }
+            // footsteps: one per step of their stride (longer when running), their own boots
+            if (!busy && t.Speed > 0.3f && steps.Length > 0)
+            {
+                t.StepT += t.Speed * Time.deltaTime;
+                float stride = 0.45f + 0.2f * t.Speed;
+                if (t.StepT > stride)
+                {
+                    t.StepT = 0f;
+                    t.Feet.PlayOneShot(steps[Random.Range(0, steps.Length)], p.Sprinting ? 0.9f : p.Crouching ? 0.25f : 0.55f);
+                }
+            }
+        }
+
+        private static bool Visible(Mate t)
+        {
+            foreach (var r in t.Skins) if (r != null && r.isVisible) return true;
+            return false;
         }
 
         /// <summary>Kneeling to pull someone up: beside a fallen warden and standing still (the sim's revive rule).</summary>
