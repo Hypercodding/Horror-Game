@@ -42,6 +42,9 @@ namespace HollowLaws.Sim.World
         public Vec2 PointIn(Room r) => r == B && Def.PosB != null && Def.PosB.Count >= 2
             ? new Vec2(Def.PosB[0], Def.PosB[1], r.Floor) : new Vec2(Def.Pos[0], Def.Pos[1], r.Floor);
         /// <summary>May this kind of walker pass (DoorDef.Walkers; everyone when none are listed)?</summary>
+        /// <summary>Route cost of going through, beyond the walk to it on each side: a stair's own length (DoorDef.TravelM),
+        /// else 4 m for any stair and nothing for a doorway.</summary>
+        public float HopCost => Def.TravelM ?? (Stairs ? 4f : 0f);
         public bool Allows(Walker w) => Def.Walkers == null || Def.Walkers.Count == 0 || Def.Walkers.Contains(Walkers.Name(w));
         public Room Other(Room r) => r == A ? B : A;
 
@@ -259,7 +262,7 @@ namespace HollowLaws.Sim.World
                     if (!passable(door)) continue;
                     var rv = door.Other(ru);
                     var exitPt = door.PointIn(ru);
-                    float cost = Vec2.Distance(entryPoint[u], exitPt) + (door.Stairs ? 4f : 0f);
+                    float cost = Vec2.Distance(entryPoint[u], exitPt) + door.HopCost;
                     if (dist[u] + cost < dist[rv.Index])
                     {
                         dist[rv.Index] = dist[u] + cost;

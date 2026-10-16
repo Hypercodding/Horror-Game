@@ -61,6 +61,7 @@
           "pos_b": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2,
             "description": "The door's point on room b's side when it differs from pos: a dog-leg stair joins the lower flight's top to the upper flight's start across the half landing."},
           "walkers": {"type": "array", "items": {"$ref": "#/$defs/walker"}, "uniqueItems": true, "description": "Who may pass (default: everyone)."},
+          "travel_m": {"type": "number", "minimum": 0, "description": "Metres walked between pos and pos_b that neither floor's plan shows (a stair's slope beyond its run, the half landing): the route cost of going through. Default: 4 for stairs, 0 otherwise."},
           "starts_locked": {"type": "boolean"},
           "salt_socket": {"type": "boolean"},
           "water_channel": {"type": ["string", "null"], "description": "Valve id whose running water crosses this doorway."}

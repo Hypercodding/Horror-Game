@@ -99,6 +99,39 @@ class Builder:
         self.door(did, a, b, p, kind)
 
 
+# clue spots and item spots (clue_sockets, component_sockets) by room type or id; at least as many clue spots as a
+# case puts in the room (data/scenarios)
+SOCKETS = {"kitchen": (2, 1), "living": (2, 1), "hall": (1, 0), "bath": (1, 0), "darkroom": (2, 1), "bedroom": (1, 1),
+           "box": (1, 1), "lounge": (2, 1), "lobby": (2, 1), "laundry": (2, 1), "boiler": (1, 1), "storage_cages": (2, 1),
+           "bin_store": (1, 1), "b_pumps": (1, 0), "lift_pit": (1, 0), "lift_motor_room": (1, 1), "water_tanks": (1, 0),
+           "stair": (1, 0), "r_stair_head": (1, 0), "washing_lines": (1, 0)}
+LOCKED_IDS = {"room.g3", "room.g4", "room.1d", "room.2c", "room.3a", "room.3b", "room.3c"}
+
+
+def scenario_clues() -> dict:
+    """How many clues each Harrow Court case puts in each room (data/scenarios/*.yaml on this map)."""
+    import yaml
+    counts: dict = {}
+    for f in sorted((ROOT / "data" / "scenarios").glob("*.yaml")):
+        doc = yaml.safe_load(f.read_text(encoding="utf-8")) or {}
+        if doc.get("map", "map.harrow_court") != "map.harrow_court":
+            continue
+        per: dict = {}
+        def walk(node):
+            if isinstance(node, dict):
+                if isinstance(node.get("id"), str) and node["id"].startswith("clue.") and isinstance(node.get("room"), str):
+                    per[node["room"]] = per.get(node["room"], 0) + 1
+                for v in node.values():
+                    walk(v)
+            elif isinstance(node, list):
+                for v in node:
+                    walk(v)
+        walk(doc)
+        for room, n in per.items():
+            counts[room] = max(counts.get(room, 0), n)
+    return counts
+
+
 ROOM_LIGHT = {"Kitchen": "lit", "Living": "lit", "Hall": "dim", "Bath": "dim", "Box": "dark", "Bedroom": "dim"}
 
 
@@ -185,7 +218,11 @@ def build() -> dict:
         up = LEVELS_ORDER[i + 1]
         lo = "room.r_stair_head" if lv == "R" else f"room.{LC[lv]}_stair"
         hi = "room.r_stair_head" if up == "R" else f"room.{LC[up]}_stair"
-        b.door(f"door.stair_{LC[lv]}_{LC[up]}", lo, hi, STAIR_UP_FROM, "stairs", pos_b=pt(*STAIR_UP_TO), walkers=list(PEOPLE))
+        # what a walker covers that the two floors' plans do not show: each flight's slope beyond its run, and the walk
+        # across the half landing from one flight's top to the other's
+        run = STAIR_LANDING_Y - HALF_LANDING_Y
+        travel = 2 * (((run ** 2 + (STOREY / 2) ** 2) ** 0.5) - run) + abs(STAIR_UP_TO[0] - STAIR_UP_FROM[0])
+        b.door(f"door.stair_{LC[lv]}_{LC[up]}", lo, hi, STAIR_UP_FROM, "stairs", pos_b=pt(*STAIR_UP_TO), walkers=list(PEOPLE), travel_m=r2(travel))
         f = FLOOR[lv]
         b.flights.append({"id": f"flight.{LC[lv]}_{LC[up]}_1", "floor": f, "box": box(*WEST_FLIGHT), "from": 0.0, "to": STOREY / 2, "climbs": "north"})
         b.flights.append({"id": f"flight.{LC[lv]}_{LC[up]}_2", "floor": f, "box": box(*EAST_FLIGHT), "from": STOREY / 2, "to": STOREY, "climbs": "south"})
@@ -237,12 +274,40 @@ def build() -> dict:
         {"id": "hatch.cavity_1b", "room": "room.1b_kitchen", "pos": pt(CORE_X1, (LIFT[1] + LIFT[3]) / 2), "walkers": list(ECHO)},
         {"id": "shaft.cavity_1b", "room": "room.1_lift", "pos": pt(CORE_X1, (LIFT[1] + LIFT[3]) / 2), "walkers": list(ECHO)}],
         "note": "the renovation opened 1B's kitchen wall onto the lift shaft (players can hide in it: hide.1b_cavity)"})
-    # ---------------------------------------------------------------- the rest
-    kitchen_1b = b.boxes["room.1b_kitchen"]
+    # ---------------------------------------------------------------- hiding places, clue and item spots
     for r in b.rooms:
         if r["id"] == "room.1b_kitchen":
             r["hides"] = [{"id": "hide.1b_cavity", "type": "cavity", "pos": pt(CORE_X1 + 0.4, (LIFT[1] + LIFT[3]) / 2)}]
-    _ = kitchen_1b
+    for lv in ("G", "1", "2", "3"):
+        for key, (x0, y0, x1, y1, cor_below, core_west) in flats().items():
+            if not detailed(lv, key):
+                continue
+            fid = flat_id(lv, key)
+            parts = {rn: (a0, b0, a1, b1) for rn, a0, b0, a1, b1 in flat_rooms(x0, y0, x1, y1, cor_below, core_west)}
+            bx0, by0, bx1, by1 = parts["Bedroom"]
+            outer_y = by0 + 0.4 if cor_below else by1 - 0.4          # against the outside wall
+            core_x = bx0 + 0.75 if core_west else bx1 - 0.75          # in the corner by the core (the box-room door is at the far end)
+            ax0, ay0, ax1, ay1 = parts["Bath"]
+            tub_y = ay0 + 0.45 if cor_below else ay1 - 0.45           # along the box room's wall, away from the hall door
+            bath_id = "darkroom" if fid == "3d" else "bath"
+            for r in b.rooms:
+                if r["id"] == f"room.{fid}_bedroom":
+                    r["hides"] = [{"id": f"hide.{fid}_wardrobe", "type": "closet", "pos": pt(core_x, outer_y)}]
+                if r["id"] == f"room.{fid}_{bath_id}" and fid != "3d":   # the darkroom's bath is full of trays
+                    r["hides"] = [{"id": f"hide.{fid}_bath", "type": "tub", "pos": pt((ax0 + ax1) / 2, tub_y)}]
+    clues = scenario_clues()
+    for r in b.rooms:
+        base_c, base_k = SOCKETS.get(r["id"].split("_")[-1] if r["id"].count("_") else r["id"][5:], (0, 0))
+        base_c, base_k = SOCKETS.get(r["id"][5:], (base_c, base_k))
+        if r["kind"] == "corridor" and not r.get("outdoor"):
+            base_c, base_k = 1, 0
+        if r.get("light") == "dark" and r["id"] in LOCKED_IDS:
+            base_c, base_k = 0, 0
+        n = max(base_c, clues.get(r["id"], 0))
+        if n:
+            r["clue_sockets"] = n
+        if base_k:
+            r["component_sockets"] = base_k
     b.exits = [
         {"id": "exit.street", "room": "room.lobby", "pos": pt(STREET_DOOR[0] + STREET_DOOR[1] / 2, D - WALL), "width": STREET_DOOR[1], "note": "street door + buzzer panel"},
         {"id": "exit.yard", "room": "room.bin_store", "pos": pt(YARD_DOOR[0] + YARD_DOOR[1] / 2, D - WALL), "width": YARD_DOOR[1], "note": "back door to the yard"},

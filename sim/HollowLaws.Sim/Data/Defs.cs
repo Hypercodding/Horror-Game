@@ -188,6 +188,9 @@ namespace HollowLaws.Sim.Data
         public List<float>? PosB { get; set; }
         /// <summary>Who may pass ("player", "person", "echo"); null or empty: everyone.</summary>
         public List<string>? Walkers { get; set; }
+        /// <summary>Metres walked between Pos and PosB that neither floor shows (a dog-leg's slopes and half landing);
+        /// null: 4 m for stairs, 0 for doors (the old flat price).</summary>
+        public float? TravelM { get; set; }
     }
 
     public sealed class ValveDef

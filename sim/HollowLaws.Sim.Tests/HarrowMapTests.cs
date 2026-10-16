@@ -281,6 +281,54 @@ namespace HollowLaws.Sim.Tests
             m.Def.Solids.Any(s => s.Floor == p.Floor && p.X > s.Box[0] + 0.01f && p.X < s.Box[2] - 0.01f && p.Y > s.Box[1] + 0.01f && p.Y < s.Box[3] - 0.01f);
 
         [Fact]
+        public void TheStairCostsWhatItTakesToWalk()
+        {
+            var m = Map();
+            var d = m.Door("door.stair_1_2");
+            // the slope of two 3.5 m flights rising 1.5 m each beyond their runs, and 1.9 m across the half landing
+            float slope = 2f * ((float)System.Math.Sqrt(3.5 * 3.5 + 1.5 * 1.5) - 3.5f);
+            Assert.Equal(slope + 1.9f, d.HopCost, 2);
+            // the 2D walk on each floor covers the flights' runs: corridor to corridor one floor up is the true walk
+            // (landing to the flight's foot, two 3.81 m flights, the half landing, off the landing) within half a metre
+            float len = Length(m.FindPath(m.Room("room.1_corridor").Center, m.Room("room.2_corridor").Center, _ => true)!, m.Room("room.1_corridor").Center, m);
+            float truth = Vec2.Distance(m.Room("room.1_corridor").Center, new Vec2(11.45f, 8.4f, 2)) + 1.4f + 2f * 3.81f + 1.9f + 1.4f
+                + Vec2.Distance(new Vec2(13.05f, 8.4f, 3), m.Room("room.2_corridor").Center);
+            Assert.InRange(len, truth - 1.5f, truth + 1.5f);
+            // Saltmarsh's stair keeps its old flat price
+            var salt = new WorldMap(TestContent.Get().Maps["map.saltmarsh_slice"]);
+            Assert.Equal(4f, salt.Door("door.stair_upper").HopCost);
+        }
+
+        /// <summary>Walking length of a route: the 2D legs plus each stair's own length at its hop.</summary>
+        private static float Length(List<Vec2> path, Vec2 from, WorldMap m)
+        {
+            float len = 0;
+            var p = from;
+            foreach (var w in path)
+            {
+                if (w.Floor != p.Floor) len += m.Doors.Where(d => d.Stairs).OrderBy(d => System.Math.Abs(d.PointIn(d.B).X - w.X) + System.Math.Abs(d.PointIn(d.B).Y - w.Y)).First().HopCost;
+                else len += Vec2.Distance(p, w);
+                p = w;
+            }
+            return len;
+        }
+
+        [Fact]
+        public void EveryCaseClueHasASpotAndHidingPlacesAreInTheirRooms()
+        {
+            var m = Map();
+            Assert.True(m.Room("room.2b_kitchen").Def.ClueSockets >= 7);
+            Assert.True(m.Room("room.lobby").Def.ClueSockets >= 1 && m.Room("room.laundry").Def.ClueSockets >= 1 && m.Room("room.3d_darkroom").Def.ClueSockets >= 2);
+            foreach (var r in m.Rooms)
+                foreach (var h in r.Def.Hides)
+                {
+                    Assert.True(r.Contains(new Vec2(h.Pos[0], h.Pos[1], r.Floor)), $"{h.Id} outside {r.Id}");
+                }
+            Assert.Contains(m.Rooms.SelectMany(r => r.Def.Hides), h => h.Id == "hide.2b_wardrobe");
+            Assert.Contains(m.Rooms.SelectMany(r => r.Def.Hides), h => h.Id == "hide.1b_cavity");
+        }
+
+        [Fact]
         public void WithoutLinksFindRouteIsFindPath()
         {
             // Saltmarsh has no links and no typed doors: the walker-typed search gives exactly the old routes

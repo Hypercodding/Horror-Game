@@ -132,7 +132,7 @@ namespace HollowLaws.Sim.World
                 {
                     if (!door.Allows(walker) || !doorPassable(door)) continue;
                     var rv = door.Other(ru);
-                    float cost = Vec2.Distance(entryPoint[u], door.PointIn(ru)) + (door.Stairs ? 4f + Vec2.Distance(door.PointIn(door.A), new Vec2(door.PointIn(door.B).X, door.PointIn(door.B).Y, door.A.Floor)) : 0f);
+                    float cost = Vec2.Distance(entryPoint[u], door.PointIn(ru)) + door.HopCost;
                     if (dist[u] + cost < dist[rv.Index])
                     {
                         dist[rv.Index] = dist[u] + cost;
