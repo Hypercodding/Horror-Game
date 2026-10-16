@@ -1,0 +1,92 @@
+--------- beginning of main
+10-16 11:02:22.460  4160  4160 V Unity   : Context Type: GameActivity
+10-16 11:02:22.980  4160  4216 I Unity   : UnityApplication::CreateInstance
+10-16 11:02:22.980  4160  4216 I Unity   : GameActivity Package Version '4.4.0'
+10-16 11:02:23.004  4160  4216 I Unity   : Starting Game Loop
+10-16 11:02:23.278  4160  4216 I Unity   : Handle cmd APP_CMD_START(11)
+10-16 11:02:23.375  4160  4216 I Unity   : Handle cmd APP_CMD_RESUME(12)
+10-16 11:02:23.790  4160  4216 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+10-16 11:02:24.033  4160  4216 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+10-16 11:02:24.038  4160  4216 I Unity   : Handle cmd APP_CMD_CONTENT_RECT_CHANGED(5)
+10-16 11:02:24.059  4160  4216 I Unity   : Handle cmd APP_CMD_INIT_WINDOW(1)
+10-16 11:02:24.403  4160  4216 I Unity   : MemoryManager: Using 'Dynamic Heap' Allocator.
+10-16 11:02:25.812  4160  4216 I Unity   : SystemInfo CPU = ARM64 FP ASIMD AES, Cores = 4, Memory = 3920mb
+10-16 11:02:25.812  4160  4216 I Unity   : SystemInfo ARM big.LITTLE configuration: 4 big (mask: 0xf), 0 little (mask: 0x0)
+10-16 11:02:25.813  4160  4216 I Unity   : ApplicationInfo 'com.hollowlaws.game', Version '1.0', Min API Level '30', Target API Level '36'
+10-16 11:02:25.813  4160  4216 I Unity   : Built from '6000.3/staging' branch, Version '6000.3.26f1 (de8167e7440c)', Build type 'Release', Scripting Backend 'il2cpp', CPU 'arm64-v8a', Stripping 'Enabled'
+10-16 11:02:25.813  4160  4216 I Unity   : Device Model 'Google sdk_gphone64_arm64', OS 'Android OS 16 (API 36)'
+10-16 11:02:27.461  4160  4216 I Unity   : Company Name: Hollow Laws
+10-16 11:02:27.461  4160  4216 I Unity   : Product Name: Hollow Laws
+10-16 11:02:32.977  4160  4216 I Unity   :     HasWindow = 1, HasFocus = 0
+10-16 11:02:32.977  4160  4216 I Unity   : Handle cmd APP_CMD_WINDOW_RESIZED(3)
+10-16 11:02:32.977  4160  4216 I Unity   : Handle cmd APP_CMD_WINDOW_REDRAW_NEEDED(4)
+10-16 11:02:32.977  4160  4216 I Unity   : Handle cmd APP_CMD_GAINED_FOCUS(7)
+10-16 11:02:32.977  4160  4216 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+10-16 11:02:33.345  4160  4216 I Unity   : [Quality] start on High (Apple M1, 3920 MB -> High)
+10-16 11:02:33.345  4160  4216 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:02:33.345  4160  4216 I Unity   : HollowLaws.Game.Perf.LaunchOptions:Apply()
+10-16 11:02:33.345  4160  4216 I Unity   : 
+10-16 11:02:33.877  4160  4216 W Unity   : Could not load 'CustomAssetPacksData.json' : HTTP/1.1 404 Not Found. Default internal id locations will be used instead.
+10-16 11:02:33.877  4160  4216 W Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:02:33.877  4160  4216 W Unity   : UnityEngine.AddressableAssets.Android.PlayAssetDeliveryInitializeOperation:CompleteOverride(String)
+10-16 11:02:33.877  4160  4216 W Unity   : UnityEngine.AsyncOperation:InvokeCompletionEvent()
+10-16 11:02:33.877  4160  4216 W Unity   : 
+10-16 11:02:38.393  4160  4216 I Unity   : [Governor] down: RenderScale1 (p95 66.7 ms > budget 16.7 ms)
+10-16 11:02:38.393  4160  4216 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:02:38.393  4160  4216 I Unity   : HollowLaws.Game.Perf.QualityGovernor:OnWindow(PerfWindow)
+10-16 11:02:38.393  4160  4216 I Unity   : HollowLaws.Game.Perf.PerfRecorder:CloseWindow(Single)
+10-16 11:02:38.393  4160  4216 I Unity   : 
+10-16 11:02:40.338  4160  4216 I Unity   : [Boot] loaded map.office in 6956 ms
+10-16 11:02:40.338  4160  4216 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:02:40.338  4160  4216 I Unity   : HollowLaws.Game.Maps.<Start>d__7:MoveNext()
+10-16 11:02:40.338  4160  4216 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:02:40.338  4160  4216 I Unity   : 
+10-16 11:02:41.690  4160  4216 I Unity   : [SceneFlow] go map.saltmarsh
+10-16 11:02:41.690  4160  4216 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:02:41.690  4160  4216 I Unity   : HollowLaws.Game.Maps.SceneFlow:Go(String, String)
+10-16 11:02:41.690  4160  4216 I Unity   : 
+10-16 11:02:42.635  4160  4216 I Unity   : [SceneFlow] loading map.saltmarsh
+10-16 11:02:42.635  4160  4216 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:02:42.635  4160  4216 I Unity   : HollowLaws.Game.Maps.<Run>d__11:MoveNext()
+10-16 11:02:42.635  4160  4216 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:02:42.635  4160  4216 I Unity   : 
+10-16 11:02:44.674  4160  4216 I Unity   : [SceneFlow] loading map.saltmarsh: 68 % after 2s
+10-16 11:02:44.674  4160  4216 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:02:44.674  4160  4216 I Unity   : HollowLaws.Game.Maps.<Run>d__11:MoveNext()
+10-16 11:02:44.674  4160  4216 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:02:44.674  4160  4216 I Unity   : 
+10-16 11:02:46.602  4160  4216 I Unity   : [SceneFlow] loading map.saltmarsh: 68 % after 4s
+10-16 11:02:46.602  4160  4216 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:02:46.602  4160  4216 I Unity   : HollowLaws.Game.Maps.<Run>d__11:MoveNext()
+10-16 11:02:46.602  4160  4216 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:02:46.602  4160  4216 I Unity   : 
+10-16 11:02:48.666  4160  4216 I Unity   : [SceneFlow] loading map.saltmarsh: 91 % after 6s
+10-16 11:02:48.666  4160  4216 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:02:48.666  4160  4216 I Unity   : HollowLaws.Game.Maps.<Run>d__11:MoveNext()
+10-16 11:02:48.666  4160  4216 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:02:48.666  4160  4216 I Unity   : 
+10-16 11:02:50.654  4160  4216 I Unity   : [SceneFlow] loading map.saltmarsh: 91 % after 8s
+10-16 11:02:50.654  4160  4216 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:02:50.654  4160  4216 I Unity   : HollowLaws.Game.Maps.<Run>d__11:MoveNext()
+10-16 11:02:50.654  4160  4216 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:02:50.654  4160  4216 I Unity   : 
+10-16 11:02:52.728  4160  4216 I Unity   : [SceneFlow] loading map.saltmarsh: 91 % after 10s
+10-16 11:02:52.728  4160  4216 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:02:52.728  4160  4216 I Unity   : HollowLaws.Game.Maps.<Run>d__11:MoveNext()
+10-16 11:02:52.728  4160  4216 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:02:52.728  4160  4216 I Unity   : 
+10-16 11:02:53.877  4160  4216 I Unity   : [Governor] down: RenderScale2 (p95 166.7 ms > budget 16.7 ms)
+10-16 11:02:53.877  4160  4216 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:02:53.877  4160  4216 I Unity   : HollowLaws.Game.Perf.QualityGovernor:OnWindow(PerfWindow)
+10-16 11:02:53.877  4160  4216 I Unity   : HollowLaws.Game.Perf.PerfRecorder:CloseWindow(Single)
+10-16 11:02:53.877  4160  4216 I Unity   : 
+10-16 11:02:54.775  4160  4216 I Unity   : [SceneFlow] map.saltmarsh loaded in 11.7s
+10-16 11:02:54.775  4160  4216 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:02:54.775  4160  4216 I Unity   : HollowLaws.Game.Maps.<Run>d__11:MoveNext()
+10-16 11:02:54.775  4160  4216 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:02:54.775  4160  4216 I Unity   : 
+10-16 11:02:54.805  4160  4216 I Unity   : [Tutorial] step 1: Move with your left thumb. Drag on the right side of the screen to look around.
+10-16 11:02:54.805  4160  4216 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:02:54.805  4160  4216 I Unity   : HollowLaws.Game.Case.TutorialGuide:Next(Match)
+10-16 11:02:54.805  4160  4216 I Unity   : HollowLaws.Game.Case.TutorialGuide:LateUpdate()
+10-16 11:02:54.805  4160  4216 I Unity   : 

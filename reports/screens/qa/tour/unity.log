@@ -1,0 +1,108 @@
+--------- beginning of main
+10-16 11:10:27.926  5923  5923 V Unity   : Context Type: GameActivity
+10-16 11:10:27.933  5923  5938 I Unity   : UnityApplication::CreateInstance
+10-16 11:10:27.933  5923  5938 I Unity   : GameActivity Package Version '4.4.0'
+10-16 11:10:27.933  5923  5938 I Unity   : Starting Game Loop
+10-16 11:10:27.937  5923  5938 I Unity   : Handle cmd APP_CMD_START(11)
+10-16 11:10:27.940  5923  5938 I Unity   : Handle cmd APP_CMD_RESUME(12)
+10-16 11:10:27.962  5923  5938 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+10-16 11:10:27.970  5923  5938 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+10-16 11:10:27.970  5923  5938 I Unity   : Handle cmd APP_CMD_CONTENT_RECT_CHANGED(5)
+10-16 11:10:27.973  5923  5938 I Unity   : Handle cmd APP_CMD_INIT_WINDOW(1)
+10-16 11:10:27.986  5923  5938 I Unity   : MemoryManager: Using 'Dynamic Heap' Allocator.
+10-16 11:10:28.010  5923  5938 I Unity   : SystemInfo CPU = ARM64 FP ASIMD AES, Cores = 4, Memory = 3920mb
+10-16 11:10:28.010  5923  5938 I Unity   : SystemInfo ARM big.LITTLE configuration: 4 big (mask: 0xf), 0 little (mask: 0x0)
+10-16 11:10:28.010  5923  5938 I Unity   : ApplicationInfo 'com.hollowlaws.game', Version '1.0', Min API Level '30', Target API Level '36'
+10-16 11:10:28.010  5923  5938 I Unity   : Built from '6000.3/staging' branch, Version '6000.3.26f1 (de8167e7440c)', Build type 'Release', Scripting Backend 'il2cpp', CPU 'arm64-v8a', Stripping 'Enabled'
+10-16 11:10:28.010  5923  5938 I Unity   : Device Model 'Google sdk_gphone64_arm64', OS 'Android OS 16 (API 36)'
+10-16 11:10:28.175  5923  5938 I Unity   : Company Name: Hollow Laws
+10-16 11:10:28.175  5923  5938 I Unity   : Product Name: Hollow Laws
+10-16 11:10:28.569  5923  5938 I Unity   :     HasWindow = 1, HasFocus = 0
+10-16 11:10:28.569  5923  5938 I Unity   : Handle cmd APP_CMD_WINDOW_RESIZED(3)
+10-16 11:10:28.569  5923  5938 I Unity   : Handle cmd APP_CMD_WINDOW_REDRAW_NEEDED(4)
+10-16 11:10:28.569  5923  5938 I Unity   : Handle cmd APP_CMD_GAINED_FOCUS(7)
+10-16 11:10:28.569  5923  5938 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+10-16 11:10:28.674  5923  5938 I Unity   : [Quality] start on High (Apple M1, 3920 MB -> High)
+10-16 11:10:28.674  5923  5938 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:10:28.674  5923  5938 I Unity   : HollowLaws.Game.Perf.LaunchOptions:Apply()
+10-16 11:10:28.674  5923  5938 I Unity   : 
+10-16 11:10:28.827  5923  5938 W Unity   : Could not load 'CustomAssetPacksData.json' : HTTP/1.1 404 Not Found. Default internal id locations will be used instead.
+10-16 11:10:28.827  5923  5938 W Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:10:28.827  5923  5938 W Unity   : UnityEngine.AddressableAssets.Android.PlayAssetDeliveryInitializeOperation:CompleteOverride(String)
+10-16 11:10:28.827  5923  5938 W Unity   : UnityEngine.AsyncOperation:InvokeCompletionEvent()
+10-16 11:10:28.827  5923  5938 W Unity   : 
+10-16 11:10:33.806  5923  5938 I Unity   : [Governor] down: RenderScale1 (p95 83.3 ms > budget 16.7 ms)
+10-16 11:10:33.806  5923  5938 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:10:33.806  5923  5938 I Unity   : HollowLaws.Game.Perf.QualityGovernor:OnWindow(PerfWindow)
+10-16 11:10:33.806  5923  5938 I Unity   : HollowLaws.Game.Perf.PerfRecorder:CloseWindow(Single)
+10-16 11:10:33.806  5923  5938 I Unity   : 
+10-16 11:10:37.434  5923  5938 I Unity   : [CaseTest] shot casetest_01_tour_ambulance_bay.png
+10-16 11:10:37.434  5923  5938 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:10:37.434  5923  5938 I Unity   : HollowLaws.Game.Case.<Shot>d__5:MoveNext()
+10-16 11:10:37.434  5923  5938 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:10:37.434  5923  5938 I Unity   : 
+10-16 11:10:39.257  5923  5938 I Unity   : [CaseTest] shot casetest_02_tour_rotunda.png
+10-16 11:10:39.257  5923  5938 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:10:39.257  5923  5938 I Unity   : HollowLaws.Game.Case.<Shot>d__5:MoveNext()
+10-16 11:10:39.257  5923  5938 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:10:39.257  5923  5938 I Unity   : 
+10-16 11:10:41.104  5923  5938 I Unity   : [CaseTest] shot casetest_03_tour_ward_lower.png
+10-16 11:10:41.104  5923  5938 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:10:41.104  5923  5938 I Unity   : HollowLaws.Game.Case.<Shot>d__5:MoveNext()
+10-16 11:10:41.104  5923  5938 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:10:41.104  5923  5938 I Unity   : 
+10-16 11:10:42.934  5923  5938 I Unity   : [CaseTest] shot casetest_04_tour_linen_store.png
+10-16 11:10:42.934  5923  5938 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:10:42.934  5923  5938 I Unity   : HollowLaws.Game.Case.<Shot>d__5:MoveNext()
+10-16 11:10:42.934  5923  5938 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:10:42.934  5923  5938 I Unity   : 
+10-16 11:10:44.771  5923  5938 I Unity   : [CaseTest] shot casetest_05_tour_annexe_hall.png
+10-16 11:10:44.771  5923  5938 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:10:44.771  5923  5938 I Unity   : HollowLaws.Game.Case.<Shot>d__5:MoveNext()
+10-16 11:10:44.771  5923  5938 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:10:44.771  5923  5938 I Unity   : 
+10-16 11:10:46.603  5923  5938 I Unity   : [CaseTest] shot casetest_06_tour_hydro_baths.png
+10-16 11:10:46.603  5923  5938 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:10:46.603  5923  5938 I Unity   : HollowLaws.Game.Case.<Shot>d__5:MoveNext()
+10-16 11:10:46.603  5923  5938 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:10:46.603  5923  5938 I Unity   : 
+10-16 11:10:48.432  5923  5938 I Unity   : [CaseTest] shot casetest_07_tour_boiler.png
+10-16 11:10:48.432  5923  5938 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:10:48.432  5923  5938 I Unity   : HollowLaws.Game.Case.<Shot>d__5:MoveNext()
+10-16 11:10:48.432  5923  5938 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:10:48.432  5923  5938 I Unity   : 
+10-16 11:10:48.818  5923  5938 I Unity   : [Governor] down: RenderScale2 (p95 33.3 ms > budget 16.7 ms)
+10-16 11:10:48.818  5923  5938 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:10:48.818  5923  5938 I Unity   : HollowLaws.Game.Perf.QualityGovernor:OnWindow(PerfWindow)
+10-16 11:10:48.818  5923  5938 I Unity   : HollowLaws.Game.Perf.PerfRecorder:CloseWindow(Single)
+10-16 11:10:48.818  5923  5938 I Unity   : 
+10-16 11:10:50.266  5923  5938 I Unity   : [CaseTest] shot casetest_08_tour_morgue.png
+10-16 11:10:50.266  5923  5938 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:10:50.266  5923  5938 I Unity   : HollowLaws.Game.Case.<Shot>d__5:MoveNext()
+10-16 11:10:50.266  5923  5938 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:10:50.266  5923  5938 I Unity   : 
+10-16 11:10:52.100  5923  5938 I Unity   : [CaseTest] shot casetest_09_tour_ward_upper.png
+10-16 11:10:52.100  5923  5938 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:10:52.100  5923  5938 I Unity   : HollowLaws.Game.Case.<Shot>d__5:MoveNext()
+10-16 11:10:52.100  5923  5938 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:10:52.100  5923  5938 I Unity   : 
+10-16 11:10:53.928  5923  5938 I Unity   : [CaseTest] shot casetest_10_tour_matron_office.png
+10-16 11:10:53.928  5923  5938 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:10:53.928  5923  5938 I Unity   : HollowLaws.Game.Case.<Shot>d__5:MoveNext()
+10-16 11:10:53.928  5923  5938 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:10:53.928  5923  5938 I Unity   : 
+10-16 11:10:55.755  5923  5938 I Unity   : [CaseTest] shot casetest_11_tour_solarium.png
+10-16 11:10:55.755  5923  5938 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:10:55.755  5923  5938 I Unity   : HollowLaws.Game.Case.<Shot>d__5:MoveNext()
+10-16 11:10:55.755  5923  5938 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:10:55.755  5923  5938 I Unity   : 
+10-16 11:10:56.074  5923  5938 I Unity   : [CaseTest] tour done
+10-16 11:10:56.074  5923  5938 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:10:56.074  5923  5938 I Unity   : HollowLaws.Game.Case.<Tour>d__7:MoveNext()
+10-16 11:10:56.074  5923  5938 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:10:56.074  5923  5938 I Unity   : 
+10-16 11:11:13.860  5923  5938 I Unity   : [Governor] down: RenderScale3 (p95 33.3 ms > budget 16.7 ms)
+10-16 11:11:13.860  5923  5938 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:11:13.860  5923  5938 I Unity   : HollowLaws.Game.Perf.QualityGovernor:OnWindow(PerfWindow)
+10-16 11:11:13.860  5923  5938 I Unity   : HollowLaws.Game.Perf.PerfRecorder:CloseWindow(Single)
+10-16 11:11:13.860  5923  5938 I Unity   : 

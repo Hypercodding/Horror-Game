@@ -1,0 +1,137 @@
+--------- beginning of main
+10-16 11:03:21.813  4743  4743 V Unity   : Context Type: GameActivity
+10-16 11:03:21.823  4743  4761 I Unity   : UnityApplication::CreateInstance
+10-16 11:03:21.823  4743  4761 I Unity   : GameActivity Package Version '4.4.0'
+10-16 11:03:21.824  4743  4761 I Unity   : Starting Game Loop
+10-16 11:03:21.850  4743  4761 I Unity   : Handle cmd APP_CMD_START(11)
+10-16 11:03:21.860  4743  4761 I Unity   : Handle cmd APP_CMD_RESUME(12)
+10-16 11:03:21.903  4743  4761 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+10-16 11:03:21.929  4743  4761 I Unity   : Handle cmd APP_CMD_CONTENT_RECT_CHANGED(5)
+10-16 11:03:21.939  4743  4761 I Unity   : Handle cmd APP_CMD_INIT_WINDOW(1)
+10-16 11:03:21.954  4743  4761 I Unity   : MemoryManager: Using 'Dynamic Heap' Allocator.
+10-16 11:03:22.112  4743  4761 I Unity   : SystemInfo CPU = ARM64 FP ASIMD AES, Cores = 4, Memory = 3920mb
+10-16 11:03:22.112  4743  4761 I Unity   : SystemInfo ARM big.LITTLE configuration: 4 big (mask: 0xf), 0 little (mask: 0x0)
+10-16 11:03:22.112  4743  4761 I Unity   : ApplicationInfo 'com.hollowlaws.game', Version '1.0', Min API Level '30', Target API Level '36'
+10-16 11:03:22.112  4743  4761 I Unity   : Built from '6000.3/staging' branch, Version '6000.3.26f1 (de8167e7440c)', Build type 'Release', Scripting Backend 'il2cpp', CPU 'arm64-v8a', Stripping 'Enabled'
+10-16 11:03:22.113  4743  4761 I Unity   : Device Model 'Google sdk_gphone64_arm64', OS 'Android OS 16 (API 36)'
+10-16 11:03:22.705  4743  4761 I Unity   : Company Name: Hollow Laws
+10-16 11:03:22.705  4743  4761 I Unity   : Product Name: Hollow Laws
+10-16 11:03:23.770  4743  4761 I Unity   :     HasWindow = 1, HasFocus = 0
+10-16 11:03:23.770  4743  4761 I Unity   : Handle cmd APP_CMD_WINDOW_RESIZED(3)
+10-16 11:03:23.770  4743  4761 I Unity   : Handle cmd APP_CMD_WINDOW_REDRAW_NEEDED(4)
+10-16 11:03:23.770  4743  4761 I Unity   : Handle cmd APP_CMD_GAINED_FOCUS(7)
+10-16 11:03:23.770  4743  4761 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+10-16 11:03:23.986  4743  4761 I Unity   : [Quality] start on High (Apple M1, 3920 MB -> High)
+10-16 11:03:23.986  4743  4761 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:03:23.986  4743  4761 I Unity   : HollowLaws.Game.Perf.LaunchOptions:Apply()
+10-16 11:03:23.986  4743  4761 I Unity   : 
+10-16 11:03:24.359  4743  4761 W Unity   : Could not load 'CustomAssetPacksData.json' : HTTP/1.1 404 Not Found. Default internal id locations will be used instead.
+10-16 11:03:24.359  4743  4761 W Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:03:24.359  4743  4761 W Unity   : UnityEngine.AddressableAssets.Android.PlayAssetDeliveryInitializeOperation:CompleteOverride(String)
+10-16 11:03:24.359  4743  4761 W Unity   : UnityEngine.AsyncOperation:InvokeCompletionEvent()
+10-16 11:03:24.359  4743  4761 W Unity   : 
+10-16 11:03:29.009  4743  4761 I Unity   : [Governor] down: RenderScale1 (p95 33.3 ms > budget 16.7 ms)
+10-16 11:03:29.009  4743  4761 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:03:29.009  4743  4761 I Unity   : HollowLaws.Game.Perf.QualityGovernor:OnWindow(PerfWindow)
+10-16 11:03:29.009  4743  4761 I Unity   : HollowLaws.Game.Perf.PerfRecorder:CloseWindow(Single)
+10-16 11:03:29.009  4743  4761 I Unity   : 
+10-16 11:03:44.204  4743  4761 I Unity   : [Governor] down: RenderScale2 (p95 266.7 ms > budget 16.7 ms)
+10-16 11:03:44.204  4743  4761 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:03:44.204  4743  4761 I Unity   : HollowLaws.Game.Perf.QualityGovernor:OnWindow(PerfWindow)
+10-16 11:03:44.204  4743  4761 I Unity   : HollowLaws.Game.Perf.PerfRecorder:CloseWindow(Single)
+10-16 11:03:44.204  4743  4761 I Unity   : 
+10-16 11:03:44.769  4743  4761 I Unity   : [CaseTest] team: Eli in room.ambulance_bay (Healthy)
+10-16 11:03:44.769  4743  4761 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:03:44.769  4743  4761 I Unity   : HollowLaws.Game.Case.<TeamTest>d__20:MoveNext()
+10-16 11:03:44.769  4743  4761 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:03:44.769  4743  4761 I Unity   : 
+10-16 11:03:45.399  4743  4761 I Unity   : [CaseTest] shot casetest_01_team_0.png
+10-16 11:03:45.399  4743  4761 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:03:45.399  4743  4761 I Unity   : HollowLaws.Game.Case.<Shot>d__5:MoveNext()
+10-16 11:03:45.399  4743  4761 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:03:45.399  4743  4761 I Unity   : 
+10-16 11:03:51.726  4743  4761 I Unity   : [CaseTest] team: Eli in room.ambulance_bay (Healthy)
+10-16 11:03:51.726  4743  4761 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:03:51.726  4743  4761 I Unity   : HollowLaws.Game.Case.<TeamTest>d__20:MoveNext()
+10-16 11:03:51.726  4743  4761 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:03:51.726  4743  4761 I Unity   : 
+10-16 11:03:52.342  4743  4761 I Unity   : [CaseTest] shot casetest_02_team_1.png
+10-16 11:03:52.342  4743  4761 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:03:52.342  4743  4761 I Unity   : HollowLaws.Game.Case.<Shot>d__5:MoveNext()
+10-16 11:03:52.342  4743  4761 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:03:52.342  4743  4761 I Unity   : 
+10-16 11:03:58.674  4743  4761 I Unity   : [CaseTest] team: Eli in room.rotunda (Healthy)
+10-16 11:03:58.674  4743  4761 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:03:58.674  4743  4761 I Unity   : HollowLaws.Game.Case.<TeamTest>d__20:MoveNext()
+10-16 11:03:58.674  4743  4761 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:03:58.674  4743  4761 I Unity   : 
+10-16 11:03:59.220  4743  4761 I Unity   : [Governor] down: RenderScale3 (p95 33.3 ms > budget 16.7 ms)
+10-16 11:03:59.220  4743  4761 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:03:59.220  4743  4761 I Unity   : HollowLaws.Game.Perf.QualityGovernor:OnWindow(PerfWindow)
+10-16 11:03:59.220  4743  4761 I Unity   : HollowLaws.Game.Perf.PerfRecorder:CloseWindow(Single)
+10-16 11:03:59.220  4743  4761 I Unity   : 
+10-16 11:03:59.310  4743  4761 I Unity   : [CaseTest] shot casetest_03_team_2.png
+10-16 11:03:59.310  4743  4761 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:03:59.310  4743  4761 I Unity   : HollowLaws.Game.Case.<Shot>d__5:MoveNext()
+10-16 11:03:59.310  4743  4761 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:03:59.310  4743  4761 I Unity   : 
+10-16 11:04:05.659  4743  4761 I Unity   : [CaseTest] team: Mara in room.rotunda (Healthy)
+10-16 11:04:05.659  4743  4761 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:04:05.659  4743  4761 I Unity   : HollowLaws.Game.Case.<TeamTest>d__20:MoveNext()
+10-16 11:04:05.659  4743  4761 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:04:05.659  4743  4761 I Unity   : 
+10-16 11:04:07.100  4743  4761 I Unity   : [CaseTest] shot casetest_04_team_downed_away.png
+10-16 11:04:07.100  4743  4761 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:04:07.100  4743  4761 I Unity   : HollowLaws.Game.Case.<Shot>d__5:MoveNext()
+10-16 11:04:07.100  4743  4761 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:04:07.100  4743  4761 I Unity   : 
+10-16 11:04:08.258  4743  4761 I Unity   : [CaseTest] shot casetest_05_team_downed_marker.png
+10-16 11:04:08.258  4743  4761 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:04:08.258  4743  4761 I Unity   : HollowLaws.Game.Case.<Shot>d__5:MoveNext()
+10-16 11:04:08.258  4743  4761 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:04:08.258  4743  4761 I Unity   : 
+10-16 11:04:10.578  4743  4761 I Unity   : [CaseTest] shot casetest_06_team_reviving.png
+10-16 11:04:10.578  4743  4761 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:04:10.578  4743  4761 I Unity   : HollowLaws.Game.Case.<Shot>d__5:MoveNext()
+10-16 11:04:10.578  4743  4761 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:04:10.578  4743  4761 I Unity   : 
+10-16 11:04:11.526  4743  4761 I Unity   : [CaseTest] shot casetest_07_team_3.png
+10-16 11:04:11.526  4743  4761 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:04:11.526  4743  4761 I Unity   : HollowLaws.Game.Case.<Shot>d__5:MoveNext()
+10-16 11:04:11.526  4743  4761 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:04:11.526  4743  4761 I Unity   : 
+10-16 11:04:14.266  4743  4761 I Unity   : [Governor] down: FogCards (p95 33.3 ms > budget 16.7 ms)
+10-16 11:04:14.266  4743  4761 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:04:14.266  4743  4761 I Unity   : HollowLaws.Game.Perf.QualityGovernor:OnWindow(PerfWindow)
+10-16 11:04:14.266  4743  4761 I Unity   : HollowLaws.Game.Perf.PerfRecorder:CloseWindow(Single)
+10-16 11:04:14.266  4743  4761 I Unity   : 
+10-16 11:04:17.839  4743  4761 I Unity   : [CaseTest] team: Eli in room.rotunda (Healthy)
+10-16 11:04:17.839  4743  4761 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:04:17.839  4743  4761 I Unity   : HollowLaws.Game.Case.<TeamTest>d__20:MoveNext()
+10-16 11:04:17.839  4743  4761 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:04:17.839  4743  4761 I Unity   : 
+10-16 11:04:18.471  4743  4761 I Unity   : [CaseTest] shot casetest_08_team_4.png
+10-16 11:04:18.471  4743  4761 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:04:18.471  4743  4761 I Unity   : HollowLaws.Game.Case.<Shot>d__5:MoveNext()
+10-16 11:04:18.471  4743  4761 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:04:18.471  4743  4761 I Unity   : 
+10-16 11:04:24.793  4743  4761 I Unity   : [CaseTest] team: Mara in room.rotunda (Injured)
+10-16 11:04:24.793  4743  4761 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:04:24.793  4743  4761 I Unity   : HollowLaws.Game.Case.<TeamTest>d__20:MoveNext()
+10-16 11:04:24.793  4743  4761 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:04:24.793  4743  4761 I Unity   : 
+10-16 11:04:25.428  4743  4761 I Unity   : [CaseTest] shot casetest_09_team_5.png
+10-16 11:04:25.428  4743  4761 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:04:25.428  4743  4761 I Unity   : HollowLaws.Game.Case.<Shot>d__5:MoveNext()
+10-16 11:04:25.428  4743  4761 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:04:25.428  4743  4761 I Unity   : 
+10-16 11:04:25.730  4743  4761 I Unity   : [CaseTest] team done; sideways slide 0.002 m per metre walked
+10-16 11:04:25.730  4743  4761 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:04:25.730  4743  4761 I Unity   : HollowLaws.Game.Case.<TeamTest>d__20:MoveNext()
+10-16 11:04:25.730  4743  4761 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:04:25.730  4743  4761 I Unity   : 
+10-16 11:04:29.320  4743  4761 I Unity   : [Governor] down: ParticleCap (p95 33.3 ms > budget 16.7 ms)
+10-16 11:04:29.320  4743  4761 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:04:29.320  4743  4761 I Unity   : HollowLaws.Game.Perf.QualityGovernor:OnWindow(PerfWindow)
+10-16 11:04:29.320  4743  4761 I Unity   : HollowLaws.Game.Perf.PerfRecorder:CloseWindow(Single)
+10-16 11:04:29.320  4743  4761 I Unity   : 

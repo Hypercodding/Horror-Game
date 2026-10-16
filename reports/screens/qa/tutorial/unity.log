@@ -1,0 +1,292 @@
+--------- beginning of main
+10-16 11:04:32.317  5360  5360 V Unity   : Context Type: GameActivity
+10-16 11:04:32.323  5360  5376 I Unity   : UnityApplication::CreateInstance
+10-16 11:04:32.323  5360  5376 I Unity   : GameActivity Package Version '4.4.0'
+10-16 11:04:32.323  5360  5376 I Unity   : Starting Game Loop
+10-16 11:04:32.327  5360  5376 I Unity   : Handle cmd APP_CMD_START(11)
+10-16 11:04:32.332  5360  5376 I Unity   : Handle cmd APP_CMD_RESUME(12)
+10-16 11:04:32.348  5360  5376 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+10-16 11:04:32.355  5360  5376 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+10-16 11:04:32.357  5360  5376 I Unity   : Handle cmd APP_CMD_CONTENT_RECT_CHANGED(5)
+10-16 11:04:32.359  5360  5376 I Unity   : Handle cmd APP_CMD_INIT_WINDOW(1)
+10-16 11:04:32.370  5360  5376 I Unity   : MemoryManager: Using 'Dynamic Heap' Allocator.
+10-16 11:04:32.402  5360  5376 I Unity   : SystemInfo CPU = ARM64 FP ASIMD AES, Cores = 4, Memory = 3920mb
+10-16 11:04:32.402  5360  5376 I Unity   : SystemInfo ARM big.LITTLE configuration: 4 big (mask: 0xf), 0 little (mask: 0x0)
+10-16 11:04:32.402  5360  5376 I Unity   : ApplicationInfo 'com.hollowlaws.game', Version '1.0', Min API Level '30', Target API Level '36'
+10-16 11:04:32.402  5360  5376 I Unity   : Built from '6000.3/staging' branch, Version '6000.3.26f1 (de8167e7440c)', Build type 'Release', Scripting Backend 'il2cpp', CPU 'arm64-v8a', Stripping 'Enabled'
+10-16 11:04:32.402  5360  5376 I Unity   : Device Model 'Google sdk_gphone64_arm64', OS 'Android OS 16 (API 36)'
+10-16 11:04:32.574  5360  5376 I Unity   : Company Name: Hollow Laws
+10-16 11:04:32.574  5360  5376 I Unity   : Product Name: Hollow Laws
+10-16 11:04:32.966  5360  5376 I Unity   :     HasWindow = 1, HasFocus = 0
+10-16 11:04:32.966  5360  5376 I Unity   : Handle cmd APP_CMD_WINDOW_RESIZED(3)
+10-16 11:04:32.966  5360  5376 I Unity   : Handle cmd APP_CMD_WINDOW_REDRAW_NEEDED(4)
+10-16 11:04:32.966  5360  5376 I Unity   : Handle cmd APP_CMD_GAINED_FOCUS(7)
+10-16 11:04:32.966  5360  5376 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+10-16 11:04:33.071  5360  5376 I Unity   : [Quality] start on High (Apple M1, 3920 MB -> High)
+10-16 11:04:33.071  5360  5376 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:04:33.071  5360  5376 I Unity   : HollowLaws.Game.Perf.LaunchOptions:Apply()
+10-16 11:04:33.071  5360  5376 I Unity   : 
+10-16 11:04:33.197  5360  5376 W Unity   : Could not load 'CustomAssetPacksData.json' : HTTP/1.1 404 Not Found. Default internal id locations will be used instead.
+10-16 11:04:33.197  5360  5376 W Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:04:33.197  5360  5376 W Unity   : UnityEngine.AddressableAssets.Android.PlayAssetDeliveryInitializeOperation:CompleteOverride(String)
+10-16 11:04:33.197  5360  5376 W Unity   : UnityEngine.AsyncOperation:InvokeCompletionEvent()
+10-16 11:04:33.197  5360  5376 W Unity   : 
+10-16 11:04:38.094  5360  5376 I Unity   : [Governor] down: RenderScale1 (p95 66.7 ms > budget 16.7 ms)
+10-16 11:04:38.094  5360  5376 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:04:38.094  5360  5376 I Unity   : HollowLaws.Game.Perf.QualityGovernor:OnWindow(PerfWindow)
+10-16 11:04:38.094  5360  5376 I Unity   : HollowLaws.Game.Perf.PerfRecorder:CloseWindow(Single)
+10-16 11:04:38.094  5360  5376 I Unity   : 
+10-16 11:04:38.755  5360  5376 I Unity   : [Tutorial] step 1: Move with your left thumb. Drag on the right side of the screen to look around.
+10-16 11:04:38.755  5360  5376 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:04:38.755  5360  5376 I Unity   : HollowLaws.Game.Case.TutorialGuide:Next(Match)
+10-16 11:04:38.755  5360  5376 I Unity   : HollowLaws.Game.Case.TutorialGuide:LateUpdate()
+10-16 11:04:38.755  5360  5376 I Unity   : 
+10-16 11:04:42.158  5360  5376 I Unity   : [CaseTest] shot casetest_01_tut_01_move.png
+10-16 11:04:42.158  5360  5376 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:04:42.158  5360  5376 I Unity   : HollowLaws.Game.Case.<Shot>d__5:MoveNext()
+10-16 11:04:42.158  5360  5376 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:04:42.158  5360  5376 I Unity   : 
+10-16 11:04:42.463  5360  5376 I Unity   : [Tutorial] step 2: Walk into the reception rotunda. Doors open with the button that appears on them.
+10-16 11:04:42.463  5360  5376 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:04:42.463  5360  5376 I Unity   : HollowLaws.Game.Case.TutorialGuide:Next(Match)
+10-16 11:04:42.463  5360  5376 I Unity   : 
+10-16 11:04:43.692  5360  5376 I Unity   : [CaseTest] shot casetest_02_tut_02_rotunda.png
+10-16 11:04:43.692  5360  5376 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:04:43.692  5360  5376 I Unity   : HollowLaws.Game.Case.<Shot>d__5:MoveNext()
+10-16 11:04:43.692  5360  5376 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:04:43.692  5360  5376 I Unity   : 
+10-16 11:04:44.086  5360  5376 I Unity   : [Tutorial] step 3: She left something behind. Find the marked thing, look at it and tap READ.
+10-16 11:04:44.086  5360  5376 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:04:44.086  5360  5376 I Unity   : HollowLaws.Game.Case.TutorialGuide:Next(Match)
+10-16 11:04:44.086  5360  5376 I Unity   : 
+10-16 11:04:45.237  5360  5376 I Unity   : [CaseTest] shot casetest_03_tut_03_read.png
+10-16 11:04:45.237  5360  5376 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:04:45.237  5360  5376 I Unity   : HollowLaws.Game.Case.<Shot>d__5:MoveNext()
+10-16 11:04:45.237  5360  5376 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:04:45.237  5360  5376 I Unity   : 
+10-16 11:04:46.818  5360  5376 I Unity   : [Tutorial] step 4: The clue says salt stops her. Open the case board (top right) and mark: "It cannot cross an unbroken line of salt."
+10-16 11:04:46.818  5360  5376 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:04:46.818  5360  5376 I Unity   : HollowLaws.Game.Case.TutorialGuide:Next(Match)
+10-16 11:04:46.818  5360  5376 I Unity   : HollowLaws.Game.Sim.SimRunner:Publish()
+10-16 11:04:46.818  5360  5376 I Unity   : HollowLaws.Game.Sim.SimRunner:Advance(Single)
+10-16 11:04:46.818  5360  5376 I Unity   : 
+10-16 11:04:48.826  5360  5376 I Unity   : [CaseTest] shot casetest_04_tut_04_mark.png
+10-16 11:04:48.826  5360  5376 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:04:48.826  5360  5376 I Unity   : HollowLaws.Game.Case.<Shot>d__5:MoveNext()
+10-16 11:04:48.826  5360  5376 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:04:48.826  5360  5376 I Unity   : 
+10-16 11:04:49.151  5360  5376 I Unity   : [Tutorial] step 5: Test it. Take salt from the bin in the linen store: look at the bin and tap TAKE SALT.
+10-16 11:04:49.151  5360  5376 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:04:49.151  5360  5376 I Unity   : HollowLaws.Game.Case.TutorialGuide:Next(Match)
+10-16 11:04:49.151  5360  5376 I Unity   : HollowLaws.Game.Sim.SimRunner:Publish()
+10-16 11:04:49.151  5360  5376 I Unity   : HollowLaws.Game.Sim.SimRunner:Advance(Single)
+10-16 11:04:49.151  5360  5376 I Unity   : 
+10-16 11:04:50.667  5360  5376 I Unity   : [CaseTest] shot casetest_05_tut_05_salt.png
+10-16 11:04:50.667  5360  5376 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:04:50.667  5360  5376 I Unity   : HollowLaws.Game.Case.<Shot>d__5:MoveNext()
+10-16 11:04:50.667  5360  5376 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:04:50.667  5360  5376 I Unity   : 
+10-16 11:04:51.807  5360  5376 I Unity   : [CaseTest] tutorial panel open: (x:274.00, y:734.00, width:520.00, height:316.00), NEXT heading shown False
+10-16 11:04:51.807  5360  5376 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:04:51.807  5360  5376 I Unity   : HollowLaws.Game.Case.<TutorialTest>d__21:MoveNext()
+10-16 11:04:51.807  5360  5376 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:04:51.807  5360  5376 I Unity   : 
+10-16 11:04:51.814  5360  5376 I Unity   : [CaseTest] shot casetest_06_tut_05b_panel_open.png
+10-16 11:04:51.814  5360  5376 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:04:51.814  5360  5376 I Unity   : HollowLaws.Game.Case.<Shot>d__5:MoveNext()
+10-16 11:04:51.814  5360  5376 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:04:51.814  5360  5376 I Unity   : 
+10-16 11:04:53.092  5360  5376 I Unity   : [Governor] down: RenderScale2 (p95 50.0 ms > budget 16.7 ms)
+10-16 11:04:53.092  5360  5376 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:04:53.092  5360  5376 I Unity   : HollowLaws.Game.Perf.QualityGovernor:OnWindow(PerfWindow)
+10-16 11:04:53.092  5360  5376 I Unity   : HollowLaws.Game.Perf.PerfRecorder:CloseWindow(Single)
+10-16 11:04:53.092  5360  5376 I Unity   : 
+10-16 11:04:54.125  5360  5376 I Unity   : [Tutorial] step 6: Stand in this doorway and tap POUR SALT. If salt binds her, she cannot cross the line.
+10-16 11:04:54.125  5360  5376 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:04:54.125  5360  5376 I Unity   : HollowLaws.Game.Case.TutorialGuide:Next(Match)
+10-16 11:04:54.125  5360  5376 I Unity   : HollowLaws.Game.Sim.SimRunner:Publish()
+10-16 11:04:54.125  5360  5376 I Unity   : HollowLaws.Game.Sim.SimRunner:Advance(Single)
+10-16 11:04:54.125  5360  5376 I Unity   : 
+10-16 11:04:55.510  5360  5376 I Unity   : [CaseTest] shot casetest_07_tut_06_pour.png
+10-16 11:04:55.510  5360  5376 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:04:55.510  5360  5376 I Unity   : HollowLaws.Game.Case.<Shot>d__5:MoveNext()
+10-16 11:04:55.510  5360  5376 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:04:55.510  5360  5376 I Unity   : 
+10-16 11:04:57.078  5360  5376 I Unity   : [Tutorial] step 7: She is awake now. Hide: under a bed, in a wardrobe or behind a screen. Look at it and tap HIDE.
+10-16 11:04:57.078  5360  5376 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:04:57.078  5360  5376 I Unity   : HollowLaws.Game.Case.TutorialGuide:Next(Match)
+10-16 11:04:57.078  5360  5376 I Unity   : HollowLaws.Game.Sim.SimRunner:Publish()
+10-16 11:04:57.078  5360  5376 I Unity   : HollowLaws.Game.Sim.SimRunner:Advance(Single)
+10-16 11:04:57.078  5360  5376 I Unity   : 
+10-16 11:04:58.648  5360  5376 I Unity   : [CaseTest] shot casetest_08_tut_07_hide.png
+10-16 11:04:58.648  5360  5376 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:04:58.648  5360  5376 I Unity   : HollowLaws.Game.Case.<Shot>d__5:MoveNext()
+10-16 11:04:58.648  5360  5376 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:04:58.648  5360  5376 I Unity   : 
+10-16 11:05:00.241  5360  5376 I Unity   : [Tutorial] step 8: Stay still and quiet until her steps fade. Then tap LEAVE.
+10-16 11:05:00.241  5360  5376 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:05:00.241  5360  5376 I Unity   : HollowLaws.Game.Case.TutorialGuide:Next(Match)
+10-16 11:05:00.241  5360  5376 I Unity   : HollowLaws.Game.Sim.SimRunner:Publish()
+10-16 11:05:00.241  5360  5376 I Unity   : HollowLaws.Game.Sim.SimRunner:Advance(Single)
+10-16 11:05:00.241  5360  5376 I Unity   : 
+10-16 11:05:02.204  5360  5376 I Unity   : [CaseTest] shot casetest_09_tut_08_leave.png
+10-16 11:05:02.204  5360  5376 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:05:02.204  5360  5376 I Unity   : HollowLaws.Game.Case.<Shot>d__5:MoveNext()
+10-16 11:05:02.204  5360  5376 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:05:02.204  5360  5376 I Unity   : 
+10-16 11:05:02.554  5360  5376 I Unity   : [Tutorial] step 9: To bind her, carry the pouch of salt (her binding item) to her lair. Walk over it to pick it up.
+10-16 11:05:02.554  5360  5376 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:05:02.554  5360  5376 I Unity   : HollowLaws.Game.Case.TutorialGuide:Next(Match)
+10-16 11:05:02.554  5360  5376 I Unity   : HollowLaws.Game.Sim.SimRunner:Publish()
+10-16 11:05:02.554  5360  5376 I Unity   : HollowLaws.Game.Sim.SimRunner:Advance(Single)
+10-16 11:05:02.554  5360  5376 I Unity   : 
+10-16 11:05:04.105  5360  5376 I Unity   : [CaseTest] shot casetest_10_tut_09_item.png
+10-16 11:05:04.105  5360  5376 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:05:04.105  5360  5376 I Unity   : HollowLaws.Game.Case.<Shot>d__5:MoveNext()
+10-16 11:05:04.105  5360  5376 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:05:04.105  5360  5376 I Unity   : 
+10-16 11:05:04.451  5360  5376 I Unity   : [Tutorial] step 10: Take it to her lair: the solarium. Stay in the room while the binding takes.
+10-16 11:05:04.451  5360  5376 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:05:04.451  5360  5376 I Unity   : HollowLaws.Game.Case.TutorialGuide:Next(Match)
+10-16 11:05:04.451  5360  5376 I Unity   : 
+10-16 11:05:05.642  5360  5376 I Unity   : [CaseTest] shot casetest_11_tut_10_lair.png
+10-16 11:05:05.642  5360  5376 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:05:05.642  5360  5376 I Unity   : HollowLaws.Game.Case.<Shot>d__5:MoveNext()
+10-16 11:05:05.642  5360  5376 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:05:05.642  5360  5376 I Unity   : 
+10-16 11:05:05.954  5360  5376 E Unity   : Can't add component because class 'SphereCollider' doesn't exist!
+10-16 11:05:05.954  5360  5376 E Unity   : UnityEngine.GameObject:CreatePrimitive(PrimitiveType)
+10-16 11:05:05.954  5360  5376 E Unity   : HollowLaws.Game.Case.BindingView:Ring(Match)
+10-16 11:05:05.954  5360  5376 E Unity   : HollowLaws.Game.Case.BindingView:OnEvent(SimEvent)
+10-16 11:05:05.954  5360  5376 E Unity   : HollowLaws.Game.Sim.SimRunner:Publish()
+10-16 11:05:05.954  5360  5376 E Unity   : HollowLaws.Game.Sim.SimRunner:Advance(Single)
+10-16 11:05:05.954  5360  5376 E Unity   : 
+10-16 11:05:05.954  5360  5376 E Unity   : [ line 1025635928]
+10-16 11:05:05.954  5360  5376 E Unity   : 
+10-16 11:05:05.955  5360  5376 E Unity   : Can't add component because class 'SphereCollider' doesn't exist!
+10-16 11:05:05.955  5360  5376 E Unity   : UnityEngine.GameObject:CreatePrimitive(PrimitiveType)
+10-16 11:05:05.955  5360  5376 E Unity   : HollowLaws.Game.Case.BindingView:Ring(Match)
+10-16 11:05:05.955  5360  5376 E Unity   : HollowLaws.Game.Case.BindingView:OnEvent(SimEvent)
+10-16 11:05:05.955  5360  5376 E Unity   : HollowLaws.Game.Sim.SimRunner:Publish()
+10-16 11:05:05.955  5360  5376 E Unity   : HollowLaws.Game.Sim.SimRunner:Advance(Single)
+10-16 11:05:05.955  5360  5376 E Unity   : 
+10-16 11:05:05.955  5360  5376 E Unity   : [ line 1025635928]
+10-16 11:05:05.955  5360  5376 E Unity   : 
+10-16 11:05:05.957  5360  5376 E Unity   : Can't add component because class 'SphereCollider' doesn't exist!
+10-16 11:05:05.957  5360  5376 E Unity   : UnityEngine.GameObject:CreatePrimitive(PrimitiveType)
+10-16 11:05:05.957  5360  5376 E Unity   : HollowLaws.Game.Case.BindingView:Ring(Match)
+10-16 11:05:05.957  5360  5376 E Unity   : HollowLaws.Game.Case.BindingView:OnEvent(SimEvent)
+10-16 11:05:05.957  5360  5376 E Unity   : HollowLaws.Game.Sim.SimRunner:Publish()
+10-16 11:05:05.957  5360  5376 E Unity   : HollowLaws.Game.Sim.SimRunner:Advance(Single)
+10-16 11:05:05.957  5360  5376 E Unity   : 
+10-16 11:05:05.957  5360  5376 E Unity   : [ line 1025635928]
+10-16 11:05:05.957  5360  5376 E Unity   : 
+10-16 11:05:05.957  5360  5376 E Unity   : Can't add component because class 'SphereCollider' doesn't exist!
+10-16 11:05:05.957  5360  5376 E Unity   : UnityEngine.GameObject:CreatePrimitive(PrimitiveType)
+10-16 11:05:05.957  5360  5376 E Unity   : HollowLaws.Game.Case.BindingView:Ring(Match)
+10-16 11:05:05.957  5360  5376 E Unity   : HollowLaws.Game.Case.BindingView:OnEvent(SimEvent)
+10-16 11:05:05.957  5360  5376 E Unity   : HollowLaws.Game.Sim.SimRunner:Publish()
+10-16 11:05:05.957  5360  5376 E Unity   : HollowLaws.Game.Sim.SimRunner:Advance(Single)
+10-16 11:05:05.957  5360  5376 E Unity   : 
+10-16 11:05:05.957  5360  5376 E Unity   : [ line 1025635928]
+10-16 11:05:05.957  5360  5376 E Unity   : 
+10-16 11:05:05.957  5360  5376 E Unity   : Can't add component because class 'SphereCollider' doesn't exist!
+10-16 11:05:05.957  5360  5376 E Unity   : UnityEngine.GameObject:CreatePrimitive(PrimitiveType)
+10-16 11:05:05.957  5360  5376 E Unity   : HollowLaws.Game.Case.BindingView:Ring(Match)
+10-16 11:05:05.957  5360  5376 E Unity   : HollowLaws.Game.Case.BindingView:OnEvent(SimEvent)
+10-16 11:05:05.957  5360  5376 E Unity   : HollowLaws.Game.Sim.SimRunner:Publish()
+10-16 11:05:05.957  5360  5376 E Unity   : HollowLaws.Game.Sim.SimRunner:Advance(Single)
+10-16 11:05:05.957  5360  5376 E Unity   : 
+10-16 11:05:05.957  5360  5376 E Unity   : [ line 1025635928]
+10-16 11:05:05.957  5360  5376 E Unity   : 
+10-16 11:05:05.958  5360  5376 E Unity   : Can't add component because class 'SphereCollider' doesn't exist!
+10-16 11:05:05.958  5360  5376 E Unity   : UnityEngine.GameObject:CreatePrimitive(PrimitiveType)
+10-16 11:05:05.958  5360  5376 E Unity   : HollowLaws.Game.Case.BindingView:Ring(Match)
+10-16 11:05:05.958  5360  5376 E Unity   : HollowLaws.Game.Case.BindingView:OnEvent(SimEvent)
+10-16 11:05:05.958  5360  5376 E Unity   : HollowLaws.Game.Sim.SimRunner:Publish()
+10-16 11:05:05.958  5360  5376 E Unity   : HollowLaws.Game.Sim.SimRunner:Advance(Single)
+10-16 11:05:05.958  5360  5376 E Unity   : 
+10-16 11:05:05.958  5360  5376 E Unity   : [ line 1025635928]
+10-16 11:05:05.958  5360  5376 E Unity   : 
+10-16 11:05:05.958  5360  5376 E Unity   : Can't add component because class 'SphereCollider' doesn't exist!
+10-16 11:05:05.958  5360  5376 E Unity   : UnityEngine.GameObject:CreatePrimitive(PrimitiveType)
+10-16 11:05:05.958  5360  5376 E Unity   : HollowLaws.Game.Case.BindingView:Ring(Match)
+10-16 11:05:05.958  5360  5376 E Unity   : HollowLaws.Game.Case.BindingView:OnEvent(SimEvent)
+10-16 11:05:05.958  5360  5376 E Unity   : HollowLaws.Game.Sim.SimRunner:Publish()
+10-16 11:05:05.958  5360  5376 E Unity   : HollowLaws.Game.Sim.SimRunner:Advance(Single)
+10-16 11:05:05.958  5360  5376 E Unity   : 
+10-16 11:05:05.958  5360  5376 E Unity   : [ line 1025635928]
+10-16 11:05:05.958  5360  5376 E Unity   : 
+10-16 11:05:08.141  5360  5376 I Unity   : [Governor] down: RenderScale3 (p95 50.0 ms > budget 16.7 ms)
+10-16 11:05:08.141  5360  5376 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:05:08.141  5360  5376 I Unity   : HollowLaws.Game.Perf.QualityGovernor:OnWindow(PerfWindow)
+10-16 11:05:08.141  5360  5376 I Unity   : HollowLaws.Game.Perf.PerfRecorder:CloseWindow(Single)
+10-16 11:05:08.141  5360  5376 I Unity   : 
+10-16 11:05:23.134  5360  5376 I Unity   : [Governor] down: FogCards (p95 33.3 ms > budget 16.7 ms)
+10-16 11:05:23.134  5360  5376 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:05:23.134  5360  5376 I Unity   : HollowLaws.Game.Perf.QualityGovernor:OnWindow(PerfWindow)
+10-16 11:05:23.134  5360  5376 I Unity   : HollowLaws.Game.Perf.PerfRecorder:CloseWindow(Single)
+10-16 11:05:23.134  5360  5376 I Unity   : 
+10-16 11:05:27.983  5360  5376 I Unity   : [Caught] windup
+10-16 11:05:27.983  5360  5376 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:05:27.983  5360  5376 I Unity   : HollowLaws.Game.Player.<Windup>d__59:MoveNext()
+10-16 11:05:27.983  5360  5376 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:05:27.983  5360  5376 I Unity   : HollowLaws.Game.Player.CaughtView:OnSimEvent(SimEvent)
+10-16 11:05:27.983  5360  5376 I Unity   : HollowLaws.Game.Sim.SimRunner:Publish()
+10-16 11:05:27.983  5360  5376 I Unity   : HollowLaws.Game.Sim.SimRunner:Advance(Single)
+10-16 11:05:27.983  5360  5376 I Unity   : 
+10-16 11:05:31.873  5360  5376 I Unity   : [Caught] windup
+10-16 11:05:31.873  5360  5376 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:05:31.873  5360  5376 I Unity   : HollowLaws.Game.Player.<Windup>d__59:MoveNext()
+10-16 11:05:31.873  5360  5376 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:05:31.873  5360  5376 I Unity   : HollowLaws.Game.Player.CaughtView:OnSimEvent(SimEvent)
+10-16 11:05:31.873  5360  5376 I Unity   : HollowLaws.Game.Sim.SimRunner:Publish()
+10-16 11:05:31.873  5360  5376 I Unity   : HollowLaws.Game.Sim.SimRunner:Advance(Single)
+10-16 11:05:31.873  5360  5376 I Unity   : 
+10-16 11:05:35.570  5360  5376 I Unity   : [Caught] windup
+10-16 11:05:35.570  5360  5376 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:05:35.570  5360  5376 I Unity   : HollowLaws.Game.Player.<Windup>d__59:MoveNext()
+10-16 11:05:35.570  5360  5376 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:05:35.570  5360  5376 I Unity   : HollowLaws.Game.Player.CaughtView:OnSimEvent(SimEvent)
+10-16 11:05:35.570  5360  5376 I Unity   : HollowLaws.Game.Sim.SimRunner:Publish()
+10-16 11:05:35.570  5360  5376 I Unity   : HollowLaws.Game.Sim.SimRunner:Advance(Single)
+10-16 11:05:35.570  5360  5376 I Unity   : 
+10-16 11:05:38.021  5360  5376 I Unity   : [CaseTest] tutorial: carried= delivered=True bound=True
+10-16 11:05:38.021  5360  5376 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:05:38.021  5360  5376 I Unity   : HollowLaws.Game.Case.<TutorialTest>d__21:MoveNext()
+10-16 11:05:38.021  5360  5376 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:05:38.021  5360  5376 I Unity   : 
+10-16 11:05:38.021  5360  5376 I Unity   : [Tutorial] step 11: She is bound. Get out through the ambulance bay.
+10-16 11:05:38.021  5360  5376 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:05:38.021  5360  5376 I Unity   : HollowLaws.Game.Case.TutorialGuide:Next(Match)
+10-16 11:05:38.021  5360  5376 I Unity   : 
+10-16 11:05:38.029  5360  5376 I Unity   : [CaseTest] shot casetest_12_tut_11_escape.png
+10-16 11:05:38.029  5360  5376 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:05:38.029  5360  5376 I Unity   : HollowLaws.Game.Case.<Shot>d__5:MoveNext()
+10-16 11:05:38.029  5360  5376 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:05:38.029  5360  5376 I Unity   : 
+10-16 11:05:38.153  5360  5376 I Unity   : [Governor] down: ParticleCap (p95 50.0 ms > budget 16.7 ms)
+10-16 11:05:38.153  5360  5376 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:05:38.153  5360  5376 I Unity   : HollowLaws.Game.Perf.QualityGovernor:OnWindow(PerfWindow)
+10-16 11:05:38.153  5360  5376 I Unity   : HollowLaws.Game.Perf.PerfRecorder:CloseWindow(Single)
+10-16 11:05:38.153  5360  5376 I Unity   : 
+10-16 11:05:42.983  5360  5376 I Unity   : [CaseTest] shot casetest_13_tut_12_end.png
+10-16 11:05:42.983  5360  5376 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:05:42.983  5360  5376 I Unity   : HollowLaws.Game.Case.<Shot>d__5:MoveNext()
+10-16 11:05:42.983  5360  5376 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:05:42.983  5360  5376 I Unity   : 
+10-16 11:05:43.300  5360  5376 I Unity   : [CaseTest] tutorial done
+10-16 11:05:43.300  5360  5376 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:05:43.300  5360  5376 I Unity   : HollowLaws.Game.Case.<TutorialTest>d__21:MoveNext()
+10-16 11:05:43.300  5360  5376 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:05:43.300  5360  5376 I Unity   : 
+10-16 11:05:53.171  5360  5376 I Unity   : [Governor] down: ShadowResolution (p95 33.3 ms > budget 16.7 ms)
+10-16 11:05:53.171  5360  5376 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:05:53.171  5360  5376 I Unity   : HollowLaws.Game.Perf.QualityGovernor:OnWindow(PerfWindow)
+10-16 11:05:53.171  5360  5376 I Unity   : HollowLaws.Game.Perf.PerfRecorder:CloseWindow(Single)
+10-16 11:05:53.171  5360  5376 I Unity   : 
+10-16 11:06:23.252  5360  5376 I Unity   : [Governor] down: TeammateShadows (p95 33.3 ms > budget 16.7 ms)
+10-16 11:06:23.252  5360  5376 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:06:23.252  5360  5376 I Unity   : HollowLaws.Game.Perf.QualityGovernor:OnWindow(PerfWindow)
+10-16 11:06:23.252  5360  5376 I Unity   : HollowLaws.Game.Perf.PerfRecorder:CloseWindow(Single)
+10-16 11:06:23.252  5360  5376 I Unity   : 

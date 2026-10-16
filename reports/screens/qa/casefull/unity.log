@@ -1,0 +1,373 @@
+--------- beginning of main
+10-16 11:06:24.254  5584  5584 V Unity   : Context Type: GameActivity
+10-16 11:06:24.258  5584  5600 I Unity   : UnityApplication::CreateInstance
+10-16 11:06:24.258  5584  5600 I Unity   : GameActivity Package Version '4.4.0'
+10-16 11:06:24.258  5584  5600 I Unity   : Starting Game Loop
+10-16 11:06:24.264  5584  5600 I Unity   : Handle cmd APP_CMD_START(11)
+10-16 11:06:24.267  5584  5600 I Unity   : Handle cmd APP_CMD_RESUME(12)
+10-16 11:06:24.280  5584  5600 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+10-16 11:06:24.288  5584  5600 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+10-16 11:06:24.288  5584  5600 I Unity   : Handle cmd APP_CMD_CONTENT_RECT_CHANGED(5)
+10-16 11:06:24.289  5584  5600 I Unity   : Handle cmd APP_CMD_INIT_WINDOW(1)
+10-16 11:06:24.294  5584  5600 I Unity   : MemoryManager: Using 'Dynamic Heap' Allocator.
+10-16 11:06:24.326  5584  5600 I Unity   : SystemInfo CPU = ARM64 FP ASIMD AES, Cores = 4, Memory = 3920mb
+10-16 11:06:24.327  5584  5600 I Unity   : SystemInfo ARM big.LITTLE configuration: 4 big (mask: 0xf), 0 little (mask: 0x0)
+10-16 11:06:24.327  5584  5600 I Unity   : ApplicationInfo 'com.hollowlaws.game', Version '1.0', Min API Level '30', Target API Level '36'
+10-16 11:06:24.327  5584  5600 I Unity   : Built from '6000.3/staging' branch, Version '6000.3.26f1 (de8167e7440c)', Build type 'Release', Scripting Backend 'il2cpp', CPU 'arm64-v8a', Stripping 'Enabled'
+10-16 11:06:24.327  5584  5600 I Unity   : Device Model 'Google sdk_gphone64_arm64', OS 'Android OS 16 (API 36)'
+10-16 11:06:24.462  5584  5600 I Unity   : Company Name: Hollow Laws
+10-16 11:06:24.462  5584  5600 I Unity   : Product Name: Hollow Laws
+10-16 11:06:24.851  5584  5600 I Unity   :     HasWindow = 1, HasFocus = 0
+10-16 11:06:24.851  5584  5600 I Unity   : Handle cmd APP_CMD_WINDOW_RESIZED(3)
+10-16 11:06:24.851  5584  5600 I Unity   : Handle cmd APP_CMD_WINDOW_REDRAW_NEEDED(4)
+10-16 11:06:24.851  5584  5600 I Unity   : Handle cmd APP_CMD_GAINED_FOCUS(7)
+10-16 11:06:24.851  5584  5600 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+10-16 11:06:24.958  5584  5600 I Unity   : [Quality] start on High (Apple M1, 3920 MB -> High)
+10-16 11:06:24.958  5584  5600 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:06:24.958  5584  5600 I Unity   : HollowLaws.Game.Perf.LaunchOptions:Apply()
+10-16 11:06:24.958  5584  5600 I Unity   : 
+10-16 11:06:25.104  5584  5600 W Unity   : Could not load 'CustomAssetPacksData.json' : HTTP/1.1 404 Not Found. Default internal id locations will be used instead.
+10-16 11:06:25.104  5584  5600 W Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:06:25.104  5584  5600 W Unity   : UnityEngine.AddressableAssets.Android.PlayAssetDeliveryInitializeOperation:CompleteOverride(String)
+10-16 11:06:25.104  5584  5600 W Unity   : UnityEngine.AsyncOperation:InvokeCompletionEvent()
+10-16 11:06:25.104  5584  5600 W Unity   : 
+10-16 11:06:29.971  5584  5600 I Unity   : [Governor] down: RenderScale1 (p95 83.3 ms > budget 16.7 ms)
+10-16 11:06:29.971  5584  5600 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:06:29.971  5584  5600 I Unity   : HollowLaws.Game.Perf.QualityGovernor:OnWindow(PerfWindow)
+10-16 11:06:29.971  5584  5600 I Unity   : HollowLaws.Game.Perf.PerfRecorder:CloseWindow(Single)
+10-16 11:06:29.971  5584  5600 I Unity   : 
+10-16 11:06:31.822  5584  5600 I Unity   : [CaseTest] case: laws law.blind_to_candlelight(hidden), law.hunts_last_speaker_of_name, law.unobserved_motion; lair room.solarium; clues 10; items 3
+10-16 11:06:31.822  5584  5600 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:06:31.822  5584  5600 I Unity   : HollowLaws.Game.Case.<Run>d__25:MoveNext()
+10-16 11:06:31.822  5584  5600 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:06:31.822  5584  5600 I Unity   : 
+10-16 11:06:31.833  5584  5600 I Unity   : [CaseTest] shot casetest_01_start.png
+10-16 11:06:31.833  5584  5600 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:06:31.833  5584  5600 I Unity   : HollowLaws.Game.Case.<Shot>d__5:MoveNext()
+10-16 11:06:31.833  5584  5600 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:06:31.833  5584  5600 I Unity   : 
+10-16 11:06:33.992  5584  5600 I Unity   : [CaseTest] shot casetest_02_clue_document.png
+10-16 11:06:33.992  5584  5600 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:06:33.992  5584  5600 I Unity   : HollowLaws.Game.Case.<Shot>d__5:MoveNext()
+10-16 11:06:33.992  5584  5600 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:06:33.992  5584  5600 I Unity   : 
+10-16 11:06:34.304  5584  5600 I Unity   : [CaseTest] read clue.patient_record_name in room.rotunda: found=True
+10-16 11:06:34.304  5584  5600 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:06:34.304  5584  5600 I Unity   : HollowLaws.Game.Case.<Run>d__25:MoveNext()
+10-16 11:06:34.304  5584  5600 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:06:34.304  5584  5600 I Unity   : 
+10-16 11:06:35.125  5584  5600 I Unity   : [CaseTest] shot casetest_03_panel_auto_open.png
+10-16 11:06:35.125  5584  5600 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:06:35.125  5584  5600 I Unity   : HollowLaws.Game.Case.<Shot>d__5:MoveNext()
+10-16 11:06:35.125  5584  5600 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:06:35.125  5584  5600 I Unity   : 
+10-16 11:06:42.446  5584  5600 I Unity   : [CaseTest] panel after 7.8 s: alpha 0.00
+10-16 11:06:42.446  5584  5600 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:06:42.446  5584  5600 I Unity   : HollowLaws.Game.Case.<Run>d__25:MoveNext()
+10-16 11:06:42.446  5584  5600 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:06:42.446  5584  5600 I Unity   : 
+10-16 11:06:42.451  5584  5600 I Unity   : [CaseTest] shot casetest_04_panel_auto_closed.png
+10-16 11:06:42.451  5584  5600 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:06:42.451  5584  5600 I Unity   : HollowLaws.Game.Case.<Shot>d__5:MoveNext()
+10-16 11:06:42.451  5584  5600 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:06:42.451  5584  5600 I Unity   : 
+10-16 11:06:44.616  5584  5600 I Unity   : [CaseTest] read clue.tape_dont_say in room.ward_lower: found=True
+10-16 11:06:44.616  5584  5600 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:06:44.616  5584  5600 I Unity   : HollowLaws.Game.Case.<Run>d__25:MoveNext()
+10-16 11:06:44.616  5584  5600 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:06:44.616  5584  5600 I Unity   : 
+10-16 11:06:45.008  5584  5600 I Unity   : [Governor] down: RenderScale2 (p95 33.3 ms > budget 16.7 ms)
+10-16 11:06:45.008  5584  5600 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:06:45.008  5584  5600 I Unity   : HollowLaws.Game.Perf.QualityGovernor:OnWindow(PerfWindow)
+10-16 11:06:45.008  5584  5600 I Unity   : HollowLaws.Game.Perf.PerfRecorder:CloseWindow(Single)
+10-16 11:06:45.008  5584  5600 I Unity   : 
+10-16 11:06:46.463  5584  5600 I Unity   : [CaseTest] read clue.footage_gap in room.rotunda: found=True
+10-16 11:06:46.463  5584  5600 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:06:46.463  5584  5600 I Unity   : HollowLaws.Game.Case.<Run>d__25:MoveNext()
+10-16 11:06:46.463  5584  5600 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:06:46.463  5584  5600 I Unity   : 
+10-16 11:06:48.288  5584  5600 I Unity   : [CaseTest] read clue.chart_observed in room.ward_upper: found=True
+10-16 11:06:48.288  5584  5600 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:06:48.288  5584  5600 I Unity   : HollowLaws.Game.Case.<Run>d__25:MoveNext()
+10-16 11:06:48.288  5584  5600 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:06:48.288  5584  5600 I Unity   : 
+10-16 11:06:50.123  5584  5600 I Unity   : [CaseTest] read clue.complaint_slip in room.ambulance_bay: found=True
+10-16 11:06:50.123  5584  5600 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:06:50.123  5584  5600 I Unity   : HollowLaws.Game.Case.<Run>d__25:MoveNext()
+10-16 11:06:50.123  5584  5600 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:06:50.123  5584  5600 I Unity   : 
+10-16 11:06:51.969  5584  5600 I Unity   : [CaseTest] read clue.kitchen_order in room.matron_office: found=True
+10-16 11:06:51.969  5584  5600 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:06:51.969  5584  5600 I Unity   : HollowLaws.Game.Case.<Run>d__25:MoveNext()
+10-16 11:06:51.969  5584  5600 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:06:51.969  5584  5600 I Unity   : 
+10-16 11:06:52.985  5584  5600 I Unity   : [CaseTest] marked 2/3; waiting for the hidden Law's reveal
+10-16 11:06:52.985  5584  5600 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:06:52.985  5584  5600 I Unity   : HollowLaws.Game.Case.<Run>d__25:MoveNext()
+10-16 11:06:52.985  5584  5600 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:06:52.985  5584  5600 I Unity   : 
+10-16 11:07:10.620  5584  5600 E Unity   : Trying to add Text (UnityEngine.UI.Text) for graphic rebuild while we are already inside a graphic rebuild loop. This is not supported.
+10-16 11:07:10.620  5584  5600 E Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:07:10.620  5584  5600 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:InternalRegisterCanvasElementForGraphicRebuild(ICanvasElement)
+10-16 11:07:10.620  5584  5600 E Unity   : UnityEngine.UI.Graphic:SetMaterialDirty()
+10-16 11:07:10.620  5584  5600 E Unity   : UnityEngine.UI.Graphic:SetAllDirty()
+10-16 11:07:10.620  5584  5600 E Unity   : HollowLaws.Game.Case.ClueInspect:OnFontRebuilt(Font)
+10-16 11:07:10.620  5584  5600 E Unity   : UnityEngine.Font:InvokeTextureRebuilt_Internal(Font)
+10-16 11:07:10.620  5584  5600 E Unity   : UnityEngine.TextGenerator:Populate_Internal(String, Font, Color, Int32, Single, Single, FontStyle, Boolean, Boolean, Int32, Int32, Int32, Int32, Boolean, TextAnchor, Single, Single, Single, Single, Boolean, Boolean, UInt32&)
+10-16 11:07:10.620  5584  5600 E Unity   : UnityEngine.TextGenerator:Populate_Internal(String, Font, Color, Int32, Single, Single, FontStyle, Boolean, Boolean, Int32, Int32, VerticalWrapMode, HorizontalWrapMode, Boolean, TextAnchor, Vector2, Vector2, Boolean, Boolean, TextGenerationError&)
+10-16 11:07:10.620  5584  5600 E Unity   : UnityEngine.TextGenerator:PopulateAlways(String, Text
+10-16 11:07:10.620  5584  5600 E Unity   : Trying to add Text (UnityEngine.UI.Text) for graphic rebuild while we are already inside a graphic rebuild loop. This is not supported.
+10-16 11:07:10.620  5584  5600 E Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:07:10.620  5584  5600 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:InternalRegisterCanvasElementForGraphicRebuild(ICanvasElement)
+10-16 11:07:10.620  5584  5600 E Unity   : UnityEngine.UI.Graphic:SetVerticesDirty()
+10-16 11:07:10.620  5584  5600 E Unity   : UnityEngine.UI.Graphic:SetAllDirty()
+10-16 11:07:10.620  5584  5600 E Unity   : HollowLaws.Game.Case.ClueInspect:OnFontRebuilt(Font)
+10-16 11:07:10.620  5584  5600 E Unity   : UnityEngine.Font:InvokeTextureRebuilt_Internal(Font)
+10-16 11:07:10.620  5584  5600 E Unity   : UnityEngine.TextGenerator:Populate_Internal(String, Font, Color, Int32, Single, Single, FontStyle, Boolean, Boolean, Int32, Int32, Int32, Int32, Boolean, TextAnchor, Single, Single, Single, Single, Boolean, Boolean, UInt32&)
+10-16 11:07:10.620  5584  5600 E Unity   : UnityEngine.TextGenerator:Populate_Internal(String, Font, Color, Int32, Single, Single, FontStyle, Boolean, Boolean, Int32, Int32, VerticalWrapMode, HorizontalWrapMode, Boolean, TextAnchor, Vector2, Vector2, Boolean, Boolean, TextGenerationError&)
+10-16 11:07:10.620  5584  5600 E Unity   : UnityEngine.TextGenerator:PopulateAlways(String, Text
+10-16 11:07:10.627  5584  5600 E Unity   : Trying to add Text (UnityEngine.UI.Text) for graphic rebuild while we are already inside a graphic rebuild loop. This is not supported.
+10-16 11:07:10.627  5584  5600 E Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:07:10.627  5584  5600 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:InternalRegisterCanvasElementForGraphicRebuild(ICanvasElement)
+10-16 11:07:10.627  5584  5600 E Unity   : UnityEngine.UI.Graphic:SetMaterialDirty()
+10-16 11:07:10.627  5584  5600 E Unity   : UnityEngine.UI.Graphic:SetAllDirty()
+10-16 11:07:10.627  5584  5600 E Unity   : HollowLaws.Game.Case.ClueInspect:OnFontRebuilt(Font)
+10-16 11:07:10.627  5584  5600 E Unity   : UnityEngine.Font:InvokeTextureRebuilt_Internal(Font)
+10-16 11:07:10.627  5584  5600 E Unity   : UnityEngine.TextGenerator:Populate_Internal(String, Font, Color, Int32, Single, Single, FontStyle, Boolean, Boolean, Int32, Int32, Int32, Int32, Boolean, TextAnchor, Single, Single, Single, Single, Boolean, Boolean, UInt32&)
+10-16 11:07:10.627  5584  5600 E Unity   : UnityEngine.TextGenerator:Populate_Internal(String, Font, Color, Int32, Single, Single, FontStyle, Boolean, Boolean, Int32, Int32, VerticalWrapMode, HorizontalWrapMode, Boolean, TextAnchor, Vector2, Vector2, Boolean, Boolean, TextGenerationError&)
+10-16 11:07:10.627  5584  5600 E Unity   : UnityEngine.TextGenerator:PopulateAlways(String, Text
+10-16 11:07:10.627  5584  5600 E Unity   : Trying to add Text (UnityEngine.UI.Text) for graphic rebuild while we are already inside a graphic rebuild loop. This is not supported.
+10-16 11:07:10.627  5584  5600 E Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:07:10.627  5584  5600 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:InternalRegisterCanvasElementForGraphicRebuild(ICanvasElement)
+10-16 11:07:10.627  5584  5600 E Unity   : UnityEngine.UI.Graphic:SetVerticesDirty()
+10-16 11:07:10.627  5584  5600 E Unity   : UnityEngine.UI.Graphic:SetAllDirty()
+10-16 11:07:10.627  5584  5600 E Unity   : HollowLaws.Game.Case.ClueInspect:OnFontRebuilt(Font)
+10-16 11:07:10.627  5584  5600 E Unity   : UnityEngine.Font:InvokeTextureRebuilt_Internal(Font)
+10-16 11:07:10.627  5584  5600 E Unity   : UnityEngine.TextGenerator:Populate_Internal(String, Font, Color, Int32, Single, Single, FontStyle, Boolean, Boolean, Int32, Int32, Int32, Int32, Boolean, TextAnchor, Single, Single, Single, Single, Boolean, Boolean, UInt32&)
+10-16 11:07:10.627  5584  5600 E Unity   : UnityEngine.TextGenerator:Populate_Internal(String, Font, Color, Int32, Single, Single, FontStyle, Boolean, Boolean, Int32, Int32, VerticalWrapMode, HorizontalWrapMode, Boolean, TextAnchor, Vector2, Vector2, Boolean, Boolean, TextGenerationError&)
+10-16 11:07:10.627  5584  5600 E Unity   : UnityEngine.TextGenerator:PopulateAlways(String, Text
+10-16 11:07:13.819  5584  5600 I Unity   : [CaseTest] marked 3/3, wrong 0
+10-16 11:07:13.819  5584  5600 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:07:13.819  5584  5600 I Unity   : HollowLaws.Game.Case.<Run>d__25:MoveNext()
+10-16 11:07:13.819  5584  5600 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:07:13.819  5584  5600 I Unity   : 
+10-16 11:07:15.036  5584  5600 I Unity   : [CaseTest] item.candle_stub: carried by p1
+10-16 11:07:15.036  5584  5600 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:07:15.036  5584  5600 I Unity   : HollowLaws.Game.Case.<Run>d__25:MoveNext()
+10-16 11:07:15.036  5584  5600 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:07:15.036  5584  5600 I Unity   : 
+10-16 11:07:15.076  5584  5600 I Unity   : [Governor] down: RenderScale3 (p95 33.3 ms > budget 16.7 ms)
+10-16 11:07:15.076  5584  5600 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:07:15.076  5584  5600 I Unity   : HollowLaws.Game.Perf.QualityGovernor:OnWindow(PerfWindow)
+10-16 11:07:15.076  5584  5600 I Unity   : HollowLaws.Game.Perf.PerfRecorder:CloseWindow(Single)
+10-16 11:07:15.076  5584  5600 I Unity   : 
+10-16 11:07:15.287  5584  5600 I Unity   : [Caught] windup
+10-16 11:07:15.287  5584  5600 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:07:15.287  5584  5600 I Unity   : HollowLaws.Game.Player.<Windup>d__59:MoveNext()
+10-16 11:07:15.287  5584  5600 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:07:15.287  5584  5600 I Unity   : HollowLaws.Game.Player.CaughtView:OnSimEvent(SimEvent)
+10-16 11:07:15.287  5584  5600 I Unity   : HollowLaws.Game.Sim.SimRunner:Publish()
+10-16 11:07:15.287  5584  5600 I Unity   : HollowLaws.Game.Sim.SimRunner:Advance(Single)
+10-16 11:07:15.287  5584  5600 I Unity   : 
+10-16 11:07:16.249  5584  5600 I Unity   : [CaseTest] item.name_tag: carried by nobody
+10-16 11:07:16.249  5584  5600 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:07:16.249  5584  5600 I Unity   : HollowLaws.Game.Case.<Run>d__25:MoveNext()
+10-16 11:07:16.249  5584  5600 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:07:16.249  5584  5600 I Unity   : 
+10-16 11:07:17.468  5584  5600 I Unity   : [CaseTest] item.mirror_shard: carried by p1
+10-16 11:07:17.468  5584  5600 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:07:17.468  5584  5600 I Unity   : HollowLaws.Game.Case.<Run>d__25:MoveNext()
+10-16 11:07:17.468  5584  5600 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:07:17.468  5584  5600 I Unity   : 
+10-16 11:07:17.488  5584  5600 E Unity   : Can't add component because class 'SphereCollider' doesn't exist!
+10-16 11:07:17.488  5584  5600 E Unity   : UnityEngine.GameObject:CreatePrimitive(PrimitiveType)
+10-16 11:07:17.488  5584  5600 E Unity   : HollowLaws.Game.Case.BindingView:Ring(Match)
+10-16 11:07:17.488  5584  5600 E Unity   : HollowLaws.Game.Case.BindingView:OnEvent(SimEvent)
+10-16 11:07:17.488  5584  5600 E Unity   : HollowLaws.Game.Sim.SimRunner:Publish()
+10-16 11:07:17.488  5584  5600 E Unity   : HollowLaws.Game.Sim.SimRunner:Advance(Single)
+10-16 11:07:17.488  5584  5600 E Unity   : 
+10-16 11:07:17.488  5584  5600 E Unity   : [ line 1021707864]
+10-16 11:07:17.488  5584  5600 E Unity   : 
+10-16 11:07:17.489  5584  5600 E Unity   : Can't add component because class 'SphereCollider' doesn't exist!
+10-16 11:07:17.489  5584  5600 E Unity   : UnityEngine.GameObject:CreatePrimitive(PrimitiveType)
+10-16 11:07:17.489  5584  5600 E Unity   : HollowLaws.Game.Case.BindingView:Ring(Match)
+10-16 11:07:17.489  5584  5600 E Unity   : HollowLaws.Game.Case.BindingView:OnEvent(SimEvent)
+10-16 11:07:17.489  5584  5600 E Unity   : HollowLaws.Game.Sim.SimRunner:Publish()
+10-16 11:07:17.489  5584  5600 E Unity   : HollowLaws.Game.Sim.SimRunner:Advance(Single)
+10-16 11:07:17.489  5584  5600 E Unity   : 
+10-16 11:07:17.489  5584  5600 E Unity   : [ line 1021707864]
+10-16 11:07:17.489  5584  5600 E Unity   : 
+10-16 11:07:17.491  5584  5600 E Unity   : Can't add component because class 'SphereCollider' doesn't exist!
+10-16 11:07:17.491  5584  5600 E Unity   : UnityEngine.GameObject:CreatePrimitive(PrimitiveType)
+10-16 11:07:17.491  5584  5600 E Unity   : HollowLaws.Game.Case.BindingView:Ring(Match)
+10-16 11:07:17.491  5584  5600 E Unity   : HollowLaws.Game.Case.BindingView:OnEvent(SimEvent)
+10-16 11:07:17.491  5584  5600 E Unity   : HollowLaws.Game.Sim.SimRunner:Publish()
+10-16 11:07:17.491  5584  5600 E Unity   : HollowLaws.Game.Sim.SimRunner:Advance(Single)
+10-16 11:07:17.491  5584  5600 E Unity   : 
+10-16 11:07:17.491  5584  5600 E Unity   : [ line 1021707864]
+10-16 11:07:17.491  5584  5600 E Unity   : 
+10-16 11:07:17.492  5584  5600 E Unity   : Can't add component because class 'SphereCollider' doesn't exist!
+10-16 11:07:17.492  5584  5600 E Unity   : UnityEngine.GameObject:CreatePrimitive(PrimitiveType)
+10-16 11:07:17.492  5584  5600 E Unity   : HollowLaws.Game.Case.BindingView:Ring(Match)
+10-16 11:07:17.492  5584  5600 E Unity   : HollowLaws.Game.Case.BindingView:OnEvent(SimEvent)
+10-16 11:07:17.492  5584  5600 E Unity   : HollowLaws.Game.Sim.SimRunner:Publish()
+10-16 11:07:17.492  5584  5600 E Unity   : HollowLaws.Game.Sim.SimRunner:Advance(Single)
+10-16 11:07:17.492  5584  5600 E Unity   : 
+10-16 11:07:17.492  5584  5600 E Unity   : [ line 1021707864]
+10-16 11:07:17.492  5584  5600 E Unity   : 
+10-16 11:07:17.492  5584  5600 E Unity   : Can't add component because class 'SphereCollider' doesn't exist!
+10-16 11:07:17.492  5584  5600 E Unity   : UnityEngine.GameObject:CreatePrimitive(PrimitiveType)
+10-16 11:07:17.492  5584  5600 E Unity   : HollowLaws.Game.Case.BindingView:Ring(Match)
+10-16 11:07:17.492  5584  5600 E Unity   : HollowLaws.Game.Case.BindingView:OnEvent(SimEvent)
+10-16 11:07:17.492  5584  5600 E Unity   : HollowLaws.Game.Sim.SimRunner:Publish()
+10-16 11:07:17.492  5584  5600 E Unity   : HollowLaws.Game.Sim.SimRunner:Advance(Single)
+10-16 11:07:17.492  5584  5600 E Unity   : 
+10-16 11:07:17.492  5584  5600 E Unity   : [ line 1021707864]
+10-16 11:07:17.492  5584  5600 E Unity   : 
+10-16 11:07:17.493  5584  5600 E Unity   : Can't add component because class 'SphereCollider' doesn't exist!
+10-16 11:07:17.493  5584  5600 E Unity   : UnityEngine.GameObject:CreatePrimitive(PrimitiveType)
+10-16 11:07:17.493  5584  5600 E Unity   : HollowLaws.Game.Case.BindingView:Ring(Match)
+10-16 11:07:17.493  5584  5600 E Unity   : HollowLaws.Game.Case.BindingView:OnEvent(SimEvent)
+10-16 11:07:17.493  5584  5600 E Unity   : HollowLaws.Game.Sim.SimRunner:Publish()
+10-16 11:07:17.493  5584  5600 E Unity   : HollowLaws.Game.Sim.SimRunner:Advance(Single)
+10-16 11:07:17.493  5584  5600 E Unity   : 
+10-16 11:07:17.493  5584  5600 E Unity   : [ line 1021707864]
+10-16 11:07:17.493  5584  5600 E Unity   : 
+10-16 11:07:17.493  5584  5600 E Unity   : Can't add component because class 'SphereCollider' doesn't exist!
+10-16 11:07:17.493  5584  5600 E Unity   : UnityEngine.GameObject:CreatePrimitive(PrimitiveType)
+10-16 11:07:17.493  5584  5600 E Unity   : HollowLaws.Game.Case.BindingView:Ring(Match)
+10-16 11:07:17.493  5584  5600 E Unity   : HollowLaws.Game.Case.BindingView:OnEvent(SimEvent)
+10-16 11:07:17.493  5584  5600 E Unity   : HollowLaws.Game.Sim.SimRunner:Publish()
+10-16 11:07:17.493  5584  5600 E Unity   : HollowLaws.Game.Sim.SimRunner:Advance(Single)
+10-16 11:07:17.493  5584  5600 E Unity   : 
+10-16 11:07:17.493  5584  5600 E Unity   : [ line 1021707864]
+10-16 11:07:17.493  5584  5600 E Unity   : 
+10-16 11:07:19.181  5584  5600 I Unity   : [Caught] windup
+10-16 11:07:19.181  5584  5600 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:07:19.181  5584  5600 I Unity   : HollowLaws.Game.Player.<Windup>d__59:MoveNext()
+10-16 11:07:19.181  5584  5600 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:07:19.181  5584  5600 I Unity   : HollowLaws.Game.Player.CaughtView:OnSimEvent(SimEvent)
+10-16 11:07:19.181  5584  5600 I Unity   : HollowLaws.Game.Sim.SimRunner:Publish()
+10-16 11:07:19.181  5584  5600 I Unity   : HollowLaws.Game.Sim.SimRunner:Advance(Single)
+10-16 11:07:19.181  5584  5600 I Unity   : 
+10-16 11:07:19.987  5584  5600 I Unity   : [CaseTest] shot casetest_05_lair.png
+10-16 11:07:19.987  5584  5600 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:07:19.987  5584  5600 I Unity   : HollowLaws.Game.Case.<Shot>d__5:MoveNext()
+10-16 11:07:19.987  5584  5600 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:07:19.987  5584  5600 I Unity   : 
+10-16 11:07:20.304  5584  5600 I Unity   : [CaseTest] anchor True; delivered 3/3; binding started True
+10-16 11:07:20.304  5584  5600 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:07:20.304  5584  5600 I Unity   : HollowLaws.Game.Case.<Run>d__25:MoveNext()
+10-16 11:07:20.304  5584  5600 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:07:20.304  5584  5600 I Unity   : 
+10-16 11:07:23.100  5584  5600 I Unity   : [Caught] windup
+10-16 11:07:23.100  5584  5600 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:07:23.100  5584  5600 I Unity   : HollowLaws.Game.Player.<Windup>d__59:MoveNext()
+10-16 11:07:23.100  5584  5600 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:07:23.100  5584  5600 I Unity   : HollowLaws.Game.Player.CaughtView:OnSimEvent(SimEvent)
+10-16 11:07:23.100  5584  5600 I Unity   : HollowLaws.Game.Sim.SimRunner:Publish()
+10-16 11:07:23.100  5584  5600 I Unity   : HollowLaws.Game.Sim.SimRunner:Advance(Single)
+10-16 11:07:23.100  5584  5600 I Unity   : 
+10-16 11:07:26.983  5584  5600 I Unity   : [Caught] windup
+10-16 11:07:26.983  5584  5600 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:07:26.983  5584  5600 I Unity   : HollowLaws.Game.Player.<Windup>d__59:MoveNext()
+10-16 11:07:26.983  5584  5600 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:07:26.983  5584  5600 I Unity   : HollowLaws.Game.Player.CaughtView:OnSimEvent(SimEvent)
+10-16 11:07:26.983  5584  5600 I Unity   : HollowLaws.Game.Sim.SimRunner:Publish()
+10-16 11:07:26.983  5584  5600 I Unity   : HollowLaws.Game.Sim.SimRunner:Advance(Single)
+10-16 11:07:26.983  5584  5600 I Unity   : 
+10-16 11:07:28.145  5584  5600 I Unity   : [CaseTest] shot casetest_06_binding.png
+10-16 11:07:28.145  5584  5600 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:07:28.145  5584  5600 I Unity   : HollowLaws.Game.Case.<Shot>d__5:MoveNext()
+10-16 11:07:28.145  5584  5600 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:07:28.145  5584  5600 I Unity   : 
+10-16 11:07:28.499  5584  5600 I Unity   : [CaseTest] shot casetest_07_binding.png
+10-16 11:07:28.499  5584  5600 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:07:28.499  5584  5600 I Unity   : HollowLaws.Game.Case.<Shot>d__5:MoveNext()
+10-16 11:07:28.499  5584  5600 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:07:28.499  5584  5600 I Unity   : 
+10-16 11:07:30.117  5584  5600 I Unity   : [Governor] down: FogCards (p95 33.3 ms > budget 16.7 ms)
+10-16 11:07:30.117  5584  5600 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:07:30.117  5584  5600 I Unity   : HollowLaws.Game.Perf.QualityGovernor:OnWindow(PerfWindow)
+10-16 11:07:30.117  5584  5600 I Unity   : HollowLaws.Game.Perf.PerfRecorder:CloseWindow(Single)
+10-16 11:07:30.117  5584  5600 I Unity   : 
+10-16 11:07:30.885  5584  5600 I Unity   : [Caught] windup
+10-16 11:07:30.885  5584  5600 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:07:30.885  5584  5600 I Unity   : HollowLaws.Game.Player.<Windup>d__59:MoveNext()
+10-16 11:07:30.885  5584  5600 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:07:30.885  5584  5600 I Unity   : HollowLaws.Game.Player.CaughtView:OnSimEvent(SimEvent)
+10-16 11:07:30.885  5584  5600 I Unity   : HollowLaws.Game.Sim.SimRunner:Publish()
+10-16 11:07:30.885  5584  5600 I Unity   : HollowLaws.Game.Sim.SimRunner:Advance(Single)
+10-16 11:07:30.885  5584  5600 I Unity   : 
+10-16 11:07:34.782  5584  5600 I Unity   : [Caught] windup
+10-16 11:07:34.782  5584  5600 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:07:34.782  5584  5600 I Unity   : HollowLaws.Game.Player.<Windup>d__59:MoveNext()
+10-16 11:07:34.782  5584  5600 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:07:34.782  5584  5600 I Unity   : HollowLaws.Game.Player.CaughtView:OnSimEvent(SimEvent)
+10-16 11:07:34.782  5584  5600 I Unity   : HollowLaws.Game.Sim.SimRunner:Publish()
+10-16 11:07:34.782  5584  5600 I Unity   : HollowLaws.Game.Sim.SimRunner:Advance(Single)
+10-16 11:07:34.782  5584  5600 I Unity   : 
+10-16 11:07:38.693  5584  5600 I Unity   : [Caught] windup
+10-16 11:07:38.693  5584  5600 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:07:38.693  5584  5600 I Unity   : HollowLaws.Game.Player.<Windup>d__59:MoveNext()
+10-16 11:07:38.693  5584  5600 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:07:38.693  5584  5600 I Unity   : HollowLaws.Game.Player.CaughtView:OnSimEvent(SimEvent)
+10-16 11:07:38.693  5584  5600 I Unity   : HollowLaws.Game.Sim.SimRunner:Publish()
+10-16 11:07:38.693  5584  5600 I Unity   : HollowLaws.Game.Sim.SimRunner:Advance(Single)
+10-16 11:07:38.693  5584  5600 I Unity   : 
+10-16 11:07:42.586  5584  5600 I Unity   : [Caught] windup
+10-16 11:07:42.586  5584  5600 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:07:42.586  5584  5600 I Unity   : HollowLaws.Game.Player.<Windup>d__59:MoveNext()
+10-16 11:07:42.586  5584  5600 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:07:42.586  5584  5600 I Unity   : HollowLaws.Game.Player.CaughtView:OnSimEvent(SimEvent)
+10-16 11:07:42.586  5584  5600 I Unity   : HollowLaws.Game.Sim.SimRunner:Publish()
+10-16 11:07:42.586  5584  5600 I Unity   : HollowLaws.Game.Sim.SimRunner:Advance(Single)
+10-16 11:07:42.586  5584  5600 I Unity   : 
+10-16 11:07:46.484  5584  5600 I Unity   : [Caught] windup
+10-16 11:07:46.484  5584  5600 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:07:46.484  5584  5600 I Unity   : HollowLaws.Game.Player.<Windup>d__59:MoveNext()
+10-16 11:07:46.484  5584  5600 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:07:46.484  5584  5600 I Unity   : HollowLaws.Game.Player.CaughtView:OnSimEvent(SimEvent)
+10-16 11:07:46.484  5584  5600 I Unity   : HollowLaws.Game.Sim.SimRunner:Publish()
+10-16 11:07:46.484  5584  5600 I Unity   : HollowLaws.Game.Sim.SimRunner:Advance(Single)
+10-16 11:07:46.484  5584  5600 I Unity   : 
+10-16 11:07:49.440  5584  5600 I Unity   : [CaseTest] bound True (step 3/3)
+10-16 11:07:49.440  5584  5600 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:07:49.440  5584  5600 I Unity   : HollowLaws.Game.Case.<Run>d__25:MoveNext()
+10-16 11:07:49.440  5584  5600 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:07:49.440  5584  5600 I Unity   : 
+10-16 11:07:49.451  5584  5600 I Unity   : [CaseTest] shot casetest_08_bound.png
+10-16 11:07:49.451  5584  5600 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:07:49.451  5584  5600 I Unity   : HollowLaws.Game.Case.<Shot>d__5:MoveNext()
+10-16 11:07:49.451  5584  5600 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:07:49.451  5584  5600 I Unity   : 
+10-16 11:07:50.143  5584  5600 I Unity   : [Governor] down: ParticleCap (p95 33.3 ms > budget 16.7 ms)
+10-16 11:07:50.143  5584  5600 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:07:50.143  5584  5600 I Unity   : HollowLaws.Game.Perf.QualityGovernor:OnWindow(PerfWindow)
+10-16 11:07:50.143  5584  5600 I Unity   : HollowLaws.Game.Perf.PerfRecorder:CloseWindow(Single)
+10-16 11:07:50.143  5584  5600 I Unity   : 
+10-16 11:07:52.271  5584  5600 I Unity   : [CaseTest] escaped 1; outcome Bound
+10-16 11:07:52.271  5584  5600 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:07:52.271  5584  5600 I Unity   : HollowLaws.Game.Case.<Run>d__25:MoveNext()
+10-16 11:07:52.271  5584  5600 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:07:52.271  5584  5600 I Unity   : 
+10-16 11:07:52.286  5584  5600 I Unity   : [CaseTest] shot casetest_09_end.png
+10-16 11:07:52.286  5584  5600 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:07:52.286  5584  5600 I Unity   : HollowLaws.Game.Case.<Shot>d__5:MoveNext()
+10-16 11:07:52.286  5584  5600 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 11:07:52.286  5584  5600 I Unity   : 
+10-16 11:08:30.231  5584  5600 I Unity   : [Governor] down: ShadowResolution (p95 33.3 ms > budget 16.7 ms)
+10-16 11:08:30.231  5584  5600 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:08:30.231  5584  5600 I Unity   : HollowLaws.Game.Perf.QualityGovernor:OnWindow(PerfWindow)
+10-16 11:08:30.231  5584  5600 I Unity   : HollowLaws.Game.Perf.PerfRecorder:CloseWindow(Single)
+10-16 11:08:30.231  5584  5600 I Unity   : 
+10-16 11:08:45.278  5584  5600 I Unity   : [Governor] down: TeammateShadows (p95 50.0 ms > budget 16.7 ms)
+10-16 11:08:45.278  5584  5600 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:08:45.278  5584  5600 I Unity   : HollowLaws.Game.Perf.QualityGovernor:OnWindow(PerfWindow)
+10-16 11:08:45.278  5584  5600 I Unity   : HollowLaws.Game.Perf.PerfRecorder:CloseWindow(Single)
+10-16 11:08:45.278  5584  5600 I Unity   : 
+10-16 11:09:01.321  5584  5600 I Unity   : [Governor] down: FrameRate (p95 33.3 ms > budget 16.7 ms)
+10-16 11:09:01.321  5584  5600 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 11:09:01.321  5584  5600 I Unity   : HollowLaws.Game.Perf.QualityGovernor:OnWindow(PerfWindow)
+10-16 11:09:01.321  5584  5600 I Unity   : HollowLaws.Game.Perf.PerfRecorder:CloseWindow(Single)
+10-16 11:09:01.321  5584  5600 I Unity   : 
