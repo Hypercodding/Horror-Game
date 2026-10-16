@@ -12,6 +12,8 @@ namespace HollowLaws.EditorTools
     /// Classes come from the folder; the map kind comes from the file-name suffix:
     ///   Art/UI/Clues/**                  clue paper and prints (3D inspect): 4x4, mipmaps, max 1024
     ///   Art/UI/**                        UI: 4x4, no mipmaps, max 2048
+    ///   Art/Characters/People/** *_Body_* story people's faces and hands: 5x5, max 2048 (PeopleSetup's mip group "People":
+    ///                                    High/Ultra 2048, Mid/Low 1024)
     ///   Art/Characters/**  *_Face*       faces: 4x4 (read up close in the hub)
     ///   Art/Characters/**  T_FPArms*     first-person arms (hero, always on screen): 5x5, max 2048
     ///   Art/Characters/**                characters: 6x6, max 1024
@@ -56,7 +58,9 @@ namespace HollowLaws.EditorTools
             {
                 case "UI": return new Rule { Class = "ui", Kind = Kind.Color, Format = TextureImporterFormat.ASTC_4x4, MaxSize = 2048, Mipmaps = false, Sprite = true };
                 case "Characters":
-                    r = name.IndexOf("_Face", StringComparison.Ordinal) >= 0
+                    r = rel.StartsWith("Characters/People/", StringComparison.Ordinal) && name.IndexOf("_Body_", StringComparison.Ordinal) >= 0
+                        ? new Rule { Class = "person_face", Format = TextureImporterFormat.ASTC_5x5, MaxSize = 2048 }   // met face to face; Mid/Low read 1024 (mip group People)
+                        : name.IndexOf("_Face", StringComparison.Ordinal) >= 0
                         ? new Rule { Class = "face", Format = TextureImporterFormat.ASTC_4x4, MaxSize = 1024 }
                         : name.StartsWith("T_FPArms", StringComparison.Ordinal)        // your own hands fill the screen all game
                             ? new Rule { Class = "fp_arms", Format = TextureImporterFormat.ASTC_5x5, MaxSize = 2048 }

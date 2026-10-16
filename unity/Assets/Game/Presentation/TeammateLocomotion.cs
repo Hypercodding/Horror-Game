@@ -93,6 +93,13 @@ namespace HollowLaws.Game.Presentation
 
         public bool Crouching => _crouch;
 
+        /// <summary>A story person in conversation (PersonView): stand facing where facingYaw says and look there, as a
+        /// person does, instead of an AI teammate's looking about.</summary>
+        public bool Attend;
+
+        /// <summary>A held standing clip instead of the idle variety (PersonView: Talk, Sit); 0 = none. A state hash.</summary>
+        public int IdleOverride;
+
         /// <summary>For capture tools and logs (allocates).</summary>
         public string Describe() => $"{_s} v {Speed:0.00} simV {_simV:0.00} trail {_count} anim {_animState} gaze {_gazeYaw:0}/{_gazePitch:0}";
 
@@ -223,7 +230,7 @@ namespace HollowLaws.Game.Presentation
                         _s = S.Move; _stateT = 0f;
                         break;
                     }
-                    if (_human)
+                    if (_human || Attend)
                     {
                         // a person standing and looking about turns their feet when the look goes far round
                         float off = Mathf.DeltaAngle(Yaw, facingYaw);
@@ -388,7 +395,7 @@ namespace HollowLaws.Game.Presentation
         private void Gaze(float remaining, Vector3 ahead, Vector3 target, float facingYaw, Vector3? lookAt, int room, float dt)
         {
             _gazeT -= dt * _gazeRate;
-            if (_human)
+            if (_human || Attend)
             {
                 // a person's head shows where they look (their facing), within what a neck allows
                 _wantYaw = Mathf.Clamp(Mathf.DeltaAngle(Yaw, facingYaw), -80f, 80f);
@@ -485,6 +492,7 @@ namespace HollowLaws.Game.Presentation
             {
                 case S.Idle:
                     if (_crouch) { Crossfade(CrouchIdleH, 0.3f); break; }
+                    if (IdleOverride != 0) { Crossfade(IdleOverride, 0.45f); break; }
                     _idleFor += dt;
                     if (_animState != IdleH && _animState != Idle2H && _animState != LookH) { _idleFor = 0f; Crossfade(PickIdle(), 0.32f); }
                     else if (_idleFor > _idleSwitch) { _idleFor = 0f; _idleSwitch = 5f + 7f * R(); Crossfade(PickIdle(), 0.6f); }
