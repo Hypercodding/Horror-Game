@@ -209,3 +209,6 @@ authority-based (Fusion Shared Mode, the master client runs the monster), never 
   lobby flag; tests: SeatTests). Balance without AI: there is no player-count scaling in the director; the Matron stays
   honest (she hunts who is there). Bots-only sweeps for reference in docs/netcode.md §5b.
 
+
+## ✅ 2026-10-16: D-22 No difficulty scaling by team size (owner)
+Question: the Matron does not scale with the number of Wardens (bots-only win rate: 1 Warden 23%, 2 → 70%, 3 → 92%, 4 → 96%; `reports/balance_team_size.md`). **Owner decision:** "no, keep matron 1" — one Matron, the same for every team size; no player-count scaling. Small teams are meant to be harder.
