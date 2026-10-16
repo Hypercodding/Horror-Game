@@ -2,107 +2,24 @@
 
     tools/.venv/bin/python -m tools.hl.harrow_plans --out docs/tomorrow/plans
 
-One file per level (plan_B, plan_G, plan_1, plan_2, plan_3, plan_R). The layout here is the design's source; the game's
-data/maps/harrow_court.yaml will be generated from the same numbers in phase P2. Metres, x east, y south (north at top).
+One file per level (plan_B, plan_G, plan_1, plan_2, plan_3, plan_R). The numbers live in harrow_layout.py, which also
+generates the game's data/maps/harrow_court.yaml (harrow_map.py), so the plans and the map cannot drift.
+Metres, x east, y south (north at top).
 """
 from __future__ import annotations
 
 import argparse
 from pathlib import Path
 
-W, D = 26.0, 15.0              # footprint
-WALL = 0.3                     # outer wall
-COR_Y0, COR_Y1 = 6.6, 8.4      # corridor band (1.8 m)
-CORE_X0, CORE_X1 = 10.5, 15.5  # stair/lift core
+from tools.hl.harrow_layout import (  # the layout's one source (shared with harrow_map.py)
+    CORE_X0, CORE_X1, COR_Y0, COR_Y1, D, LEVELS, STREET_DOOR, W, WALL, YARD_DOOR, core_items, detailed, flat_rooms,
+    flats, front_door,
+)
+
 S = 34.0                       # px per metre
 PAD = 70
 
 PAPER, INK, MUTED, ACCENT, RED, HATCH = "#efe9dc", "#2a2622", "#8a8176", "#b0781e", "#a8322a", "#d8d0c1"
-
-
-def flat_rooms(x0: float, y0: float, x1: float, y1: float, corridor_below: bool, core_west: bool):
-    """A flat's rooms (kitchen beside the core, where the dumbwaiter hatch is). Returns [(name, x0, y0, x1, y1)]."""
-    w, d = x1 - x0, y1 - y0
-
-    def r(name, a, b, c, e):            # local (a..c across from the core side, b..e from the outer wall)
-        ax0 = x1 - c if core_west is False else x0 + a
-        ax1 = x1 - a if core_west is False else x0 + c
-        if core_west is False:
-            ax0, ax1 = x0 + (w - c), x0 + (w - a)
-        if corridor_below:
-            ay0, ay1 = y0 + b, y0 + e
-        else:
-            ay0, ay1 = y1 - e, y1 - b
-        return (name, min(ax0, ax1), ay0, max(ax0, ax1), ay1)
-
-    # 'a' runs from the core wall outward; the kitchen sits against the core
-    return [
-        r("Kitchen", 0.0, d - 2.9, 3.7, d),
-        r("Bedroom", 0.0, 0.0, 3.7, d - 2.9),
-        r("Hall", 3.7, d - 2.5, 6.2, d),
-        r("Bath", 3.7, 1.6, 6.2, d - 2.5),
-        r("Box", 3.7, 0.0, 6.2, 1.6),
-        r("Living", 6.2, 0.0, w, d),
-    ]
-
-
-def flats():
-    n0, n1 = WALL, COR_Y0
-    s0, s1 = COR_Y1, D - WALL
-    return {
-        "A": (WALL, n0, CORE_X0, n1, True, False),    # north-west: core to the east
-        "B": (CORE_X1, n0, W - WALL, n1, True, True),  # north-east: core to the west
-        "C": (WALL, s0, CORE_X0, s1, False, False),
-        "D": (CORE_X1, s0, W - WALL, s1, False, True),
-    }
-
-
-def core_items(level: str):
-    items = [("Stair", 10.7, 0.5, 13.8, 6.3, "stair")]
-    items.append(("Lift", 14.0, 4.7, 15.3, 6.3, "lift"))
-    items.append(("Dumbwaiter", 14.6, 3.8, 15.3, 4.5, "shaft"))   # beside the kitchens (its hatch opens into 2B's)
-    items.append(("Chute", 14.6, 2.6, 15.3, 3.3, "shaft"))
-    return items
-
-
-LEVELS = {
-    "B": dict(title="Basement", flats={
-        "A": ("Boiler room", "coke boiler · gauges · loud and warm (sound cover)"),
-        "B": ("Laundry", "mangles · washing lines · MILK-CRATE STORE (case clue)"),
-        "C": ("Storage cages", "one padlocked cage per flat · 3D's cage: darkroom chemicals"),
-        "D": ("Bin store", "rubbish chute ends here · back door to the yard (exit)"),
-    }, core_note="Lift pit + motor hatch — the Echo rests here (tomorrow)", south_core="Riser / pumps", open=set("ABCD")),
-    "G": dict(title="Ground floor", flats={
-        "A": ("G1 Porter's flat", "Ade Okafor · key board with every spare key"),
-        "B": ("G2 Residents' lounge", "TV · card tables · Christmas tree left up in March"),
-        "C": ("G3", "locked — a TV through the door"),
-        "D": ("G4", "locked — a dog barks"),
-    }, core_note="LOBBY: porter's desk + CCTV tape · brass mailboxes · notice board", south_core="Street door + buzzer", open=set("AB")),
-    "1": dict(title="First floor", flats={
-        "A": ("1A Mrs Rook", "81 · peephole · sees everything · ally at trust ≥ 2"),
-        "B": ("1B Empty — renovation", "dust sheets · bath on its side · wall cavity to the shaft"),
-        "C": ("1C The Pryces", "young couple · arguments cover noise · witnesses"),
-        "D": ("1D", "locked"),
-    }, core_note="Lift stuck between 1 and 2 (tomorrow)", south_core="Riser · fire hose", open=set("ABC")),
-    "2": dict(title="Second floor — the case floor", flats={
-        "A": ("2A Mr Hurst", "piano at 22:00 (a clock) · heard 'a hatch' before"),
-        "B": ("2B THE VALES (victim)", "kitchen = the scene · dumbwaiter hatch · police tape (tomorrow)"),
-        "C": ("2C", "locked"),
-        "D": ("2D Night nurse", "out until 23:10 — her return is a complication"),
-    }, core_note="Dumbwaiter hatch opens into 2B's kitchen", south_core="Riser · fire hose", open=set("ABD"), hero="B"),
-    "3": dict(title="Third floor", flats={
-        "A": ("3A", "locked"),
-        "B": ("3B", "locked — a baby cries at 22:30 (a clock)"),
-        "C": ("3C", "locked"),
-        "D": ("3D Dennis Harker", "photographer · DARKROOM in the bathroom · contact sheets"),
-    }, core_note="Stair continues to the roof", south_core="Riser · fire hose", open=set("D"), hero="D"),
-    "R": dict(title="Roof", flats={
-        "A": ("Water tanks", "two galvanised tanks on steel stands"),
-        "B": ("Lift motor room", "winding gear · the Echo's second rest"),
-        "C": ("Washing lines", "open roof · harbour view to the south"),
-        "D": ("Parapet walk", "low parapet · the city below"),
-    }, core_note="Stair head + roof door", south_core="Roof hatch", open=set("ABCD")),
-}
 
 
 def esc(s: str) -> str:
@@ -177,7 +94,7 @@ def plan(level: str) -> str:
         hero = L.get("hero") == key
         fill = "#f6f1e6" if is_open else "url(#hatch)"
         o.append(rect(x0, y0, x1, y1, fill=fill, stroke=RED if hero else INK, sw=3 if hero else 2))
-        if is_open and level in ("1", "2", "3", "G") and not (level == "G" and key == "B"):
+        if detailed(level, key):
             for rn, a0, b0, a1, b1 in flat_rooms(x0, y0, x1, y1, cor_below, core_west):
                 o.append(rect(a0, b0, a1, b1, fill="none", stroke=INK, sw=0.9))
                 lab = rn
@@ -189,13 +106,12 @@ def plan(level: str) -> str:
                 if level == "3" and key == "D" and rn == "Bath":
                     lab = "DARKROOM"
                 o.append(text((X(a0) + X(a1)) / 2, (Y(b0) + Y(b1)) / 2 + 4, lab, 10.5, RED if (hero and rn == "Kitchen" and level == "2") or lab == "DARKROOM" else INK, weight="600" if lab != rn else "400"))
-            # front door on the corridor wall
-            dx = (x0 + x1) / 2 + (1.3 if core_west else -2.2)
-            o.append(door(dx, COR_Y0 if cor_below else COR_Y1))
+            # front door on the corridor wall, into the hall
+            fx, fy = front_door(key)
+            o.append(door(fx - 0.45, fy))
         # space label: in the living room for detailed flats, centred otherwise
         cy = (y0 + y1) / 2
-        detailed = is_open and level in ("1", "2", "3", "G") and not (level == "G" and key == "B")
-        if detailed:
+        if detailed(level, key):
             liv = [r for r in flat_rooms(x0, y0, x1, y1, cor_below, core_west) if r[0] == "Living"][0]
             lx, lw = (X(liv[1]) + X(liv[3])) / 2, (liv[3] - liv[1]) * S
             o.append(text(lx, Y(liv[2]) + 22, name, 12.5, RED if hero else INK, weight="700"))
@@ -232,9 +148,9 @@ def plan(level: str) -> str:
             else:
                 o.append(text(X(x0) - 3, (Y(y0) + Y(y1)) / 2 + 3, nm, 9, INK, anchor="end"))
     if level == "G":
-        o.append(door(12.2, D, True, 1.6))
+        o.append(door(STREET_DOOR[0], D, True, STREET_DOOR[1]))
     if level == "B":
-        o.append(door(22.0, D, True, 1.0))
+        o.append(door(YARD_DOOR[0], D, True, YARD_DOOR[1]))
     # notes, scale, north
     ny = Y(D) + 34
     o.append(text(PAD, ny, "CORE · " + L["core_note"], 12, ACCENT, "start", "600"))

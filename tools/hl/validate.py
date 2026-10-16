@@ -196,30 +196,33 @@ def check_cross_refs(docs, report: Report):
             for end in ("a", "b"):
                 if door.get(end) not in rooms:
                     report.add(d, ["doors", i, end], f"door end {door.get(end)} is not a room in this map")
-            # the door point must touch both rooms it joins (on its floor) and sit inside no third room
+            # the door point must touch both rooms it joins (on its floor) and sit inside no third room; a door with a
+            # pos_b (a dog-leg stair) has its own point on b's side
             pos = door.get("pos") or [0, 0]
+            pos_b = door.get("pos_b") or pos
             def ok_rect(r):
                 return isinstance(r.get("rect"), list) and len(r["rect"]) == 4
-            def touches(r, tol=0.05):
+            def touches(r, p, tol=0.05):
                 if not ok_rect(r):
                     return True
                 x, y, w, dd = r["rect"]
-                return x - tol <= pos[0] <= x + w + tol and y - tol <= pos[1] <= y + dd + tol
-            def inside(r, tol=0.05):
+                return x - tol <= p[0] <= x + w + tol and y - tol <= p[1] <= y + dd + tol
+            def inside(r, p, tol=0.05):
                 if not ok_rect(r):
                     return False
                 x, y, w, dd = r["rect"]
-                return x + tol < pos[0] < x + w - tol and y + tol < pos[1] < y + dd - tol
+                return x + tol < p[0] < x + w - tol and y + tol < p[1] < y + dd - tol
             ends = [rooms.get(door.get("a")), rooms.get(door.get("b"))]
             if door.get("kind") != "backstage" and all(ends):
-                for end in ends:
-                    if not touches(end):
-                        report.add(d, ["doors", i, "pos"], f"door point {pos} does not touch {end['id']}")
+                for end, p, key in ((ends[0], pos, "pos"), (ends[1], pos_b, "pos_b" if "pos_b" in door else "pos")):
+                    if not touches(end, p):
+                        report.add(d, ["doors", i, key], f"door point {p} does not touch {end['id']}")
                 for other in rooms.values():
                     if other in ends:
                         continue
-                    if other["floor"] in (ends[0]["floor"], ends[1]["floor"]) and inside(other):
-                        report.add(d, ["doors", i, "pos"], f"door point {pos} lies inside {other['id']} (floor {other['floor']})")
+                    for end, p in ((ends[0], pos), (ends[1], pos_b)):
+                        if other["floor"] == end["floor"] and inside(other, p):
+                            report.add(d, ["doors", i, "pos"], f"door point {p} lies inside {other['id']} (floor {other['floor']})")
             wc = door.get("water_channel")
             if wc and wc not in valves:
                 report.add(d, ["doors", i, "water_channel"], f"unknown valve {wc}")
@@ -243,14 +246,19 @@ def check_cross_refs(docs, report: Report):
             for door in d.data.get("doors", []):
                 if door.get("kind") == "backstage":
                     continue
-                if sd["floor"] in (floor_of.get(door.get("a")), floor_of.get(door.get("b"))) and near(door.get("pos") or [0, 0]):
-                    report.add(d, ["solids", i], f"{sd['id']} blocks the way through {door['id']}")
+                pa = door.get("pos") or [0, 0]
+                for end, p in (("a", pa), ("b", door.get("pos_b") or pa)):
+                    if sd["floor"] == floor_of.get(door.get(end)) and near(p):
+                        report.add(d, ["solids", i], f"{sd['id']} blocks the way through {door['id']}")
+                        break
             for r in rooms.values():
                 if r.get("floor", 0) != sd["floor"]:
                     continue
                 for h in r.get("hides", []) or []:
                     if x0 - 0.3 < h["pos"][0] < x1 + 0.3 and y0 - 0.3 < h["pos"][1] < y1 + 0.3:
                         report.add(d, ["solids", i], f"{sd['id']} covers hiding place {h['id']}")
+        from tools.hl import map_links
+        map_links.check(d, rooms, report)
         # every room reachable from the entry (players can walk it, ignoring backstage)
         adj = {r: set() for r in rooms}
         for door in d.data.get("doors", []):
