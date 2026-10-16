@@ -25,8 +25,8 @@ from="spec"; only=""
 [ "${2:-}" = "--only" ] && { from="$3"; only="$3"; }
 wait_unity() {
   local n=0
-  while pgrep -x Unity >/dev/null; do
-    [ $n -eq 0 ] && echo "[people] waiting for Unity to finish (one heavy app at a time)"
+  while pgrep -x Unity >/dev/null || pgrep -x Blender >/dev/null; do
+    [ $n -eq 0 ] && echo "[people] waiting for Unity / another Blender to finish (one heavy app at a time)"
     n=$((n + 1)); sleep 20
   done
 }

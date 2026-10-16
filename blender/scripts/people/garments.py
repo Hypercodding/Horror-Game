@@ -340,36 +340,57 @@ def cap(collider, kind):
     N = 40
     bm = bmesh.new()
     rows = []
-    if kind == "flat_cap":
-        # (rise above the band, out from the band outline): snug band, a wide flat top panel that runs forward
-        prof = [(0.000, 0.006), (0.015, 0.008), (0.030, 0.010), (0.045, 0.011), (0.056, 0.004), (0.062, -0.022),
-                (0.065, -0.055)]
-        top_rise = 0.066
-    else:
-        # a porter's cap: a 35 mm band close to the head, then the crown flares out to a wide, flat, raised top
-        prof = [(0.000, 0.004), (0.020, 0.004), (0.036, 0.003), (0.044, 0.010), (0.056, 0.020), (0.068, 0.018),
-                (0.076, -0.010), (0.080, -0.055)]
-        top_rise = 0.081
-    for j, (rise, out) in enumerate(prof):
+    from mathutils.bvhtree import BVHTree
+    bvh = BVHTree.FromPolygons([v.co for v in collider.data.vertices], [list(p.vertices) for p in collider.data.polygons])
+    top_z = float(pts[:, 2].max())
+
+    def skull(d):
+        hit = bvh.ray_cast(c + d * 0.3, -d, 0.4)
+        return hit[0] if hit[0] is not None else c + d * r
+
+    # the band runs round the head lower at the back (over the occiput) than at the front (mid-forehead)
+    for j, t in enumerate(np.linspace(0.0, 1.0, 12)):
         row = []
         for i in range(N):
             a = 2 * math.pi * i / N
-            rr = WC.ray_hull(h, (cx, cy), a) + out
-            frontness = max(0.0, -math.sin(a))                    # -Y is the front
-            dy, rise_ = 0.0, rise
+            front = max(0.0, -math.sin(a))
+            back = max(0.0, math.sin(a))
+            zb = brow_z + 0.006 * front - 0.030 * back
+            e0 = math.asin(max(-0.99, min(0.99, (zb - c.z) / r)))
+            el = e0 + (math.pi / 2 - e0) * t
+            d = Vector((math.cos(a) * math.cos(el), math.sin(a) * math.cos(el), math.sin(el)))
+            q = skull(d)
             if kind == "flat_cap":
-                upper = C.smoothstep(0.02, 0.05, rise)
-                dy = -0.016 * upper                                # the top panel pulled forward over the peak
-                rise_ = rise - 0.022 * upper * frontness           # and lower at the front
+                # snug at the band, a soft wide top panel that runs forward over the peak and sits flat
+                # a flat cap: snug band, then the soft crown bulges out sideways (wider than the head), its top a
+                # flat panel just over the crown of the skull that runs forward over the peak
+                horiz = Vector((math.cos(a), math.sin(a), 0.0))
+                bulge = C.smoothstep(0.1, 0.55, t) * (1 - 0.6 * C.smoothstep(0.75, 1.0, t))
+                q = q + d * 0.006 + horiz * (0.018 + 0.016 * front) * bulge + Vector((0, -1, 0)) * 0.030 * front * C.smoothstep(0.2, 0.8, t)
+                q0z = skull(d).z
+                flat = top_z + 0.016 - 0.040 * front ** 1.5 - 0.004 * back
+                q.z = max(min(q.z + 0.004 * t, flat), q0z + 0.011)        # never into the (haired) scalp
             else:
-                rise_ = rise + 0.010 * frontness * C.smoothstep(0.04, 0.07, rise)   # the front of the crown stands up
-            row.append(bm.verts.new((cx + rr * math.cos(a), cy + rr * math.sin(a) + dy, brow_z + rise_ * C.SCALE)))
+                # a porter's cap: a 40 mm band upright round the head, the crown flaring out to a wide flat top
+                # (higher at the front), then the flat top in to the middle
+                hr = WC.ray_hull(h, (cx, cy), a)
+                prof = [(0.0, 0.005), (0.40, 0.005), (0.55, 0.018), (0.68, 0.030), (0.78, 0.033), (0.86, 0.022),
+                        (0.93, 0.0), (1.0, -0.5)]
+                ts_ = [pp[0] for pp in prof]
+                out_ = float(np.interp(t, ts_, [pp[1] for pp in prof]))
+                rise = float(np.interp(t, (0.0, 0.40, 0.55, 0.68, 0.78, 0.86, 1.0), (0.0, 0.040, 0.052, 0.064, 0.074, 0.080, 0.082)))
+                rad = max(0.0, hr + out_ + 0.012 * front * C.smoothstep(0.5, 0.8, t))
+                topz = brow_z + (rise + 0.012 * front * C.smoothstep(0.55, 0.85, t)) * C.SCALE
+                if t > 0.75:
+                    topz = max(topz, top_z + 0.012 + 0.012 * front)          # the flat top clears the skull
+                q = Vector((cx + rad * math.cos(a), cy + rad * math.sin(a), topz))
+            row.append(bm.verts.new(q))
         rows.append(row)
     for j in range(len(rows) - 1):
         for i in range(N):
             bm.faces.new((rows[j][i], rows[j][(i + 1) % N], rows[j + 1][(i + 1) % N], rows[j + 1][i]))
     last = rows[-1]
-    centre = bm.verts.new((sum(v.co.x for v in last) / N, sum(v.co.y for v in last) / N, brow_z + top_rise * C.SCALE))
+    centre = bm.verts.new((sum(v.co.x for v in last) / N, sum(v.co.y for v in last) / N, max(v.co.z for v in last)))
     for i in range(N):
         bm.faces.new((last[i], last[(i + 1) % N], centre))
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
@@ -380,15 +401,16 @@ def cap(collider, kind):
     # the peak: a curved shell in front, from the band forward and down
     bm = bmesh.new()
     rows = []
-    span = (math.radians(205), math.radians(335))               # the front arc (-Y): angles 180..360
-    depth = 0.055 if kind == "flat_cap" else 0.062
+    span = (math.radians(222), math.radians(318)) if kind == "flat_cap" else (math.radians(210), math.radians(330))
+    depth = 0.042 if kind == "flat_cap" else 0.062
+    brow_z = brow_z + 0.006
     for j, t in enumerate(np.linspace(0, 1, 6)):
         row = []
         for i, a in enumerate(np.linspace(span[0], span[1], 13)):
             rr = WC.ray_hull(h, (cx, cy), a) + 0.006
             mid = math.sin(math.pi * i / 12)
             out = rr + depth * t * (0.55 + 0.45 * mid)
-            z = brow_z + 0.001 - (0.010 if kind == "flat_cap" else 0.016) * t * t * mid - 0.003 * t
+            z = brow_z + 0.001 - 0.016 * t * t * mid - (0.012 if kind == "flat_cap" else 0.022) * t
             row.append(bm.verts.new((cx + out * math.cos(a), cy + out * math.sin(a), z)))
         rows.append(row)
     for j in range(len(rows) - 1):
@@ -423,19 +445,19 @@ def glasses(collider, thick):
         near = pts[(np.abs(pts[:, 0] - e.x) < 0.015) & (np.abs(pts[:, 2] - e.z) < 0.012)]
         yf = float(near[:, 1].min()) - 0.012
         cxx = e.x + side * 0.003
-        w, hh = 0.025 * C.SCALE, 0.019 * C.SCALE
+        w, hh = 0.0225 * C.SCALE, 0.0170 * C.SCALE
         ring = []
         for i in range(32):
             a = 2 * math.pi * i / 32
             # a soft rectangle (superellipse), a little deeper at the outer-bottom corner
             ca, sa = math.cos(a), math.sin(a)
-            x_ = w * np.sign(ca) * abs(ca) ** 0.6
-            z_ = hh * np.sign(sa) * abs(sa) ** 0.6 - (0.002 if sa < 0 and ca * side > 0 else 0.0)
-            ring.append(Vector((cxx + x_, yf + 0.004 * (x_ * side / w) ** 2, e.z + z_ - 0.002)))
+            x_ = w * np.sign(ca) * abs(ca) ** 0.75
+            z_ = hh * np.sign(sa) * abs(sa) ** 0.75 - (0.002 if sa < 0 and ca * side > 0 else 0.0)
+            ring.append(Vector((cxx + x_, yf + 0.004 * (x_ * side / w) ** 2, e.z + z_ - 0.0035)))
         parts.append(tube(ring, rim_r, 6, "rim", closed=True))
         # lens: a disc filling the rim
         bm = bmesh.new()
-        c = bm.verts.new(Vector((cxx, yf - (0.002 if thick else 0.0007), e.z - 0.002)))
+        c = bm.verts.new(Vector((cxx, yf - (0.002 if thick else 0.0007), e.z - 0.0035)))
         rv = [bm.verts.new(p) for p in ring]
         for i in range(32):
             bm.faces.new((c, rv[i], rv[(i + 1) % 32]))
@@ -561,8 +583,8 @@ def curlers(collider):
     objs = []
     placed = []
     # rows from the forehead back, angles round the skull
-    for pitch in np.radians([-25, -5, 15, 35, 55, 75, 100]):
-        nrow = 3 if pitch < math.radians(60) else 5
+    for pitch in np.radians([-10, 5, 20, 35, 50, 65, 80, 95, 110, 125]):
+        nrow = 3 if pitch < math.radians(60) else 6
         for k in range(nrow):
             yaw = (k - (nrow - 1) / 2) * math.radians(28 if pitch < math.radians(60) else 34)
             d = Vector((math.sin(yaw), -math.cos(pitch) * math.cos(yaw), math.sin(pitch) * math.cos(yaw) + 0.25)).normalized()
@@ -570,18 +592,19 @@ def curlers(collider):
             if hit[0] is None:
                 continue
             p, n = hit[0], hit[1]
-            if p.z < C.place((0, 0, 1.585)).z:
+            import masks as K
+            if float(K._hair_np(np.array([C.unplace(p)[:]]))[0]) < 0.85:     # only where the hair is
                 continue
-            if any((p - q).length < 0.03 for q in placed):
+            if any((p - q).length < 0.026 for q in placed):
                 continue
             placed.append(p)
-            centre = p + n * 0.015
+            centre = p + n * 0.013
             if abs(yaw) < math.radians(20):                 # the centre panel: rolled back, the axis across the head
                 axis = Vector((1, 0, 0))
                 axis = (axis - n * axis.dot(n)).normalized()
             else:                                            # the sides: rolled down, the axis runs front to back
                 axis = n.cross(Vector((0, 0, 1))).normalized()
-            bpy.ops.mesh.primitive_cylinder_add(vertices=12, radius=0.012, depth=0.055, location=centre)
+            bpy.ops.mesh.primitive_cylinder_add(vertices=12, radius=0.0105, depth=0.048, location=centre)
             cyl = bpy.context.active_object
             cyl.rotation_euler = axis.to_track_quat("Z", "Y").to_euler()
             bpy.ops.object.transform_apply(rotation=True)
@@ -690,7 +713,7 @@ def main():
     for f in feet:
         high_of(f, None)
     for a in acc:
-        plain_high(a, 1 if a["hl_piece"] in ("cap", "camera") else 0)
+        plain_high(a, 0)                    # the bake source is the shape itself (a subdivided cap shrinks under its low)
     if lens is not None:
         lens["hl_piece"] = "lens"
     bpy.data.objects.remove(collider)

@@ -65,7 +65,7 @@ def target_material(low):
 
 def bake(low, highs, kind, name, extrusion, colour=True):
     big = SIZE * 2
-    img = bpy.data.images.new(name, big, big, alpha=False, float_buffer=not colour)
+    img = bpy.data.images.new(name, big, big, alpha=False, float_buffer=kind in ("ROUGHNESS", "EMIT"))
     img.colorspace_settings.name = "sRGB" if colour else "Non-Color"
     if kind == "NORMAL":
         img.generated_color = (0.5, 0.5, 1.0, 1.0)

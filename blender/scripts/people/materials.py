@@ -285,7 +285,7 @@ def eye():
     limb = s.ramp(r, [(0.36, (0, 0, 0)), (0.42, (1, 1, 1))])                               # dark limbal ring
     ir = s.mix("MULTIPLY", ir, srgb("#3A2E28"), s.mul(s.sep(limb)[0], 0.7))
     # sclera: warm toward the corners, faint veins
-    sc = s.ramp(r, [(0.45, srgb(sclera)), (0.8, srgb(sclera)), (1.0, srgb("#C8A496"))])
+    sc = s.ramp(r, [(0.45, srgb(sclera)), (0.8, srgb(sclera)), (0.96, srgb("#C8A496")), (0.995, srgb("#4A2622"))])   # the socket behind: dark wet red
     vein = s.ramp(s.voronoi(14.0, feature="DISTANCE_TO_EDGE"), [(0.0, (1, 1, 1)), (0.03, (0, 0, 0))])
     sc = s.mix("MIX", sc, srgb("#B86A62"), s.mul(s.mul(s.math("SUBTRACT", 1.0, s.sep(vein)[0]), s.sep(s.ramp(r, [(0.55, (0, 0, 0)), (0.95, (1, 1, 1))]))[0]), 0.35))
     col = s.mix("MIX", sc, ir, s.sep(s.ramp(r, [(0.43, (1, 1, 1)), (0.47, (0, 0, 0))]))[0])
@@ -392,7 +392,7 @@ def garment(name, main, l2=None, l3=None, buttons=None, button_metal=False, extr
     wear = P.OUTFIT["top"].get("wear", 0.3)
     pt = s.nt.nodes.new("ShaderNodeNewGeometry").outputs["Pointiness"]
     fade = s.ramp(pt, [(0.5, (0, 0, 0)), (0.56, (1, 1, 1))])
-    col = s.mix("SCREEN", col, (0.18, 0.18, 0.17), s.mul(s.add(s.sep(fade)[0], s.attr("hl_wear")), 0.25 * wear))
+    col = s.mix("SCREEN", col, (0.18, 0.18, 0.17), s.mul(s.add(s.mul(s.sep(fade)[0], 0.3), s.attr("hl_wear")), 0.25 * wear))
     grime = s.mul(s.attr("hl_grime"), s.noise(6.0, 6, 0.65))
     col = s.mix("MIX", col, srgb("#3B3027"), s.mul(grime, 0.8 * wear))
     col = s.mix("MULTIPLY", col, srgb("#8A867E"), s.mul(s.attr("hl_seam"), 0.6))

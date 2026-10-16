@@ -32,7 +32,7 @@ s.collection.objects.link(cam)
 s.camera = cam
 tmp = Path(tempfile.mkdtemp())
 rig = next((o for o in s.objects if o.type == "ARMATURE"), None)
-zs = [(o.matrix_world @ v.co).z for o in s.objects if o.type == "MESH" and not o.hide_render for v in o.data.vertices[::50]]
+zs = [(o.matrix_world @ v.co).z for o in s.objects if o.type == "MESH" and not o.hide_render for v in list(o.data.vertices)[::50]]
 top = max(zs)
 
 

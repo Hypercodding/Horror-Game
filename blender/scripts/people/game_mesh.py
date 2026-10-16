@@ -31,7 +31,7 @@ import gmasks as G  # noqa: E402
 import garments as GA  # noqa: E402
 
 OUT = Path(C.arg("--out"))
-TARGET = {"body": 9000, "top": 5200, "legs": 2600, "skirt": 2400, "feet": 520, "cap": 700, "glasses": 900, "camera": 700,
+TARGET = {"body": 11000, "top": 4600, "legs": 2300, "skirt": 2200, "feet": 480, "cap": 700, "glasses": 900, "camera": 700,
           "watch": 220, "curlers": 1400, "lens": 140}
 FACE_UV = 2.2
 scene = bpy.context.scene
@@ -130,9 +130,32 @@ def decimate(o, target, group=None, factor=1.0):
         d.ratio = target / t
         d.use_collapse_triangulate = True
         if group:
-            d.vertex_group = group
+            d.vertex_group = group                 # weight 1 = decimated freely; the face is weighted low (kept)
             d.vertex_group_factor = factor
         apply_mods(o)
+
+
+def socket_cup(src, name, scale=1.07):
+    """A cup behind an eyeball (its back 3/5, 7 % larger, facing inward): closes the eye socket so no corner of the
+    opening shows the inside of the head; the eye material paints it a dark wet red (hl_eyeuv r >= 1)."""
+    o = link(bpy.data.objects.new(name, src.data.copy()))
+    o.matrix_world = src.matrix_world.copy()
+    me = o.data
+    p = co_np(me)
+    c = p.mean(axis=0)
+    r = np.linalg.norm(p - c, axis=1).max()
+    me.vertices.foreach_set("co", (c + (p - c) * scale).ravel())
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bm.verts.ensure_lookup_table()
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.y < c[1] - 0.2 * r], context="VERTS")
+    bmesh.ops.reverse_faces(bm, faces=bm.faces)
+    bm.to_mesh(me)
+    bm.free()
+    me.update()
+    if "hl_eyeuv" in me.attributes:
+        set_attr(me, "hl_eyeuv", np.tile([1.0, 1.0, 0.0], (len(me.vertices), 1)))
+    return o
 
 
 # ---------------------------------------------------------------- 1. bake source for the body (posed, full detail)
@@ -169,6 +192,7 @@ for e in eyes:
     set_attr(hm, "hl_eyeuv", uv)
     set_attr(hm, "hl_orig", C.unplace_np(p))
     eh["hl_mat"] = "eye"
+    socket_cup(eh, e.name + "_cup_high")["hl_mat"] = "eye"
 
 # ---------------------------------------------------------------- 2. the relaxed pose becomes the rest pose
 # the game body comes from multires level 1 (the head keeps its shape up close), posed with the relaxed hands; its
@@ -203,19 +227,26 @@ cut(body, visible_body(np.array([a.vector for a in body.data.attributes["hl_orig
 hair_offset(body.data)
 # keep the face densest when decimating: a vertex group of weights (1 on the face, 0.15 elsewhere)
 ob = np.array([a.vector for a in body.data.attributes["hl_orig"].data])
-facew = np.where((ob[:, 2] > 1.42) & (ob[:, 1] < -0.02), 1.0, np.where(ob[:, 2] > 1.38, 0.5, 0.05))
+facew = np.where((ob[:, 2] > 1.42) & (ob[:, 1] < -0.02), 0.0, np.where(ob[:, 2] > 1.38, 0.4, 1.0))
 gk = body.vertex_groups.new(name="keep_face")
 for i, wv in enumerate(facew):
     gk.add([i], float(wv), "REPLACE")
 for e in eyes:
     decimate(e, 480)
+cups = []
+for e in eyes:
+    cup = socket_cup(e, e.name + "_cup")
+    for m in list(cup.modifiers):
+        cup.modifiers.remove(m)
+    cups.append(cup)
+eyes = eyes + cups
 bpy.ops.object.select_all(action="DESELECT")
 for e in eyes:
     e.select_set(True)
 body.select_set(True)
 bpy.context.view_layer.objects.active = body
 bpy.ops.object.join()
-decimate(body, TARGET["body"], "keep_face", 1.0)
+decimate(body, TARGET["body"])                 # uniform: a decimate vertex group collapses whole regions
 body.vertex_groups.remove(body.vertex_groups["keep_face"])
 body.data.materials.clear()
 
@@ -373,7 +404,7 @@ def uv_unwrap(o, smart):
 
 
 uv_unwrap(outfit, smart=True)
-uv_unwrap(body, smart=True)          # level 1 lost the bundle's UVs' seams: unwrap afresh, islands by angle
+uv_unwrap(body, smart=False)         # the bundle's own UVs (multires level 1 interpolates them): one clean face island
 me = body.data
 bm = bmesh.new()
 bm.from_mesh(me)

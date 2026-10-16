@@ -566,20 +566,28 @@ for k in poisson(P, 0.0026, 17):
     if line is not None:
         add(line, rng.uniform(0.0035, 0.0045), 0.0028, "brow", int(rng.choice((4, 5, 6))), (rng.uniform(0.62, 0.72), VC),
             rng.uniform(-0.15, 0.15))
-# upper lashes: small curved cards along each lid margin, forward and curling up, longer mid-lid
+# upper lashes: small curved cards along each lid margin: the margin is found by rays from the front (the lowest
+# point still on the lid, above the opening), the lashes run forward and a little down, then curl up
 for (ex, ey, ez) in C.EYES:
-    for dx in np.linspace(-0.0125, 0.0125, 8):
-        mz = ez + 0.0058 * math.sqrt(max(0.0, 1 - (dx / 0.0145) ** 2)) - 0.0002
-        p0 = np.array(C.place((ex + dx, ey - 0.02, mz)))
-        hit = bvh.ray_cast(Vector(p0 + np.array([0, -0.02, 0])), Vector((0, 1, 0)), 0.05)
-        if hit[0] is None:
+    for dx in np.linspace(-0.011, 0.011, 9):
+        top = np.array(C.place((ex + dx, ey, ez + 0.012)))
+        bot = np.array(C.place((ex + dx, ey, ez - 0.003)))
+        prev, margin = None, None
+        for z in np.linspace(top[2], bot[2], 50):
+            hit = bvh.ray_cast(Vector((top[0], top[1] - 0.06, z)), Vector((0, 1, 0)), 0.12)
+            y = hit[0].y if hit[0] is not None else None
+            if prev is not None and (y is None or y > prev[1] + 0.004):
+                margin = prev
+                break
+            prev = (z, y) if y is not None else prev
+        if margin is None:
             continue
-        root = np.array(hit[0]) + np.array([0.0, -0.0004, 0.0])
-        L = 0.0062 + 0.0022 * (1 - (dx / 0.0125) ** 2)
         side = 1.0 if ex > 0 else -1.0
-        fwd = np.array([0.15 * side * dx / 0.0125, -1.0, 0.0])
-        pts = [root + unit(fwd) * L * u + np.array([0, 0, 1.0]) * L * (0.15 * u + 0.75 * u * u) for u in np.linspace(0, 1, 5)]
-        add(np.array(pts), 0.0062, 0.0055, "lash", 5, (rng.uniform(0.55, 0.65), VC), 0.0)
+        root = np.array([top[0], margin[1] - 0.0003, margin[0] + 0.0002])
+        L = 0.0075 + 0.0025 * (1 - (dx / 0.011) ** 2)
+        fwd = unit(np.array([0.25 * side * dx / 0.011, -1.0, -0.15]))
+        pts = [root + fwd * L * u + np.array([0, 0, 1.0]) * L * (0.55 * u * u) for u in np.linspace(0, 1, 5)]
+        add(np.array(pts), 0.0034, 0.003, "lash", 5, (rng.uniform(0.55, 0.65), VC), 0.0)
 
 if CAP:
     band_z = CAP[2]
@@ -609,7 +617,7 @@ def build(keep, name, seg_scale=1.0, shell=True):
         for i, p in enumerate(line):
             t = i / (n - 1)
             tang = unit(line[min(i + 1, n - 1)] - line[max(i - 1, 0)])
-            out = unit(p - (BUN if bun else HC))
+            out = unit(p - (BUN if bun else HC)) if layer != "lash" else np.array([0.0, 0.0, 1.0])   # lashes: a flat fan
             out = unit(out - tang * out.dot(tang))
             side = np.cross(tang, out)
             a = twist * (0.3 + t)

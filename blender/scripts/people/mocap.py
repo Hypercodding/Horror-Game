@@ -136,10 +136,20 @@ def main():
     for spec in MC.specs(P.GAIT):
         if ONLY and spec["name"] not in ONLY.split(","):
             continue
-        try:
-            clip = R.build_clip(rr, spec, motion(spec["trial"], spec.get("mirror", False)))
-        except Exception as e:                        # a take that will not loop or plant: report, keep going
-            P.log("mocap", f"{spec['name']} FAILED: {e}")
+        clip = None
+        m = motion(spec["trial"], spec.get("mirror", False))
+        # a cycle is two real steps: if the plant finder paired a shuffle (a stride of a few frames), try the next plants
+        for first in (0, 1, 2, 3):
+            try:
+                c = R.build_clip(rr, dict(spec, first_plant=first), m)
+            except Exception as e:                    # a take that will not loop or plant: report, keep going
+                P.log("mocap", f"{spec['name']} (plant {first}) FAILED: {e}")
+                continue
+            if spec["kind"] != "cycle" or c["meta"]["seconds"] >= 0.6:
+                clip = c
+                break
+            P.log("mocap", f"{spec['name']}: a {c['meta']['seconds']} s cycle from plant {first}, trying the next")
+        if clip is None:
             continue
         gait(clip, spec)
         write_action(clip, rmode)

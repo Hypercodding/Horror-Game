@@ -79,26 +79,30 @@ def morph(co, n, o):
     # ---- age (face, neck, bust)
     a = B["age"]
     if a:
-        jaw = face * g(z, 1.455, 0.018) * g(ax, 0.045, 0.016)
-        v[:, 2] -= a * 0.0035 * jaw                                                            # jowls slip down
-        d += a * 0.0016 * jaw
-        d += a * face * 0.0012 * g(z, 1.553, 0.006) * g(ax, 0.036, 0.012) * (y < -0.1)         # bags under the eyes
-        d -= a * face * 0.0018 * g(z, 1.60, 0.02) * g(ax, 0.062, 0.008)                         # hollow temples
-        d -= a * face * 0.0020 * g(z, 1.513, 0.015) * g(ax, 0.050, 0.012)                       # hollow cheeks
-        v[:, 2] -= a * face * 0.0012 * g(z, 1.595, 0.008) * g(ax, 0.052, 0.012)                 # outer brows droop
-        d -= a * face * 0.0007 * g(z, 1.5005, 0.006) * g(ax, 0.0, 0.025) * (y < -0.12)         # thinner lips
-        v[:, 2] -= a * face * 0.0010 * g(z, 1.498, 0.006) * g(ax, 0.034, 0.006)                 # mouth corners down
+        jaw = face * g(z, 1.457, 0.020) * g(ax, 0.046, 0.017)
+        v[:, 2] -= a * 0.0065 * jaw                                                            # jowls slip down
+        d += a * 0.0030 * jaw
+        d += a * face * 0.0022 * g(z, 1.552, 0.006) * g(ax, 0.036, 0.013) * (y < -0.1)         # bags under the eyes
+        hood = face * g(z, 1.584, 0.004) * g(ax, 0.043, 0.012) * (y < -0.1)
+        v[:, 2] -= a * 0.0016 * hood                                                           # hooded upper lids
+        d -= a * face * 0.0032 * g(z, 1.60, 0.02) * g(ax, 0.062, 0.009)                         # hollow temples
+        d -= a * face * 0.0035 * g(z, 1.513, 0.016) * g(ax, 0.050, 0.012)                       # hollow cheeks
+        d += a * face * 0.0018 * g(z, 1.520, 0.010) * g(ax, 0.029, 0.007) * (y < -0.1)          # the cheek over the fold
+        v[:, 2] -= a * face * 0.0022 * g(z, 1.595, 0.008) * g(ax, 0.052, 0.012)                 # outer brows droop
+        d -= a * face * 0.0013 * g(z, 1.5005, 0.006) * g(ax, 0.0, 0.025) * (y < -0.12)         # thinner lips
+        v[:, 2] -= a * face * 0.0018 * g(z, 1.498, 0.006) * g(ax, 0.034, 0.006)                 # mouth corners down
         nose = face * g(x, 0.0, 0.014) * K.ss(1.515, 1.55, z) * (y < -0.13)
-        v[:, 1] -= a * 0.0012 * nose                                                           # the nose keeps growing
-        v[:, 2] -= a * 0.0010 * nose
+        v[:, 1] -= a * 0.0022 * nose                                                           # the nose keeps growing
+        v[:, 2] -= a * 0.0018 * nose
         ear = torso * (ax > 0.066) * g(z, 1.555, 0.03) * (y > -0.09) * (y < 0.01)
-        v[:, 2] -= a * 0.0012 * ear * K.ss(1.555, 1.52, z)                                      # longer lobes
-        neck = torso * g(z, 1.415, 0.022) * front * g(x, 0.0, 0.035) * (y < -0.02)
-        d += a * (0.004 if not P.FEMALE else 0.0025) * neck                                    # a looser neck
-        d -= a * torso * 0.0015 * g(z, 1.40, 0.02) * g(ax, 0.03, 0.012) * front                 # neck cords show
+        v[:, 2] -= a * 0.0025 * ear * K.ss(1.555, 1.52, z)                                      # longer lobes
+        neck = torso * g(z, 1.418, 0.024) * front * g(x, 0.0, 0.035) * (y < -0.02)
+        d += a * (0.007 if not P.FEMALE else 0.005) * neck                                     # a looser neck
+        v[:, 2] -= a * 0.003 * neck
+        d -= a * torso * 0.0025 * g(z, 1.40, 0.02) * g(ax, 0.03, 0.012) * front                 # neck cords show
         if P.FEMALE:
             bust = torso * g(z, 1.235, 0.05) * front * g(ax, 0.09, 0.05)
-            v[:, 2] -= a * 0.022 * bust                                                        # the bust lower
+            v[:, 2] -= a * 0.026 * bust                                                        # the bust lower
             d -= a * 0.006 * bust * K.ss(1.25, 1.3, z)
     h = B["hump"]
     if h:

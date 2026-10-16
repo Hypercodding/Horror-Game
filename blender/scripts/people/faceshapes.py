@@ -35,7 +35,7 @@ def rot_about_x(p, c, ang):
     return np.stack([d[:, 0], y, z], 1) + c
 
 
-def shapes(co, o, is_body):
+def shapes(co, o, is_body, cards=False):
     """{name: (n, 3) displaced positions} for vertices in character space co with male-equivalent o."""
     x, y, z = o[:, 0], o[:, 1], o[:, 2]
     ax = np.abs(x)
@@ -53,7 +53,10 @@ def shapes(co, o, is_body):
             front = face & (y < ey - 0.002) & (np.abs(dx) < 1.0)
             margin_up = ez + 0.0058 * np.sqrt(np.clip(1 - (x - ex) ** 2 / 0.0145 ** 2, 0, 1)) - 0.0004
             # the upper lid: full turn at the margin, nothing at the brow bone; strongest mid-lid
-            wu = front * ss(ez + 0.0005, margin_up - 0.0002, z) * (1 - ss(margin_up + 0.0015, ez + 0.0125, z)) * lat
+            if cards:   # lashes ride the lid margin rigidly (their tips stand above it); the brows above stay
+                wu = front * ss(ez + 0.0005, margin_up - 0.0002, z) * (1 - ss(ez + 0.0135, ez + 0.0165, z)) * np.clip(1 - dx ** 2, 0, 1) ** 0.3
+            else:
+                wu = front * ss(ez + 0.0005, margin_up - 0.0002, z) * (1 - ss(margin_up + 0.0015, ez + 0.0125, z)) * lat
             ang = close * wu
             q = rot_about_x(p, e_c, ang)
             p = np.where((wu > 0)[:, None], q, p)
@@ -62,7 +65,7 @@ def shapes(co, o, is_body):
         return p
 
     # Blink: the margin (about 26 deg above the eye's equator) rolls down to meet the lower lid (about -16 deg)
-    out["Blink"] = lids(math.radians(40.0), 0.0012)
+    out["Blink"] = lids(math.radians(50.0), 0.0018)
 
     def brows(inner_up, outer_up, together):
         d = np.zeros((len(co), 3))
@@ -97,7 +100,7 @@ def shapes(co, o, is_body):
         """The chin and jaw drop (a rotation about the jaw hinge, as a displacement)."""
         d = np.zeros((len(co), 3))
         hinge = np.array([0.0, -0.01, 1.53])
-        w = face * ss(1.505, 1.495, z) * (z > 1.38)
+        w = face * ss(1.505, 1.492, z) * ss(1.405, 1.44, z) * (1 - ss(0.05, 0.07, ax))
         r = o - hinge
         ang = drop * w
         d[:, 1] += (r[:, 1] * np.cos(ang) - r[:, 2] * np.sin(ang) - r[:, 1])
@@ -105,12 +108,12 @@ def shapes(co, o, is_body):
         return d
 
     # Worried
-    p = lids(math.radians(6.0), 0.0)
-    p = p + (brows(0.0030, 0.0004, 0.0012) + mouth(0.0012, -0.0004, 0.0, 0.0006)) * C.SCALE
+    p = lids(math.radians(7.0), 0.0)
+    p = p + (brows(0.0060, 0.0005, 0.0022) + mouth(0.0018, -0.0006, 0.0, 0.0008)) * C.SCALE
     out["Worried"] = p
     # Afraid
-    p = lids(math.radians(-11.0), -0.0004)
-    p = p + (brows(0.0042, 0.0026, 0.0014) + mouth(0.0004, 0.0022, 0.0012, 0.0) + jaw(math.radians(-3.5))) * C.SCALE
+    p = lids(math.radians(-15.0), -0.0005)
+    p = p + (brows(0.0070, 0.0045, 0.0020) + mouth(0.0004, 0.0030, 0.0012, 0.0) + jaw(math.radians(-2.5))) * C.SCALE
     out["Afraid"] = p
     return out
 
@@ -139,7 +142,7 @@ def add_shapes(o, everything=False):
     for e in C.EYES:
         c = np.array(C.place(e))
         pm &= np.linalg.norm(co - c, axis=1) > 0.0118 * C.SCALE
-    keys = shapes(co, orig, pm)
+    keys = shapes(co, orig, pm, cards=everything)
     if o.data.shape_keys is None:
         o.shape_key_add(name="Basis", from_mix=False)
     moved = {}
