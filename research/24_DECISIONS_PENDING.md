@@ -212,3 +212,9 @@ authority-based (Fusion Shared Mode, the master client runs the monster), never 
 
 ## ✅ 2026-10-16: D-22 No difficulty scaling by team size (owner)
 Question: the Matron does not scale with the number of Wardens (bots-only win rate: 1 Warden 23%, 2 → 70%, 3 → 92%, 4 → 96%; `reports/balance_team_size.md`). **Owner decision:** "no, keep matron 1" — one Matron, the same for every team size; no player-count scaling. Small teams are meant to be harder.
+
+## ✅ 2026-10-16: D-23 Tomorrow's Files: a second game mode (owner)
+**Owner decision:** "its good, implement it" (on research/31_TOMORROWS_FILES.md and its page). Approved: the mode and its
+name, Harrow Court, case 1 "The Kitchen at 2B", the implementation plan P1–P8. Hollow Laws stays unchanged as the other
+mode. Voice: text + radio-style sound first (actors can replace lines later, owner's call). Build starts now (P1 sim
+foundations, P2 greybox Harrow Court).
