@@ -18,7 +18,7 @@ echo "running -tomorrowtest ..."
 verdict=""
 for _ in $(seq 1 300); do
   sleep 2
-  verdict=$(adb logcat -d -s Unity:V | grep -aoE "\[TomorrowTest\] (PASS|FAIL[^:]*):.*" | tail -1 || true)
+  verdict=$(adb logcat -d -s Unity:V | grep -aoE "\[TomorrowTest\] (PASS|FAIL \([0-9]+\)): [0-9]+/[0-9]+ checks" | tail -1 || true)
   [ -n "$verdict" ] && break
 done
 adb logcat -d -s Unity:V | grep -aE "\[TomorrowTest\]|\[Story\]|Exception" > "$out/log.txt" || true

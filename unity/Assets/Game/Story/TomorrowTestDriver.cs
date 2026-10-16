@@ -85,6 +85,7 @@ namespace HollowLaws.Game.Story
             var office = Office;
             Check("office up with the story parts", office != null && office.Story != null);
             if (office == null) { Finish(); yield break; }
+            office.Story.Reload();                                         // the office read the saves before they were erased
             yield return Shot("office");
             Check("the phone rings for the opening call", office.Story.PhoneRinging);
             office.Story.OpenCabinet();

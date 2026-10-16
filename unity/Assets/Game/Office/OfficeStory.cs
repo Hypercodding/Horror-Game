@@ -172,6 +172,13 @@ namespace HollowLaws.Game.Office
             return CaseDesk.Ringing(c, TextOf(c.Id), StorySaves.Load(c.Id), _log ?? new DeskLog());
         }
 
+        /// <summary>Read the saves again (the -tomorrowtest run erases them after the office is up).</summary>
+        public void Reload()
+        {
+            _log = StorySaves.LoadDesk();
+            RefreshProps();
+        }
+
         /// <summary>The phone rings while a call waits; the paper prints the latest outcome's headline; the board pins the evidence.</summary>
         public void RefreshProps()
         {
