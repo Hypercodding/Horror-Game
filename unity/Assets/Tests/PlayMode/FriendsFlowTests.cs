@@ -98,6 +98,44 @@ namespace HollowLaws.Tests
         }
 
         [UnityTest]
+        public IEnumerator TheFirstLobbyAsksAboutVoiceThenShowsHowToPlayNeverInTheMatch()
+        {
+            // lead QA 2026-10-16: the Android microphone dialog came up at match start and stayed over the game
+            int consent = PlayerPrefs.GetInt(HollowLaws.Game.Player.VoiceConsent.Key, 0), seen = PlayerPrefs.GetInt(HollowLaws.Game.Case.HowToPlay.SeenKey, 0);
+            try
+            {
+                HollowLaws.Game.Player.VoiceConsent.ResetForTests();
+                PlayerPrefs.DeleteKey(HollowLaws.Game.Case.HowToPlay.SeenKey);
+                NetService.ForceLoopback = true;
+                NetService.FakeFriends = 0;
+                yield return Office();
+                var friends = _office.GetComponent<OfficeMenu>().Friends;
+                friends.Create();
+                yield return Until(() => friends.View == "lobby", 3f);
+                Assert.AreEqual("voice", friends.Card, "our own explainer comes first, in the lobby");
+                Assert.IsFalse(HollowLaws.Game.Player.VoiceConsent.Asked);
+                friends.ShowVoiceCard();
+                // NOT NOW: declined, no system dialog; then how a case works
+                var no = friends.GetComponentsInChildren<UnityEngine.UI.Button>(true);
+                foreach (var b in no) if (b.GetComponentInChildren<UnityEngine.UI.Text>()?.text == "NOT NOW") { b.onClick.Invoke(); break; }
+                Assert.AreEqual(HollowLaws.Game.Player.VoiceConsent.State.Declined, HollowLaws.Game.Player.VoiceConsent.Current);
+                Assert.AreEqual("howto0", friends.Card);
+                friends.ShowHowTo(2);
+                Assert.AreEqual("howto2", friends.Card);
+                friends.Leave();
+                friends.Create();
+                yield return Until(() => friends.View == "lobby", 3f);
+                Assert.AreEqual("", friends.Card, "asked once");
+            }
+            finally
+            {
+                PlayerPrefs.SetInt(HollowLaws.Game.Player.VoiceConsent.Key, consent);
+                PlayerPrefs.SetInt(HollowLaws.Game.Case.HowToPlay.SeenKey, seen);
+                NetService.FakeFriends = 2;
+            }
+        }
+
+        [UnityTest]
         public IEnumerator AFullRoomSaysSoAndOffersToCreateInstead()
         {
             NetService.ForceLoopback = true;

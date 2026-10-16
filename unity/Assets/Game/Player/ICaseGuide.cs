@@ -23,6 +23,8 @@ namespace HollowLaws.Game.Player
         int CrewKey { get; }
         /// <summary>Row i: name (cached strings), their colour, a state word and its colour, AI or not, you or not.</summary>
         void CrewRow(int i, out string name, out Color dot, out string state, out Color stateColor, out bool ai, out bool you);
+        /// <summary>Online, your microphone is off (the crew cannot hear you): a MIC OFF mark on your row.</summary>
+        bool LocalMicOff { get; }
         /// <summary>Bumps when someone drops out, comes back or leaves (the HUD shows the crew for a moment).</summary>
         int CrewAlerts { get; }
     }

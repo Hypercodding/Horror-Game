@@ -69,6 +69,8 @@ namespace HollowLaws.Game.Player
             Row(820, ref yr, "Volume", 0f, 1f, s.volume, v => { s.volume = v; hud.ApplyVisualSettings(s); }, "0%");
             Switch(820, ref yr, "Gyro look", s.gyroEnabled, v => s.gyroEnabled = v);
             Row(820, ref yr, "Gyro sensitivity", 0.2f, 3f, s.gyroSensitivity, v => s.gyroSensitivity = v, "0.0");
+            // voice chat with friends: on asks the system for the microphone (never asked at a match's start)
+            Switch(820, ref yr, "Voice chat (mic)", VoiceConsent.Allowed, v => { if (v) VoiceConsent.Allow(); else VoiceConsent.Decline(); });
 
             var done = Ui.Img("Done", card, hud.RoundedSprite, WardenHud.Amber, sliced: true);
             Ui.Anchor(done, new Vector2(1, 1), new Vector2(-170, -70), new Vector2(240, 84));   // top right: never under a row

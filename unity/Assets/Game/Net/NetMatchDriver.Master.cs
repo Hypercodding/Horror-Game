@@ -117,7 +117,8 @@ namespace HollowLaws.Net
                 bool newConnection = slot.PeerId != sender;
                 slot.PeerId = sender;
                 // a new connection counts its inputs and commands from 1 again
-                if (newConnection) { slot.InputSeq = 0; slot.CommandSeq = 0; slot.HasPending = false; }
+                if (newConnection) { slot.InputSeq = 0; slot.CommandSeq = 0; slot.HasPending = false; slot.LastInputAt = -1; }
+                slot.SilentAway = false;
                 slot.Name = name;
                 slot.Look = look;
                 SlotsVersion++;
@@ -167,6 +168,13 @@ namespace HollowLaws.Net
                 saidName |= input.SaidName && seq > slot.InputSeq;
                 if (k == 0 && seq > slot.InputSeq)
                 {
+                    slot.LastInputAt = _now;
+                    if (slot.SilentAway && Match != null)
+                    {
+                        // the phone is back (a pause longer than the grace, no rejoin needed): its Warden returns to play
+                        slot.SilentAway = false;
+                        if (Match.PlayerById(slot.PlayerId)?.Away == true) Match.Return(slot.PlayerId);
+                    }
                     slot.InputSeq = seq;
                     slot.Pending = input;
                     slot.HasPending = true;
@@ -223,7 +231,10 @@ namespace HollowLaws.Net
             if (slot == null || Match == null) return;
             slot.PeerId = -1;
             slot.HasPending = false;
-            Match.Background(slot.PlayerId, "disconnected");
+            slot.SilentAway = false;
+            // already away because it went quiet: now it is known that the link is gone (the crew list says so)
+            if (!Match.Background(slot.PlayerId, "disconnected") && Match.PlayerById(slot.PlayerId)?.Away == true)
+                Match.Emit("away", slot.PlayerId, "disconnected");
         }
 
         private void MasterUpdate(float dt)
@@ -238,6 +249,12 @@ namespace HollowLaws.Net
                 local.InputSeq++;
             }
             _hasLocalInput = false;
+            // a seat that went quiet (its app paused, or froze) is out of play until its inputs come back
+            foreach (var s in Slots)
+            {
+                if (s.PeerId < 0 || s.PeerId == Session.LocalPeerId || s.SilentAway || s.LastInputAt < 0 || _now - s.LastInputAt < Settings.SilentAwaySeconds) continue;
+                if (m.Background(s.PlayerId, "away")) { s.SilentAway = true; s.HasPending = false; Note("silent", $"{s.Name} sent nothing for {Settings.SilentAwaySeconds:0} s: away"); }
+            }
             _accumulator += dt;
             int steps = 0;
             while (_accumulator >= SimTime.Dt && steps < Settings.MaxStepsPerUpdate)

@@ -48,6 +48,9 @@ namespace HollowLaws.Tests
             NetService.ForceLoopback = true;
             NetService.LoadSceneOnStart = false;
             NetService.FakeFriends = 0;
+            int savedConsent = PlayerPrefs.GetInt(VoiceConsent.Key, 0), savedSeen = PlayerPrefs.GetInt(HollowLaws.Game.Case.HowToPlay.SeenKey, 0);
+            VoiceConsent.ResetForTests();                                   // the first lobby asks about voice, then shows how to play
+            PlayerPrefs.DeleteKey(HollowLaws.Game.Case.HowToPlay.SeenKey);
             try
             {
 #if UNITY_EDITOR
@@ -98,6 +101,20 @@ namespace HollowLaws.Tests
                 menu.Friends.Create();
                 yield return Until(() => menu.Friends.View == "lobby", 5f);
                 yield return Wait(2.5f);                                      // portraits render one per frame
+                Assert.AreEqual("voice", menu.Friends.Card, "the first friends lobby asks about voice chat first");
+                yield return Shot("05b_lobby_voice_card");
+                menu.Friends.ShowHowTo(0);
+                yield return Wait(0.5f);
+                yield return Shot("05c_lobby_how_to_play");
+                menu.Friends.ShowHowTo(2);
+                yield return Wait(0.3f);
+                menu.Friends.ShowHowTo(2);
+                PlayerPrefs.SetInt(VoiceConsent.Key, 2);
+                menu.Friends.Leave();
+                menu.Friends.Create();
+                yield return Until(() => menu.Friends.View == "lobby", 5f);
+                yield return Wait(2.5f);
+                Assert.AreEqual("", menu.Friends.Card, "asked once: the next lobby goes straight in");
                 yield return Shot("06_lobby_1_human_ai");
 
                 NetService.FakeFriends = 2;
@@ -115,6 +132,8 @@ namespace HollowLaws.Tests
             finally
             {
                 PlayerPrefs.SetString(PlayerProfile.Key, _savedProfile);
+                PlayerPrefs.SetInt(VoiceConsent.Key, savedConsent);
+                PlayerPrefs.SetInt(HollowLaws.Game.Case.HowToPlay.SeenKey, savedSeen);
                 PlayerPrefs.Save();
                 NetService.ForceLoopback = false;
                 NetService.LoadSceneOnStart = true;

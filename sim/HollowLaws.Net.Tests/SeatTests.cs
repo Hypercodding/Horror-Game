@@ -133,7 +133,9 @@ namespace HollowLaws.Net.Tests
             string id = lost.Driver.LocalPlayerId!;
             int bots = master.Driver.Match!.Players.Count(p => p.IsBot);
             rig.Cloud.Kill(lost.Session);                                           // no Bye: the app died or the link dropped
-            rig.Run(15f, until: () => master.Driver.Match!.PlayerById(id)!.Away);
+            rig.Run(4f, until: () => master.Driver.Match!.PlayerById(id)!.Away);
+            Assert.True(master.Driver.Match!.PlayerById(id)!.Away, "a seat that sends nothing for 3 s is away");
+            rig.Run(15f, until: () => master.Driver.Match!.Events.Exists(e => e.Kind == "away" && e.Actor == id && e.Detail == "disconnected"));
             var m = master.Driver.Match!;
             Assert.True(m.PlayerById(id)!.Away);
             Assert.Contains(m.Events, e => e.Kind == "away" && e.Actor == id && e.Detail == "disconnected");
@@ -145,6 +147,36 @@ namespace HollowLaws.Net.Tests
             Assert.Equal(bots, m.Players.Count(p => p.IsBot));                    // AI fill on, and still no AI in their place
             var other = rig.Phones.First(p => p != master && p != lost);
             Assert.Equal(LifeState.Left, other.Driver.Match!.PlayerById(id)!.Life);
+        }
+
+        [Fact]
+        public void AShortPauseIsNotAwayAndALongerOneIsUntilTheInputsReturn()
+        {
+            // lead QA 2026-10-16: a permission dialog or the notification shade pauses the app; that is not "away"
+            var rig = Room(2, aiFill: false);
+            rig.Run(5f);
+            var master = rig.Master()!;
+            var guest = rig.Phones.First(p => p != master);
+            string id = guest.Driver.LocalPlayerId!;
+            var m = master.Driver.Match!;
+            guest.Frozen = true;                                   // the app is paused: it neither polls nor sends
+            rig.Run(2.0f);
+            guest.Frozen = false;
+            rig.Run(3f);
+            Assert.False(m.PlayerById(id)!.Away);
+            Assert.DoesNotContain(m.Events, e => e.Kind == "away" && e.Actor == id);
+
+            guest.Frozen = true;                                   // a longer pause: out of play...
+            rig.Run(5f);
+            Assert.True(m.PlayerById(id)!.Away);
+            Assert.Contains(m.Events, e => e.Kind == "away" && e.Actor == id && e.Detail == "away");
+            guest.Frozen = false;                                  // ...and back in play when its inputs come back
+            rig.Run(3f, until: () => !m.PlayerById(id)!.Away);
+            Assert.False(m.PlayerById(id)!.Away);
+            Assert.Contains(m.Events, e => e.Kind == "returned" && e.Actor == id);
+            var at = m.PlayerById(id)!.Pos;
+            rig.Run(5f);
+            Assert.NotEqual(at, m.PlayerById(id)!.Pos);           // and it plays on
         }
 
         [Fact]

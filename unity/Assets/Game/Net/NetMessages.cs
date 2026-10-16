@@ -62,6 +62,10 @@ namespace HollowLaws.Net
         internal bool HasPending;
         internal float ReportedVoice;
         internal int LastAppliedTick = -1;
+        /// <summary>Master: when this seat's last input arrived (-1: none yet, e.g. still loading the map).</summary>
+        internal double LastInputAt = -1;
+        /// <summary>Master: this seat went quiet and was marked away for it (its next input puts it back).</summary>
+        internal bool SilentAway;
     }
 
     public static class NetCodec

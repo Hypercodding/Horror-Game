@@ -49,6 +49,10 @@ namespace HollowLaws.Game.Case
             }
         }
 
+        /// <summary>Online, this phone is not sending its microphone (not agreed, no permission, or no working mic).</summary>
+        public bool LocalMicOff => runner != null && runner.Net != null && HollowLaws.Game.Online.NetService.Instance != null
+                                   && !HollowLaws.Game.Online.NetService.Instance.MicOn;
+
         public int CrewCount => runner != null && runner.Match != null ? runner.Match.Players.Count : 0;
 
         public int CrewKey
@@ -60,7 +64,7 @@ namespace HollowLaws.Game.Case
                 int key = runner.Net != null ? runner.Net.SlotsVersion * 92821 : 0;
                 foreach (var p in m.Players)
                     key = key * 31 + ((int)p.Life * 8 + (p.Away ? 4 : 0) + (p.IsBot ? 2 : 0) + (p.Index < _lostLink.Length && _lostLink[p.Index] ? 1 : 0));
-                return key ^ (runner.LocalPlayerId?.GetHashCode() ?? 0);
+                return (key ^ (runner.LocalPlayerId?.GetHashCode() ?? 0)) + (LocalMicOff ? 7 : 0);
             }
         }
 

@@ -28,27 +28,20 @@ namespace HollowLaws.Game.Case
         private Text _pageHead, _pageNum, _nextLabel;
         private readonly Text[] _stepTexts = new Text[2];
         /// <summary>PlayerPrefs: the first real case has shown how a case works.</summary>
-        public const string SeenKey = "hl.howto.seen.v1";
-        private static readonly string[] Titles = { "FIND OUT HER LAWS", "TEST AND MARK THEM", "BIND HER, THEN GET OUT" };
+        public const string SeenKey = HowToPlay.SeenKey;
+        private static string[] Titles => HowToPlay.Titles;
 
         /// <summary>The card showing (0-2), for tests.</summary>
         public int Page => _page;
 
-        private static readonly string[] Steps =
-        {
-            "FIND what she left behind. Notes, photographs, tapes. Tap READ.",
-            "WORK OUT her Laws: the rules she cannot break. Each clue points at one. Some lie.",
-            "TEST a hunch with what the building holds: salt from the linen store, candles, the call bell, the valves in the baths.",
-            "MARK a Law on the case board when you are sure. A wrong mark makes her angrier.",
-            "BRING what binds her to her lair, then hold the room while the binding takes.",
-            "GET OUT through the ambulance bay. If she sees you, run, or hide: under a bed, in a wardrobe.",
-        };
+        private static string[] Steps => HowToPlay.Steps;
 
         private void LateUpdate()
         {
             if (_shownOnce || runner == null || runner.Match == null || hud == null || hud.Canvas == null) return;
             _shownOnce = true;
             if (TutorialGuide.Active) return;                      // the tutorial guides you step by step instead
+            if (runner.Net != null) return;                         // online the lobby shows it: never over a running match
             if (LaunchOptions.Has("-casetest") || LaunchOptions.Has("-tour") || LaunchOptions.Has("-readtest") || LaunchOptions.Has("-hidetest")
                 || LaunchOptions.Has("-stairtest") || LaunchOptions.Has("-inspecttest") || LaunchOptions.Has("-countertest")
                 || LaunchOptions.Has("-takentest") || LaunchOptions.Has("-endtest") || LaunchOptions.Has("-teamtest") || LaunchOptions.Has("-looktest") || LaunchOptions.Has("-reportshots") || LaunchOptions.Has("-tutorialtest") || LaunchOptions.Has("-incidenttest")) return;

@@ -34,6 +34,9 @@ namespace HollowLaws.Net
         /// <summary>No digest for this long: the master is presumed stalled; the next in line asks to take over.</summary>
         public float StallSeconds = 2f;
         public int MaxStepsPerUpdate = 4;
+        /// <summary>A seat whose inputs stop this long (its app paused past a system dialog's moment, or it froze) is away
+        /// until they come back. Nothing is decided by a phone saying it paused (lead QA 2026-10-16).</summary>
+        public float SilentAwaySeconds = 3f;
     }
 
     /// <summary>Telemetry hooks (join results, master changes, recovery and reconnect times) for the perf JSON.</summary>

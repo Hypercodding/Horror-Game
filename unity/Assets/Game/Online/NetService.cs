@@ -161,6 +161,12 @@ namespace HollowLaws.Game.Online
         /// <summary>This phone's voice (Photon only, and only when voice is on for this room).</summary>
         public HollowLaws.Net.Voice.IRoomVoice Voice => Session != null ? PhotonOnline.VoiceOf(Session) : null;
 
+        /// <summary>This phone sends its microphone now (voice on for the room, the player agreed, the OS allows, a mic works).</summary>
+        public bool MicOn => Voice != null && Voice.Available;
+
+        /// <summary>A pause shorter than this (a system dialog, the notification shade) is not "away" and needs no rejoin.</summary>
+        public const float PauseGraceSeconds = 3f;
+
         /// <summary>The local microphone's level for the sim (0 without voice: the game runs on, rule 10).</summary>
         public float MicLevel01 => Voice != null && Voice.Available && Voice.Transmitting ? Voice.Level01 : 0f;
 
@@ -244,6 +250,7 @@ namespace HollowLaws.Game.Online
             _clock += dt;
             for (int i = _later.Count - 1; i >= 0; i--)
                 if (_clock >= _later[i].at) { var a = _later[i].act; _later.RemoveAt(i); a(); }
+            PhotonOnline.MicAllowed = VoiceConsent.Allowed;           // the microphone opens only with the player's yes
             Rig?.Update(dt);
             for (int i = _retiring.Count - 1; i >= 0; i--)
             {
@@ -282,19 +289,35 @@ namespace HollowLaws.Game.Online
             SceneFlow.Go(MapKeys.Playable, "Saltmarsh Sanatorium  ·  ward wing  ·  2 a.m.  ·  " + Driver.Session.Room);
         }
 
-        /// <summary>Background: an AI takes the Warden at once. Back: always tear down and rejoin with the stored room.</summary>
+        private float _pausedAt = -1f;
+
+        /// <summary>
+        /// The app paused. Nothing is sent (lead QA 2026-10-16: a system dialog pauses the app too and must not make anyone
+        /// "away"): the master notices a seat that has sent no input for a few seconds (NetMatchDriver), and a master that
+        /// stays silent is replaced after 2 s by the others. Back within <see cref="PauseGraceSeconds"/>: carry on as if
+        /// nothing happened. Longer: the app always tears down and rejoins with the stored room and token (research/12:
+        /// iOS may have reclaimed the sockets); the master puts the Warden back in play.
+        /// </summary>
         private void OnApplicationPause(bool paused)
         {
             if (Driver == null || Driver.Phase != NetPhase.Playing) return;
             if (paused)
             {
                 _resumeRoom = Driver.Session.Room;
-                Driver.NotifyBackground();
-                NetEvent("background", "app paused in " + _resumeRoom);
+                _pausedAt = Time.realtimeSinceStartup;
+                NetEvent("pause", "app paused in " + _resumeRoom);
                 return;
             }
+            float away = _pausedAt >= 0f ? Time.realtimeSinceStartup - _pausedAt : 0f;
+            _pausedAt = -1f;
             if (!_resumeRoom.IsValid) return;
-            NetEvent("resume", "rejoining " + _resumeRoom);
+            if (away < PauseGraceSeconds && Driver.Phase == NetPhase.Playing)
+            {
+                NetEvent("resume", $"back after {away:0.0} s: no rejoin");
+                _resumeRoom = default;
+                return;
+            }
+            NetEvent("resume", $"back after {away:0.0} s: rejoining " + _resumeRoom);
             var room = _resumeRoom;
             _resumeRoom = default;
             Driver.Leave();

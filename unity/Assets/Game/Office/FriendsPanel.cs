@@ -167,6 +167,9 @@ namespace HollowLaws.Game.Office
             _primary = primary.rect;
             _primaryLabel = primary.label;
 
+            Button(_lobby, "HOW TO PLAY", false, new Vector2(640, -440), new Vector2(320, 96), () => ShowHowTo(0));
+            BuildModal(panel);
+
             _devHint = Ui.Label("DevRooms", panel, _menu.font, "", 20, TextAnchor.LowerLeft, new Color(1, 1, 1, 0.4f));
             Ui.Anchor((RectTransform)_devHint.transform, new Vector2(0, 0), new Vector2(560, 110), new Vector2(1000, 180));
             Show("home");
@@ -236,6 +239,7 @@ namespace HollowLaws.Game.Office
 
         private void Show(string view)
         {
+            if (view != "lobby" && _modal != null) CloseCard();
             if (View != "busy" && view == "busy") _from = View;
             View = view;
             _home.gameObject.SetActive(view == "home");
@@ -437,6 +441,87 @@ namespace HollowLaws.Game.Office
             _code.text = d.Session.Room.ToString();
             _region.text = "Friends type it under JOIN WITH CODE";
             RefreshLobby(d);
+            // first things first, while everyone gathers (never once the case runs): voice chat, then how a case works
+            if (!d.Session.IsQuickPlayRoom && !VoiceConsent.Asked) ShowVoiceCard();
+            else if (PlayerPrefs.GetInt(HollowLaws.Game.Case.HowToPlay.SeenKey, 0) == 0) ShowHowTo(0);
+        }
+
+        // ---------------------------------------------------------------- lobby cards (voice chat, how to play)
+
+        private RectTransform _modal;
+        private Text _modalTitle, _modalBody, _modalPage, _modalYes, _modalNo;
+        private System.Action _onYes, _onNo;
+
+        /// <summary>The card showing over the lobby: "voice", "howto0".."howto2", or "" (tests read it).</summary>
+        public string Card { get; private set; } = "";
+
+        private void BuildModal(RectTransform panel)
+        {
+            _modal = Ui.Img("LobbyCard", panel, null, new Color(0, 0, 0, 0.72f), stretch: true);
+            _modal.GetComponent<Image>().raycastTarget = true;
+            var card = Ui.Img("Card", _modal, _menu.RoundedSprite, CardColor, sliced: true);
+            Ui.Anchor(card, new Vector2(0.5f, 0.5f), new Vector2(0, 20), new Vector2(1160, 620));
+            var bar = Ui.Img("Bar", card, null, WardenHud.Amber);
+            bar.anchorMin = new Vector2(0, 1); bar.anchorMax = new Vector2(1, 1);
+            bar.offsetMin = new Vector2(40, -6); bar.offsetMax = new Vector2(-40, -2);
+            _modalTitle = Ui.Label("Title", card, _menu.fontBold, "", 46, TextAnchor.UpperLeft, Paper);
+            Ui.Anchor((RectTransform)_modalTitle.transform, new Vector2(0, 1), new Vector2(580, -80), new Vector2(1040, 64));
+            _modalBody = Ui.Label("Body", card, _menu.font, "", 32, TextAnchor.UpperLeft, new Color(1, 1, 1, 0.85f));
+            Ui.Anchor((RectTransform)_modalBody.transform, new Vector2(0, 1), new Vector2(580, -280), new Vector2(1040, 300));
+            _modalBody.horizontalOverflow = HorizontalWrapMode.Wrap;
+            _modalBody.lineSpacing = 1.15f;
+            _modalPage = Ui.Label("Page", card, _menu.font, "", 24, TextAnchor.LowerLeft, Dim);
+            Ui.Anchor((RectTransform)_modalPage.transform, new Vector2(0, 0), new Vector2(240, 70), new Vector2(400, 40));
+            var no = Button(card, "NOT NOW", false, new Vector2(140, -230), new Vector2(320, 96), () => _onNo?.Invoke());
+            var yes = Button(card, "ALLOW", true, new Vector2(410, -230), new Vector2(320, 96), () => _onYes?.Invoke());
+            _modalNo = no.label; _modalYes = yes.label;
+            _modal.gameObject.SetActive(false);
+        }
+
+        private void OpenCard(string card, string title, string body, string page, string yes, string no, System.Action onYes, System.Action onNo)
+        {
+            Card = card;
+            _modalTitle.text = title; _modalBody.text = body; _modalPage.text = page;
+            _modalYes.text = yes; _modalNo.text = no;
+            _onYes = onYes; _onNo = onNo;
+            _modal.SetAsLastSibling();
+            _modal.gameObject.SetActive(true);
+        }
+
+        private void CloseCard()
+        {
+            Card = "";
+            _modal.gameObject.SetActive(false);
+        }
+
+        /// <summary>Our own word before the system's: what voice chat is, and that nothing is recorded. Only ALLOW asks the OS.</summary>
+        public void ShowVoiceCard()
+        {
+            OpenCard("voice", "VOICE CHAT",
+                "Your crew hears you, close by and through the walls.\nThe Matron hears loud voices: whisper when she is near.\nNothing is recorded or kept.\n\nAllow the microphone? You can change this in Settings.",
+                "", "ALLOW", "NOT NOW",
+                () => { CloseCard(); VoiceConsent.Allow(ok => AfterVoice()); },
+                () => { CloseCard(); VoiceConsent.Decline(); AfterVoice(); });
+        }
+
+        private void AfterVoice()
+        {
+            if (PlayerPrefs.GetInt(HollowLaws.Game.Case.HowToPlay.SeenKey, 0) == 0 && View == "lobby") ShowHowTo(0);
+        }
+
+        /// <summary>How a case works, three cards, in the lobby (online the match never stops for it).</summary>
+        public void ShowHowTo(int page)
+        {
+            PlayerPrefs.SetInt(HollowLaws.Game.Case.HowToPlay.SeenKey, 1);
+            PlayerPrefs.Save();
+            var titles = HollowLaws.Game.Case.HowToPlay.Titles;
+            var steps = HollowLaws.Game.Case.HowToPlay.Steps;
+            bool last = page >= titles.Length - 1;
+            OpenCard("howto" + page, titles[page],
+                $"{page * 2 + 1}.  {steps[page * 2]}\n\n{page * 2 + 2}.  {steps[page * 2 + 1]}",
+                $"HOW A CASE WORKS  ·  {page + 1} / {titles.Length}", last ? "GOT IT" : "NEXT", "CLOSE",
+                () => { if (last) CloseCard(); else ShowHowTo(page + 1); },
+                CloseCard);
         }
 
         /// <summary>Five times a second: the seats, the status and the button. Nothing here allocates unless something changed.</summary>

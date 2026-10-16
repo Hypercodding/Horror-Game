@@ -180,7 +180,9 @@ namespace HollowLaws.Tests
             string myId = runner.LocalPlayerId;
             var m = runner.Match;
             int mine = m.Players.FindIndex(p => p.Id == myId);
-            StringAssert.StartsWith("Sam Hale|YOU|OK", panels.CrewRowText(mine));
+            StringAssert.StartsWith("Sam Hale|YOU", panels.CrewRowText(mine));
+            StringAssert.EndsWith("|OK", panels.CrewRowText(mine));
+            StringAssert.Contains("MIC OFF", panels.CrewRowText(mine));     // no voice on the loopback: honest
             string hostId = host.Driver.LocalPlayerId, joeId = joe.Driver.LocalPlayerId, inesId = ines.Driver.LocalPlayerId;
             Assert.AreEqual("Night Nurse||OK", panels.CrewRowText(Index(m, hostId)));
             if (_capture) yield return Shot("03_crew_all_active");
@@ -252,9 +254,10 @@ namespace HollowLaws.Tests
             yield return Until(() => m.PlayerById(inesId).Away, 20f);
             Assert.IsTrue(m.PlayerById(inesId).Away, "a dropped connection takes the Warden out of play");
             Assert.IsFalse(m.PlayerById(inesId).IsBot, "never an AI in her place");
-            yield return Until(() => notices.History.Any(h => h.Contains("lost connection")), 5f);
+            yield return Until(() => notices.History.Any(h => h.Contains("lost connection")), 20f);   // quiet first ("is away…"), then the cloud drops the link
             Assert.IsTrue(notices.History.Contains("Ines Varga lost connection…"), string.Join(" / ", notices.History));
             yield return Wait(0.3f);
+            yield return Until(() => panels.CrewRowText(Index(m, inesId)) == "Ines Varga||LOST CONNECTION", 3f);
             Assert.AreEqual("Ines Varga||LOST CONNECTION", panels.CrewRowText(Index(m, inesId)));
             Assert.IsFalse(TeammateView.TryShownPosition(inesId, out _), "an away Warden is out of the world");
             if (_capture) yield return Shot("07_lost_connection");

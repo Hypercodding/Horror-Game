@@ -24,6 +24,15 @@ namespace HollowLaws.Net.Fusion
         /// <summary>Tests: a session whose voice can be switched off (no microphone in batch runs).</summary>
         public static INetSession CreateSession(bool voice) => new FusionNetSession { WantVoice = _ => voice };
 
+        /// <summary>The player agreed to voice chat: rooms may open the microphone (still only with the OS permission).</summary>
+        public static bool MicAllowed { get => FusionVoice.MicAllowed; set => FusionVoice.MicAllowed = value; }
+
+        /// <summary>The OS lets this app record (Android run-time permission).</summary>
+        public static bool MicPermitted => FusionVoice.MicPermitted;
+
+        /// <summary>This room's microphone could not be opened (listen-only).</summary>
+        public static bool MicFailed(INetSession session) => (session as FusionNetSession)?.Voice?.MicFailed ?? false;
+
         /// <summary>The voice of a Photon session's room (null when voice is off for the room or not configured).</summary>
         public static IRoomVoice VoiceOf(INetSession session) => (session as FusionNetSession)?.Voice;
     }

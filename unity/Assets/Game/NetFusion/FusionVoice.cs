@@ -29,7 +29,11 @@ namespace HollowLaws.Net.Fusion
         {
             var recorder = host.AddComponent<Recorder>();
             recorder.TransmitEnabled = true;
-            recorder.RecordWhenJoined = true;
+            // never at the start of a room: the microphone opens only with the player's consent (MicAllowed) and the
+            // OS permission, which the game asks for in the lobby with its own explainer first (lead QA 2026-10-16: the
+            // Android dialog at match start stayed over the game and the guest never moved)
+            recorder.RecordWhenJoined = false;
+            recorder.RecordingEnabled = false;
             recorder.StopRecordingWhenPaused = true;
             var v = host.AddComponent<FusionVoice>();
             v.UseFusionAppSettings = false;                       // the IDs are not in the asset: give our own copy
@@ -43,11 +47,49 @@ namespace HollowLaws.Net.Fusion
             v.PrimaryRecorder = recorder;
             v.AddRecorder(recorder);
             v.RemoteVoiceAdded += v.OnRemoteVoice;
-#if UNITY_ANDROID && !UNITY_EDITOR
-            if (!UnityEngine.Android.Permission.HasUserAuthorizedPermission(UnityEngine.Android.Permission.Microphone))
-                UnityEngine.Android.Permission.RequestUserPermission(UnityEngine.Android.Permission.Microphone);
-#endif
             return v;
+        }
+
+        /// <summary>The player agreed to voice chat (the game's lobby card or Settings). Read every frame.</summary>
+        public static bool MicAllowed;
+
+        /// <summary>The microphone could not be opened (no device, the OS refused): voice is listen-only for this room,
+        /// with no retries (one log line, not a stream of errors).</summary>
+        public bool MicFailed { get; private set; }
+
+        private float _enabledAt = -1f;
+
+        /// <summary>The OS lets this app use the microphone (Android asks at run time; elsewhere the build's own setting).</summary>
+        public static bool MicPermitted
+        {
+            get
+            {
+#if UNITY_ANDROID && !UNITY_EDITOR
+                return UnityEngine.Android.Permission.HasUserAuthorizedPermission(UnityEngine.Android.Permission.Microphone);
+#else
+                return true;
+#endif
+            }
+        }
+
+        protected override void Update()
+        {
+            base.Update();
+            if (_recorder == null) return;
+            bool want = MicAllowed && !MicFailed && MicPermitted && ClientState == ClientState.Joined;
+            if (want && !_recorder.RecordingEnabled) { _recorder.RecordingEnabled = true; _enabledAt = Time.unscaledTime; }
+            else if (!want && _recorder.RecordingEnabled) { _recorder.RecordingEnabled = false; _enabledAt = -1f; }
+            // the recorder falls back to a silent dummy when the input cannot be created: no meter after 2.5 s = no mic
+            if (_recorder.RecordingEnabled && _enabledAt >= 0f && Time.unscaledTime - _enabledAt > 2.5f)
+            {
+                _enabledAt = -1f;
+                if (_recorder.LevelMeter == null)
+                {
+                    MicFailed = true;
+                    _recorder.RecordingEnabled = false;
+                    UnityEngine.Debug.LogWarning("[Voice] the microphone could not be opened: voice is listen-only in this room");
+                }
+            }
         }
 
         /// <summary>Which Warden this phone's voice belongs to (the seat id travels with the stream as its user data).</summary>
@@ -73,7 +115,7 @@ namespace HollowLaws.Net.Fusion
 
         // ---------------------------------------------------------------- IMicLevel
 
-        public bool Available => _recorder != null && _recorder.RecordingEnabled;
+        public bool Available => _recorder != null && _recorder.RecordingEnabled && !MicFailed;
 
         public float Level01
         {

@@ -335,7 +335,7 @@ namespace HollowLaws.Game.Player
                         if (!on) continue;
                         _crew.CrewRow(i, out var name, out var dot, out var state, out var stateColor, out bool ai, out bool you);
                         if (!ReferenceEquals(r.name.text, name)) r.name.text = name;
-                        string tag = you ? "YOU" : ai ? "AI" : "";
+                        string tag = you ? (_crew.LocalMicOff ? "YOU · MIC OFF" : "YOU") : ai ? "AI" : "";
                         if (!ReferenceEquals(r.tag.text, tag)) r.tag.text = tag;
                         if (!ReferenceEquals(r.state.text, state)) r.state.text = state;
                         r.state.color = stateColor;
