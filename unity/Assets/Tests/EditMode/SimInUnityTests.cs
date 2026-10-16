@@ -14,7 +14,7 @@ namespace HollowLaws.Tests
         public void ContentLoadsFromBundledResources()
         {
             var c = SimContent.Load();
-            Assert.AreEqual(12, c.Laws.Count);
+            Assert.AreEqual(15, c.Laws.Count);                  // Hollow Laws 12 + the Echo's 3
             Assert.IsTrue(c.Maps.ContainsKey("map.saltmarsh_slice"));
             Assert.IsTrue(c.Directors.Count > 0);
         }
