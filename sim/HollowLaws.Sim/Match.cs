@@ -223,6 +223,7 @@ namespace HollowLaws.Sim
 
             var compSlots = Map.Rooms.SelectMany(r => Enumerable.Repeat(r.Id, r.Def.ComponentSockets)).OrderBy(_ => RngSetup.NextUInt()).ToList();
             int cs = 0;
+            if (compSlots.Count == 0) return;                // a map with no component sockets (a story scene): no binding items
             foreach (var law in Laws)
                 foreach (var item in law.Def.BindingComponents.Take(1))
                     Components.Add(new PlacedComponent { ItemId = item, RoomId = compSlots[cs++ % compSlots.Count] });

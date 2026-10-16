@@ -1,0 +1,210 @@
+using System.Collections.Generic;
+
+namespace HollowLaws.Sim.Story
+{
+    // Plain data mirroring schemas/story_scenario.schema.json (data/scenarios/*.yaml). Loaded by ScenarioLoader, then
+    // compiled into a Scenario (story times turned into whole ticks, ids into indexes).
+
+    public sealed class CaseDef
+    {
+        public string Id { get; set; } = "";
+        public string Name { get; set; } = "";
+        public int CaseNumber { get; set; } = 1;
+        public string Map { get; set; } = "";
+        public string Victim { get; set; } = "";
+        public StagesDef Stages { get; set; } = new StagesDef();
+        public List<TruthDef> Truths { get; set; } = new List<TruthDef>();
+        public List<StoryClueDef> Clues { get; set; } = new List<StoryClueDef>();
+        public List<PersonDef> People { get; set; } = new List<PersonDef>();
+        public List<TimelineEventDef> Events { get; set; } = new List<TimelineEventDef>();
+        public List<InterventionDef> Interventions { get; set; } = new List<InterventionDef>();
+        public List<OutcomeDef> Outcomes { get; set; } = new List<OutcomeDef>();
+    }
+
+    public sealed class StagesDef
+    {
+        public TomorrowStageDef Tomorrow { get; set; } = new TomorrowStageDef();
+        public LivingStageDef Today { get; set; } = new LivingStageDef();
+        public LivingStageDef Deadline { get; set; } = new LivingStageDef();
+    }
+
+    public sealed class TomorrowStageDef
+    {
+        public string? Label { get; set; }
+        public int LengthS { get; set; } = 720;
+        public string Body { get; set; } = "body.echo";
+        public List<string>? Laws { get; set; }
+        public string Director { get; set; } = "director.default";
+        public string ExitRoom { get; set; } = "";
+        public int UnderstoodAfterKeyClues { get; set; } = 3;
+        public List<EchoDef> Echoes { get; set; } = new List<EchoDef>();
+    }
+
+    /// <summary>The victim's last movements replayed in tomorrow as sound and small physics (presentation only).</summary>
+    public sealed class EchoDef
+    {
+        public int AtS { get; set; }
+        public string Room { get; set; } = "";
+        public string Presentation { get; set; } = "";
+    }
+
+    /// <summary>Today or the Deadline: a span of story time and how many sim ticks one story minute lasts.</summary>
+    public sealed class LivingStageDef
+    {
+        public string? Label { get; set; }
+        public string From { get; set; } = "21:00";
+        public string To { get; set; } = "23:10";
+        public int TicksPerMinute { get; set; } = 100;
+    }
+
+    public sealed class TruthDef
+    {
+        public string Id { get; set; } = "";
+        public string Text { get; set; } = "";
+    }
+
+    public sealed class StoryClueDef
+    {
+        public string Id { get; set; } = "";
+        public string Room { get; set; } = "";
+        public bool Key { get; set; }
+        public List<string> Reveals { get; set; } = new List<string>();
+        public string Text { get; set; } = "";
+    }
+
+    public sealed class AwarenessDef
+    {
+        public float SightM { get; set; } = 8f;
+        public float HearM { get; set; } = 6f;
+        /// <summary>A room this person watches through their door while at home (Mrs Rook's peephole).</summary>
+        public string? Peephole { get; set; }
+    }
+
+    public sealed class ScheduleEntryDef
+    {
+        public string From { get; set; } = "";
+        public string To { get; set; } = "";
+        /// <summary>Where to be, or "offsite" (not in the building).</summary>
+        public string? Room { get; set; }
+        /// <summary>Rooms walked through in order (the porter's rounds).</summary>
+        public List<string>? Route { get; set; }
+    }
+
+    public sealed class HuntDef
+    {
+        public string While { get; set; } = "";
+        public string? SeekItem { get; set; }
+        public List<string> Route { get; set; } = new List<string>();
+        public float CatchM { get; set; } = 1.2f;
+        public float Speed { get; set; } = 1.9f;
+        public List<string> OnCatchSets { get; set; } = new List<string>();
+        public List<string> OnCatchClears { get; set; } = new List<string>();
+    }
+
+    /// <summary>What a person does when they start to see a player in one of these rooms.</summary>
+    public sealed class NoticeRuleDef
+    {
+        public List<string> Rooms { get; set; } = new List<string>();
+        public int Trust { get; set; }
+        public List<string> Sets { get; set; } = new List<string>();
+        public bool Once { get; set; }
+        public int? UnlessTrustAtLeast { get; set; }
+    }
+
+    public sealed class DialogueChoiceDef
+    {
+        public string Id { get; set; } = "";
+        public string Text { get; set; } = "";
+        public int Trust { get; set; }
+        public List<string> Sets { get; set; } = new List<string>();
+    }
+
+    public sealed class DialogueNodeDef
+    {
+        public string Id { get; set; } = "";
+        public string Line { get; set; } = "";
+        public string? From { get; set; }
+        public string? To { get; set; }
+        public int? MinTrust { get; set; }
+        public List<string> Requires { get; set; } = new List<string>();
+        public List<string> BlockedBy { get; set; } = new List<string>();
+        public List<DialogueChoiceDef> Choices { get; set; } = new List<DialogueChoiceDef>();
+    }
+
+    public sealed class PersonDef
+    {
+        public string Id { get; set; } = "";
+        public string Name { get; set; } = "";
+        public string Role { get; set; } = "";
+        public string Home { get; set; } = "";
+        public string StartRoom { get; set; } = "";
+        public int Trust { get; set; }
+        public float Speed { get; set; } = 1.4f;
+        public AwarenessDef Awareness { get; set; } = new AwarenessDef();
+        public List<ScheduleEntryDef> Schedule { get; set; } = new List<ScheduleEntryDef>();
+        public HuntDef? Hunt { get; set; }
+        public List<NoticeRuleDef> OnNotice { get; set; } = new List<NoticeRuleDef>();
+        public List<DialogueNodeDef> Dialogue { get; set; } = new List<DialogueNodeDef>();
+    }
+
+    public sealed class MoveDef
+    {
+        public string Person { get; set; } = "";
+        /// <summary>Where the person appears first (comes in at the street door, climbs out of the hatch).</summary>
+        public string? From { get; set; }
+        public string To { get; set; } = "";
+    }
+
+    public sealed class TimelineEventDef
+    {
+        public string Id { get; set; } = "";
+        public string At { get; set; } = "";
+        public string? Until { get; set; }
+        public string? Actor { get; set; }
+        public string? Room { get; set; }
+        public List<string> Requires { get; set; } = new List<string>();
+        public List<string> BlockedBy { get; set; } = new List<string>();
+        public List<string> Sets { get; set; } = new List<string>();
+        public List<string> Clears { get; set; } = new List<string>();
+        public string? Witness { get; set; }
+        public string? Presentation { get; set; }
+        public List<MoveDef> Moves { get; set; } = new List<MoveDef>();
+    }
+
+    public sealed class InterventionDef
+    {
+        public string Id { get; set; } = "";
+        public string Name { get; set; } = "";
+        /// <summary>act: done once where and when possible. engage: held while the player stays with the person.</summary>
+        public string Kind { get; set; } = "act";
+        public List<string> Rooms { get; set; } = new List<string>();
+        public string From { get; set; } = "";
+        public string To { get; set; } = "";
+        public string? Person { get; set; }
+        public int? MinTrust { get; set; }
+        public float RangeM { get; set; } = 3f;
+        public List<string> Requires { get; set; } = new List<string>();
+        public List<string> BlockedBy { get; set; } = new List<string>();
+        public List<string> RequiresPresent { get; set; } = new List<string>();
+        public List<string> BlockedIfPresent { get; set; } = new List<string>();
+        public List<string> NeedsCluesAny { get; set; } = new List<string>();
+        public List<string> Sets { get; set; } = new List<string>();
+        public List<string> SetsWhile { get; set; } = new List<string>();
+        public string? Gives { get; set; }
+        public Dictionary<string, int> SeenTrust { get; set; } = new Dictionary<string, int>();
+        /// <summary>Hint for the headless bot: where to go once this is done (out of harm's way).</summary>
+        public string? BotAfterRoom { get; set; }
+    }
+
+    public sealed class OutcomeDef
+    {
+        public string Id { get; set; } = "";
+        public List<string> Requires { get; set; } = new List<string>();
+        public List<string> BlockedBy { get; set; } = new List<string>();
+        public bool Best { get; set; }
+        public string Headline { get; set; } = "";
+        public string Photo { get; set; } = "";
+        public string Voicemail { get; set; } = "";
+        public string Summary { get; set; } = "";
+    }
+}

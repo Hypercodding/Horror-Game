@@ -18,6 +18,8 @@ namespace HollowLaws.Sim.Data
         public Dictionary<string, ControllerDef> Controllers { get; } = new Dictionary<string, ControllerDef>();
         /// <summary>Furniture footprints by map id.</summary>
         public Dictionary<string, ObstacleSetDef> Obstacles { get; } = new Dictionary<string, ObstacleSetDef>();
+        /// <summary>Tomorrow's Files cases (data/scenarios/), run by Story.StoryMatch after Story.ScenarioLoader checks them.</summary>
+        public Dictionary<string, Story.CaseDef> Scenarios { get; } = new Dictionary<string, Story.CaseDef>();
     }
 
     public static class ContentLoader
@@ -40,7 +42,7 @@ namespace HollowLaws.Sim.Data
             throw new DirectoryNotFoundException("Could not find data/laws above " + (start ?? AppContext.BaseDirectory));
         }
 
-        public static readonly string[] Folders = { "laws", "bodies", "items", "maps", "director", "puzzles", "controller", "obstacles" };
+        public static readonly string[] Folders = { "laws", "bodies", "items", "maps", "director", "puzzles", "controller", "obstacles", "scenarios" };
 
         /// <summary>Load data/ from disk (tools, tests, editor).</summary>
         public static Content Load(string? dataDir = null)
@@ -79,6 +81,7 @@ namespace HollowLaws.Sim.Data
                     case "puzzles": Add(c.Puzzles, f.Value, (PuzzleDef d) => d.Id); break;
                     case "controller": Add(c.Controllers, f.Value, (ControllerDef d) => d.Id); break;
                     case "obstacles": Add(c.Obstacles, f.Value, (ObstacleSetDef d) => d.Map); break;
+                    case "scenarios": Add(c.Scenarios, f.Value, (Story.CaseDef d) => d.Id); break;
                 }
             }
             foreach (var law in c.Laws.Values)
