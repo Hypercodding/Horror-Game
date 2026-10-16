@@ -180,6 +180,38 @@ namespace HollowLaws.Net.Tests
         }
 
         [Fact]
+        public void AGuestWhoNeverMovesForTwoMinutesIsNeverAway()
+        {
+            // lead QA 2026-10-16: an idle guest (standing, hiding, reading, waiting) was marked away. Away means silence
+            // from the phone, never stillness; and the guest's map loading (no inputs yet) never counts.
+            var rig = new LoopbackRig(NetTestContent.Get(), Build, 11);
+            var host = rig.AddPhone(link: Link(60, 10));
+            host.Driver.CreateRoom("eu");
+            rig.Run(2f, until: () => host.Driver.Phase == NetPhase.Lobby);
+            var guest = rig.AddPhone(link: Link(150, 40, 0.05f), scripted: false);
+            guest.Driver.JoinRoom(host.Session.Room);
+            rig.Run(5f, until: () => host.Driver.Lobby.Count == 2 && host.Driver.AllReady);
+            host.Driver.StartMatch();
+            rig.Run(5f, until: () => guest.Driver.Match != null && guest.Driver.LocalPlayerId != null);
+            var m = host.Driver.Match!;
+            string id = guest.Driver.LocalPlayerId!;
+            m.PlayerById(id)!.Invulnerable = true;
+            rig.Run(18f);                                          // the guest loads its map for 18 s: no inputs at all
+            Assert.False(m.PlayerById(id)!.Away, "loading the map is not away");
+            var at = guest.Driver.Match!.PlayerById(id)!.Pos;
+            for (float t = 0; t < 120f; t += 1f / 30f)             // then stands still, its view never turning
+            {
+                guest.Driver.SubmitLocalInput(new PlayerInput { Pos = at, Facing = 0.3f });
+                rig.Update(1f / 30f);
+                Assert.False(m.PlayerById(id)!.Away, $"an idle guest was marked away at {t:0.0} s");
+            }
+            Assert.DoesNotContain(m.Events, e => e.Kind == "away" && e.Actor == id);
+            guest.Frozen = true;                                   // but a silent phone is
+            rig.Run(4f);
+            Assert.True(m.PlayerById(id)!.Away);
+        }
+
+        [Fact]
         public void AGuestCannotTurnAiFillOnAndTheSwitchReachesEveryone()
         {
             var rig = new LoopbackRig(NetTestContent.Get(), Build, 3);

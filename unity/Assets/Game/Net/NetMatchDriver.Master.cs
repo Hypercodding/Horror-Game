@@ -148,6 +148,16 @@ namespace HollowLaws.Net
             SendKeyframe(NetTarget.Others);
         }
 
+        /// <summary>
+        /// Any packet from a seated peer is a sign of life (lead QA 2026-10-16: "away" means the link or the app is silent,
+        /// never that the player stands still). The clock starts at the peer's first input, so loading the map never counts.
+        /// </summary>
+        private void HeardFrom(int peer)
+        {
+            foreach (var s in Slots)
+                if (s.PeerId == peer && s.LastInputAt >= 0) { s.LastInputAt = _now; return; }
+        }
+
         private void Refuse(int peer, JoinFailure why)
         {
             _w.Reset();
@@ -253,7 +263,7 @@ namespace HollowLaws.Net
             foreach (var s in Slots)
             {
                 if (s.PeerId < 0 || s.PeerId == Session.LocalPeerId || s.SilentAway || s.LastInputAt < 0 || _now - s.LastInputAt < Settings.SilentAwaySeconds) continue;
-                if (m.Background(s.PlayerId, "away")) { s.SilentAway = true; s.HasPending = false; Note("silent", $"{s.Name} sent nothing for {Settings.SilentAwaySeconds:0} s: away"); }
+                if (m.Background(s.PlayerId, "away")) { s.SilentAway = true; s.HasPending = false; Note("silent", $"{s.Name}: no packet for {_now - s.LastInputAt:0.0} s: away"); }
             }
             _accumulator += dt;
             int steps = 0;

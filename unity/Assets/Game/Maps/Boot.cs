@@ -31,6 +31,9 @@ namespace HollowLaws.Game.Maps
         private IEnumerator Start()
         {
             if (font != null) SceneFlow.Font = font;
+            // a player standing still (hiding, reading a note, waiting in a lobby) touches nothing for minutes: the phone
+            // must not dim and sleep (that pauses the app and drops it out of an online case; lead QA 2026-10-16)
+            Screen.sleepTimeout = SleepTimeout.NeverSleep;
             string key = RequestedMap;
             float started = Time.realtimeSinceStartup;
             bool splash = key == MapKeys.Office && !GameSession.SplashShown;
