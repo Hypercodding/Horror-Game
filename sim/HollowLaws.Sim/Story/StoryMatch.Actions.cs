@@ -21,6 +21,7 @@ namespace HollowLaws.Sim.Story
                 case StoryCommandKind.Intervene: return c.A != null && Intervene(c.PlayerId, c.A);
                 case StoryCommandKind.Release: return c.A != null && Release(c.PlayerId, c.A);
                 case StoryCommandKind.LeaveScene: return LeaveScene(c.PlayerId);
+                case StoryCommandKind.UseCounter: return Tomorrow != null && !Finished && c.A != null && Tomorrow.UseCounter(c.PlayerId, c.A, c.B);
             }
             return false;
         }

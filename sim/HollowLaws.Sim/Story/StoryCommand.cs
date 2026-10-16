@@ -14,6 +14,8 @@ namespace HollowLaws.Sim.Story
         Release = 4,
         /// <summary>Tomorrow: the crew leaves the scene (everyone present must be at the exit room).</summary>
         LeaveScene = 5,
+        /// <summary>Tomorrow: a Warden's hands on the scene (A = wind_clock or safelight, B = the fixture id or null): Match.UseCounter.</summary>
+        UseCounter = 6,
     }
 
     /// <summary>

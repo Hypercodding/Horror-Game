@@ -221,7 +221,8 @@ namespace HollowLaws.Sim.Tests.Story
             var p = t.PlayerById("p1")!;
             p.Pos = p.PrevPos = spot;                                                     // placed in the kitchen (test)
             p.Invulnerable = true;
-            Assert.True(t.UseCounter("p1", "wind_clock", "clock.2b_kitchen"));
+            Assert.False(m.Apply(new StoryCommand(StoryCommandKind.UseCounter, "p1", "wind_clock", "clock.lobby")));   // out of reach
+            Assert.True(m.Apply(new StoryCommand(StoryCommandKind.UseCounter, "p1", "wind_clock", "clock.2b_kitchen")));
             Assert.Contains("clock.2b_kitchen", t.World.ClocksTicking);
             int ticking = SimTime.Seconds(75);
             for (int i = 0; i < ticking - 2; i++)

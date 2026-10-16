@@ -205,7 +205,7 @@ namespace HollowLaws.Net
         /// <summary>Only these come from a phone; the player id is the sender's seat, never the wire's.</summary>
         public static bool ClientMayIssue(StoryCommandKind k) =>
             k == StoryCommandKind.InspectClue || k == StoryCommandKind.Talk || k == StoryCommandKind.Intervene
-            || k == StoryCommandKind.Release || k == StoryCommandKind.LeaveScene;
+            || k == StoryCommandKind.Release || k == StoryCommandKind.LeaveScene || k == StoryCommandKind.UseCounter;
 
         private void OnStoryCommand(int sender, StateReader r)
         {
