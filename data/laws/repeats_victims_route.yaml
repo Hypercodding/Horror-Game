@@ -1,0 +1,42 @@
+id: law.repeats_victims_route
+name: It repeats the victim's last movements.
+summary: When her echoes play it goes where she was and stands there through them; while it repeats her, it is not looking for you.
+test_hint: "When you hear her echoes (the kettle, the chair), watch their room from the door or the corridor. If it comes and stands where she stood and walks past you, this is its Law."
+module: repeats_victims_route
+visibility: either
+tags: [movement, story, tomorrow]
+hooks: [targeting, ability]
+params:
+  dwell_s: 14
+  ignore_beyond_m: 5
+  witness_m: 12
+tells:
+  audio: Her sounds play a breath before it arrives.
+  visual: The light dims where she sat.
+  haptic: null
+cost: Her last minutes happened where the evidence is. When her echoes play, it will be there, and anyone within arm's reach of it is still its business.
+counterplay:
+  - {channel: distance, text: "Learn her timings and be out of the kitchen when they play."}
+  - {channel: observe, text: "While it repeats her it walks past anyone not in its way; use those minutes elsewhere."}
+clues:
+  - {id: clue.route_marks, type: physical, instrument: null, strength: 0.5, text: "A path worn in the dust from the dumbwaiter hatch to the kitchen chair and back. Something walks her last steps, over and over."}
+  - {id: clue.constable_notebook, type: document, instrument: null, strength: 0.4, text: "A constable's notebook, 23:58: 'Kettle clicked in the Vale kitchen. Nobody there. Then the chair, then the plate. Same order as the reconstruction. Something stood by the table the whole time.'"}
+  - {id: clue.stands_where_she_fell, type: behaviour, instrument: null, strength: 0.6, text: "When her chair went over, it was in the kitchen, standing where she fell. It never once looked at you."}
+binding_components: [item.film_roll]
+map_requires: {}
+late_tell: "Her kettle clicks, and every light on the case floor dims for a breath."
+tests:
+  - name: her echo draws it to her room
+    setup:
+      entity: {room: room.a}
+      features: {victim_route: [room.c]}
+    ticks: 300
+    expect: {entity_in_room: room.c, ability_fired: repeats_route}
+  - name: while it repeats her it lets a far Warden go
+    setup:
+      entity: {room: room.a, state: Patrol}
+      players: [{id: p1, room: room.b, flashlight: true}]
+      features: {victim_route: [room.d]}
+    ticks: 300
+    expect: {entity_in_room: room.d}
+notes: "Tomorrow's Files (research/31 §6). The route is the case's echoes (stages.tomorrow.echoes), given to the match as MatchOptions.VictimRoute. It sets a goal room, walked at its own pace through the shafts it may use; it never moves the Echo itself and never names a Warden."

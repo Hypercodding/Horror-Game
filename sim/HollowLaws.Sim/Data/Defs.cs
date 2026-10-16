@@ -55,6 +55,8 @@ namespace HollowLaws.Sim.Data
         public List<ClueDef> Clues { get; set; } = new List<ClueDef>();
         public List<string> BindingComponents { get; set; } = new List<string>();
         public Dictionary<string, int> MapRequires { get; set; } = new Dictionary<string, int>();
+        /// <summary>Fixtures a Tomorrow's Files case must place for this Law (clock, mirror, safelight: count).</summary>
+        public Dictionary<string, int> FixturesRequire { get; set; } = new Dictionary<string, int>();
         public List<ConflictDef> Conflicts { get; set; } = new List<ConflictDef>();
         public string? LateTell { get; set; }
         public List<ScenarioDef> Tests { get; set; } = new List<ScenarioDef>();
@@ -396,6 +398,12 @@ namespace HollowLaws.Sim.Data
         public List<string> CandlesLit { get; set; } = new List<string>();
         public List<string> LightsOff { get; set; } = new List<string>();
         public bool BellRinging { get; set; }
+        /// <summary>Rooms with a ticking clock at the centre (the Echo's Laws).</summary>
+        public List<string> ClocksTicking { get; set; } = new List<string>();
+        /// <summary>Rooms with a mirror at the centre (reflected light 3 m round it).</summary>
+        public List<string> Mirrors { get; set; } = new List<string>();
+        /// <summary>The victim's route: one echo per room, a few seconds apart, from the first tick.</summary>
+        public List<string> VictimRoute { get; set; } = new List<string>();
     }
 
     public sealed class ScenarioSetupDef

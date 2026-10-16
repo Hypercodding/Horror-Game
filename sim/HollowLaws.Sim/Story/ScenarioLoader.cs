@@ -63,6 +63,18 @@ namespace HollowLaws.Sim.Story
                 if (f.Kind != "clock" && f.Kind != "mirror" && f.Kind != "safelight") err.Add($"tomorrow.fixtures {f.Id}: unknown kind {f.Kind}");
             }
             foreach (var u in tom.UnderstoodSounds) Room(u.Room, "tomorrow.understood_sounds " + u.Cue);
+            if (tom.Laws != null)
+                foreach (var l in tom.Laws)
+                {
+                    if (!content.Laws.TryGetValue(l, out var law)) continue;
+                    foreach (var kv in law.FixturesRequire)
+                    {
+                        int have = 0;
+                        foreach (var f in tom.Fixtures) if (f.Kind == kv.Key) have++;
+                        if (have < kv.Value) err.Add($"tomorrow: {l} needs {kv.Value} {kv.Key} fixture(s), the case places {have}");
+                    }
+                    if (law.Module == "repeats_victims_route" && tom.Echoes.Count == 0) err.Add($"tomorrow: {l} needs the victim's echoes");
+                }
             Person(s.Victim, "victim");
 
             int t0 = Time(s.Stages.Today.From, "today.from"), t1 = Time(s.Stages.Today.To, "today.to");

@@ -23,6 +23,12 @@ namespace HollowLaws.Sim.Testing
     {
         public static ScenarioResult Run(Content content, LawDef law, ScenarioDef sc, ulong seed = 7)
         {
+            var f0 = sc.Setup.Features;
+            var fixtures = new List<FixtureDef>();
+            foreach (var r in f0.ClocksTicking) fixtures.Add(new FixtureDef { Id = "clock.test_" + r.Replace("room.", ""), Kind = "clock", Room = r, Ticking = true });
+            foreach (var r in f0.Mirrors) fixtures.Add(new FixtureDef { Id = "mirror.test_" + r.Replace("room.", ""), Kind = "mirror", Room = r, RadiusM = 3f });
+            var route = new List<RouteStopDef>();
+            for (int i = 0; i < f0.VictimRoute.Count; i++) route.Add(new RouteStopDef { AtTick = i * SimTime.Seconds(4), Room = f0.VictimRoute[i] });
             var opts = new MatchOptions
             {
                 Seed = seed,
@@ -30,6 +36,8 @@ namespace HollowLaws.Sim.Testing
                 Laws = new List<string> { law.Id },
                 ScenarioMode = true,
                 Bots = 0,
+                Fixtures = fixtures.Count > 0 ? fixtures : null,
+                VictimRoute = route.Count > 0 ? route : null,
             };
             var m = new Match(content, opts);
             var setup = sc.Setup;

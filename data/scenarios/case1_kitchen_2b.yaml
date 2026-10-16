@@ -20,27 +20,58 @@ stages:
     label: "Thursday, 23:52 - the scene"
     length_s: 660          # eleven minutes, as the sister says on the phone
     body: body.echo
-    # provisional: three existing Laws until the Echo Laws land (P4)
-    laws: [law.drawn_to_loudest, law.bolder_in_darkness, law.counts_before_striking]
-    director: director.default
+    # The Echo's Laws (research/31 §6, docs/tomorrow/echo.md): her route and the clocks are out from the start, the
+    # reflected light is the hidden third Law (it shows at 5.5 min: every mirror fogs, then clears).
+    laws: [law.repeats_victims_route, law.cannot_cross_ticking_clock, law.blind_in_reflected_light]
+    director: director.tomorrow
+    map_state: state.tomorrow
     exit_room: room.lobby
     understood_after_key_clues: 3
     # Irene's last movements replay as sound and small physics, in the order they happened (23:05 -> 23:31). The sim
-    # only times them; `cues` below says what each one is.
+    # times them; `cues` below says what each one is; `pos` is where in the room it happens (the kettle, the chair).
+    # With law.repeats_victims_route the Echo is drawn to each one's room and stands there through it.
     echoes:
-      - {at_s: 40, room: room.2b_kitchen, presentation: echo.chair_scrape}
-      - {at_s: 58, room: room.2b_kitchen, presentation: echo.tap_runs}
-      - {at_s: 70, room: room.2b_kitchen, presentation: echo.dumbwaiter_rope}
-      - {at_s: 75, room: room.2b_kitchen, presentation: echo.kettle_click}
-      - {at_s: 96, room: room.2b_kitchen, presentation: echo.spoon_on_china}
-      - {at_s: 112, room: room.2b_kitchen, presentation: echo.cup_rolls}
-      - {at_s: 118, room: room.2b_kitchen, presentation: echo.chair_falls}
-      - {at_s: 124, room: room.2b_kitchen, presentation: echo.hatch_slides}
-      - {at_s: 130, room: room.2b_kitchen, presentation: echo.plate_breaks}
-      - {at_s: 150, room: room.2b_kitchen, presentation: echo.knife_block}
-      - {at_s: 190, room: room.2_stair, presentation: echo.hatch_knock}
-      - {at_s: 260, room: room.2b_hall, presentation: echo.key_in_door}
-      - {at_s: 400, room: room.2b_hall, presentation: echo.hall_phone}
+      - {at_s: 40, room: room.2b_kitchen, presentation: echo.chair_scrape, pos: [17.0, 9.6]}
+      - {at_s: 58, room: room.2b_kitchen, presentation: echo.tap_runs, pos: [18.9, 8.6]}
+      - {at_s: 70, room: room.2b_kitchen, presentation: echo.dumbwaiter_rope, pos: [15.6, 10.85]}
+      - {at_s: 75, room: room.2b_kitchen, presentation: echo.kettle_click, pos: [18.7, 10.9]}
+      - {at_s: 96, room: room.2b_kitchen, presentation: echo.spoon_on_china, pos: [17.3, 9.9]}
+      - {at_s: 112, room: room.2b_kitchen, presentation: echo.cup_rolls, pos: [17.4, 9.8]}
+      - {at_s: 118, room: room.2b_kitchen, presentation: echo.chair_falls, pos: [17.0, 9.4]}
+      - {at_s: 124, room: room.2b_kitchen, presentation: echo.hatch_slides, pos: [15.6, 10.85]}
+      - {at_s: 130, room: room.2b_kitchen, presentation: echo.plate_breaks, pos: [19.0, 9.2]}
+      - {at_s: 150, room: room.2b_kitchen, presentation: echo.knife_block, pos: [18.2, 11.1]}
+      - {at_s: 190, room: room.2_stair, presentation: echo.hatch_knock, pos: [13.9, 10.85]}
+      - {at_s: 260, room: room.2b_hall, presentation: echo.key_in_door, pos: [20.45, 8.5]}
+      - {at_s: 400, room: room.2b_hall, presentation: echo.hall_phone, pos: [21.5, 10.4]}
+    # What the Echo's Laws read. Every clock in the building stopped at 23:20 except Mrs Rook's, which she winds every
+    # night; a Warden can wind any of them (it runs 75 s). Hall mirrors throw back a torch's light; the darkroom's red
+    # safelight can be switched on (90 s). docs/tomorrow/echo.md has the plan of where they are.
+    fixtures:
+      - {id: clock.2b_kitchen, kind: clock, name: "Kitchen wall clock, stopped at 11:20", room: room.2b_kitchen, pos: [17.6, 11.2]}
+      - {id: clock.2b_living, kind: clock, name: "Mantel clock", room: room.2b_living, pos: [25.5, 11.5]}
+      - {id: clock.1a_hall, kind: clock, name: "Mrs Rook's hall clock (wound nightly)", room: room.1a_hall, pos: [6.6, 10.6], ticking: true}
+      - {id: clock.lobby, kind: clock, name: "Porter's desk clock", room: room.lobby, pos: [11.0, 4.0]}
+      - {id: clock.g1_living, kind: clock, name: "Ade's carriage clock", room: room.g1_living, pos: [2.0, 14.4]}
+      - {id: clock.laundry, kind: clock, name: "Laundry wall clock", room: room.laundry, pos: [25.6, 11.5]}
+      - {id: clock.2a_living, kind: clock, name: "Mr Hurst's clock on the piano", room: room.2a_living, pos: [2.3, 14.5]}
+      - {id: mirror.lobby, kind: mirror, name: "Lobby mirror by the mailboxes", room: room.lobby, pos: [15.4, 3.0], radius_m: 1.6}
+      - {id: mirror.2b_hall, kind: mirror, name: "The Vales' hall mirror by the phone", room: room.2b_hall, pos: [19.3, 10.0], radius_m: 1.4}
+      - {id: mirror.1a_hall, kind: mirror, name: "Mrs Rook's hall mirror", room: room.1a_hall, pos: [4.4, 9.6], radius_m: 1.4}
+      - {id: mirror.3d_hall, kind: mirror, name: "Harker's hall mirror", room: room.3d_hall, pos: [21.6, 5.3], radius_m: 1.4}
+      - {id: safelight.3d_darkroom, kind: safelight, name: "Darkroom red safelight", room: room.3d_darkroom}
+    # "You understand too much": from the third key clue, someone comes in from the street and up the stairs. Sound
+    # only, placed for spatial audio; it stops on the case floor's landing. The Echo wakes (a cue, never a position).
+    understood_sounds:
+      - {cue: sound.buzzer_long, room: room.lobby, at_s: 0}
+      - {cue: sound.street_door, room: room.lobby, at_s: 6}
+      - {cue: sound.footsteps_terrazzo, room: room.lobby, at_s: 9}
+      - {cue: sound.stair_timer_on, room: room.g_stair, at_s: 12}
+      - {cue: sound.footsteps_stairs, room: room.g_stair, at_s: 14}
+      - {cue: sound.footsteps_stairs, room: room.1_stair, at_s: 19}
+      - {cue: sound.footsteps_stairs, room: room.2_stair, at_s: 24}
+      - {cue: sound.stair_timer_off, room: room.2_stair, at_s: 26}
+      - {cue: sound.steps_stop, room: room.2_stair, at_s: 30}
   today:
     label: "Thursday, 21:00 - the building, alive"
     from: "21:00"
@@ -937,6 +968,12 @@ cues:
   - {key: echo.key_in_door, kind: sound, at: "23:31", text: "A key in 2B's front door. A man's voice, far off: 'Irene? Love?'"}
   - {key: echo.hall_phone, kind: sound, text: "The Vales' hall phone rings. If answered: a breath, then your sister, close: 'You're slow.'"}
   - {key: sound.street_door, kind: sound, text: "The street door: buzzer, lock, rain, the heavy door sighing shut."}
+  - {key: sound.buzzer_long, kind: sound, text: "The street door buzzer, long. Somebody downstairs is leaning on it."}
+  - {key: sound.footsteps_terrazzo, kind: sound, text: "Wet steps on the lobby's terrazzo. Unhurried. Stockinged feet."}
+  - {key: sound.stair_timer_on, kind: light, text: "Click: the stairwell's timer light comes on, floor by floor."}
+  - {key: sound.footsteps_stairs, kind: sound, text: "A step, a step, on the stairs. A pause at every landing."}
+  - {key: sound.stair_timer_off, kind: light, text: "The timer light clicks off. The steps do not slow down in the dark."}
+  - {key: sound.steps_stop, kind: sound, text: "The steps stop on the case floor's landing. Nobody arrives."}
   - {key: sound.pryces_argue, kind: sound, text: "Through the 1C wall: a row, two voices, words lost. A door slammed. A laugh, then worse."}
   - {key: sound.piano_starts, kind: sound, text: "2A: a slow nocturne on an upright piano, a little out of tune. A clock you can set by."}
   - {key: sound.lobby_phone, kind: sound, text: "The porter's desk phone. Ade: 'Harrow Court.' Pause. 'Hello?' Pause. 'Yes. Yes, there are.' He hangs up and looks at you."}

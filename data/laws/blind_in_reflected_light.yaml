@@ -1,0 +1,43 @@
+id: law.blind_in_reflected_light
+name: It cannot see you in reflected light.
+summary: In a mirror's thrown-back light, or under the darkroom's red safelight, its eyes miss you. Its ears do not.
+test_hint: "Stand in front of a hall mirror with your torch on, or switch on the darkroom's red safelight and keep still. If it looks straight through you, this is its Law."
+module: blind_in_reflected_light
+visibility: either
+tags: [vision, light, tomorrow]
+hooks: [perception]
+params:
+  sight_mult: 0.0
+  safelight_s: 90
+  bot_reach_m: 5
+tells:
+  audio: Glass rings faintly when it passes a mirror.
+  visual: Mirrors fog where it stands.
+  haptic: null
+cost: Mirrors are few and fixed, a mirror in a dark room needs your torch on, and the safelight runs out. Step out of the light and it sees you; it still hears every step.
+counterplay:
+  - {channel: light, text: "Stand in a mirror's light, torch on, when it comes."}
+  - {channel: break_sight, text: "Switch on the darkroom safelight and hold still."}
+clues:
+  - {id: clue.mirror_unbroken, type: physical, instrument: null, strength: 0.5, text: "In every flat it went through, things are knocked over, except in front of the hall mirrors. The rugs there are not even creased."}
+  - {id: clue.darkroom_tray_note, type: document, instrument: null, strength: 0.4, text: "Pencil on the edge of a developing tray: 'It came in while I was printing. Red light on. Looked straight at me and went out again.'"}
+  - {id: clue.looks_past_mirror, type: behaviour, instrument: null, strength: 0.6, lone_only: true, text: "You stood in the mirror's light and it looked straight through you."}
+binding_components: [item.mirror_shard]
+map_requires: {}
+fixtures_require: {mirror: 2}
+late_tell: "Every mirror in the building fogs over at once, then clears."
+tests:
+  - name: a mirror's light hides a Warden
+    setup:
+      entity: {room: room.b}
+      players: [{id: p1, room: room.c, flashlight: true}]
+      features: {mirrors: [room.c]}
+    ticks: 80
+    expect: {not_spotted: p1}
+  - name: without a mirror the Warden is seen
+    setup:
+      entity: {room: room.b}
+      players: [{id: p1, room: room.c, flashlight: true}]
+    ticks: 80
+    expect: {spotted: p1}
+notes: "Tomorrow's Files (research/31 §6). Mirrors and the safelight are the case's fixtures; a Warden switches the safelight on with the counter safelight (it runs safelight_s)."

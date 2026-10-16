@@ -33,7 +33,7 @@ namespace HollowLaws.Sim.Tests
         public void EveryLawHasAModuleAndTwoScenarios()
         {
             var c = TestContent.Get();
-            Assert.Equal(12, c.Laws.Count);
+            Assert.Equal(15, c.Laws.Count);                  // 12 for Hollow Laws + the Echo's 3 (Tomorrow's Files)
             foreach (var law in c.Laws.Values)
             {
                 Assert.Contains(law.Module, LawRegistry.Modules);

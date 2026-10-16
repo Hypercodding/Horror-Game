@@ -59,7 +59,10 @@
       }
     },
     "law_pool": {"type": "array", "minItems": 3, "uniqueItems": true, "items": {"type": "string", "pattern": "^law\\.[a-z0-9_]+$"}},
-    "animations": {"type": "array", "items": {"type": "string"}}
+    "animations": {"type": "array", "items": {"type": "string"}},
+    "moves": {"enum": ["walk", "structure"], "description": "walk: doors and stairs (the Matron). structure: never the stairs; between floors it climbs the building's shafts (map links its walker type may use). Default walk."},
+    "structure": {"type": "object", "additionalProperties": false, "description": "How a structure body travels (sim AI/EntityBrain.Structure.cs).", "properties": {"climb_mps": {"type": "number", "exclusiveMinimum": 0}, "emerge_windup_s": {"type": "number", "minimum": 0.6, "description": "Hard rule: it knocks at the hatch at least 0.6 s before it comes out."}, "sound_every_s": {"type": "number", "exclusiveMinimum": 0}, "rest_after_s": {"type": "number", "minimum": 0}, "rest_s": {"type": "number", "minimum": 0}, "hearing_in_shaft": {"type": "number", "minimum": 0, "maximum": 1}}},
+    "imitation": {"type": "object", "additionalProperties": false, "description": "The imitation scare: it repeats a stretch a Warden really walked (the recorded trail only).", "properties": {"per_session": {"type": "integer", "minimum": 0, "maximum": 3}, "after_s": {"type": "number", "minimum": 0}, "record_s": {"type": "number", "minimum": 10, "maximum": 180}, "sample_ticks": {"type": "integer", "minimum": 1, "maximum": 40}, "min_age_s": {"type": "number", "minimum": 0}, "solo_min_age_s": {"type": "number", "minimum": 0}, "min_length_s": {"type": "number", "minimum": 1}, "max_length_s": {"type": "number", "minimum": 1}, "start_within_m": {"type": "number", "exclusiveMinimum": 0, "maximum": 4}, "unmask_m": {"type": "number", "exclusiveMinimum": 0}, "worn_far_m": {"type": "number", "minimum": 0}, "lag_ticks": {"type": "integer", "minimum": 0, "maximum": 40}}}
   },
   "$defs": {
     "cone": {

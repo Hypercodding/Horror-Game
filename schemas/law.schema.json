@@ -79,6 +79,7 @@
       "type": "array", "minItems": 2,
       "items": {"$ref": "scenario.schema.json"}
     },
-    "notes": {"type": "string"}
+    "notes": {"type": "string"},
+    "fixtures_require": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 1}, "propertyNames": {"enum": ["clock", "mirror", "safelight"]}, "description": "Fixtures a Tomorrow's Files case must place for this Law (stages.tomorrow.fixtures), by kind. Checked by tools/validate."}
   }
 }

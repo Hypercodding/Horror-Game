@@ -1,7 +1,9 @@
-# The Echo: the presence in Tomorrow's Files' "tomorrow" scenes (research/31 §6). PROVISIONAL for P1: it reuses the
-# Matron's honest senses and attacks (windups >= 0.6 s) at a slower pace so the headless story sim can run the
-# Tomorrow stage. P4 gives it its own Laws (stopped clocks, the victim's last movements, reflected light), structure
-# movement (lift shaft, dumbwaiter, chute) and the imitation scare.
+# The Echo: the presence in Tomorrow's Files' "tomorrow" scenes (research/31 §6; docs/tomorrow/echo.md). It wears the
+# building like a coat: between floors it never takes the stairs, it climbs the lift shaft, the dumbwaiter, the rubbish
+# chute (down only) and the 1B wall cavity, by the openings the map lets it use. You hear it travel (cable creak, rope,
+# chute rattle) and it knocks at the hatch it comes out of for at least 0.6 s first. It rests in the lift pit and the lift
+# motor room. Once a case it may wear a Warden, repeating a stretch that Warden really walked. Its senses are the
+# honest ones (CLAUDE.md rule 4): it only knows what it sees and hears; the director only nudges.
 id: body.echo
 name: The Echo
 description: Something wearing the building like a coat. You hear it travel between floors before you ever see it.
@@ -26,6 +28,27 @@ attacks:
   - {id: swipe, windup_s: 0.7, range_m: 1.8, effect: injure, cooldown_s: 2, stun_s: 1.0}
 recover_s: 3
 can_use_backstage: true
+moves: structure
+structure:
+  climb_mps: 1.2          # in a shaft: the lift pit to the motor room (5 storeys) takes about 17 s
+  emerge_windup_s: 0.9    # the hatch knocks and rattles this long before it comes out (hard rule >= 0.6)
+  sound_every_s: 1.5
+  rest_after_s: 75        # with nobody in mind for this long, it goes to rest in the lift pit or the motor room
+  rest_s: 20
+  hearing_in_shaft: 0.7
+imitation:
+  per_session: 1          # once a case (Tomorrow is played once a case)
+  after_s: 150
+  record_s: 60
+  sample_ticks: 10        # 2 samples a second: the only thing it can repeat
+  min_age_s: 15
+  solo_min_age_s: 35      # solo: it wears your own past
+  min_length_s: 6
+  max_length_s: 14
+  start_within_m: 2.0
+  unmask_m: 2.5
+  worn_far_m: 10
+  lag_ticks: 6
 tells:
   far_audio: Cable creaking in the lift shaft, somewhere above or below.
   near_audio: A hatch knocking in its frame; the radiators go quiet.
@@ -33,10 +56,11 @@ tells:
   chase_visual: The light bends around a shape the size of a person.
   approach_visual: Every clock in the corridor stops.
 law_pool:
+  - law.repeats_victims_route
+  - law.cannot_cross_ticking_clock
+  - law.blind_in_reflected_light
   - law.drawn_to_loudest
   - law.bolder_in_darkness
   - law.counts_before_striking
-  - law.unobserved_motion
-  - law.blind_to_candlelight
   - law.mimics_last_voice
-animations: [idle_still, walk_slow, investigate_turn, lunge, grab, swipe, search_look, stagger_recover, retreat]
+animations: [idle_still, walk_slow, investigate_turn, lunge, grab, swipe, search_look, stagger_recover, retreat, climb_out, hatch_knock]

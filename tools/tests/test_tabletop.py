@@ -20,7 +20,10 @@ def test_every_law_has_keeper_rules_and_a_card():
 def test_every_clue_is_printed_once_with_a_unique_code():
     kit = Kit()
     cards = render_all(kit)["clue_cards.html"]
-    clues = [c for p in (ROOT / "data" / "laws").glob("*.yaml") for c in yaml.safe_load(p.read_text())["clues"]]
+    # the kit is Hollow Laws on paper: the Matron's Laws (the Echo's, Tomorrow's Files, are not in it)
+    pool = set(kit.body["law_pool"])
+    clues = [c for p in (ROOT / "data" / "laws").glob("*.yaml") for d in [yaml.safe_load(p.read_text())]
+             if d["id"] in pool for c in d["clues"]]
     codes = re.findall(r"Clue (C\d\d)", cards)
     assert len(codes) == len(set(codes)) == len(clues)
 

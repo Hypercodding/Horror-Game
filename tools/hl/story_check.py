@@ -176,6 +176,9 @@ def _check_case(d, report, laws, bodies, maps, directors) -> None:
         _room(d, report, maps, s, ["stages", "tomorrow", "echoes", i, "room"], e.get("room"))
         if e.get("at_s", 0) >= tom.get("length_s", 0):
             report.add(d, ["stages", "tomorrow", "echoes", i, "at_s"], "echo after the stage ends")
+        if e.get("pos") is not None:
+            _inside(d, report, maps, s, ["stages", "tomorrow", "echoes", i, "pos"], e.get("room"), e["pos"])
+    _check_echo(d, report, laws, maps, s, tom)
 
     def person(path, pid):
         if pid is not None and pid not in people:
@@ -236,6 +239,51 @@ def _check_case(d, report, laws, bodies, maps, directors) -> None:
     for path, f in tested:
         if f not in set_flags:
             report.add(d, path, f"flag {f} is never set by any event, intervention, dialogue or notice")
+
+
+def _check_echo(d, report, laws, maps, s, tom) -> None:
+    """The Echo's scene (docs/tomorrow/echo.md): fixtures in their rooms, every chosen Law's fixtures placed, the
+    victim's echoes there for law.repeats_victims_route, the "understood too much" sounds in rooms with known cues."""
+    cues = {c.get("key") for c in s.get("cues", []) or [] if isinstance(c, dict)}
+    have: dict[str, int] = {}
+    seen = set()
+    for i, f in enumerate(tom.get("fixtures", []) or []):
+        path = ["stages", "tomorrow", "fixtures", i]
+        _room(d, report, maps, s, path + ["room"], f.get("room"))
+        if f.get("pos") is not None:
+            _inside(d, report, maps, s, path + ["pos"], f.get("room"), f["pos"])
+        if f.get("id") in seen:
+            report.add(d, path + ["id"], f"duplicate fixture id {f.get('id')}")
+        seen.add(f.get("id"))
+        if not str(f.get("id", "")).startswith(str(f.get("kind")) + "."):
+            report.add(d, path + ["id"], f"fixture id {f.get('id')} must start with its kind ({f.get('kind')}.)")
+        have[f.get("kind")] = have.get(f.get("kind"), 0) + 1
+    for i, lid in enumerate(tom.get("laws", []) or []):
+        law = laws.get(lid)
+        if law is None:
+            continue
+        for kind, n in (law.data.get("fixtures_require") or {}).items():
+            if have.get(kind, 0) < n:
+                report.add(d, ["stages", "tomorrow", "laws", i], f"{lid} needs {n} {kind} fixture(s); the scene places {have.get(kind, 0)}")
+        if law.data.get("module") == "repeats_victims_route" and not tom.get("echoes"):
+            report.add(d, ["stages", "tomorrow", "laws", i], f"{lid} follows the victim's echoes; the scene has none")
+    for i, u in enumerate(tom.get("understood_sounds", []) or []):
+        _room(d, report, maps, s, ["stages", "tomorrow", "understood_sounds", i, "room"], u.get("room"))
+        if u.get("cue") not in cues:
+            report.add(d, ["stages", "tomorrow", "understood_sounds", i, "cue"], f"cue {u.get('cue')} is not in the cues table")
+
+
+def _inside(d, report, maps, s, path, rid, pos) -> None:
+    """A position must lie in (or on the walls of) its room on the case's map."""
+    m = maps.get(s.get("map"))
+    if m is None or rid is None:
+        return
+    for r in m.data.get("rooms", []):
+        if r.get("id") == rid:
+            x, y, w, dd = r["rect"]
+            if not (x - 0.05 <= pos[0] <= x + w + 0.05 and y - 0.05 <= pos[1] <= y + dd + 0.05):
+                report.add(d, path, f"{pos} is outside {rid} {r['rect']}")
+            return
 
 
 def _room(d, report, maps, s, path, rid) -> None:

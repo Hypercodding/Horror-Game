@@ -120,6 +120,27 @@
             },
             "bell_ringing": {
               "type": "boolean"
+            },
+            "clocks_ticking": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Rooms with a ticking clock (the Echo's law.cannot_cross_ticking_clock)."
+            },
+            "mirrors": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Rooms with a mirror at the centre throwing light 3 m round it (law.blind_in_reflected_light)."
+            },
+            "victim_route": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Rooms of the victim's last movements, one echo each, from the first tick (law.repeats_victims_route)."
             }
           }
         }

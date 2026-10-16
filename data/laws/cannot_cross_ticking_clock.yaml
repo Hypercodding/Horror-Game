@@ -1,0 +1,46 @@
+id: law.cannot_cross_ticking_clock
+name: It cannot cross a threshold where a clock is ticking.
+summary: A room whose clock is ticking is shut to it, door and hatch alike, for as long as the clock runs.
+test_hint: "Wind a stopped clock and stay in its room. If the knocking at the hatch stops and it will not come through the door while the clock ticks, this is its Law."
+module: cannot_cross_ticking_clock
+visibility: either
+tags: [movement, structure, tomorrow]
+hooks: [nav_filter]
+params:
+  wind_s: 75
+  threshold_m: 3
+tells:
+  audio: A clock near it skips a beat, then stops.
+  visual: Clock hands quiver as it passes the room.
+  haptic: null
+cost: A wound clock runs for little more than a minute, winding it is loud enough to hear, and it can wait outside for the clock to stop. If it is in the room when you wind it, you have shut it in with you.
+counterplay:
+  - {channel: block_path, text: "Wind the clock in the room you need to work in, before you start."}
+  - {channel: distance, text: "Lead it to a ticking doorway and step through; it has to go round by the shafts."}
+clues:
+  - {id: clue.clock_scratches, type: physical, instrument: null, strength: 0.5, text: "Every clock in the building stopped at 11:20. Round every doorway there are scratch marks, low down, except the one where a clock is still ticking."}
+  - {id: clue.rook_clock_note, type: document, instrument: null, strength: 0.4, text: "A note in an old woman's hand, pinned inside a meter cupboard: 'Keep the clocks wound. It will not come over a doorstep while one is ticking. D.R.'"}
+  - {id: clue.knock_stops, type: behaviour, instrument: null, strength: 0.6, text: "The clock in the room was ticking and the knocking at the hatch stopped. It would not come in while the clock ran."}
+binding_components: [item.pocket_watch]
+map_requires: {}
+fixtures_require: {clock: 2}
+late_tell: "Somewhere in the building every stopped clock ticks once, all together."
+tests:
+  - name: a ticking clock shuts the room to it
+    setup:
+      entity: {room: room.b, goal_room: room.c}
+      features: {clocks_ticking: [room.c]}
+    ticks: 300
+    expect: {entity_not_in_room: room.c}
+  - name: with the clock stopped it walks in
+    setup:
+      entity: {room: room.b, goal_room: room.c}
+    ticks: 300
+    expect: {entity_in_room: room.c}
+  - name: a ticking clock in its own room shuts it in
+    setup:
+      entity: {room: room.c, goal_room: room.a}
+      features: {clocks_ticking: [room.c]}
+    ticks: 300
+    expect: {entity_in_room: room.c}
+notes: "Tomorrow's Files (research/31 §6). The clocks are the case's fixtures (stages.tomorrow.fixtures); a Warden winds one with the counter wind_clock. Shafts count: a hatch into a ticking room will not open for it (EntityBrain.Structure: echo_turned_back)."

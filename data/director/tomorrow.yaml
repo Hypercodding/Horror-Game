@@ -1,0 +1,39 @@
+# Tomorrow's Files, the scene (research/31 §4.1, §6): the default director tuned for an eleven-minute Tomorrow in Harrow
+# Court. The Echo stirs early (its Law may send it after the victim's echoes from 40 s), the hidden Law shows at 5.5 min,
+# and the incidents are the building's own (a door, a bulb, a fuse, a Warden's radio): no hospital gurneys.
+# As every director it only nudges (aggression, area hints, unlocks, backstage): it never moves the Echo or tells it
+# where anyone is (CLAUDE.md rule 4).
+id: director.tomorrow
+match_length_s: 660
+pacing:
+  peak_threshold: 0.7
+  sustain_peak_s: [3, 5]
+  relax_min_s: 25
+  relax_max_s: 40
+  intensity_decay_per_s: 0.04
+menace:
+  cap: 10
+  gain_near_per_s: 0.6
+  gain_los_per_s: 0.9
+  decay_per_s: 0.25
+  near_distance_m: 12
+event_deck: [lights_fail, false_ping, radio_jam, door_slam, distant_omen, nothing]
+incidents:
+  max_per_match: 4
+  first_after_s: 100
+  min_gap_s: 80
+  quiet_after_windup_s: 8
+  deck:
+    - {id: incident.door_slam, consequence: draws_her, loudness: 0.8, presentation: scare.door_slam}
+    - {id: incident.bulb_burst, consequence: light_off, presentation: scare.bulb_burst}
+    - {id: incident.fuse_blows, consequence: light_off, presentation: scare.fuse_blows}
+    - {id: incident.radio_static, consequence: radio_burst, loudness: 0.6, presentation: scare.radio_static}
+unlocks:
+  - {behaviour: check_hides, after: "hide_escapes>=2"}
+  - {behaviour: tight_search, after: "escapes>=3"}
+solo_wake_ups: 2
+timeline:
+  safe_until_s: 30
+  hidden_law_reveal_s: 330
+  finale_from_s: 560
+  overtime_from_s: 900
