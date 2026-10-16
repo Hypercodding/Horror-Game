@@ -76,6 +76,10 @@ namespace HollowLaws.Game.Online
             PlayerName = profile.name;
             PlayerLook = profile.Look;
             PlayerProfile.Saved += OnProfileSaved;
+            // dev/test: "-voice on|off" answers the voice card in advance (device tests without taps)
+            var voice = LaunchOptions.Value("-voice");
+            if (voice == "on") VoiceConsent.Allow();
+            else if (voice == "off") VoiceConsent.Decline();
             NewDriver();
         }
 

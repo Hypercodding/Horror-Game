@@ -98,8 +98,10 @@ allocation-free, so keyframes still apply without garbage. `SlotsVersion` change
   Lost on handover: up to one second of AI-internal memory (her suspicion, the bots' plans), never progress.
   **Not verified on real Photon:** a killed process needs two devices (net-tests C). What was measured in one process: a
   host that *hangs* with its transport still connected is replaced only when Photon drops it, **~10 s**.
-- **Background / lost connection:** the phone sends Away (best effort) or simply goes quiet; the master calls
-  `Match.Background(id, "away" | "disconnected")`: the Warden is **out of play** (§5b) and the seat is held 120 s
+- **Background / lost connection:** a pause sends nothing (a permission dialog or the notification shade pauses the
+  app too; lead QA 2026-10-16). The master marks a seat away after **3 s without input** (`SilentAwaySeconds`) and puts it
+  back in play at its next input; a phone back within 3 s keeps its connection (no rejoin); a dropped link (no Bye) is
+  "disconnected". The master calls `Match.Background(id, "away" | "disconnected")`: the Warden is **out of play** (§5b) and the seat is held 120 s
   (2400 ticks). On return the app **always tears down and rejoins** with the stored room and its install token; the
   master matches the token and calls `Match.Return` (back where it left, empty-handed). After 120 s the person has left.
 - **Late join:** an unknown token takes an AI seat (`Match.ClaimSlot`), or a new seat up to five; else `Refused` (Full).
@@ -169,7 +171,16 @@ copied) → `IVoiceLevelSource`; each phone's Recorder level → `IMicLevel` →
 with voice off (strangers, rule 12). Game code sees only `IRoomVoice`. Voice compiles and wires up; it has **not** been
 heard or measured on devices yet (tests run with voice off: no microphone in batch mode).
 
-**Launch flags (dev):** `-online create | join CODE | quick`, `-online-ready`, `-online-start N` (see
+**Microphone consent (lead QA 2026-10-16).** Voice never asks for the microphone when a room starts. The first friends
+lobby shows the game's own card (crew hears you; the Matron hears loud voices; nothing is recorded) with ALLOW / NOT
+NOW; only ALLOW asks the OS (`VoiceConsent`, PlayerPrefs `hl.voice.consent.v1`). `FusionVoice` records only while the
+player agreed, the OS allows it and the voice room is joined; a recorder that cannot open its input (no meter after
+2.5 s) is stopped for the room with one log line. Declined / no mic: listen-only, "YOU · MIC OFF" in the crew list,
+Settings "Voice chat (mic)" asks again. Online, How to play is shown in the lobby (first time and a button), never over
+a running match. Device check (Mac host rig + emulator guest, reports/screens/qa/online2/): granted and revoked, no
+dialog in the match, 0 microphone errors, the guest walks, never AWAY on the host.
+
+**Launch flags (dev):** `-online create | join CODE | quick`, `-online-ready`, `-online-start N`, `-voice on|off` (see
 `scripts/online_pair.sh` for two devices).
 
 ## 7b. SDKs and licences

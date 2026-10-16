@@ -1,0 +1,192 @@
+--------- beginning of main
+10-16 14:14:17.313 22583 22583 V Unity   : Context Type: GameActivity
+10-16 14:14:17.326 22583 22613 I Unity   : UnityApplication::CreateInstance
+10-16 14:14:17.326 22583 22613 I Unity   : GameActivity Package Version '4.4.0'
+10-16 14:14:17.326 22583 22613 I Unity   : Starting Game Loop
+10-16 14:14:17.342 22583 22613 I Unity   : Handle cmd APP_CMD_START(11)
+10-16 14:14:17.349 22583 22613 I Unity   : Handle cmd APP_CMD_RESUME(12)
+10-16 14:14:17.446 22583 22613 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+10-16 14:14:17.460 22583 22613 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+10-16 14:14:17.460 22583 22613 I Unity   : Handle cmd APP_CMD_CONTENT_RECT_CHANGED(5)
+10-16 14:14:17.463 22583 22613 I Unity   : Handle cmd APP_CMD_INIT_WINDOW(1)
+10-16 14:14:17.494 22583 22613 I Unity   : MemoryManager: Using 'Dynamic Heap' Allocator.
+10-16 14:14:17.870 22583 22613 I Unity   : SystemInfo CPU = ARM64 FP ASIMD AES, Cores = 4, Memory = 3920mb
+10-16 14:14:17.870 22583 22613 I Unity   : SystemInfo ARM big.LITTLE configuration: 4 big (mask: 0xf), 0 little (mask: 0x0)
+10-16 14:14:17.870 22583 22613 I Unity   : ApplicationInfo 'com.hollowlaws.game', Version '1.0', Min API Level '30', Target API Level '36'
+10-16 14:14:17.871 22583 22613 I Unity   : Built from '6000.3/staging' branch, Version '6000.3.26f1 (de8167e7440c)', Build type 'Release', Scripting Backend 'il2cpp', CPU 'arm64-v8a', Stripping 'Enabled'
+10-16 14:14:17.871 22583 22613 I Unity   : Device Model 'Google sdk_gphone64_arm64', OS 'Android OS 16 (API 36)'
+10-16 14:14:18.296 22583 22613 I Unity   : Company Name: Hollow Laws
+10-16 14:14:18.296 22583 22613 I Unity   : Product Name: Hollow Laws
+10-16 14:14:18.824 22583 22613 I Unity   :     HasWindow = 1, HasFocus = 0
+10-16 14:14:18.824 22583 22613 I Unity   : Handle cmd APP_CMD_WINDOW_RESIZED(3)
+10-16 14:14:18.824 22583 22613 I Unity   : Handle cmd APP_CMD_WINDOW_REDRAW_NEEDED(4)
+10-16 14:14:18.824 22583 22613 I Unity   : Handle cmd APP_CMD_GAINED_FOCUS(7)
+10-16 14:14:18.824 22583 22613 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+10-16 14:14:18.978 22583 22613 I Unity   : [Quality] start on High (Apple M1, 3920 MB -> High)
+10-16 14:14:18.978 22583 22613 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 14:14:18.978 22583 22613 I Unity   : HollowLaws.Game.Perf.LaunchOptions:Apply()
+10-16 14:14:18.978 22583 22613 I Unity   : 
+10-16 14:14:19.283 22583 22613 W Unity   : Could not load 'CustomAssetPacksData.json' : HTTP/1.1 404 Not Found. Default internal id locations will be used instead.
+10-16 14:14:19.283 22583 22613 W Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 14:14:19.283 22583 22613 W Unity   : UnityEngine.AddressableAssets.Android.PlayAssetDeliveryInitializeOperation:CompleteOverride(String)
+10-16 14:14:19.283 22583 22613 W Unity   : UnityEngine.AsyncOperation:InvokeCompletionEvent()
+10-16 14:14:19.283 22583 22613 W Unity   : 
+10-16 14:14:24.683 22583 22613 I Unity   : [Governor] down: RenderScale1 (p95 50.0 ms > budget 16.7 ms)
+10-16 14:14:24.683 22583 22613 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 14:14:24.683 22583 22613 I Unity   : HollowLaws.Game.Perf.QualityGovernor:OnWindow(PerfWindow)
+10-16 14:14:24.683 22583 22613 I Unity   : HollowLaws.Game.Perf.PerfRecorder:CloseWindow(Single)
+10-16 14:14:24.683 22583 22613 I Unity   : 
+10-16 14:14:27.320 22583 22613 I Unity   : [Boot] loaded map.office in 8321 ms
+10-16 14:14:27.320 22583 22613 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 14:14:27.320 22583 22613 I Unity   : HollowLaws.Game.Maps.<Start>d__7:MoveNext()
+10-16 14:14:27.320 22583 22613 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 14:14:27.320 22583 22613 I Unity   : 
+10-16 14:14:27.556 22583 22613 I Unity   : [Net] launch flag -online join
+10-16 14:14:27.556 22583 22613 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 14:14:27.556 22583 22613 I Unity   : HollowLaws.Game.Office.FriendsPanel:RunLaunchFlags()
+10-16 14:14:27.556 22583 22613 I Unity   : 
+10-16 14:14:30.923 22583 22613 W Unity   : <color=#144078>[Fusion]</color> NetworkRunner started with no scene in StartGameArgs.Scene. No network scene will be loaded and no scene NetworkObjects will be spawned.
+10-16 14:14:30.923 22583 22613 W Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 14:14:30.923 22583 22613 W Unity   : Fusion.UnityLogStream:Log(String)
+10-16 14:14:30.923 22583 22613 W Unity   : Fusion.NetworkSceneManagerDefault:Initialize(NetworkRunner)
+10-16 14:14:30.923 22583 22613 W Unity   : Fusion.NetworkRunner:Initialize(NetworkRunnerInitializeArgs)
+10-16 14:14:30.923 22583 22613 W Unity   : Fusion.<HandleStartMessage>d__95:MoveNext()
+10-16 14:14:30.923 22583 22613 W Unity   : System.Runtime.CompilerServices.AsyncVoidMethodBuilder:Start(TStateMachine&)
+10-16 14:14:30.923 22583 22613 W Unity   : Fusion.CloudServices:HandleStartMessage(Int32, Start)
+10-16 14:14:30.923 22583 22613 W Unity   : Fusion.Protocol.CommunicatorBase:HandleProtocolPackage(Int32, Object)
+10-16 14:14:30.923 22583 22613 W Unity   : Photon.Realtime.RealtimeClient:OnEvent(EventData)
+10-16 14:14:30.923 22583 22613 W Unity   : Photon.Client.PeerBase:DeserializeMessageAndCallback(StreamBuffer)
+10-16 14:14:30.923 22583 22613 W Unity   : Photon.Client.EnetPeer:DispatchIncomingCommands()
+10-16 14:14:30.923 22583 22613 W Unity   : Photon.Client.PhotonPeer:DispatchIncomingCommands()
+10-16 14:14:30.923 22583 22613 W Unity   : Photon.Client.PhotonPeer:Service()
+10-16 14:14:30.923 22583 22613 W Unity   : Photon.Realtime.RealtimeClient:Service()
+10-16 14:14:30.923 22583 22613 W Unity   : Fusion.CloudCommunicator:Service()
+10-16 14:14:30.923 22583 22613 W Unity   : 
+10-16 14:14:31.092 22583 22613 I Unity   : <color=#144078>[Fusion]</color> adding player [Player:2]
+10-16 14:14:31.092 22583 22613 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 14:14:31.092 22583 22613 I Unity   : Fusion.UnityLogStream:Log(String)
+10-16 14:14:31.092 22583 22613 I Unity   : Fusion.Simulation:PlayerAdd(PlayerRef, SimulationConnection)
+10-16 14:14:31.092 22583 22613 I Unity   : Fusion.Simulation:Fusion.Sockets.INetPeerGroupCallbacks.OnConnected(NetConnection*)
+10-16 14:14:31.092 22583 22613 I Unity   : Fusion.Sockets.NetPeerGroup:HandlePacketCommand(NetPeerGroup*, INetPeerGroupCallbacks, NetConnection*, NetBitBuffer*)
+10-16 14:14:31.092 22583 22613 I Unity   : Fusion.Sockets.NetPeerGroup:Receive(NetPeerGroup*, INetPeerGroupCallbacks)
+10-16 14:14:31.092 22583 22613 I Unity   : Fusion.Sockets.NetPeerGroup:Update(NetPeerGroup*, INetPeerGroupCallbacks)
+10-16 14:14:31.092 22583 22613 I Unity   : Fusion.Simulation:NetworkRecv()
+10-16 14:14:31.092 22583 22613 I Unity   : Fusion.Simulation:Update(Double)
+10-16 14:14:31.092 22583 22613 I Unity   : Fusion.NetworkRunner:UpdateInternal(Double)
+10-16 14:14:31.092 22583 22613 I Unity   : Fusion.NetworkRunnerUpdaterDefault:InvokeUpdate()
+10-16 14:14:31.092 22583 22613 I Unity   : 
+10-16 14:14:31.111 22583 22613 I Unity   : [Fusion] in room ASIA-BV61T: running=True cloud=True session=BV61T region=asia open=True visible=False players=2 master=False
+10-16 14:14:31.111 22583 22613 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 14:14:31.111 22583 22613 I Unity   : HollowLaws.Net.Fusion.FusionNetSession:OnStarted(Boolean, Boolean)
+10-16 14:14:31.111 22583 22613 I Unity   : HollowLaws.Net.Fusion.<Start>d__82:MoveNext()
+10-16 14:14:31.111 22583 22613 I Unity   : System.Threading.ExecutionContext:RunInternal(ExecutionContext, ContextCallback, Object, Boolean)
+10-16 14:14:31.111 22583 22613 I Unity   : System.Runtime.CompilerServices.MoveNextRunner:Run()
+10-16 14:14:31.111 22583 22613 I Unity   : System.Threading.Tasks.AwaitTaskContinuation:RunCallback(ContextCallback, Object, Task&)
+10-16 14:14:31.111 22583 22613 I Unity   : System.Threading.Tasks.Task:FinishContinuations()
+10-16 14:14:31.111 22583 22613 I Unity   : System.Threading.Tasks.Task`1:TrySetResult(TResult)
+10-16 14:14:31.111 22583 22613 I Unity   : System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1:SetResult(TResult)
+10-16 14:14:31.111 22583 22613 I Unity   : Fusion.<StartGameModeCloud>d__486:MoveNext()
+10-16 14:14:31.111 22583 22613 I Unity   : System.Threading.ExecutionContext:RunInternal(ExecutionContext, ContextCallback, Object, Boolean)
+10-16 14:14:31.111 22583 22613 I Unity   : System.Runtime.CompilerServices.MoveNextRunner:Run()
+10-16 14:14:31.111 22583 22613 I Unity   : System.Threading.Tasks.AwaitTaskContinuation:RunCallback(ContextCallback, Object, Task&)
+10-16 14:14:31.111 22583 22613 I Unity   : Syst
+10-16 14:14:31.117 22583 22613 I Unity   : [Net] join_ok: joined ASIA-BV61T
+10-16 14:14:31.117 22583 22613 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 14:14:31.117 22583 22613 I Unity   : HollowLaws.Game.Online.NetService:NetEvent(String, String)
+10-16 14:14:31.117 22583 22613 I Unity   : HollowLaws.Net.NetMatchDriver:OnJoin(JoinResult)
+10-16 14:14:31.117 22583 22613 I Unity   : HollowLaws.Net.Fusion.FusionNetSession:Poll()
+10-16 14:14:31.117 22583 22613 I Unity   : HollowLaws.Net.NetMatchDriver:Update(Single)
+10-16 14:14:31.117 22583 22613 I Unity   : HollowLaws.Game.Online.NetService:Update()
+10-16 14:14:31.117 22583 22613 I Unity   : 
+10-16 14:14:31.552 22583 22613 I Unity   : [SceneFlow] go map.saltmarsh
+10-16 14:14:31.552 22583 22613 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 14:14:31.552 22583 22613 I Unity   : HollowLaws.Game.Maps.SceneFlow:Go(String, String)
+10-16 14:14:31.552 22583 22613 I Unity   : HollowLaws.Game.Online.NetService:OnMatchStarted()
+10-16 14:14:31.552 22583 22613 I Unity   : HollowLaws.Net.NetMatchDriver:OnMessage(Int32, NetChannel, ArraySegment`1)
+10-16 14:14:31.552 22583 22613 I Unity   : HollowLaws.Net.Fusion.FusionNetSession:Poll()
+10-16 14:14:31.552 22583 22613 I Unity   : HollowLaws.Net.NetMatchDriver:Update(Single)
+10-16 14:14:31.552 22583 22613 I Unity   : HollowLaws.Game.Online.NetService:Update()
+10-16 14:14:31.552 22583 22613 I Unity   : 
+10-16 14:14:32.266 22583 22613 I Unity   : [SceneFlow] loading map.saltmarsh
+10-16 14:14:32.266 22583 22613 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 14:14:32.266 22583 22613 I Unity   : HollowLaws.Game.Maps.<Run>d__11:MoveNext()
+10-16 14:14:32.266 22583 22613 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 14:14:32.266 22583 22613 I Unity   : 
+10-16 14:14:34.219 22583 22613 I Unity   : [SceneFlow] loading map.saltmarsh: 68 % after 2s
+10-16 14:14:34.219 22583 22613 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 14:14:34.219 22583 22613 I Unity   : HollowLaws.Game.Maps.<Run>d__11:MoveNext()
+10-16 14:14:34.219 22583 22613 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 14:14:34.219 22583 22613 I Unity   : 
+10-16 14:14:36.273 22583 22613 I Unity   : [SceneFlow] loading map.saltmarsh: 91 % after 4s
+10-16 14:14:36.273 22583 22613 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 14:14:36.273 22583 22613 I Unity   : HollowLaws.Game.Maps.<Run>d__11:MoveNext()
+10-16 14:14:36.273 22583 22613 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 14:14:36.273 22583 22613 I Unity   : 
+10-16 14:14:38.229 22583 22613 I Unity   : [SceneFlow] loading map.saltmarsh: 91 % after 6s
+10-16 14:14:38.229 22583 22613 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 14:14:38.229 22583 22613 I Unity   : HollowLaws.Game.Maps.<Run>d__11:MoveNext()
+10-16 14:14:38.229 22583 22613 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 14:14:38.229 22583 22613 I Unity   : 
+10-16 14:14:39.048 22583 22613 I Unity   : [SceneFlow] map.saltmarsh loaded in 6.8s
+10-16 14:14:39.048 22583 22613 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 14:14:39.048 22583 22613 I Unity   : HollowLaws.Game.Maps.<Run>d__11:MoveNext()
+10-16 14:14:39.048 22583 22613 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 14:14:39.048 22583 22613 I Unity   : 
+10-16 14:14:39.291 22583 22613 I Unity   : [Governor] down: RenderScale2 (p95 100.0 ms > budget 16.7 ms)
+10-16 14:14:39.291 22583 22613 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 14:14:39.291 22583 22613 I Unity   : HollowLaws.Game.Perf.QualityGovernor:OnWindow(PerfWindow)
+10-16 14:14:39.291 22583 22613 I Unity   : HollowLaws.Game.Perf.PerfRecorder:CloseWindow(Single)
+10-16 14:14:39.291 22583 22613 I Unity   : 
+10-16 14:14:54.314 22583 22613 I Unity   : [Governor] down: RenderScale3 (p95 33.3 ms > budget 16.7 ms)
+10-16 14:14:54.314 22583 22613 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 14:14:54.314 22583 22613 I Unity   : HollowLaws.Game.Perf.QualityGovernor:OnWindow(PerfWindow)
+10-16 14:14:54.314 22583 22613 I Unity   : HollowLaws.Game.Perf.PerfRecorder:CloseWindow(Single)
+10-16 14:14:54.314 22583 22613 I Unity   : 
+10-16 14:15:09.341 22583 22613 I Unity   : [Governor] down: FogCards (p95 50.0 ms > budget 16.7 ms)
+10-16 14:15:09.341 22583 22613 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 14:15:09.341 22583 22613 I Unity   : HollowLaws.Game.Perf.QualityGovernor:OnWindow(PerfWindow)
+10-16 14:15:09.341 22583 22613 I Unity   : HollowLaws.Game.Perf.PerfRecorder:CloseWindow(Single)
+10-16 14:15:09.341 22583 22613 I Unity   : 
+10-16 14:15:24.361 22583 22613 I Unity   : [Governor] down: ParticleCap (p95 50.0 ms > budget 16.7 ms)
+10-16 14:15:24.361 22583 22613 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 14:15:24.361 22583 22613 I Unity   : HollowLaws.Game.Perf.QualityGovernor:OnWindow(PerfWindow)
+10-16 14:15:24.361 22583 22613 I Unity   : HollowLaws.Game.Perf.PerfRecorder:CloseWindow(Single)
+10-16 14:15:24.361 22583 22613 I Unity   : 
+10-16 14:15:39.395 22583 22613 I Unity   : [Governor] down: ShadowResolution (p95 50.0 ms > budget 16.7 ms)
+10-16 14:15:39.395 22583 22613 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 14:15:39.395 22583 22613 I Unity   : HollowLaws.Game.Perf.QualityGovernor:OnWindow(PerfWindow)
+10-16 14:15:39.395 22583 22613 I Unity   : HollowLaws.Game.Perf.PerfRecorder:CloseWindow(Single)
+10-16 14:15:39.395 22583 22613 I Unity   : 
+10-16 14:15:54.455 22583 22613 I Unity   : [Governor] down: TeammateShadows (p95 50.0 ms > budget 16.7 ms)
+10-16 14:15:54.455 22583 22613 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 14:15:54.455 22583 22613 I Unity   : HollowLaws.Game.Perf.QualityGovernor:OnWindow(PerfWindow)
+10-16 14:15:54.455 22583 22613 I Unity   : HollowLaws.Game.Perf.PerfRecorder:CloseWindow(Single)
+10-16 14:15:54.455 22583 22613 I Unity   : 
+10-16 14:16:00.205 22583 22613 I Unity   : [Caught] windup
+10-16 14:16:00.205 22583 22613 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 14:16:00.205 22583 22613 I Unity   : HollowLaws.Game.Player.<Windup>d__59:MoveNext()
+10-16 14:16:00.205 22583 22613 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+10-16 14:16:00.205 22583 22613 I Unity   : HollowLaws.Game.Player.CaughtView:OnSimEvent(SimEvent)
+10-16 14:16:00.205 22583 22613 I Unity   : HollowLaws.Game.Sim.SimRunner:Publish()
+10-16 14:16:00.205 22583 22613 I Unity   : HollowLaws.Game.Sim.SimRunner:AdvanceOnline(Single)
+10-16 14:16:00.205 22583 22613 I Unity   : 
+10-16 14:16:09.505 22583 22613 I Unity   : [Governor] down: FrameRate (p95 50.0 ms > budget 16.7 ms)
+10-16 14:16:09.505 22583 22613 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 14:16:09.505 22583 22613 I Unity   : HollowLaws.Game.Perf.QualityGovernor:OnWindow(PerfWindow)
+10-16 14:16:09.505 22583 22613 I Unity   : HollowLaws.Game.Perf.PerfRecorder:CloseWindow(Single)
+10-16 14:16:09.505 22583 22613 I Unity   : 
+10-16 14:17:01.599 22583 22613 I Unity   : [Fusion] master is now 2 (was 1; local 2)
+10-16 14:17:01.599 22583 22613 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 14:17:01.599 22583 22613 I Unity   : HollowLaws.Net.Fusion.FusionNetSession:Poll()
+10-16 14:17:01.599 22583 22613 I Unity   : HollowLaws.Net.NetMatchDriver:Update(Single)
+10-16 14:17:01.599 22583 22613 I Unity   : HollowLaws.Game.Online.NetService:Update()
+10-16 14:17:01.599 22583 22613 I Unity   : 
+10-16 14:17:01.606 22583 22613 I Unity   : [Net] master_change: 1 -> 2 (this phone) at tick 2999
+10-16 14:17:01.606 22583 22613 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+10-16 14:17:01.606 22583 22613 I Unity   : HollowLaws.Game.Online.NetService:NetEvent(String, String)
+10-16 14:17:01.606 22583 22613 I Unity   : HollowLaws.Net.NetMatchDriver:BecomeMaster()
+10-16 14:17:01.606 22583 22613 I Unity   : HollowLaws.Net.NetMatchDriver:OnMasterChanged(Int32)
+10-16 14:17:01.606 22583 22613 I Unity   : HollowLaws.Net.Fusion.FusionNetSession:Poll()
+10-16 14:17:01.606 22583 22613 I Unity   : HollowLaws.Net.NetMatchDriver:Update(Single)
+10-16 14:17:01.606 22583 22613 I Unity   : HollowLaws.Game.Online.NetService:Update()
+10-16 14:17:01.606 22583 22613 I Unity   : 
