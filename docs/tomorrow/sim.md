@@ -33,6 +33,7 @@ the sim it is pure C# (netstandard2.1). It runs at a fixed 20 Hz, has no wall cl
 - `events`: `at`/`until`, `actor`, `room`, `requires`/`blocked_by`, `sets`/`clears`, `moves` (`from` is where the person appears, such as the street door or the hatch), `witness`, and `presentation` (a key Unity plays).
 - `interventions`: `kind` (`act` or `engage`), rooms, window, person and min_trust, `requires_present`, `blocked_if_present`, `needs_clues_any` (you only know to do it after reading one of these clues in Tomorrow), `sets`/`sets_while`, `gives`, `seen_trust`, and `bot_after_room`.
 - `outcomes`: conditions, `best`, headline, photo, voicemail and summary.
+- Words (P7, text only; the sim ignores them): a dialogue line's `direction` and each choice's `reply`, a person's `voice`, `says` on notice rules and the hunt (`on_catch_says`), a clue's `document` (title, kind, handwriting, lines and timed `facts` that `CaseWordsTests` checks against the unchanged night), an intervention's `lines`/`release_line`, the `cues` table (what every presentation key is) and the `understood` sequence. The office's words (calls, voicemails, papers, photo captions) are in `<case>_text.yaml`. The readable script for case 1 is `docs/tomorrow/case1_script.md`.
 
 `tools/validate` checks the schema and the cross-references. Rooms are checked against the case's map. The check also confirms that every tested flag is set somewhere, that schedules do not overlap, and that a fallback outcome exists.
 
