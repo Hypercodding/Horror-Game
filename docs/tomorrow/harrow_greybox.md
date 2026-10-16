@@ -79,3 +79,26 @@ tools/hl/harrow_layout.py  ── the plans' numbers (footprint, corridor, core,
   harbour backdrop; door leaves are the Saltmarsh kit's.
 - Occlusion culling per flat (doors as portals) is not baked; light probes are not placed (moving things take ambient).
 - People, the Echo, clues and the case flow (P3–P5): the scenes only carry the map and the lift.
+
+## Perf baseline (2026-10-17, emulator — not a phone)
+
+`scripts/harrow_tour.sh <state> <tier>` on the Android emulator (`sdk_gphone64_arm64`, 4 GB, the Mac's GPU) with
+`-perf`. The emulator is not an A05s: its frame times follow the Mac's load (load average 9–14 during these runs, other
+agents building) and vsync caps them at 33.3 ms. GPU time, draw calls, triangles and memory are the useful numbers;
+the A05s pass is P8. Raw sessions: `reports/perf/raw/harrow_*`; tour results and pictures:
+`reports/screens/harrow_greybox/device/` (`t0_` Low, `t1_` Mid).
+
+| Run | Climb B→R on foot | Lift | Frame median / worst p95 (ms) | GPU median / max (ms) | Draw calls median / max | Triangles median / max | PSS at the end | Unity allocated |
+|---|---|---|---|---|---|---|---|---|
+| tomorrow, Low | 5/5 floors OK | stuck at 7.5 m (between 1 and 2) | 33.3 / 1033 (host load) | 5.9 / 12.0 | 111 / 190 | 15.5k / 40k | 342 MB | 157–158 MB |
+| tomorrow, Mid | 5/5 OK | stuck | 33.3 / 66.7 | 5.5 / 11.0 | 165 / 269 | 28k / 65k | 351 MB | 157–158 MB |
+| today, Low | 5/5 OK | G → 3 in 28.6 s, rider carried | 33.3 / 1033 (level load) | 7.1 / 9.8 | 101 / 200 | 21k / 65k | 345 MB | 157–159 MB |
+| today, Mid | 5/5 OK | G → 3 in 28.7 s | 33.3 / 300 | 7.2 / 13.1 | 129 / 298 | 29k / 93k | 355 MB | 157–168 MB |
+
+- Memory stays flat while levels stream in and out (Unity allocated 156–168 MB whichever floors are loaded); PSS
+  342–355 MB, under the 450 MB Low target of research/31 §3.2. A level loads in about 100 ms (the first, with the bundle,
+  420 ms).
+- Draw calls (up to ~300 on Mid) are high for a greybox: the kit doors are many objects and nothing is occlusion culled.
+  Static batching is on; occlusion culling per flat is the P6/P8 fix.
+- GC: 50–140 bytes a frame on average, spikes to ~0.5 KB, in these test runs (the walk test logs and keeps lists, the
+  HUD prompts); the zero-allocation check on gameplay frames belongs to P8 with a real phone.
