@@ -169,6 +169,8 @@ namespace HollowLaws.Sim.Data
         public List<HideDef> Hides { get; set; } = new List<HideDef>();
         public int ClueSockets { get; set; }
         public int ComponentSockets { get; set; }
+        /// <summary>Open air (a roof): no walls between outdoor rooms, no ceiling.</summary>
+        public bool Outdoor { get; set; }
     }
 
     public sealed class DoorDef
@@ -181,6 +183,11 @@ namespace HollowLaws.Sim.Data
         public bool StartsLocked { get; set; }
         public bool SaltSocket { get; set; }
         public string? WaterChannel { get; set; }
+        /// <summary>The door's point on room B's side when it differs from Pos (a dog-leg stair: the lower flight's top and
+        /// the upper flight's start, across the half landing). Null: Pos on both sides.</summary>
+        public List<float>? PosB { get; set; }
+        /// <summary>Who may pass ("player", "person", "echo"); null or empty: everyone.</summary>
+        public List<string>? Walkers { get; set; }
     }
 
     public sealed class ValveDef
@@ -217,6 +224,15 @@ namespace HollowLaws.Sim.Data
         /// the map, and the scene builds them from the same numbers.</summary>
         public List<SolidDef> Solids { get; set; } = new List<SolidDef>();
         public Dictionary<string, object>? VoiceOcclusion { get; set; }
+        /// <summary>Floor-to-floor height in metres for the scene (Unity puts floor f at y = f * storey). The sim's own
+        /// Vec2.FloorHeight only weighs distances and stays 4 m.</summary>
+        public float StoreyHeightM { get; set; } = 4f;
+        /// <summary>Vertical links that are not doors (MapLinkDefs.cs): lift, dumbwaiter, chute, wall cavity.</summary>
+        public List<LinkDef> Links { get; set; } = new List<LinkDef>();
+        public List<FlightDef> Flights { get; set; } = new List<FlightDef>();
+        public List<LandingDef> Landings { get; set; } = new List<LandingDef>();
+        public List<ExitDef> Exits { get; set; } = new List<ExitDef>();
+        public List<MapStateDef> States { get; set; } = new List<MapStateDef>();
     }
 
     public sealed class SolidDef

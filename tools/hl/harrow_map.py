@@ -221,7 +221,8 @@ def build() -> dict:
     hatch_y = (DUMBWAITER[1] + DUMBWAITER[3]) / 2
     beside = {"B": "room.laundry", "G": "room.g2_lounge", "1": "room.1b_kitchen", "2": "room.2b_kitchen", "3": "room.3b"}
     for lv in ("B", "G", "1", "2", "3"):
-        dw.append({"id": f"hatch.dumbwaiter_core_{LC[lv]}", "room": f"room.{LC[lv]}_stair", "pos": pt(STAIR_ROOM[2], hatch_y), "walkers": list(ECHO)})
+        if lv != "B":   # the basement's stair wall there is the void under the first flight: no hatch
+            dw.append({"id": f"hatch.dumbwaiter_core_{LC[lv]}", "room": f"room.{LC[lv]}_stair", "pos": pt(STAIR_ROOM[2], hatch_y), "walkers": list(ECHO)})
         rid = beside[lv]
         dw.append({"id": f"hatch.dumbwaiter_{rid[5:]}", "room": rid, "pos": pt(CORE_X1, hatch_y), "walkers": list(ECHO),
                    **({} if rid == "room.2b_kitchen" else {"openable": False})})

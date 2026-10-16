@@ -249,7 +249,6 @@ links:
     shaft: [14.6, 10.5, 15.3, 11.2]
     note: "a hatch in the stair wall on every floor and one into each north-east flat's kitchen; only 2B's kitchen hatch still opens"
     nodes:
-      - {id: hatch.dumbwaiter_core_b, room: room.b_stair, pos: [13.9, 10.85], walkers: [echo]}
       - {id: hatch.dumbwaiter_laundry, room: room.laundry, pos: [15.5, 10.85], walkers: [echo], openable: false}
       - {id: hatch.dumbwaiter_core_g, room: room.g_stair, pos: [13.9, 10.85], walkers: [echo]}
       - {id: hatch.dumbwaiter_g2_lounge, room: room.g2_lounge, pos: [15.5, 10.85], walkers: [echo], openable: false}

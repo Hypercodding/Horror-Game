@@ -38,15 +38,18 @@ namespace HollowLaws.Sim.World
         public Room B { get; }
         public bool Backstage => Def.Kind == "backstage";
         public bool Stairs => Def.Kind == "stairs";
-        /// <summary>Door point on each side (stairs connect different floors).</summary>
-        public Vec2 PointIn(Room r) => new Vec2(Def.Pos[0], Def.Pos[1], r.Floor);
+        /// <summary>Door point on each side (stairs connect different floors; a dog-leg stair's two ends are apart: PosB).</summary>
+        public Vec2 PointIn(Room r) => r == B && Def.PosB != null && Def.PosB.Count >= 2
+            ? new Vec2(Def.PosB[0], Def.PosB[1], r.Floor) : new Vec2(Def.Pos[0], Def.Pos[1], r.Floor);
+        /// <summary>May this kind of walker pass (DoorDef.Walkers; everyone when none are listed)?</summary>
+        public bool Allows(Walker w) => Def.Walkers == null || Def.Walkers.Count == 0 || Def.Walkers.Contains(Walkers.Name(w));
         public Room Other(Room r) => r == A ? B : A;
 
         public Door(DoorDef def, int index, Room a, Room b) { Def = def; Index = index; A = a; B = b; }
     }
 
     /// <summary>Static map geometry as a room graph. Built once per match from a MapDef.</summary>
-    public sealed class WorldMap
+    public sealed partial class WorldMap
     {
         public MapDef Def { get; }
         public IReadOnlyList<Room> Rooms => _rooms;
@@ -130,6 +133,7 @@ namespace HollowLaws.Sim.World
                 door.B.Doors.Add(door);
             }
             BuildNav(null);
+            BuildLinks();
             Entry = _roomById[def.EntryRoom];
             Hub = _roomById[def.HubRoom];
             Escape = _roomById[def.EscapeRoom];
@@ -163,7 +167,7 @@ namespace HollowLaws.Sim.World
                 if (!d.Stairs) continue;
                 var r = d.A.Floor == p.Floor ? d.A : d.B.Floor == p.Floor ? d.B : null;
                 if (r == null) continue;
-                float dd = Vec2.Distance(p, new Vec2(d.Def.Pos[0], d.Def.Pos[1], p.Floor));
+                float dd = Vec2.Distance(p, d.PointIn(r));
                 if (dd < doorD) { doorD = dd; byDoor = r; }
             }
             if (byDoor != null) return byDoor;
@@ -310,7 +314,12 @@ namespace HollowLaws.Sim.World
             foreach (var d in _doors)
             {
                 if (d.A.Floor != p.Floor && d.B.Floor != p.Floor) continue;
-                float dx = p.X - d.Def.Pos[0], dy = p.Y - d.Def.Pos[1];
+                var at = d.PointIn(d.A.Floor == p.Floor ? d.A : d.B);
+                float dx = p.X - at.X, dy = p.Y - at.Y;
+                if (dx * dx + dy * dy < 0.0025f) return d;
+                if (d.Def.PosB == null || d.A.Floor != d.B.Floor || d.B.Floor != p.Floor) continue;
+                at = d.PointIn(d.B);
+                dx = p.X - at.X; dy = p.Y - at.Y;
                 if (dx * dx + dy * dy < 0.0025f) return d;
             }
             return null;
