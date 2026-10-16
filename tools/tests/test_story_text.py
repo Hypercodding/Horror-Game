@@ -50,3 +50,13 @@ def test_schema_refuses_an_unknown_kind(data):
 def test_the_id_must_name_the_case(data):
     edit(data, lambda d: d.update(id="scenario_text.other_case"))
     assert any("names no case" in e for e in errors(data))
+
+
+def test_a_call_variant_names_a_real_clue(data):
+    edit(data, lambda d: next(c for c in d["calls"] if c["id"] == "call.case1.between_looked").update(if_clue="clue.nope"))
+    assert any("unknown clue clue.nope" in e for e in errors(data))
+
+
+def test_when_is_only_for_calls(data):
+    edit(data, lambda d: next(c for c in d["calls"] if c["kind"] == "voicemail").update(when="after_tomorrow"))
+    assert any("when is for calls" in e for e in errors(data))

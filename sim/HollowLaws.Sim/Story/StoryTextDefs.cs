@@ -40,12 +40,18 @@ namespace HollowLaws.Sim.Story
         }
     }
 
-    /// <summary>A story call. kind "call": rings on the desk phone before the case is opened (the opening call).
+    /// <summary>A story call. kind "call": rings on the desk phone at its `when` (the opening call before the case).
     /// kind "voicemail": left on the machine after an outcome (an outcome's `voicemail` names it).</summary>
     public sealed class CallDef
     {
         public string Id { get; set; } = "";
         public string Kind { get; set; } = "voicemail";
+        /// <summary>kind call: when it rings. before_case (default): before the case is opened; after_tomorrow: back from
+        /// Tomorrow, before Today; after_today: at the save point before the Deadline.</summary>
+        public string When { get; set; } = "before_case";
+        /// <summary>Rings only if this clue was read in Tomorrow (a variant), or only if it was not.</summary>
+        public string? IfClue { get; set; }
+        public string? UnlessClue { get; set; }
         /// <summary>Who is calling, as the phone shows it ("Unknown caller", "Irene Vale").</summary>
         public string From { get; set; } = "";
         public List<CallLineDef> Lines { get; set; } = new List<CallLineDef>();
@@ -57,6 +63,8 @@ namespace HollowLaws.Sim.Story
         public string Text { get; set; } = "";
         /// <summary>An optional presentation cue played with the line (sound.footsteps_outside, a pause...).</summary>
         public string? Cue { get; set; }
+        /// <summary>Said at this story minute (an engagement's lines in the case data).</summary>
+        public string? At { get; set; }
     }
 
     /// <summary>The evening paper on the desk after an outcome.</summary>

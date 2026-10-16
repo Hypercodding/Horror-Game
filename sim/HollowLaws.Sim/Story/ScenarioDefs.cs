@@ -19,6 +19,37 @@ namespace HollowLaws.Sim.Story
         public List<TimelineEventDef> Events { get; set; } = new List<TimelineEventDef>();
         public List<InterventionDef> Interventions { get; set; } = new List<InterventionDef>();
         public List<OutcomeDef> Outcomes { get; set; } = new List<OutcomeDef>();
+        // ---- words only (the sim's rules ignore them; the HUD and audio read them)
+        /// <summary>What each presentation key is (sound, physics, light), for captions and audio.</summary>
+        public List<CueDef> Cues { get; set; } = new List<CueDef>();
+        /// <summary>The "understood too much" sequence in Tomorrow, as subtitles.</summary>
+        public List<CallLineDef> Understood { get; set; } = new List<CallLineDef>();
+
+        public CueDef? Cue(string? key)
+        {
+            if (key == null) return null;
+            foreach (var c in Cues) if (c.Key == key) return c;
+            return null;
+        }
+    }
+
+    /// <summary>A presentation key's meaning (words only).</summary>
+    public sealed class CueDef
+    {
+        public string Key { get; set; } = "";
+        public string Kind { get; set; } = "sound";
+        public string? At { get; set; }
+        public string Text { get; set; } = "";
+    }
+
+    /// <summary>What the player reads on inspecting a clue (words only; its `facts` are checked by the tests).</summary>
+    public sealed class ClueDocumentDef
+    {
+        public string Title { get; set; } = "";
+        public string Kind { get; set; } = "object";
+        /// <summary>Whose handwriting (a person id), if any.</summary>
+        public string? Hand { get; set; }
+        public List<string> Lines { get; set; } = new List<string>();
     }
 
     public sealed class StagesDef
@@ -70,6 +101,7 @@ namespace HollowLaws.Sim.Story
         public bool Key { get; set; }
         public List<string> Reveals { get; set; } = new List<string>();
         public string Text { get; set; } = "";
+        public ClueDocumentDef? Document { get; set; }
     }
 
     public sealed class AwarenessDef
@@ -109,6 +141,8 @@ namespace HollowLaws.Sim.Story
         public List<string> Sets { get; set; } = new List<string>();
         public bool Once { get; set; }
         public int? UnlessTrustAtLeast { get; set; }
+        /// <summary>What they say when they notice you (words only).</summary>
+        public string? Says { get; set; }
     }
 
     public sealed class DialogueChoiceDef
@@ -117,12 +151,16 @@ namespace HollowLaws.Sim.Story
         public string Text { get; set; } = "";
         public int Trust { get; set; }
         public List<string> Sets { get; set; } = new List<string>();
+        /// <summary>What the person answers (words only).</summary>
+        public string? Reply { get; set; }
     }
 
     public sealed class DialogueNodeDef
     {
         public string Id { get; set; } = "";
         public string Line { get; set; } = "";
+        /// <summary>Stage direction for the line (words only).</summary>
+        public string? Direction { get; set; }
         public string? From { get; set; }
         public string? To { get; set; }
         public int? MinTrust { get; set; }
@@ -194,6 +232,8 @@ namespace HollowLaws.Sim.Story
         public Dictionary<string, int> SeenTrust { get; set; } = new Dictionary<string, int>();
         /// <summary>Hint for the headless bot: where to go once this is done (out of harm's way).</summary>
         public string? BotAfterRoom { get; set; }
+        /// <summary>Said or heard when it happens (words only).</summary>
+        public List<CallLineDef> Lines { get; set; } = new List<CallLineDef>();
     }
 
     public sealed class OutcomeDef

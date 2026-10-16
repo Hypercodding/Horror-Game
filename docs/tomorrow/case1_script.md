@@ -267,8 +267,9 @@ After 3 key clues the sim wakes the Echo (a cue, never a position) and the whole
 
 ## 3. Back at the desk
 
-The design has no call between the stages, so the data has none. Here is a proposal, **not in data**, if a beat is wanted
-here. It would be a `kind: call` that rings after Tomorrow, which needs a trigger P3's CaseDesk doesn't have yet:
+Back from Tomorrow the desk phone rings once more before Today. In data as `call.case1.between` (`when: after_tomorrow`,
+`unless_clue: clue.under_bed`) and its variant `call.case1.between_looked` (`if_clue: clue.under_bed`); the drawer's
+CONTINUE waits until it is answered (P3, CaseDesk):
 
 > *(The phone rings once. Picks itself up.)*  
 > **YOUR SISTER:** You saw her.  

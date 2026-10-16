@@ -69,13 +69,16 @@ namespace HollowLaws.Sim.Story
     /// </summary>
     public static class CaseDesk
     {
-        /// <summary>The call ringing now, or null. Calls of kind "call" ring (in order) until heard while the case is unopened.</summary>
+        /// <summary>The call ringing now, or null. Calls of kind "call" ring (in file order) until heard at their `when`:
+        /// before_case while the case is unopened, after_tomorrow back from Tomorrow, after_today at the Deadline's save
+        /// point; a call with if_clue / unless_clue rings only if that clue was (not) read. Then an outcome's voicemail.</summary>
         public static DeskCall? Ringing(CaseDef c, StoryTextDef? text, CaseProgress? p, DeskLog log)
         {
             var stage = p?.Stage ?? CaseStage.New;
-            if (stage == CaseStage.New && text != null)
+            if (text != null && stage != CaseStage.Finished)
                 foreach (var call in text.Calls)
-                    if (call.Kind == "call" && !log.HasHeard(call.Id)) return new DeskCall { Key = call.Id, Call = call };
+                    if (call.Kind == "call" && RingsAt(call, stage) && Applies(call, p) && !log.HasHeard(call.Id))
+                        return new DeskCall { Key = call.Id, Call = call };
             if (p != null && p.Stage == CaseStage.Finished && p.OutcomeId != null)
             {
                 var o = FindOutcome(c, p.OutcomeId);
@@ -88,11 +91,29 @@ namespace HollowLaws.Sim.Story
             return null;
         }
 
-        /// <summary>The opening call before the case is opened: it must be heard (or declined) before BEGIN.</summary>
+        /// <summary>A story call (not a voicemail) is ringing: it is answered before the file opens (BEGIN, CONTINUE).</summary>
         public static bool OpeningPending(CaseDef c, StoryTextDef? text, CaseProgress? p, DeskLog log)
         {
             var r = Ringing(c, text, p, log);
             return r.HasValue && r.Value.Outcome == null;
+        }
+
+        private static bool RingsAt(CallDef call, CaseStage stage)
+        {
+            switch (call.When)
+            {
+                case "after_tomorrow": return stage == CaseStage.TomorrowDone;
+                case "after_today": return stage == CaseStage.TodayDone;
+                default: return stage == CaseStage.New;
+            }
+        }
+
+        private static bool Applies(CallDef call, CaseProgress? p)
+        {
+            bool read(string id) => p != null && p.Clues.Contains(id);
+            if (call.IfClue != null && !read(call.IfClue)) return false;
+            if (call.UnlessClue != null && read(call.UnlessClue)) return false;
+            return true;
         }
 
         public static string VoicemailKey(string voicemailId, int run) => voicemailId + "@" + run;

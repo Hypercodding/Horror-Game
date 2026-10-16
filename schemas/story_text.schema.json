@@ -5,33 +5,95 @@
   "description": "The words of a case's office (research/31 §4.4, §8): the desk phone's calls and voicemails, the evening paper per outcome, the case photo's caption per outcome. File data/scenarios/<case>_text.yaml beside the case. Loaded by sim/HollowLaws.Sim/Story/StoryTextDefs.cs; shown by CaseDesk (calls of kind call ring before the case is opened; an outcome's voicemail id names a voicemail here).",
   "type": "object",
   "additionalProperties": false,
-  "required": ["id", "calls"],
+  "required": [
+    "id",
+    "calls"
+  ],
   "$defs": {
-    "outcome": {"type": "string", "pattern": "^outcome\\.[a-z0-9_]+$"},
+    "outcome": {
+      "type": "string",
+      "pattern": "^outcome\\.[a-z0-9_]+$"
+    },
     "line": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["who", "text"],
+      "required": [
+        "who",
+        "text"
+      ],
       "properties": {
-        "who": {"type": "string", "description": "Speaker shown in the subtitle (empty for a sound)."},
-        "text": {"type": "string", "minLength": 1},
-        "cue": {"type": "string", "pattern": "^[a-z][a-z0-9_.]*$", "description": "Presentation cue played with the line."}
+        "who": {
+          "type": "string",
+          "description": "Speaker shown in the subtitle (empty for a sound)."
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cue": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_.]*$",
+          "description": "Presentation cue played with the line."
+        }
       }
     }
   },
   "properties": {
-    "id": {"type": "string", "pattern": "^scenario_text\\.[a-z0-9_]+$"},
+    "id": {
+      "type": "string",
+      "pattern": "^scenario_text\\.[a-z0-9_]+$"
+    },
     "calls": {
       "type": "array",
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "kind", "from", "lines"],
+        "required": [
+          "id",
+          "kind",
+          "from",
+          "lines"
+        ],
         "properties": {
-          "id": {"type": "string", "pattern": "^(call|vm)\\.[a-z0-9_.]+$"},
-          "kind": {"enum": ["call", "voicemail"]},
-          "from": {"type": "string"},
-          "lines": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/line"}}
+          "id": {
+            "type": "string",
+            "pattern": "^(call|vm)\\.[a-z0-9_.]+$"
+          },
+          "kind": {
+            "enum": [
+              "call",
+              "voicemail"
+            ]
+          },
+          "from": {
+            "type": "string"
+          },
+          "lines": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/$defs/line"
+            }
+          },
+          "when": {
+            "enum": [
+              "before_case",
+              "after_tomorrow",
+              "after_today"
+            ],
+            "default": "before_case",
+            "description": "kind call only: when it rings (before the case is opened; back from Tomorrow; at the save point before the Deadline)."
+          },
+          "if_clue": {
+            "type": "string",
+            "pattern": "^clue\\.[a-z0-9_]+$",
+            "description": "Rings only if this clue was read in Tomorrow (a variant)."
+          },
+          "unless_clue": {
+            "type": "string",
+            "pattern": "^clue\\.[a-z0-9_]+$",
+            "description": "Rings only if this clue was not read."
+          }
         }
       }
     },
@@ -40,12 +102,24 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["outcome", "headline"],
+        "required": [
+          "outcome",
+          "headline"
+        ],
         "properties": {
-          "outcome": {"$ref": "#/$defs/outcome"},
-          "headline": {"type": "string", "minLength": 1},
-          "sub": {"type": "string"},
-          "body": {"type": "string"}
+          "outcome": {
+            "$ref": "#/$defs/outcome"
+          },
+          "headline": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sub": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          }
         }
       }
     },
@@ -54,10 +128,17 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["outcome", "caption"],
+        "required": [
+          "outcome",
+          "caption"
+        ],
         "properties": {
-          "outcome": {"$ref": "#/$defs/outcome"},
-          "caption": {"type": "string"}
+          "outcome": {
+            "$ref": "#/$defs/outcome"
+          },
+          "caption": {
+            "type": "string"
+          }
         }
       }
     }

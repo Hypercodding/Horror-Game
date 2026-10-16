@@ -1,5 +1,6 @@
 # Tomorrow's Files, case 1: the office's words (research/31 §4.4, §8). Format: schemas/story_text.schema.json.
-# calls of kind "call" ring before the case is opened; a "voicemail" is left by the outcome whose `voicemail` names it.
+# calls of kind "call" ring at their `when` (before_case: before the case is opened, the default; after_tomorrow; after_today),
+# optionally only if a clue was (if_clue) or was not (unless_clue) read; a "voicemail" is left by the outcome naming it.
 # papers/photos: one per outcome (the paper on the Warden's desk, the caption under the case photo).
 # Lines: `who` is the subtitle name ("" for a sound); a line in brackets is a sound or a stage direction, and its `cue`
 # names the sound for audio (P7 audio pass). Keep lines short: a phone screen. Readable script with the art notes for
@@ -24,6 +25,37 @@ calls:
       - {who: "Your sister", text: "Don't look under the bed."}
       - {who: "", text: "(A breath. Almost a laugh.)", cue: sound.breath}
       - {who: "Your sister", text: "I missed you."}
+      - {who: "", text: "(The line goes dead.)", cue: sound.line_dead}
+
+  # Between the stages (docs/tomorrow/case1_script.md §3): back from Tomorrow, before Today. Two versions: she knows
+  # whether you looked under the bed (clue.under_bed).
+  - id: call.case1.between
+    kind: call
+    when: after_tomorrow
+    unless_clue: clue.under_bed
+    from: Unknown caller
+    lines:
+      - {who: "", text: "(The phone rings once. Picks itself up.)", cue: sound.phone_pickup}
+      - {who: "Your sister", text: "You saw her."}
+      - {who: "Your sister", text: "Now go back. Not tomorrow. Today. Nine o'clock. The building's awake."}
+      - {who: "Your sister", text: "The old woman on the first floor writes everyone down. Be someone worth writing down."}
+      - {who: "", text: "(A pause.)", cue: pause.2s}
+      - {who: "Your sister", text: "Save her. If that's what you want to do."}
+      - {who: "", text: "(The line goes dead.)", cue: sound.line_dead}
+  - id: call.case1.between_looked
+    kind: call
+    when: after_tomorrow
+    if_clue: clue.under_bed
+    from: Unknown caller
+    lines:
+      - {who: "", text: "(The phone rings once. Picks itself up.)", cue: sound.phone_pickup}
+      - {who: "Your sister", text: "You looked."}
+      - {who: "", text: "(A breath.)", cue: sound.breath}
+      - {who: "Your sister", text: "I asked you one thing."}
+      - {who: "Your sister", text: "Now go back. Not tomorrow. Today. Nine o'clock. The building's awake."}
+      - {who: "Your sister", text: "The old woman on the first floor writes everyone down. Be someone worth writing down."}
+      - {who: "", text: "(A pause.)", cue: pause.2s}
+      - {who: "Your sister", text: "Save her. If that's what you want to do."}
       - {who: "", text: "(The line goes dead.)", cue: sound.line_dead}
 
   # ---- voicemails, one per outcome's `voicemail` ----

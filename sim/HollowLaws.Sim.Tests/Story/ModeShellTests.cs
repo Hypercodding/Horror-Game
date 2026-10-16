@@ -103,6 +103,36 @@ namespace HollowLaws.Sim.Tests.Story
         }
 
         [Fact]
+        public void TheBetweenStagesCallRingsAfterTomorrowAndKnowsIfYouLooked()
+        {
+            var log = new DeskLog();
+            foreach (var c in Text!.Calls.Where(c => c.Kind == "call" && c.When == "before_case")) log.MarkHeard(c.Id);
+            var p = new CaseProgress(StoryFixture.CaseId) { Stage = CaseStage.TomorrowDone };
+            var ring = CaseDesk.Ringing(Case, Text, p, log);
+            Assert.True(ring.HasValue);
+            Assert.Equal("after_tomorrow", ring!.Value.Call.When);
+            Assert.Null(ring.Value.Call.IfClue);
+            Assert.True(CaseDesk.OpeningPending(Case, Text, p, log));                          // CONTINUE waits for it
+            p.Clues.Add("clue.under_bed");
+            var looked = CaseDesk.Ringing(Case, Text, p, log)!.Value;
+            Assert.Equal("clue.under_bed", looked.Call.IfClue);
+            Assert.NotEqual(ring.Value.Call.Id, looked.Call.Id);
+            log.MarkHeard(looked.Key);
+            Assert.Null(CaseDesk.Ringing(Case, Text, p, log));
+            p.Stage = CaseStage.TodayDone;                                                     // nothing else rings mid-case
+            Assert.Null(CaseDesk.Ringing(Case, Text, p, log));
+        }
+
+        [Fact]
+        public void TheWordsForTheHudLoad()
+        {
+            Assert.Contains(Case.Clues, c => c.Document != null && c.Document.Lines.Count > 0);
+            Assert.Contains(Case.People.SelectMany(p => p.Dialogue).SelectMany(d => d.Choices), ch => !string.IsNullOrEmpty(ch.Reply));
+            Assert.NotEmpty(Case.Cues);
+            Assert.All(Case.Stages.Tomorrow.Echoes, e => Assert.NotNull(Case.Cue(e.Presentation)));
+        }
+
+        [Fact]
         public void MissingTextFallsBackToAPlaceholder()
         {
             var c = CaseDesk.CallText(null, "vm.nothing", "voicemail");

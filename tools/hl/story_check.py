@@ -41,6 +41,14 @@ def _check_text(d, report, cases) -> None:
         seen.add(cid)
         if isinstance(c, dict) and c.get("kind") == "voicemail" and not any(o.get("voicemail") == cid for o in outcomes.values()):
             report.add(d, ["calls", i, "id"], f"voicemail {cid} is not any outcome's voicemail in {case_id}")
+        if isinstance(c, dict) and c.get("kind") == "voicemail":
+            for key in ("when", "if_clue", "unless_clue"):
+                if key in c:
+                    report.add(d, ["calls", i, key], f"{key} is for calls (kind call); a voicemail is left by its outcome")
+        clue_ids = {x.get("id") for x in cases[case_id].data.get("clues", []) or [] if isinstance(x, dict)}
+        for key in ("if_clue", "unless_clue"):
+            if isinstance(c, dict) and c.get(key) and c[key] not in clue_ids:
+                report.add(d, ["calls", i, key], f"unknown clue {c[key]} (not in {case_id})")
     for key in ("papers", "photos"):
         done = set()
         for i, x in enumerate(s.get(key, []) or []):
