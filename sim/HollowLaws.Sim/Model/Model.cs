@@ -140,6 +140,8 @@ namespace HollowLaws.Sim.Model
         /// <summary>Knocking at the hatch it will come out of: it comes out at this tick (-1: still travelling).</summary>
         public int EmergeAtTick = -1;
         public int NextShaftSoundTick;
+        /// <summary>The last tick it was refused a way out of a shaft (a Law shut the room): echo_turned_back.</summary>
+        public int TurnedBackTick = -100000;
         public bool InStructure => ShaftEdge >= 0;
 
         // ---- the imitation (EntityBrain.Imitation.cs)

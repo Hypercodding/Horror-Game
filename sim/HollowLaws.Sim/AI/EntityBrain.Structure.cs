@@ -78,6 +78,7 @@ namespace HollowLaws.Sim.AI
                     continue;
                 }
                 float d = Vec2.Distance(E.Pos, w);
+                if (d <= step && edge >= 0 && E.State == EntityState.Attack) { E.Pos = w; return; }   // a lunge stops at a hatch
                 if (d <= step)
                 {
                     E.Pos = w;
@@ -139,6 +140,7 @@ namespace HollowLaws.Sim.AI
                     if (E.ShaftTick < E.ShaftTicks) return;
                 }
                 else if (E.ShaftTick > E.ShaftTicks && _m.Tick < E.NextShaftSoundTick) return;   // waiting at a shut way out
+                if (ClimbOn(e)) return;
                 if (!CanEmerge(e)) { TurnBack(e); return; }
                 // the windup: it knocks at the hatch before it comes out, never less than 0.6 s
                 float windup = Math.Max(MinEmergeWindupS, st?.EmergeWindupS ?? 0.9f);
@@ -148,6 +150,7 @@ namespace HollowLaws.Sim.AI
                 return;
             }
             if (_m.Tick < E.EmergeAtTick) return;
+            if (ClimbOn(e)) { E.EmergeAtTick = -1; return; }                 // it knocked, and went on climbing
             if (!CanEmerge(e)) { TurnBack(e); return; }                       // a clock was wound while it knocked
             E.Pos = e.To.Pos;
             E.ShaftEdge = -1;
@@ -155,6 +158,26 @@ namespace HollowLaws.Sim.AI
             E.Path = null;
             E.PathEdges.Clear();
             _m.Emit("echo_emerge", "entity", Where(e.Link, e.To, e.To.Pos));
+        }
+
+        private readonly List<int> _onEdges = new List<int>();
+
+        /// <summary>At an opening, where its way goes on through the same shaft (its goal changed on the way): it climbs on
+        /// instead of coming out and going straight back in.</summary>
+        private bool ClimbOn(LinkEdge e)
+        {
+            if (E.Goal == null) return false;
+            bool backstage = E.State == EntityState.Retreat || E.State == EntityState.Reposition;
+            var route = _m.EntityRoute(e.To.Pos, E.Goal.Value, backstage, _onEdges);
+            if (route == null || _onEdges.Count == 0 || _onEdges[0] < 0) return false;
+            var next = _m.Map.EdgeAt(_onEdges[0])!;
+            if (next.From != e.To) return false;
+            E.ShaftEdge = _onEdges[0];
+            E.ShaftTick = 0;
+            E.ShaftTicks = ShaftTicksFor(next);
+            E.Path = null;
+            E.PathEdges.Clear();
+            return true;
         }
 
         /// <summary>May it come out of this edge's far opening into its room now (the opening, the Laws)?</summary>
@@ -181,6 +204,7 @@ namespace HollowLaws.Sim.AI
                 if (c.To == e.From) break;
             }
             _m.Emit("echo_turned_back", "entity", Where(e.Link, e.To, e.To.Pos));
+            E.TurnedBackTick = _m.Tick;
             E.Path = null;
             E.PathEdges.Clear();
             E.EmergeAtTick = -1;

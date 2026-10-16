@@ -63,6 +63,7 @@ namespace HollowLaws.Sim.Story
                 if (f.Kind != "clock" && f.Kind != "mirror" && f.Kind != "safelight") err.Add($"tomorrow.fixtures {f.Id}: unknown kind {f.Kind}");
             }
             foreach (var u in tom.UnderstoodSounds) Room(u.Room, "tomorrow.understood_sounds " + u.Cue);
+            foreach (var r in tom.LawClueRooms) Room(r, "tomorrow.law_clue_rooms");
             if (tom.Laws != null)
                 foreach (var l in tom.Laws)
                 {

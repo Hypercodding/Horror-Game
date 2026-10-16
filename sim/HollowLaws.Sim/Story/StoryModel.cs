@@ -19,6 +19,9 @@ namespace HollowLaws.Sim.Story
         public List<string> BotPlan = new List<string>();
         /// <summary>Tomorrow bots go home once the Echo is woken ("understood too much") instead of reading every clue.</summary>
         public bool BotsLeaveWhenUnderstood;
+        /// <summary>Tomorrow bots: 0 read clues and never run (P1), 1 run from the Echo (by the stairs: it cannot follow),
+        /// 2 also learn its Laws (what they see it do, Law clues they find), 3 also use them (docs/tomorrow/echo.md).</summary>
+        public int BotSkill;
     }
 
     /// <summary>A Warden in the living session (Today / Deadline). In Tomorrow the Wardens are the inner Match's players.</summary>

@@ -21,6 +21,7 @@ using HollowLaws.Sim.Model;
 var argsMap = ParseArgs(args);
 var content = ContentLoader.Load(argsMap.TryGetValue("data", out var dataDir) ? dataDir : null);
 
+if (argsMap.ContainsKey("tomorrow")) return TomorrowRuns.Run(content, argsMap);
 if (argsMap.ContainsKey("sweep")) return Sweep(content, argsMap);
 if (argsMap.ContainsKey("fingerprint"))
 {

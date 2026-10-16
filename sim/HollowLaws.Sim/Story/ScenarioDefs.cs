@@ -77,6 +77,8 @@ namespace HollowLaws.Sim.Story
         /// <summary>"Understood too much": the sounds of someone coming in from the street and up the stairs, timed from the
         /// moment, each in a room (for spatial audio). Sound only: it never places the Echo.</summary>
         public List<UnderstoodSoundDef> UnderstoodSounds { get; set; } = new List<UnderstoodSoundDef>();
+        /// <summary>Rooms whose clue sockets hold the Echo's Law clues (where the crew will look); empty: any room.</summary>
+        public List<string> LawClueRooms { get; set; } = new List<string>();
     }
 
     /// <summary>The victim's last movements replayed in tomorrow as sound and small physics (presentation only). The Echo

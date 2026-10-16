@@ -56,6 +56,14 @@ namespace HollowLaws.Sim.Story
             return route;
         }
 
+        /// <summary>The scene's Law-clue rooms that this map has (a fixture map may lack some).</summary>
+        private static List<string>? ClueRoomsOn(MapDef map, List<string> rooms)
+        {
+            var list = new List<string>();
+            foreach (var r in rooms) if (map.Rooms.Exists(x => x.Id == r && x.ClueSockets > 0)) list.Add(r);
+            return list.Count > 0 ? list : null;
+        }
+
         private void StepTomorrow()
         {
             var m = Tomorrow!;

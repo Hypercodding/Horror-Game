@@ -31,6 +31,8 @@ namespace HollowLaws.Sim
         public List<FixtureDef>? Fixtures;
         /// <summary>The victim's last movements (a case's echoes) as rooms at scene ticks: what law.repeats_victims_route follows.</summary>
         public List<RouteStopDef>? VictimRoute;
+        /// <summary>Only these rooms' clue sockets hold Law clues (a story scene: where the crew will look); null: any.</summary>
+        public List<string>? ClueRooms;
     }
 
     public enum MatchOutcome { Running, Bound, Wiped, TimedOut }
@@ -205,7 +207,8 @@ namespace HollowLaws.Sim
             LairRoomId = lairs.Count > 0 ? lairs[RngSetup.Next(lairs.Count)].Id : Map.Hub.Id;
 
             // Clue sockets: one entry per socket.
-            var clueSlots = Map.Rooms.SelectMany(r => Enumerable.Repeat(r.Id, r.Def.ClueSockets)).OrderBy(_ => RngSetup.NextUInt()).ToList();
+            var clueSlots = Map.Rooms.Where(r => Options.ClueRooms == null || Options.ClueRooms.Contains(r.Id))
+                .SelectMany(r => Enumerable.Repeat(r.Id, r.Def.ClueSockets)).OrderBy(_ => RngSetup.NextUInt()).ToList();
             int slot = 0;
             foreach (var law in Laws)
             {

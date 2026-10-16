@@ -101,6 +101,8 @@ namespace HollowLaws.Sim.State
             w.VarU((ulong)(o.VictimRoute?.Count ?? 0));
             if (o.VictimRoute != null)
                 foreach (var s in o.VictimRoute) { w.Int(s.AtTick); w.Str(s.Room); w.Str(s.Cue); }
+            w.Bool(o.ClueRooms != null);
+            if (o.ClueRooms != null) { w.VarU((ulong)o.ClueRooms.Count); foreach (var r in o.ClueRooms) w.Str(r); }
         }
 
         public static MatchOptions ReadOptions(StateReader r)
@@ -132,6 +134,11 @@ namespace HollowLaws.Sim.State
             {
                 o.VictimRoute = new List<RouteStopDef>();
                 for (int i = 0; i < route; i++) o.VictimRoute.Add(new RouteStopDef { AtTick = r.Int(), Room = r.StrNotNull(), Cue = r.Str() });
+            }
+            if (r.Bool())
+            {
+                o.ClueRooms = new List<string>();
+                for (int n = r.Count(1024); n > 0; n--) o.ClueRooms.Add(r.StrNotNull());
             }
             return o;
         }

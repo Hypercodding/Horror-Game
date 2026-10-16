@@ -235,7 +235,7 @@ namespace HollowLaws.Sim
             w.SortedSet(e.SawHide);
             w.VarU((ulong)e.PathEdges.Count);
             foreach (var x in e.PathEdges) w.Int(x);
-            w.Int(e.ShaftEdge); w.Int(e.ShaftTick); w.Int(e.ShaftTicks); w.Int(e.EmergeAtTick); w.Int(e.NextShaftSoundTick);
+            w.Int(e.ShaftEdge); w.Int(e.ShaftTick); w.Int(e.ShaftTicks); w.Int(e.EmergeAtTick); w.Int(e.NextShaftSoundTick); w.Int(e.TurnedBackTick);
             w.Str(e.ImitatingId); w.Int(e.ImitFromTick); w.Int(e.ImitToTick); w.Int(e.ImitClock); w.Int(e.ImitationsDone); w.Int(e.ImitBursts);
         }
 
@@ -301,7 +301,7 @@ namespace HollowLaws.Sim
             HollowLaws.Sim.World.WorldState.ReadSet(r, e.SawHide);
             e.PathEdges.Clear();
             for (int n = r.Count(4096); n > 0; n--) e.PathEdges.Add(r.Int());
-            e.ShaftEdge = r.Int(); e.ShaftTick = r.Int(); e.ShaftTicks = r.Int(); e.EmergeAtTick = r.Int(); e.NextShaftSoundTick = r.Int();
+            e.ShaftEdge = r.Int(); e.ShaftTick = r.Int(); e.ShaftTicks = r.Int(); e.EmergeAtTick = r.Int(); e.NextShaftSoundTick = r.Int(); e.TurnedBackTick = r.Int();
             e.ImitatingId = r.Str(); e.ImitFromTick = r.Int(); e.ImitToTick = r.Int(); e.ImitClock = r.Int(); e.ImitationsDone = r.Int(); e.ImitBursts = r.Int();
         }
     }

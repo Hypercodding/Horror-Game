@@ -13,6 +13,7 @@ namespace HollowLaws.Sim.Tests.Story
         public void BotsReadEveryClueAndLeaveTogether()
         {
             var m = StoryFixture.Tomorrow();
+            foreach (var p in m.Tomorrow!.Players) p.Invulnerable = true;     // the reading, not the Echo (EchoTests has that)
             m.RunToEnd();
             Assert.True(StoryFixture.Has(m, "stage_end", "tomorrow", "left"));
             Assert.Equal(m.Scenario.Def.Clues.Count, m.Progress.Clues.Count);

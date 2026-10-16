@@ -27,9 +27,7 @@ namespace HollowLaws.Sim.Laws
             if (m.World.ClocksTicking.Count == 0 || e.State == EntityState.Dormant) return;
             // the tell: it comes for someone in a room with a ticking clock and stops at the threshold ("clock_refused"),
             // or it knocks at a hatch into such a room and the knocking goes away (echo_turned_back)
-            bool refusedNow = false;
-            for (int i = m.Events.Count - 1; i >= 0 && m.Events[i].Tick >= m.Tick - 1; i--)
-                if (m.Events[i].Kind == "echo_turned_back") refusedNow = true;
+            bool refusedNow = e.TurnedBackTick >= m.Tick - 1;
             var tp = m.PlayerById(e.TargetId);
             if (!refusedNow && tp != null && (e.State == EntityState.Chase || e.State == EntityState.Investigate))
             {
@@ -102,7 +100,9 @@ namespace HollowLaws.Sim.Laws
                 return;
             }
             if (!m.Map.TryRoom(stop.Room, out var room)) return;
-            if (e.State == EntityState.Dormant) m.Brain.ChangeTo(EntityState.Patrol, "the victim's last movements");
+            // her echo calls it: from sleep, and from backing off (the director's retreat is a nudge; this is its nature)
+            if (e.State == EntityState.Dormant || e.State == EntityState.Retreat || e.State == EntityState.Reposition)
+                m.Brain.ChangeTo(EntityState.Patrol, "the victim's last movements");
             if (_forced != stop.Room)
             {
                 _forced = stop.Room;

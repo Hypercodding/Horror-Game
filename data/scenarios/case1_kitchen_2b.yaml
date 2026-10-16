@@ -60,6 +60,10 @@ stages:
       - {id: mirror.1a_hall, kind: mirror, name: "Mrs Rook's hall mirror", room: room.1a_hall, pos: [4.4, 9.6], radius_m: 1.4}
       - {id: mirror.3d_hall, kind: mirror, name: "Harker's hall mirror", room: room.3d_hall, pos: [21.6, 5.3], radius_m: 1.4}
       - {id: safelight.3d_darkroom, kind: safelight, name: "Darkroom red safelight", room: room.3d_darkroom}
+    # The Echo's Law clues (data/laws: their physical, document and behaviour clues) lie only in the scene's rooms, where
+    # the crew will look; decoys from other Laws too (deduction can go wrong).
+    law_clue_rooms: [room.2b_kitchen, room.2b_hall, room.2b_living, room.2b_bedroom, room.2_stair, room.2_corridor, room.lobby,
+                     room.laundry, room.1a_hall, room.3d_hall, room.3d_darkroom]
     # "You understand too much": from the third key clue, someone comes in from the street and up the stairs. Sound
     # only, placed for spatial audio; it stops on the case floor's landing. The Echo wakes (a cue, never a position).
     understood_sounds:

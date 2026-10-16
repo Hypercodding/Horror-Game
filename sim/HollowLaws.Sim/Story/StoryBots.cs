@@ -16,7 +16,7 @@ namespace HollowLaws.Sim.Story
     ///     it; an engage is held to the end of its window; afterwards go to bot_after_room if the data names one.
     /// They take what they are told: a plan that cannot work is played and fails, which is what the tests check.
     /// </summary>
-    public sealed class StoryBots
+    public sealed partial class StoryBots
     {
         private enum TaskKind : byte { Clue, Exit, TalkUp, Act, Engage, GoTo }
 
@@ -34,10 +34,17 @@ namespace HollowLaws.Sim.Story
             public readonly List<BotTask> Tasks = new List<BotTask>();
             public int TaskIndex;
             public int Wait;
+            // Tomorrow, skill 1+: running from the Echo; skill 2: reading a Law clue in the room
+            public int FleeUntil;
+            public Vec2 FleeTo;
+            public int LawRead;
         }
 
         public const float WalkSpeed = 2.5f;
         private const int ReadTicks = 20;
+        /// <summary>Skilled bots (BotSkill 1+) read as long as a person does (P4 balance).</summary>
+        private const int ReadTicksSkilled = 160;
+        private int ReadFor => _s.Options.BotSkill >= 1 ? ReadTicksSkilled : ReadTicks;
         private readonly StoryMatch _s;
         private readonly List<Bot> _bots = new List<Bot>();
 
@@ -91,6 +98,9 @@ namespace HollowLaws.Sim.Story
                     b.TaskIndex++;
                     b.Wait = 0;
                 }
+                if (_s.Options.BotSkill >= 1 && Evade(m, b, p)) continue;
+                if (_s.Options.BotSkill >= 2 && Learn(m, b, p)) continue;
+                if (_s.Options.BotSkill >= 3) AvoidHerRoute(m, b);
                 if (b.TaskIndex >= b.Tasks.Count) continue;
                 var task = b.Tasks[b.TaskIndex];
                 if (task.Kind == TaskKind.Clue)
@@ -99,7 +109,8 @@ namespace HollowLaws.Sim.Story
                     var room = m.Map.Room(clue.Room);
                     if (m.RoomOf(p.Pos) == room)
                     {
-                        if (++b.Wait >= ReadTicks) { _s.InspectClue(b.Id, clue.Id); b.TaskIndex++; b.Wait = 0; }
+                        if (_s.Options.BotSkill >= 3 && b.Wait == 0 && UseLawsBeforeReading(m, b, p, room)) continue;
+                        if (++b.Wait >= ReadFor) { _s.InspectClue(b.Id, clue.Id); b.TaskIndex++; b.Wait = 0; }
                         continue;
                     }
                     MoveTomorrow(m, p, Spot(room, b.Index));
@@ -115,14 +126,16 @@ namespace HollowLaws.Sim.Story
             if (_s.Options.Humans == 0 && active > 0 && atExit == active) _s.LeaveScene(_bots[0].Id);
         }
 
-        private void MoveTomorrow(Match m, Player p, Vec2 goal)
+        private void MoveTomorrow(Match m, Player p, Vec2 goal) => MoveTomorrow(m, p, goal, WalkSpeed);
+
+        private void MoveTomorrow(Match m, Player p, Vec2 goal, float speed)
         {
             var path = m.Map.FindPath(p.Pos, goal, m.PlayerDoorPassable);
             if (path == null) return;
             int step = 0;
             float facing = p.Facing;
-            var to = StoryMatch.Advance(m.Map, p.Pos, path, ref step, WalkSpeed * SimTime.Dt, ref facing);
-            m.SetInput(p.Id, new PlayerInput { Pos = to, Facing = facing });
+            var to = StoryMatch.Advance(m.Map, p.Pos, path, ref step, speed * SimTime.Dt, ref facing);
+            m.SetInput(p.Id, new PlayerInput { Pos = to, Facing = facing, Sprinting = speed > WalkSpeed });
         }
 
         private static Vec2 Spot(World.Room r, int i)
@@ -242,7 +255,12 @@ namespace HollowLaws.Sim.Story
         internal void WriteState(StateWriter w)
         {
             w.VarU((ulong)_bots.Count);
-            foreach (var b in _bots) { w.Str(b.Id); w.Int(b.TaskIndex); w.Int(b.Wait); }
+            foreach (var b in _bots)
+            {
+                w.Str(b.Id); w.Int(b.TaskIndex); w.Int(b.Wait); w.Int(b.FleeUntil); w.Vec(b.FleeTo); w.Int(b.LawRead);
+                w.VarU((ulong)b.Tasks.Count);
+                foreach (var t in b.Tasks) { w.Byte((byte)t.Kind); w.Str(t.Target); w.Int(t.Arg); }
+            }
         }
 
         internal void ReadState(StateReader r)
@@ -254,6 +272,9 @@ namespace HollowLaws.Sim.Story
                 if (r.StrNotNull() != b.Id) throw new StateException("story bot order differs");
                 b.TaskIndex = r.Int();
                 b.Wait = r.Int();
+                b.FleeUntil = r.Int(); b.FleeTo = r.Vec(); b.LawRead = r.Int();
+                b.Tasks.Clear();
+                for (int n2 = r.Count(4096); n2 > 0; n2--) b.Tasks.Add(new BotTask { Kind = (TaskKind)r.Byte(), Target = r.StrNotNull(), Arg = r.Int() });
             }
         }
     }

@@ -30,7 +30,7 @@ recover_s: 3
 can_use_backstage: true
 moves: structure
 structure:
-  climb_mps: 1.2          # in a shaft: the lift pit to the motor room (5 storeys) takes about 17 s
+  climb_mps: 1.6          # in a shaft: the lift pit to the motor room (5 storeys) takes about 13 s
   emerge_windup_s: 0.9    # the hatch knocks and rattles this long before it comes out (hard rule >= 0.6)
   sound_every_s: 1.5
   rest_after_s: 75        # with nobody in mind for this long, it goes to rest in the lift pit or the motor room

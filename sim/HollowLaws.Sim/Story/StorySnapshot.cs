@@ -92,6 +92,7 @@ namespace HollowLaws.Sim.Story
             w.VarU((ulong)o.BotPlan.Count);
             foreach (var s in o.BotPlan) w.Str(s);
             w.Bool(o.BotsLeaveWhenUnderstood);
+            w.Int(o.BotSkill);
         }
 
         private static StoryOptions ReadOptions(StateReader r)
@@ -105,6 +106,7 @@ namespace HollowLaws.Sim.Story
             o.BotPlan = new List<string>();
             for (int n = r.Count(64); n > 0; n--) o.BotPlan.Add(r.StrNotNull());
             o.BotsLeaveWhenUnderstood = r.Bool();
+            o.BotSkill = r.Int();
             return o;
         }
     }
