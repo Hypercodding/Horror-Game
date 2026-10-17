@@ -70,6 +70,12 @@ def shipped_files(art: Path = ART) -> list[Path]:
     return sorted(p for p in art.rglob("*") if p.is_file() and p.suffix.lower() in SHIPPED)
 
 
+def resources_files(unity: Path = UNITY) -> list[Path]:
+    """Art shipped from Resources (sounds loaded by name: Resources/Echo, Resources/HarrowAudio): it needs a line too."""
+    res = unity / "Assets" / "Resources"
+    return shipped_files(res) if res.is_dir() else []
+
+
 def check(strict: bool = False, rows: list[dict] | None = None, art: Path = ART, unity: Path = UNITY) -> tuple[list[str], list[str]]:
     """(problems, warnings). Problems fail the check; warnings fail only with strict."""
     rows = load() if rows is None else rows
@@ -85,7 +91,7 @@ def check(strict: bool = False, rows: list[dict] | None = None, art: Path = ART,
         bad = banned_words(r)
         if bad:
             problems.append(f"line {i} ({r.get('asset', '?')}): banned source ({', '.join(bad)})")
-    for f in shipped_files(art):
+    for f in shipped_files(art) + resources_files(unity):
         rel = f.relative_to(unity).as_posix()
         r = by_path.get(rel) or by_asset.get(f.stem)
         if r is None:

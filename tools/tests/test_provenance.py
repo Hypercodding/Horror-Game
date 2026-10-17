@@ -79,3 +79,16 @@ def test_add_refuses_banned_and_duplicates(tmp_path, monkeypatch):
     assert pv.main(base) == 1                                   # already logged
     assert pv.main(base + ["--replace"]) == 0 and len(log.read_text().splitlines()) == 1
     assert pv.main(["add", "--path", "Assets/Art/Environment/T_Door_A.png", "--tool", "Hunyuan3D", "--licence", "x", "--human-edits", "x"]) == 1
+
+
+def test_sounds_shipped_from_resources_need_a_line_too(tmp_path):
+    unity, art = _art(tmp_path)
+    res = unity / "Assets" / "Resources" / "HarrowAudio"
+    res.mkdir(parents=True)
+    (res / "amb_tone_flat.wav").write_bytes(b"RIFF")
+    (res / "amb_tone_flat.wav.meta").write_text("unity meta, not shipped")
+    rows = [_row("SM_Door", "Assets/Art/Environment/SM_Door.fbx"), _row("T_Door_A", "Assets/Art/Environment/T_Door_A.png")]
+    problems, _ = pv.check(rows=rows, art=art, unity=unity)
+    assert problems == ["no provenance line: Assets/Resources/HarrowAudio/amb_tone_flat.wav"]
+    rows.append(_row("amb_tone_flat", "Assets/Resources/HarrowAudio/amb_tone_flat.wav"))
+    assert pv.check(rows=rows, art=art, unity=unity)[0] == []

@@ -28,6 +28,7 @@ FOLDER_SCHEMA = {
     "scenarios": "story_scenario.schema.json",   # Tomorrow's Files cases (tools/hl/story_check.py)
     "scenario_texts": "story_text.schema.json",  # their office text: data/scenarios/<case>_text.yaml
     "people": "person_look.schema.json",         # how the story's people look (blender/scripts/people)
+    "audio": "soundscape.schema.json",           # a map's ambience, footsteps and case cues (tools/hl/soundscape_check.py)
 }
 # docs kinds that live in another kind's folder, picked by file name suffix
 SUFFIX_KIND = {"scenarios": ("_text.yaml", "scenario_texts")}
@@ -143,6 +144,8 @@ def check_cross_refs(docs, report: Report):
         tags.setdefault(tag, d.path)
     from tools.hl import story_check
     story_check.check(docs, report, ids)
+    from tools.hl import soundscape_check
+    soundscape_check.check(docs, report, ids)
 
     # duplicate ids and file name convention
     for folder in FOLDER_SCHEMA:

@@ -1,0 +1,239 @@
+# Harrow Court's sound (research/31 §3, §10, P7): what you hear on each level, in each state of the building, and what the
+# case's sound cues are. Presentation only: nothing here changes a rule, and nothing here places the Echo. Read by the
+# Unity presentation (Game/Audio/Harrow: HarrowAmbience, HarrowCueAudio, HarrowFootsteps; Office/OfficeCallAudio) through
+# HollowLaws.Sim.Data.SoundscapeDef; schema schemas/soundscape.schema.json; checked by tools/validate.
+# Clips are Resources/<clips>/<name>.wav ("Echo/x" names a clip of the Echo's own folder), made by tools/hl/sfx_harrow.py
+# from Sonniss GDC 2023 recordings, Kenney CC0 sounds and own synthesis, each with a provenance line.
+# Floors are the map's: 0 B (basement), 1 G (ground), 2 first, 3 second (the case floor), 4 third, 5 R (roof).
+id: soundscape.harrow_court
+map: map.harrow_court
+clips: HarrowAudio
+
+# Voices per quality tier (TierBudget.CurrentTier: 0 Low, 1 Mid, 2 High, 3 Ultra): bed layers playing at once, positional
+# loops (the nearest win), random one-shots at once. The Echo's own sounds and the clocks are counted elsewhere.
+budgets:
+  - {tier: 0, beds: 2, emitters: 2, oneshots: 2}
+  - {tier: 1, beds: 3, emitters: 3, oneshots: 3}
+  - {tier: 2, beds: 4, emitters: 4, oneshots: 4}
+  - {tier: 3, beds: 4, emitters: 5, oneshots: 4}
+
+# The building goes quiet when the Echo is close (research/31 §10): layers and one-shots marked `ducks` (and people's
+# `life`) drop to `to` of their level within `radius_m` on the same floor; the room tone stays. A level, never a
+# direction: the same fall happens whichever side it is on, and it is gradual.
+duck_near_entity: {radius_m: 9, to: 0.25, fade_s: 2.5}
+
+# Seconds to crossfade beds when you change level or zone.
+crossfade_s: 2.0
+
+# Beds: layered 2D loops, the first that matches the floor and state wins (`stages` narrows a state to Today or the
+# Deadline). Layers play in order of priority: on Low only the first `beds` play. One-shots are drawn at random:
+# `every_s` [min, max] between them, placed `around` you (in the room), `above`/`below` (a storey away), or `outside`.
+beds:
+  # ---- Tomorrow: Thursday 23:52, the scene. Lights off, the building holds its breath.
+  - id: bed.tomorrow.basement
+    floors: [0]
+    states: [state.tomorrow]
+    layers:
+      - {clip: amb_tone_basement, volume: 0.55}
+      - {clip: amb_pipes_cold, volume: 0.35, ducks: true}
+      - {clip: amb_rain_muffled, volume: 0.12, ducks: true}
+    oneshots:
+      - {clips: [os_pipe_knock_0, os_pipe_knock_1, os_pipe_knock_2], every_s: [14, 34], place: around, distance_m: [4, 12], volume: 0.55, ducks: true}
+      - {clips: [os_drip_0, os_drip_1], every_s: [6, 15], place: around, distance_m: [2, 7], volume: 0.4, ducks: true}
+      - {clips: [os_building_settle_0, os_building_settle_1], every_s: [30, 70], place: above, volume: 0.45}
+  - id: bed.tomorrow.roof
+    floors: [5]
+    states: [state.tomorrow]
+    layers:
+      - {clip: amb_roof_wind, volume: 0.75}
+      - {clip: amb_rain_open, volume: 0.45, ducks: true}
+      - {clip: amb_harbour_night, volume: 0.5, ducks: true}
+    oneshots:
+      - {clips: [os_ship_horn_far], every_s: [70, 140], place: outside, distance_m: [40, 60], volume: 0.6}
+      - {clips: [os_wind_gust_0, os_wind_gust_1], every_s: [12, 30], place: around, distance_m: [3, 8], volume: 0.6}
+      - {clips: [os_siren_far], every_s: [120, 240], place: outside, distance_m: [50, 60], volume: 0.35}
+  - id: bed.tomorrow.ground
+    floors: [1]
+    states: [state.tomorrow]
+    layers:
+      - {clip: amb_tone_lobby_night, volume: 0.5}
+      - {clip: amb_rain_street, volume: 0.3, ducks: true}
+      - {clip: amb_harbour_far, volume: 0.15, ducks: true}
+    oneshots:
+      - {clips: [os_radiator_tick_0, os_radiator_tick_1, os_radiator_tick_2], every_s: [9, 25], place: around, distance_m: [2, 6], volume: 0.45, ducks: true}
+      - {clips: [os_building_settle_0, os_building_settle_1], every_s: [25, 60], place: above, volume: 0.4}
+      - {clips: [os_car_pass_wet], every_s: [40, 90], place: outside, distance_m: [12, 20], volume: 0.4, ducks: true}
+  - id: bed.tomorrow.flats
+    floors: [2, 3, 4]
+    states: [state.tomorrow]
+    layers:
+      - {clip: amb_tone_night, volume: 0.5}
+      - {clip: amb_rain_window, volume: 0.22, ducks: true}
+      - {clip: amb_harbour_far, volume: 0.12, ducks: true}
+    oneshots:
+      - {clips: [os_radiator_tick_0, os_radiator_tick_1, os_radiator_tick_2], every_s: [8, 22], place: around, distance_m: [2, 6], volume: 0.45, ducks: true}
+      - {clips: [os_pipe_knock_0, os_pipe_knock_1, os_pipe_knock_2], every_s: [20, 45], place: around, distance_m: [3, 9], volume: 0.4, ducks: true}
+      - {clips: [os_building_settle_0, os_building_settle_1], every_s: [25, 55], place: above, volume: 0.45}
+      - {clips: [os_drip_0, os_drip_1], every_s: [10, 26], place: around, distance_m: [2, 5], volume: 0.3, ducks: true}
+      - {clips: [os_ship_horn_far], every_s: [90, 180], place: outside, distance_m: [40, 60], volume: 0.3}
+
+  # ---- Today: Thursday 21:00, the building alive. Lights on, people behind every wall.
+  - id: bed.today.basement
+    floors: [0]
+    states: [state.today]
+    layers:
+      - {clip: amb_tone_basement, volume: 0.5}
+      - {clip: amb_pipes_running, volume: 0.45}
+      - {clip: amb_life_above, volume: 0.2, life: true}
+    oneshots:
+      - {clips: [os_pipe_knock_0, os_pipe_knock_1, os_pipe_knock_2], every_s: [10, 25], place: around, distance_m: [4, 12], volume: 0.5}
+      - {clips: [os_toilet_above], every_s: [45, 100], place: above, volume: 0.5, life: true}
+      - {clips: [os_steps_above_0, os_steps_above_1], every_s: [20, 45], place: above, volume: 0.5, life: true}
+  - id: bed.today.roof
+    floors: [5]
+    states: [state.today]
+    layers:
+      - {clip: amb_roof_wind, volume: 0.7}
+      - {clip: amb_rain_open, volume: 0.35}
+      - {clip: amb_port_city, volume: 0.45}
+    oneshots:
+      - {clips: [os_ship_horn_far], every_s: [50, 110], place: outside, distance_m: [40, 60], volume: 0.6}
+      - {clips: [os_wind_gust_0, os_wind_gust_1], every_s: [12, 30], place: around, distance_m: [3, 8], volume: 0.6}
+      - {clips: [os_siren_far], every_s: [90, 200], place: outside, distance_m: [50, 60], volume: 0.35}
+  - id: bed.today.ground
+    floors: [1]
+    states: [state.today]
+    layers:
+      - {clip: amb_tone_lobby, volume: 0.5}
+      - {clip: amb_life_walls, volume: 0.35, life: true}
+      - {clip: amb_rain_street, volume: 0.25}
+      - {clip: amb_port_city, volume: 0.12}
+    oneshots:
+      - {clips: [os_door_through_wall_0, os_door_through_wall_1], every_s: [25, 60], place: around, distance_m: [5, 10], volume: 0.5, life: true}
+      - {clips: [os_steps_above_0, os_steps_above_1], every_s: [15, 35], place: above, volume: 0.5, life: true}
+      - {clips: [os_lift_run_distant], every_s: [45, 110], place: around, distance_m: [4, 8], volume: 0.55}
+      - {clips: [os_car_pass_wet], every_s: [25, 60], place: outside, distance_m: [12, 20], volume: 0.45}
+  - id: bed.today.flats
+    floors: [2, 3, 4]
+    states: [state.today]
+    layers:
+      - {clip: amb_tone_flat, volume: 0.5}
+      - {clip: amb_life_walls, volume: 0.4, life: true}
+      - {clip: amb_rain_window, volume: 0.18}
+      - {clip: amb_port_city, volume: 0.08}
+    oneshots:
+      - {clips: [os_door_through_wall_0, os_door_through_wall_1], every_s: [20, 50], place: around, distance_m: [5, 10], volume: 0.5, life: true}
+      - {clips: [os_steps_above_0, os_steps_above_1], every_s: [12, 30], place: above, volume: 0.55, life: true}
+      - {clips: [os_toilet_above], every_s: [50, 120], place: above, volume: 0.45, life: true}
+      - {clips: [os_vacuum_next_door], every_s: [150, 300], place: around, distance_m: [6, 10], volume: 0.35, life: true}
+      - {clips: [os_lift_run_distant], every_s: [40, 100], place: around, distance_m: [4, 9], volume: 0.5}
+      - {clips: [os_radiator_tick_0, os_radiator_tick_1, os_radiator_tick_2], every_s: [12, 30], place: around, distance_m: [2, 6], volume: 0.35}
+
+# Zones: rooms that sound like themselves. In a zone its layers are added in front of the bed's (they take the first
+# voices), and its one-shots join the bed's. `states` limits a zone to Today or Tomorrow.
+zones:
+  - id: zone.boiler
+    rooms: [room.boiler]
+    layers: [{clip: amb_boiler_room, volume: 0.8}]
+  - id: zone.stair_core
+    rooms: [room.b_stair, room.g_stair, room.1_stair, room.2_stair, room.3_stair, room.r_stair_head]
+    states: [state.today]
+    layers: [{clip: amb_stair_core_lift, volume: 0.45}]
+  - id: zone.stair_core_tomorrow
+    rooms: [room.b_stair, room.g_stair, room.1_stair, room.2_stair, room.3_stair, room.r_stair_head]
+    states: [state.tomorrow]
+    layers: [{clip: amb_stair_core, volume: 0.45}]
+  - id: zone.corridors
+    rooms: [room.g_hall, room.1_corridor, room.2_corridor, room.3_corridor]
+    layers: [{clip: amb_corridor, volume: 0.4}]
+  - id: zone.motor_room
+    rooms: [room.lift_motor_room]
+    layers: [{clip: amb_lift_motor_room, volume: 0.65}]
+  - id: zone.darkroom
+    rooms: [room.3d_darkroom]
+    layers: [{clip: amb_darkroom, volume: 0.4}]
+
+# Positional loops: a thing in a room that keeps sounding (3D, linear fall-off to `radius_m`). Only the nearest
+# `emitters` of the tier play, and only within their radius.
+emitters:
+  - {id: emit.boiler, clip: amb_boiler_close, room: room.boiler, pos: [4.0, 12.5], height_m: 1.0, radius_m: 16, volume: 0.9}
+  - {id: emit.laundry_tube, clip: amb_fluorescent, room: room.laundry, pos: [20.6, 11.5], height_m: 2.6, radius_m: 7, volume: 0.6, states: [state.today]}
+  - {id: emit.laundry_tube_failing, clip: amb_fluorescent_failing, room: room.laundry, pos: [20.6, 11.5], height_m: 2.6, radius_m: 7, volume: 0.7, states: [state.tomorrow]}
+  - {id: emit.passage_tube, clip: amb_fluorescent, room: room.b_passage, pos: [6.0, 7.5], height_m: 2.6, radius_m: 6, volume: 0.45}
+  - {id: emit.cages_tube, clip: amb_fluorescent_failing, room: room.storage_cages, pos: [5.4, 3.4], height_m: 2.6, radius_m: 6, volume: 0.5, states: [state.tomorrow]}
+  - {id: emit.lift_motor, clip: amb_lift_motor_idle, room: room.lift_motor_room, pos: [17.0, 10.0], height_m: 1.0, radius_m: 12, volume: 0.8}
+  - {id: emit.lobby_clock, clip: amb_clock_lobby, room: room.lobby, pos: [11.0, 4.0], height_m: 1.9, radius_m: 6, volume: 0.6, states: [state.today]}
+  - {id: emit.rook_clock, clip: amb_clock_lobby, room: room.1a_hall, pos: [6.6, 10.6], height_m: 1.9, radius_m: 5, volume: 0.5, states: [state.today]}
+  - {id: emit.2b_fridge, clip: amb_fridge, room: room.2b_kitchen, pos: [18.9, 9.0], height_m: 0.8, radius_m: 5, volume: 0.45, states: [state.today]}
+  - {id: emit.1a_fridge, clip: amb_fridge, room: room.1a_kitchen, pos: [9.9, 9.0], height_m: 0.8, radius_m: 5, volume: 0.4, states: [state.today]}
+  - {id: emit.lounge_tv, clip: amb_tv_through_wall, room: room.g2_lounge, pos: [20.6, 11.5], height_m: 1.0, radius_m: 9, volume: 0.5, states: [state.today]}
+  - {id: emit.pryces, clip: amb_pryces_tv, room: room.1c_living, pos: [2.3, 3.4], height_m: 1.0, radius_m: 9, volume: 0.45, states: [state.today]}
+
+# Footsteps by what is underfoot. The first rule whose rooms (exact ids, or a prefix ending in *) or floors match wins;
+# `default` otherwise. Each surface has its own steps (FootstepAudio plays them at your stride).
+surfaces:
+  default: lino
+  rules:
+    - {surface: concrete, floors: [0]}
+    - {surface: concrete, rooms: [room.roof_walk, room.roof_hatch, room.water_tanks, room.lift_motor_room, room.washing_lines, room.parapet_walk, room.*_riser, room.*_lift]}
+    - {surface: terrazzo, rooms: [room.lobby, room.g_hall, room.*_stair, room.r_stair_head]}
+    - {surface: lino, rooms: [room.*_corridor, room.*_kitchen, room.*_bath, room.3d_darkroom]}
+    - {surface: parquet, rooms: [room.*_hall, room.*_living, room.*_bedroom, room.*_box, room.g2_lounge]}
+  steps:
+    concrete: [step_concrete_0, step_concrete_1, step_concrete_2, step_concrete_3, step_concrete_4]
+    terrazzo: [step_terrazzo_0, step_terrazzo_1, step_terrazzo_2, step_terrazzo_3, step_terrazzo_4]
+    parquet: [step_parquet_0, step_parquet_1, step_parquet_2, step_parquet_3, step_parquet_4]
+    lino: [step_lino_0, step_lino_1, step_lino_2, step_lino_3, step_lino_4]
+
+# The case's sound cues (data/scenarios/*: timeline `presentation`, `cues`) heard in the building in Today and the
+# Deadline. `at`: the event's room, else the room named here, else around you. `through`: a wall or floor between
+# (muffled, quieter). Tomorrow's echoes and "understood" sounds are the Echo's (Game/Echo/EchoSounds).
+cues:
+  - {key: sound.street_door, clip: cue_street_door, room: room.lobby, radius_m: 40}
+  - {key: sound.pryces_argue, clip: cue_pryces_argue, room: room.1c_living, radius_m: 18}
+  - {key: sound.piano_starts, clip: cue_piano_2a, room: room.2a_living, radius_m: 22}
+  - {key: sound.lobby_phone, clip: cue_lobby_phone, room: room.lobby, radius_m: 30}
+  - {key: sound.baby_3b, clip: cue_baby_3b, room: room.3b, radius_m: 16}
+  - {key: sound.bottle_clink, clip: cue_bottle_clink, room: room.laundry, radius_m: 12}
+  - {key: sound.kettle_click, clip: cue_kettle_tea, room: room.2b_kitchen, radius_m: 10}
+  - {key: sound.chair_falls, clip: cue_chair_falls, room: room.2b_kitchen, radius_m: 16}
+  - {key: sound.hatch_opens, clip: Echo/echo_hatch_open, room: room.2b_kitchen, radius_m: 14}
+  - {key: sound.knock_no_answer, clip: cue_knock_no_answer, room: room.2b_hall, radius_m: 14}
+  - {key: sound.phone_dial, clip: cue_rotary_dial, room: room.lobby, radius_m: 12}
+  - {key: sound.sirens, clip: cue_sirens, room: room.lobby, radius_m: 60}
+  - {key: sound.latch, clip: cue_latch, room: room.2b_kitchen, radius_m: 12}
+  - {key: sound.paper, clip: cue_paper, room: room.3d_darkroom, radius_m: 6}
+
+# Stage stingers (research/31 §4): played once when a stage begins in the building.
+stingers:
+  - {stage: tomorrow, clip: sting_tomorrow, volume: 0.9}
+  - {stage: today, clip: sting_today, volume: 0.8}
+  - {stage: deadline, clip: sting_deadline, volume: 0.95}
+
+# The office phone (research/31 §8; data/scenarios/*_text.yaml cues). Owner decision D-23: no voice actors, no synthetic
+# voices: a spoken line is its subtitle plus a radio-style sound of a voice on the line (no words: noise shaped like
+# speech through the telephone band). `voices`: which line sound a speaker gets (by the subtitle name; `default` else).
+phone:
+  ring: ph_bell_ring
+  call_bed: ph_line_bed
+  voicemail_bed: ph_tape_bed
+  voices:
+    - {who: "Your sister", clips: [ph_voice_close_0, ph_voice_close_1, ph_voice_close_2, ph_voice_close_3]}
+    - {who: "Ade Okafor", clips: [ph_voice_low_0, ph_voice_low_1, ph_voice_low_2]}
+    - {who: "Dennis Harker", clips: [ph_voice_low_0, ph_voice_low_1, ph_voice_low_2]}
+    - {who: "Dorothy Rook", clips: [ph_voice_thin_0, ph_voice_thin_1, ph_voice_thin_2]}
+    - {who: default, clips: [ph_voice_low_0, ph_voice_thin_0, ph_voice_low_1]}
+  cues:
+    - {key: sound.phone_ring, clip: ph_bell_ring_once}
+    - {key: sound.phone_pickup, clip: ph_pickup}
+    - {key: sound.line_hiss, clip: ph_line_hiss}
+    - {key: sound.static, clip: ph_static}
+    - {key: sound.breath, clip: ph_breath}
+    - {key: sound.line_dead, clip: ph_line_dead}
+    - {key: sound.machine_beep, clip: ph_machine_beep}
+    - {key: sound.hang_up, clip: ph_hang_up}
+    - {key: sound.room_tone_kitchen, clip: ph_kitchen_on_the_line}
+    - {key: sound.hatch_knock, clip: ph_hatch_knock_on_the_line}
+    - {key: sound.footsteps_outside, clip: ph_steps_on_the_line}
+    - {key: sound.footsteps_above, clip: ph_steps_above_on_the_line}
+    - {key: sound.shutter, clip: ph_shutter}
