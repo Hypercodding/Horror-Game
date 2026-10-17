@@ -6,8 +6,9 @@ namespace HollowLaws.Game.Audio.Harrow
     /// <summary>
     /// Puts Harrow Court's sound on every Tomorrow's Files stage whose map has a soundscape (data/audio), without touching
     /// the stage's code (as EchoInstaller): <see cref="HarrowAmbience"/> (beds, zones, positional loops, one-shots),
-    /// <see cref="HarrowCueAudio"/> (the case's sounds, the stage stingers) and <see cref="HarrowFootsteps"/> (steps by
-    /// surface). They read the story and never write it. Lives across scene loads; one static check a frame.
+    /// <see cref="HarrowCueAudio"/> (the case's sounds, the stage stingers), <see cref="HarrowFootsteps"/> (steps by
+    /// surface) and <see cref="HarrowHuntMusic"/> (the music while Harker hunts). They read the story and never
+    /// write it. Lives across scene loads; one static check a frame.
     /// </summary>
     public sealed class HarrowAudioInstaller : MonoBehaviour
     {
@@ -31,7 +32,7 @@ namespace HollowLaws.Game.Audio.Harrow
             Install(s);
         }
 
-        /// <summary>Adds the three presenters to a stage (tests call it directly). False when the map has no soundscape.</summary>
+        /// <summary>Adds the four presenters to a stage (tests call it directly). False when the map has no soundscape.</summary>
         public static bool Install(StoryStage s)
         {
             if (s.GetComponent<HarrowAmbience>() != null) return true;
@@ -39,6 +40,7 @@ namespace HollowLaws.Game.Audio.Harrow
             s.gameObject.AddComponent<HarrowAmbience>().stage = s;
             s.gameObject.AddComponent<HarrowCueAudio>().stage = s;
             s.gameObject.AddComponent<HarrowFootsteps>().stage = s;
+            s.gameObject.AddComponent<HarrowHuntMusic>().stage = s;
             Debug.Log("[HarrowAudio] sound on the " + s.Match.Stage + " stage");
             return true;
         }

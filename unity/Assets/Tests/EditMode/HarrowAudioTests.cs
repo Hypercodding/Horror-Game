@@ -78,6 +78,19 @@ namespace HollowLaws.Tests
         }
 
         [Test]
+        public void TheHuntMusicHasItsClips()
+        {
+            foreach (var name in new[] { HarrowHuntMusic.DroneClip, HarrowHuntMusic.PulseClip, HarrowHuntMusic.CloseClip,
+                                         HarrowHuntMusic.SpottedClip, HarrowHuntMusic.CaughtClip, HarrowHuntMusic.LostClip })
+            {
+                var c = HarrowSounds.Get(name);
+                Assert.IsNotNull(c, name);
+                Assert.Greater(c.length, 1f, name);
+            }
+            Assert.GreaterOrEqual(HarrowSounds.Get(HarrowHuntMusic.DroneClip).length, 20f, "the drone must not be heard repeating");
+        }
+
+        [Test]
         public void LoopsAreLongEnoughNotToBeHeardRepeating()
         {
             foreach (var b in Def.Beds)

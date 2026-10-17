@@ -1307,6 +1307,8 @@ def define_all():
     define_cues()
     define_stingers()
     define_phone()
+    from tools.hl import sfx_harrow_day                 # the afternoon/night additions and the hunt music: last, own seeds
+    sfx_harrow_day.define_all(sys.modules[__name__])
 
 
 def save(name, x):
@@ -1336,12 +1338,12 @@ def log(name, path, sources, licence, note):
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--log", action="store_true", help="write a provenance line per file (tools/provenance add)")
-    ap.add_argument("--only", default="", help="only clips whose names start with this")
+    ap.add_argument("--only", default="", help="only clips whose names start with this (several: comma-separated)")
     a = ap.parse_args(argv)
     define_all()
     bad = []
     for name, (fn, sources, licence, note, kind) in R.items():
-        if a.only and not name.startswith(a.only):
+        if a.only and not name.startswith(tuple(p for p in a.only.split(",") if p)):
             continue
         x = np.asarray(fn(), dtype=np.float64)
         if not np.all(np.isfinite(x)) or np.max(np.abs(x)) < 1e-4:

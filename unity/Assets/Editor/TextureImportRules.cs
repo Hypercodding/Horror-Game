@@ -118,6 +118,16 @@ namespace HollowLaws.EditorTools
         {
             var rule = TextureImportRules.For(assetPath);
             if (rule != null) TextureImportRules.ApplyTo((TextureImporter)assetImporter, rule);
+            // light cookies (the torch's beam pattern): clamped, single channel, no compression artefacts in the pool
+            if (assetPath.EndsWith("_Cookie.png", System.StringComparison.OrdinalIgnoreCase))
+            {
+                var ti = (TextureImporter)assetImporter;
+                ti.textureType = TextureImporterType.Cookie;
+                ti.wrapMode = TextureWrapMode.Clamp;
+                ti.mipmapEnabled = true;
+                ti.alphaSource = TextureImporterAlphaSource.FromGrayScale;
+                ti.textureCompression = TextureImporterCompression.Uncompressed;
+            }
         }
     }
 }

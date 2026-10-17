@@ -26,15 +26,40 @@ namespace HollowLaws.EditorTools.Harrow
             ["HarrowStair"] = 3f, ["HarrowRail"] = 1f, ["HarrowGloss"] = 0.762f, ["HarrowBrick"] = 1f,
             ["HarrowWallPaperB"] = 3f, ["HarrowWallPaint"] = 3f, ["HarrowCeiling"] = 3f,
             ["HarrowWallTiled"] = 3f, ["HarrowWallStripped"] = 3f,
+            // owner audit 2026-10-17 (M1): smaller, softer papers, and more of them (tools/hl/harrow_papers.py)
+            ["HarrowWallFloral"] = 3f, ["HarrowWallGeo"] = 3f, ["HarrowWallAnaglypta"] = 3f, ["HarrowWallRetro"] = 3f,
         };
 
-        /// <summary>Each flat's own choice of paper for its dry rooms (owner review 2026-10-17: homes, not a ward). 2B, the
-        /// case's flat, has the geometric; the others vary so no two neighbours match.</summary>
+        /// <summary>Each room's own paper (owner audit 2026-10-17, M1: one loud paper ran through a whole flat, and G1 / 1A /
+        /// 2A and 1C / 2D / 3D were the same flat). Papers (tools/hl/harrow_papers.py): HarrowWallFlat the soft orange and
+        /// brown geometric, HarrowWallPaperB the sage regency stripe, HarrowWallFloral a muted sprig, HarrowWallGeo a small
+        /// trellis, HarrowWallAnaglypta embossed paper painted white, HarrowWallPaint magnolia emulsion, HarrowWallRetro the
+        /// bold brown-and-orange 1970s print (one room only: the Pryces' living room). No flat has one paper throughout;
+        /// no two flats that share a plan match room for room.</summary>
+        private static readonly Dictionary<string, string> RoomPaper = new Dictionary<string, string>
+        {
+            // G1, Ade
+            ["g1_hall"] = "HarrowWallAnaglypta", ["g1_living"] = "HarrowWallGeo", ["g1_bedroom"] = "HarrowWallPaint", ["g1_box"] = "HarrowWallPaint",
+            // 1A, Mrs Rook
+            ["1a_hall"] = "HarrowWallPaint", ["1a_living"] = "HarrowWallFloral", ["1a_bedroom"] = "HarrowWallPaperB", ["1a_box"] = "HarrowWallAnaglypta",
+            // 1C, the Pryces
+            ["1c_hall"] = "HarrowWallPaint", ["1c_living"] = "HarrowWallRetro", ["1c_bedroom"] = "HarrowWallGeo", ["1c_box"] = "HarrowWallAnaglypta",
+            // 2A, Mr Hurst
+            ["2a_hall"] = "HarrowWallAnaglypta", ["2a_living"] = "HarrowWallPaperB", ["2a_bedroom"] = "HarrowWallFloral", ["2a_box"] = "HarrowWallPaint",
+            // 2B, the Vales (the case's flat)
+            ["2b_hall"] = "HarrowWallPaint", ["2b_living"] = "HarrowWallFlat", ["2b_bedroom"] = "HarrowWallFloral", ["2b_box"] = "HarrowWallAnaglypta",
+            // 2D, the nurse
+            ["2d_hall"] = "HarrowWallAnaglypta", ["2d_living"] = "HarrowWallFloral", ["2d_bedroom"] = "HarrowWallPaint", ["2d_box"] = "HarrowWallGeo",
+            // 3D, Harker
+            ["3d_hall"] = "HarrowWallPaint", ["3d_living"] = "HarrowWallGeo", ["3d_bedroom"] = "HarrowWallPaint", ["3d_box"] = "HarrowWallAnaglypta",
+            // the residents' lounge
+            ["g2_lounge"] = "HarrowWallAnaglypta",
+        };
+
+        /// <summary>A flat room not in RoomPaper (none today): the flat's fallback.</summary>
         private static readonly Dictionary<string, string> FlatPaper = new Dictionary<string, string>
         {
-            ["2b"] = "HarrowWallFlat", ["2a"] = "HarrowWallPaperB", ["2d"] = "HarrowWallPaint",
-            ["1a"] = "HarrowWallPaperB", ["1b"] = "HarrowWallFlat", ["1c"] = "HarrowWallPaint",
-            ["g1"] = "HarrowWallPaperB", ["3d"] = "HarrowWallPaint",
+            ["2b"] = "HarrowWallFlat", ["2a"] = "HarrowWallPaperB", ["1a"] = "HarrowWallFloral", ["g1"] = "HarrowWallGeo",
         };
 
         public static bool IsHarrow(string name) => name.StartsWith("Harrow");
@@ -244,6 +269,7 @@ namespace HollowLaws.EditorTools.Harrow
             if (r.Id.StartsWith("room.1b_") && k != "kitchen") return "HarrowWallStripped";   // 1B, being redecorated
             if (k == "kitchen" || k == "darkroom") return "HarrowWallWet";
             string id = r.Id.Substring(5);
+            if (RoomPaper.TryGetValue(id, out var own)) return own;
             string flat = id.Contains('_') ? id.Substring(0, id.IndexOf('_')) : id;
             return FlatPaper.TryGetValue(flat, out var paper) ? paper : "HarrowWallPaint";
         }

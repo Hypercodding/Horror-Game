@@ -99,6 +99,50 @@ namespace HollowLaws.Tests
     
 
         [UnityTest]
+        public IEnumerator HarkersHuntHasItsMusicAndAllocatesNothingPerFrame()
+        {
+            var s = MakeStage(Stage.Today);
+            yield return null;
+            Assert.IsTrue(HarrowAudioInstaller.Install(s));
+            yield return null;
+            yield return null;
+            var music = s.GetComponent<HarrowHuntMusic>();
+            Assert.IsNotNull(music, "the installer adds the hunt music");
+            Assert.IsTrue(music.Ready);
+            yield return new WaitForSeconds(0.3f);
+            Assert.IsFalse(music.Searching, "nobody hunts at 15:00");
+            Assert.AreEqual(0f, music.Level, "no music before the hunt");
+            var m = s.Match;
+            var harker = m.Person("person.dennis_harker");
+            m.Flags.Add(harker.Def.Hunt.While);                       // test only: as event.harker_misses_sheets sets it
+            var room = m.Map.RoomAt(harker.Pos);
+            Assert.IsNotNull(room);
+            s.TeleportTo(room.Id);                                    // stand where he is
+            yield return new WaitForSeconds(1.0f);
+            Assert.IsTrue(music.Searching, "his hunt flag holds: he is searching");
+            Assert.Greater(music.Level, 0.1f, "the drone comes in");
+            Assert.Greater(music.Closeness, 0.3f, "he is near");
+            Assert.Greater(music.PulseLevel, 0.1f, "the pulse is up");
+            Assert.That(music.Layers, Is.InRange(2, 3));
+            for (int i = 0; i < 30; i++) yield return null;           // settle
+            long before = System.GC.GetAllocatedBytesForCurrentThread();
+            for (int i = 0; i < 120; i++) music.Step();
+            long used = System.GC.GetAllocatedBytesForCurrentThread() - before;
+            Assert.That(used, Is.LessThan(1024), "zero managed allocations per frame (CLAUDE.md budgets)");
+            float was = music.Level;
+            music.Hear(new HollowLaws.Sim.Model.SimEvent { Kind = "hunt_end", Actor = harker.Id, Detail = "time_jump" });
+            Assert.IsTrue(music.Holding, "it stops on hunt_end");
+            Assert.AreEqual("hunt_lost", music.LastSting);
+            yield return new WaitForSeconds(0.8f);
+            Assert.Less(music.Level, was, "and fades");
+            music.Hear(new HollowLaws.Sim.Model.SimEvent { Kind = "caught", Actor = harker.Id, Detail = s.LocalId });
+            Assert.AreEqual("hunt_caught", music.LastSting);
+            m.Flags.Remove(harker.Def.Hunt.While);
+            yield return null;
+            Assert.IsFalse(music.Searching);
+        }
+
+        [UnityTest]
         public IEnumerator TheOpeningCallHasItsLineAndItsSounds()
         {
             StorySaves.EraseAll(Case);

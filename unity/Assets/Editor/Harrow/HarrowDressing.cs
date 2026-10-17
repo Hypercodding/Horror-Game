@@ -30,6 +30,7 @@ namespace HollowLaws.EditorTools.Harrow
         public static void Doors(WorldMap map, int floor, Transform parent, MapStateDef state, List<GameObject> statics)
         {
             float y0 = HarrowGeometry.Base(floor);
+            if (state.Lights != "on") LightUnderDoors(map, floor, parent, state);
             foreach (var d in map.Doors)
             {
                 if (d.Def.Kind != "door" || d.A.Floor != floor || d.B.Floor != floor) continue;
@@ -58,6 +59,33 @@ namespace HollowLaws.EditorTools.Harrow
                 Numbers(d, leaf.transform, h);
                 if (taped) Tape(pos, yaw, parent, statics);
             }
+        }
+
+        /// <summary>Tomorrow (audit C1): where a lamp was left on, its light shows under the door into the dark: a bright
+        /// line at the gap and a faint warm spill on the dark side's floor. Not baked (it would only add a hot spot).</summary>
+        private static void LightUnderDoors(WorldMap map, int floor, Transform parent, MapStateDef state)
+        {
+            var mb = new HarrowMesh();
+            float y0 = HarrowGeometry.Base(floor);
+            foreach (var d in map.Doors.Where(d => d.Def.Kind == "door" && d.A.Floor == floor && d.B.Floor == floor))
+            {
+                bool litA = state.DimRooms.Contains(d.A.Id), litB = state.DimRooms.Contains(d.B.Id);
+                if (litA == litB) continue;
+                var dark = litA ? d.B : d.A;
+                var p = d.PointIn(dark);
+                var c = new Vector3(d.Def.Pos[0], y0, d.Def.Pos[1]);
+                var into = new Vector3(p.X - c.x, 0f, p.Y - c.z);
+                if (into.sqrMagnitude < 1e-4f) continue;
+                into.Normalize();
+                var side = Vector3.Cross(Vector3.up, into) * (HarrowGeometry.DoorW / 2f - 0.05f);
+                var g = c + into * 0.035f + Vector3.up * 0.003f;
+                mb.Quad("HW_DoorGap", g - side, g + side, g + side + Vector3.up * 0.012f, g - side + Vector3.up * 0.012f, into);
+                var s0 = c + into * 0.04f + Vector3.up * 0.004f;
+                var s1 = c + into * 0.42f + Vector3.up * 0.004f;
+                mb.Quad("HW_DoorSpill", s0 - side, s0 + side, s1 + side * 0.8f, s1 - side * 0.8f, Vector3.up);
+            }
+            var go = mb.Emit($"LightUnderDoors_L{floor}", parent, false, null);
+            if (go != null) foreach (var r in go.GetComponentsInChildren<MeshRenderer>()) { r.shadowCastingMode = ShadowCastingMode.Off; r.receiveGI = ReceiveGI.LightProbes; }
         }
 
         /// <summary>P6: the flat's number in cast brass letters on its front door's corridor face, at 1.62 m (the leaf's

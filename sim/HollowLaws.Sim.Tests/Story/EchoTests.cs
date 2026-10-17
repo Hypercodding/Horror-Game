@@ -373,6 +373,7 @@ namespace HollowLaws.Sim.Tests.Story
 
         private static (StoryMatch M, SimEvent Start, List<TrailSample> Recorded, List<(int Tick, Vec2 Pos)> Walked) FirstImitation(IEnumerable<ulong> seeds, int bots)
         {
+            var reasons = new List<string>();
             foreach (var seed in seeds)
             {
                 var m = Harrow(seed, bots: bots, skill: 1);
@@ -393,11 +394,19 @@ namespace HollowLaws.Sim.Tests.Story
                         }
                         walked.Add((m.Tick, t.Entity.Pos));
                     }
-                    else if (start != null) return (m, start, recorded!, walked);
+                    else if (start != null)
+                    {
+                        // only an imitation the Echo walked to its end shows what it repeats; one it broke off (a Warden
+                        // came near) says nothing about the line. The furniture's footprints change who meets whom, so
+                        // the first imitation in a seed is not always a whole one.
+                        var why = t.Events.LastOrDefault(e => e.Kind == "imitation_end")?.Detail ?? "";
+                        if (why == "the stretch is walked") return (m, start, recorded!, walked);
+                        reasons.Add(why);
+                        start = null; recorded = null; walked.Clear();
+                    }
                 }
-                if (start != null) return (m, start, recorded!, walked);
             }
-            throw new Xunit.Sdk.XunitException("no imitation in these seeds");
+            throw new Xunit.Sdk.XunitException("no whole imitation in these seeds; ended by: " + string.Join(" | ", reasons));
         }
 
         private static float DistanceToRecording(Vec2 p, List<TrailSample> rec, int from, int to)
@@ -413,7 +422,7 @@ namespace HollowLaws.Sim.Tests.Story
         [Fact]
         public void TheImitationRepeatsOnlyWhatTheWornWardenReallyWalked()
         {
-            var (m, start, rec, walked) = FirstImitation(new ulong[] { 2, 1, 3, 4, 5, 6 }, bots: 2);
+            var (m, start, rec, walked) = FirstImitation(Enumerable.Range(1, 24).Select(i => (ulong)i), bots: 2);   // wide: the layout decides who meets whom
             var parts = start.Detail!.Split(' ');
             int from = int.Parse(parts[0], CultureInfo.InvariantCulture), to = int.Parse(parts[1], CultureInfo.InvariantCulture);
             var im = m.Tomorrow!.Body.Imitation!;

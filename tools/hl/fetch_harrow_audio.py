@@ -45,6 +45,9 @@ FILES = [
     ("SmartSoundFX - Everyday Life 01", "BOTTLE Glass Open Scratch 01"),                # the milk bottles
     ("SmartSoundFX - Everyday Life 01", "LADDER Metal Small Rattle"),                   # the lift gate rattling
     ("Badlands Sound - Retro Vacuum", "Retro Vacuum Cleaner Activity Carpet Distant"),  # a neighbour hoovering
+    # Today's afternoon (docs/tomorrow/audio.md): a dry residential street by day, children out of school far off
+    ("344 Audio - UK Residential & Industrial", "AMBSubn_Residential Area, Street, Light Distant Traffic"),   # the day street
+    ("344 Audio - UK Big City Exteriors", "AMBSchl_EXT Children Playing, Teachers, School"),               # a playground far off
 ]
 
 

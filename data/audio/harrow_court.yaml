@@ -115,8 +115,9 @@ beds:
     oneshots:
       - {clips: [os_radiator_tick_0, os_radiator_tick_1, os_radiator_tick_2], every_s: [9, 25], place: around, distance_m: [2, 6], volume: 0.4}
       - {clips: [os_steps_above_0, os_steps_above_1], every_s: [30, 70], place: above, volume: 0.45, life: true}
-      # a late car (and, once a clip is cut, the last bus pulling away: docs/tomorrow/audio.md)
+      # a late car, and the last bus pulling away from the stop down the street
       - {clips: [os_car_pass_wet], every_s: [50, 120], place: outside, distance_m: [12, 20], volume: 0.4}
+      - {clips: [os_bus_late], every_s: [150, 300], place: outside, distance_m: [25, 40], volume: 0.45}
   - id: bed.deadline.flats
     floors: [2, 3, 4]
     states: [state.today]
@@ -136,7 +137,8 @@ beds:
   # ---- Today: Thursday 15:00-18:00, the afternoon (D-24). Dry and daylit: sun through the windows, the building alive,
   # the town going about its day outside (the port and the far traffic as a hum), housework through the walls. No rain,
   # no wet street, no televisions. Also the fallback for state.today (every floor needs a bed without `stages`).
-  # Still to cut (docs/tomorrow/audio.md): a dry street bed with children out of school, a dog, a radio through a wall.
+  # Outside: a dry residential street (light traffic, birds; through the windows indoors), a passer-by on the pavement,
+  # children out of school far off, a dog a few streets away; inside, a radio through a wall in the flats.
   - id: bed.today.basement
     floors: [0]
     states: [state.today]
@@ -153,10 +155,12 @@ beds:
     states: [state.today]
     layers:
       - {clip: amb_roof_wind, volume: 0.6}
-      - {clip: amb_harbour_night, volume: 0.4}
-      - {clip: amb_port_city, volume: 0.3}
+      - {clip: amb_street_day, volume: 0.35}
+      - {clip: amb_harbour_night, volume: 0.35}
     oneshots:
       - {clips: [os_ship_horn_far], every_s: [50, 110], place: outside, distance_m: [40, 60], volume: 0.6}
+      - {clips: [os_children_street_0, os_children_street_1], every_s: [90, 200], place: outside, distance_m: [45, 60], volume: 0.5}
+      - {clips: [os_dog_far_0, os_dog_far_1], every_s: [60, 150], place: outside, distance_m: [40, 60], volume: 0.4}
       - {clips: [os_wind_gust_0, os_wind_gust_1], every_s: [15, 35], place: around, distance_m: [3, 8], volume: 0.5}
       - {clips: [os_siren_far], every_s: [120, 240], place: outside, distance_m: [50, 60], volume: 0.3}
   - id: bed.today.ground
@@ -165,9 +169,12 @@ beds:
     layers:
       - {clip: amb_tone_lobby, volume: 0.5}
       - {clip: amb_life_walls, volume: 0.35, life: true}
-      - {clip: amb_port_city, volume: 0.15}
-      - {clip: amb_harbour_far, volume: 0.1}
+      - {clip: amb_street_day_in, volume: 0.22}
+      - {clip: amb_harbour_far, volume: 0.08}
     oneshots:
+      - {clips: [os_passerby_street], every_s: [30, 80], place: outside, distance_m: [6, 12], volume: 0.5}
+      - {clips: [os_children_street_0, os_children_street_1], every_s: [100, 220], place: outside, distance_m: [30, 50], volume: 0.4}
+      - {clips: [os_dog_far_0, os_dog_far_1], every_s: [80, 180], place: outside, distance_m: [30, 50], volume: 0.3}
       - {clips: [os_door_through_wall_0, os_door_through_wall_1], every_s: [25, 60], place: around, distance_m: [5, 10], volume: 0.5, life: true}
       - {clips: [os_steps_above_0, os_steps_above_1], every_s: [15, 35], place: above, volume: 0.5, life: true}
       - {clips: [os_lift_run_distant], every_s: [45, 110], place: around, distance_m: [4, 8], volume: 0.55}
@@ -177,9 +184,12 @@ beds:
     layers:
       - {clip: amb_tone_flat, volume: 0.5}
       - {clip: amb_life_walls, volume: 0.4, life: true}
-      - {clip: amb_port_city, volume: 0.1}
-      - {clip: amb_harbour_far, volume: 0.08}
+      - {clip: amb_street_day_in, volume: 0.16}
+      - {clip: amb_harbour_far, volume: 0.06}
     oneshots:
+      - {clips: [os_radio_through_wall], every_s: [90, 200], place: around, distance_m: [5, 10], volume: 0.45, life: true}
+      - {clips: [os_children_street_0, os_children_street_1], every_s: [100, 220], place: outside, distance_m: [30, 50], volume: 0.35}
+      - {clips: [os_dog_far_0, os_dog_far_1], every_s: [70, 160], place: outside, distance_m: [30, 50], volume: 0.3}
       - {clips: [os_door_through_wall_0, os_door_through_wall_1], every_s: [20, 50], place: around, distance_m: [5, 10], volume: 0.5, life: true}
       - {clips: [os_steps_above_0, os_steps_above_1], every_s: [12, 30], place: above, volume: 0.55, life: true}
       - {clips: [os_toilet_above], every_s: [50, 120], place: above, volume: 0.45, life: true}
@@ -261,10 +271,12 @@ cues:
   - {key: sound.sirens, clip: cue_sirens, room: room.lobby, radius_m: 60}
   - {key: sound.latch, clip: cue_latch, room: room.2b_kitchen, radius_m: 12}
   - {key: sound.paper, clip: cue_paper, room: room.3d_darkroom, radius_m: 6}
-  # Mrs Rook's door on its chain as Harker passes (a door heard, until a chain recording is cut: docs/tomorrow/audio.md)
-  - {key: sound.door_chain, clip: os_door_through_wall_1, room: room.1a_hall, radius_m: 10, volume: 0.6}
-  # Harker easing the foil cap off 2B's pint the second time (the bottle clink, quieter)
-  - {key: sound.cap_lifted, clip: cue_bottle_clink, room: room.laundry, radius_m: 8, volume: 0.45}
+  # Mrs Rook's door on its chain as Harker passes (latch, the door a crack, the chain pulled taut)
+  - {key: sound.door_chain, clip: cue_door_chain, room: room.1a_hall, radius_m: 10, volume: 0.8}
+  # Harker easing the foil cap off 2B's pint the second time (foil crinkle, the pint lifted from the crate)
+  - {key: sound.cap_lifted, clip: cue_cap_lifted, room: room.laundry, radius_m: 8, volume: 0.6}
+  # school out (no timeline event plays it yet: an `event.school_out` with this presentation can go back into the case)
+  - {key: sound.children_street, clip: os_children_street_0, room: room.lobby, radius_m: 40, volume: 0.6}
 
 # Stage stingers (research/31 §4): played once when a stage begins in the building.
 stingers:

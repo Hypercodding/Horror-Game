@@ -106,6 +106,8 @@ namespace HollowLaws.EditorTools.Harrow
             bool today = state == "today";
             // softer and wider than Saltmarsh's corridor torch: rooms here are small, a 16 burnt walls white at 1 m (C1)
             torch.intensity = 9f; torch.range = 18f; torch.spotAngle = 62f; torch.innerSpotAngle = 24f;
+            // a real torch's pool: soft core, the reflector's ring, slightly uneven (audit C1: "a hard white disc")
+            torch.cookie = AssetDatabase.LoadAssetAtPath<Texture>("Assets/Art/Environment/Harrow/Light/T_HarrowTorch_Cookie.png");
             // D-24: by day the torch rides in your hand, switched off (intensity 0, see the budget below)
             // your arms, exactly as Saltmarsh has them (owner 2026-10-17: "player walk is perfect in Saltmarsh... get the
             // benchmark from Saltmarsh"): the motion-captured walk / run / crouch arms and the torch in your fist
@@ -180,6 +182,7 @@ namespace HollowLaws.EditorTools.Harrow
             // a doorway match where the two scenes meet (owner play test: a lighter patch of carpet by the lift)
             HarrowDressing.Lights(map, f, true, root, st, statics, lightsOnly: true);
             HarrowScene.Dress(map, f, state, root, statics, shell);
+            HarrowFixtures.Identity(map, f, root, statics);    // each flat's own curtains, rugs, leather and belongings
             if (state == "tomorrow" && f == map.Room("room.2b_kitchen").Floor)
                 HarrowFixtures.CrimeScene(map.Room("room.2b_kitchen"), HarrowGeometry.Base(f), root, statics);   // audit C2
             KeepInside(f);

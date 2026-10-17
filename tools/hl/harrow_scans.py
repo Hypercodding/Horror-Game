@@ -32,7 +32,8 @@ STOREY = 3.0
 # How tired each wall is (1 = the full P6 ageing: rising damp, soot, stains). Owner review 2026-10-17: Today is homes
 # people keep and a block the porter keeps, so the flats are clean and the halls only worn; the basement stays tired.
 WEAR = {"HarrowWallHall": 0.35, "HarrowWallWet": 0.2, "HarrowWallFlat": 0.08, "HarrowWallPaperB": 0.08,
-        "HarrowWallPaint": 0.08, "HarrowWallBare": 1.0, "HarrowWallTiled": 0.12, "HarrowWallStripped": 0.6}
+        "HarrowWallPaint": 0.08, "HarrowWallBare": 1.0, "HarrowWallTiled": 0.12, "HarrowWallStripped": 0.6,
+        "HarrowWallFloral": 0.08, "HarrowWallGeo": 0.08, "HarrowWallAnaglypta": 0.1, "HarrowWallRetro": 0.08}
 
 # set -> (poly haven id, px, tile size in metres (u, v), kind)
 SETS = {
@@ -40,6 +41,10 @@ SETS = {
     "HarrowWallFlat": ("plastered_wall_04", 2048, (3.0, 3.0), "wall"),        # flats' rooms: 1970s geometric paper (harrow_papers)
     "HarrowWallPaperB": ("plastered_wall_04", 2048, (3.0, 3.0), "wall"),      # flats' rooms: sage regency stripe
     "HarrowWallPaint": ("plastered_wall_04", 1024, (3.0, 3.0), "wall"),       # flats' rooms: plain magnolia emulsion
+    "HarrowWallFloral": ("plastered_wall_04", 2048, (3.0, 3.0), "wall"),      # flats' rooms: muted floral sprig (audit M1)
+    "HarrowWallGeo": ("plastered_wall_04", 2048, (3.0, 3.0), "wall"),         # flats' rooms: small trellis
+    "HarrowWallAnaglypta": ("plastered_wall_04", 2048, (3.0, 3.0), "wall"),   # flats' rooms: embossed paper painted white
+    "HarrowWallRetro": ("plastered_wall_04", 2048, (3.0, 3.0), "wall"),       # one room (1C living): the bold 1970s print
     "HarrowCeiling": ("plastered_wall_04", 1024, (3.0, 3.0), "ceiling"),      # every indoor ceiling: white emulsion
     "HarrowWallWet": ("plastered_wall_04", 2048, (3.0, 3.0), "wall"),         # kitchens, bathrooms: gloss eau-de-nil, grease, mould
     "HarrowWallBare": ("concrete_wall_008", 1024, (3.0, 3.0), "wall"),        # basement and roof structures: limewashed block, damp
@@ -179,9 +184,9 @@ def wall(name: str, a: np.ndarray, r: np.ndarray, n: np.ndarray, seed: int):
         # printed paper (or emulsion) on the scan's fine grain only: the scan's blotches are filtered out
         col, ink = P.PAPERS[name](px, P.grain(a), seed)
         rough = 0.78 + 0.08 * fine - ink * 0.15
-        seam = P.seams(px, 0.5 if name != "HarrowWallPaperB" else 0.75)
-        col = col * (1 - 0.06 * seam[..., None])
-        paint_h += ink + seam * 0.15
+        seam = P.seams(px, P.SEAMS.get(name, 0.5))
+        col = col * (1 - 0.04 * seam[..., None])
+        paint_h += ink * (2.2 if name == "HarrowWallAnaglypta" else 1.0) + seam * 0.15
         damp_top = 0.3
     else:                                           # HarrowWallBare: limewashed block, the basement and roof rooms
         col = paint(a, rgb("#A8A496"), 0.55)

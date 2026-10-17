@@ -163,6 +163,8 @@ namespace HollowLaws.EditorTools.Harrow
             // D-24: Today is an afternoon. The window sky is a bright overcast-to-clear March sky that LIGHTS the rooms in
             // the bake (baked emissive), so each flat is lit from its windows as a real flat is by day
             Emissive("HW_SkyDay", new Color(0.80f, 0.86f, 0.95f), 3.0f);
+            Emissive("HW_DoorGap", new Color(1f, 0.74f, 0.48f), 1.6f);     // lamplight under a door (Tomorrow)
+            Emissive("HW_DoorSpill", new Color(1f, 0.74f, 0.48f), 0.22f);
             Unlit("HW_SkyTomorrow", new Color(0.022f, 0.026f, 0.036f));
             AssetDatabase.SaveAssets();
         }
