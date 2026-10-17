@@ -124,7 +124,10 @@ def top(collider):
 
     o = WC.shell("GEO-Warden_top", keep, inflate, S["clear"], 30, collider, snap)
     if S["collar"]:
+        n0 = len(o.data.vertices)
         WC.collar(o, S["collar"], collider)
+        g = o.vertex_groups.new(name="collar")            # the masks paint the collar as the shirt/blouse (gmasks)
+        g.add(list(range(n0, len(o.data.vertices))), 1.0, "REPLACE")
     WC.lip(o, 0.006, lambda q: q.z < 1.3)
     return tag(o, "cloth", "top")
 
@@ -631,6 +634,9 @@ def curlers(collider):
 # ------------------------------------------------------------------ main
 def high_of(o, kind, levels=2):
     h = WC.high(o, kind, levels)
+    for g in o.vertex_groups:                       # the weights travel with the mesh; the names with the object
+        if g.name not in h.vertex_groups:
+            h.vertex_groups.new(name=g.name)
     h["hl_mat"] = o["hl_mat"]
     h["hl_piece"] = o["hl_piece"]
     return h

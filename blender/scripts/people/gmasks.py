@@ -141,7 +141,7 @@ def _buttons(m, x, y, z, xs, zs, r, front, metal=0.0):
                 m["hl_metal"] = np.maximum(m["hl_metal"], disc * metal)
 
 
-def top_masks(o, n, style, hem):
+def top_masks(o, n, style, hem, collar=None):
     """Masks for one top shell (with its collar ring). Male-equivalent base coordinates."""
     x, y, z = o[:, 0], o[:, 1], o[:, 2]
     ax = np.abs(x)
@@ -149,7 +149,9 @@ def top_masks(o, n, style, hem):
     t, _ = K.arm_t(o)
     torso = ~arm
     front = (torso & (y < -0.03)).astype(float)
-    neck_ring = torso & (z > 1.375 + 0.045 * ss(-0.07, 0.07, y) - 0.003) & (np.hypot(x, y - 0.006) < 0.085)   # the collar ring
+    neck_ring = torso & (z > 1.375 + 0.045 * ss(-0.07, 0.07, y) - 0.003) & (np.hypot(x, y - 0.006) < 0.072)
+    if collar is not None:
+        neck_ring = neck_ring | (collar > 0.5)                                    # the collar ring (garments.top)
     m = _zero(len(o))
     cuff = arm * ss(0.88, 0.93, t)
     if style in ("blouse_cardigan", "shirt_cardigan"):

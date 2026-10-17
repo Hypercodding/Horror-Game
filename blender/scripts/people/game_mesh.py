@@ -361,7 +361,11 @@ def masks_for(h, piece):
     set_attr(h.data, "hl_orig", ob_)
     n = normals_np(h.data)
     if piece == "top":
-        m = G.top_masks(ob_, n, P.TOP, TOPS[P.TOP]["hem"])
+        col = None
+        if "collar" in h.vertex_groups:
+            gi = h.vertex_groups["collar"].index
+            col = np.array([next((g_.weight for g_ in v.groups if g_.group == gi), 0.0) for v in h.data.vertices])
+        m = G.top_masks(ob_, n, P.TOP, TOPS[P.TOP]["hem"], col)
     elif piece in ("legs", "skirt"):
         m = G.legs_masks(ob_, n, P.LEGS, LEGS[P.LEGS]["hem"])
     elif piece == "feet":
