@@ -179,8 +179,11 @@ namespace HollowLaws.EditorTools.Harrow
                         Tag(HarrowProps.Put("SM_Mirror", mp.x + inward.x * b.extents.z, mp.z + inward.z * b.extents.z, mp.y - b.extents.y, yaw, 1f, name), f.Id, null);
                         break;
                     case "safelight":
-                        var sp = OnWall(r, r.X + r.W / 2f, r.Y + r.D, 0.35f);
-                        var sl = PutAt("SM_HwSafelight", sp, HarrowProps.Yaw(Vector3.back), parent, statics, name);
+                        // on the wall whose middle is furthest from the room's doors (never on the door)
+                        var mids = new[] { new Vector2(r.X + r.W / 2f, r.Y + r.D), new Vector2(r.X + r.W / 2f, r.Y), new Vector2(r.X, r.Y + r.D / 2f), new Vector2(r.X + r.W, r.Y + r.D / 2f) };
+                        var best = mids.OrderByDescending(mpt => r.Doors.Select(dd => Vector2.Distance(mpt, new Vector2(dd.Def.Pos[0], dd.Def.Pos[1]))).DefaultIfEmpty(9f).Min()).First();
+                        var sp = OnWall(r, best.x, best.y, 0.35f);
+                        var sl = PutAt("SM_HwSafelight", sp, HarrowProps.Yaw(Inward(r, best.x, best.y)), parent, statics, name);
                         Tag(sl, f.Id, "M_HwSafelight");
                         if (sl != null && tomorrow)
                         {

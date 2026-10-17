@@ -3,7 +3,17 @@ guid: 09354c436696c4b398e83ff650792ada
 ModelImporter:
   serializedVersion: 24300
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_HarrowGlass
+    second: {fileID: 2100000, guid: e87d86a14d8fc4897b7452a7b10a4ce1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_HwPhotoFrame
+    second: {fileID: 2100000, guid: 7f9edc4c949cf4d8483bdbaa2f51f741, type: 2}
   materials:
     materialImportMode: 1
     materialName: 0

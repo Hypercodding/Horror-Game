@@ -27,7 +27,7 @@ import gold as G  # noqa: E402
 TEX = G.ROOT / "unity/Assets/Art/Environment/Harrow/Props"
 
 # zones (shared by every prop; each prop's shader reads the ones it uses)
-ENAMEL, STEEL, CHROME, BLACK, LAMINATE, ALU, WOOD, PAINT, RUBBER, DIAL, HANDS, RED, BRASS, OPAL, FILTER, BAKELITE, GLASS, DOOR, DOORIN, FABRIC, RUG, PHOTO = range(22)
+ENAMEL, STEEL, CHROME, BLACK, LAMINATE, ALU, WOOD, PAINT, RUBBER, DIAL, HANDS, RED, BRASS, OPAL, FILTER, BAKELITE, GLASS, DOOR, DOORIN, FABRIC, RUG, PHOTO, TICKING, BLANKET, LINEN = range(25)
 
 # zone -> (colour, second colour, roughness, metallic, chip amount (paint off to the under colour), under colour)
 LOOK = {
@@ -50,8 +50,11 @@ LOOK = {
     DOOR: ("#3E211B", "#4A2A22", 0.3, 0.0, 0.18, "#B8AC8E"),          # council front-door gloss, oxblood; cream undercoat in chips
     DOORIN: ("#CFC6AE", "#C2B89E", 0.38, 0.0, 0.12, "#8C7A5C"),       # flats' inside doors: cream gloss gone yellow
     FABRIC: ("#5E4A26", "#7A6232", 0.85, 0.0, 0.0, "#5E4A26"),        # mustard-brown curtain print, sun-faded at the edges
-    RUG: ("#5A1E1A", "#6E2A22", 0.9, 0.0, 0.0, "#5A1E1A"),            # worn wool rug: red field, navy and cream borders
+    RUG: ("#3E1A17", "#4A221C", 0.95, 0.0, 0.0, "#3E1A17"),            # worn wool rug: red field, navy and cream borders
     PHOTO: ("#3A3632", "#8E8576", 0.35, 0.0, 0.0, "#3A3632"),         # a black-and-white photograph under glass
+    TICKING: ("#B8AE96", "#A89E86", 0.9, 0.0, 0.0, "#B8AE96"),        # mattress ticking
+    BLANKET: ("#4A3A30", "#5A4636", 0.95, 0.0, 0.0, "#4A3A30"),       # a brown wool blanket, a candlewick bedspread's worn twin
+    LINEN: ("#CFC8B6", "#C2BAA6", 0.85, 0.0, 0.0, "#CFC8B6"),         # sheets and pillow, grey-white with age
 }
 GLOW = {OPAL: ("#FFE6C2", 1.0), FILTER: ("#FF1A0A", 1.0)}           # what lights up (emission map)
 
@@ -98,15 +101,22 @@ def shader_for(zones):
                 band1 = S.mul(S.ss(0.05, 0.06, edge_d), S.ss(0.16, 0.15, edge_d))
                 band2 = S.mul(S.ss(0.19, 0.2, edge_d), S.ss(0.25, 0.24, edge_d))
                 medal = S.ss(0.36, 0.33, S.m("ADD", ax, S.mul(ay, 0.6)))
-                base = S.mix(base, srgb("#1E2438"), band1)
-                base = S.mix(base, srgb("#B9AA88"), S.mul(band2, 0.8))
-                base = S.mix(base, srgb("#1E2438"), S.mul(medal, 0.7))
-                worn = S.mul(S.ss(0.5, 0.0, ax), S.ss(0.8, 0.2, ay), S.ss(0.3, 0.7, n1))
-                base = S.mix(base, srgb("#8F8370"), S.mul(worn, 0.45))
+                base = S.mix(base, srgb("#191C26"), S.mul(band1, 0.85))
+                base = S.mix(base, srgb("#6E6450"), S.mul(band2, 0.6))
+                base = S.mix(base, srgb("#191C26"), S.mul(medal, 0.6))
+                pile = S.noise(300.0, None, 3.0, 0.6)
+                base = S.mix(base, srgb("#2A2018"), S.mul(pile, 0.3))
+                worn = S.mul(S.ss(0.55, 0.0, ax), S.ss(0.9, 0.1, ay), S.ss(0.25, 0.7, n1))
+                base = S.mix(base, srgb("#5E5446"), S.mul(worn, 0.55))
             if k == PHOTO:      # a soft black-and-white figure group (no one you could name), silvered at the edges
                 blobs = S.ss(0.45, 0.6, S.noise(9.0, None, 2.0, 0.4))
                 base = S.mix(srgb("#C9C0AE"), srgb("#2A2622"), blobs)
                 base = S.mix(base, srgb("#6E6A60"), S.mul(S.noise(30.0), 0.25))
+            if k == TICKING:    # blue-grey ticking stripes along the mattress
+                stripe = S.ss(0.3, 0.35, S.m("ABSOLUTE", S.m("SINE", S.mul(S.x, 180.0))))
+                base = S.mix(base, srgb("#5E6470"), S.mul(stripe, 0.5))
+            if k == BLANKET:    # the weave, and pilling
+                base = S.mix(base, srgb("#2E241E"), S.mul(S.noise(500.0, None, 2.0, 0.6), 0.35))
             if chip_amt > 0:
                 wear = S.add(S.mul(edge, 0.7), S.mul(S.ss(0.12, 0.0, z), 0.3))
                 chip = S.mul(S.ss(0.66, 0.7, S.add(S.mul(n1, 0.85), S.mul(wear, chip_amt * 1.6))), 1.0)
@@ -535,12 +545,124 @@ def photo_frame():
     return m, [WOOD, DIAL, PHOTO]
 
 
+def wardrobe():
+    """A 1960s teak-veneer wardrobe, 1.2 x 0.6 x 1.95 m on short splayed legs: two doors, brass pulls, a drawer below,
+    a plinth moulding. Back on y = 0, front toward -Y."""
+    m = G.Mesh()
+    W, D, H, L = 1.2, 0.58, 1.95, 0.12
+    m.cur = WOOD
+    m.box((-W / 2, -D, L), (W / 2, 0.0, H), bevel=0.006, segments=2)
+    for x0, x1 in ((-W / 2 + 0.01, -0.003), (0.003, W / 2 - 0.01)):
+        m.box((x0, -D - 0.018, L + 0.27), (x1, -D, H - 0.03), bevel=0.003)
+    m.box((-W / 2 + 0.01, -D - 0.018, L + 0.02), (W / 2 - 0.01, -D, L + 0.25), bevel=0.003)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            x, y = sx * (W / 2 - 0.06), -D / 2 + sy * (D / 2 - 0.06)
+            m.tube([(x, y, L), (x + sx * 0.02, y + sy * 0.015, 0.0)], 0.014, seg=8)
+    m.cur = BRASS
+    for x in (-0.04, 0.04):
+        m.box((x - 0.006, -D - 0.032, L + 1.0), (x + 0.006, -D - 0.018, L + 1.16), bevel=0.002)
+    m.box((-0.07, -D - 0.03, L + 0.13), (0.07, -D - 0.018, L + 0.145), bevel=0.002)
+    return m, [WOOD, BRASS]
+
+
+def chest():
+    """A 1960s teak chest of four drawers, 0.8 x 0.45 x 0.88 m, brass ring pulls. Back on y = 0."""
+    m = G.Mesh()
+    W, D, H, L = 0.8, 0.45, 0.88, 0.08
+    m.cur = WOOD
+    m.box((-W / 2, -D, L), (W / 2, 0.0, H), bevel=0.005, segments=2)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            x, y = sx * (W / 2 - 0.05), -D / 2 + sy * (D / 2 - 0.05)
+            m.tube([(x, y, L), (x + sx * 0.015, y + sy * 0.01, 0.0)], 0.012, seg=8)
+    hh = (H - L - 0.04) / 4
+    for k in range(4):
+        z0 = L + 0.02 + k * hh
+        m.box((-W / 2 + 0.015, -D - 0.016, z0 + 0.004), (W / 2 - 0.015, -D, z0 + hh - 0.004), bevel=0.003)
+        m.cur = BRASS
+        for x in (-0.2, 0.2):
+            m.tube([(x - 0.03, -D - 0.02, z0 + hh / 2), (x, -D - 0.028, z0 + hh / 2 - 0.012), (x + 0.03, -D - 0.02, z0 + hh / 2)], 0.004, seg=6)
+        m.cur = WOOD
+    return m, [WOOD, BRASS]
+
+
+def bedding():
+    """What lies on a single iron bed: a ticking mattress (0.9 x 1.9 m), a sheet, a brown wool blanket folded back,
+    a pillow with a dent. Centred, origin under the mattress."""
+    m = G.Mesh()
+    m.cur = TICKING
+    m.box((-0.44, -0.95, 0.0), (0.44, 0.95, 0.15), bevel=0.04, segments=3)
+    m.cur = LINEN
+    m.box((-0.46, -0.85, 0.12), (0.46, 0.6, 0.165), bevel=0.02, segments=2)
+    # the blanket, with a soft fold back near the pillow
+    m.cur = BLANKET
+    rows = []
+    for j in range(13):
+        t = j / 12
+        y = -0.97 + t * 1.45
+        sag = 0.006 * math.sin(t * 9.0)
+        # draped: flat over the top, falling over the mattress' sides
+        rows.append([(-0.5 + 1.0 * i / 10, y, (0.19 if 1 <= i <= 9 else 0.1) + sag + 0.004 * math.sin(i * 1.3 + j)) for i in range(11)])
+    m.quad_strip(rows)
+    m.box((-0.47, 0.44, 0.17), (0.47, 0.6, 0.215), bevel=0.02, segments=2)   # the turned-down band
+    m.cur = LINEN
+    m.box((-0.33, 0.66, 0.15), (0.33, 0.93, 0.27), bevel=0.05, segments=3)  # pillow
+    return m, [TICKING, LINEN, BLANKET]
+
+
+def mailboxes():
+    """The lobby's wall of letterboxes, 2.4 x 0.3 x 1.6 m: a stained timber case of 4 x 6 brass-fronted boxes, each with
+    a slot, a lock and a card holder. Back on y = 0."""
+    m = G.Mesh()
+    W, D, H, Z0 = 2.4, 0.3, 1.6, 0.3
+    m.cur = WOOD
+    m.box((-W / 2, -D, Z0), (W / 2, 0.0, Z0 + H), bevel=0.006)
+    m.box((-W / 2 + 0.03, -D + 0.03, 0.0), (W / 2 - 0.03, -0.02, Z0))       # plinth
+    cols, rows = 6, 4
+    cw, rh = (W - 0.08) / cols, (H - 0.08) / rows
+    for i in range(cols):
+        for j in range(rows):
+            x0 = -W / 2 + 0.04 + i * cw + 0.008
+            z0 = Z0 + 0.04 + j * rh + 0.008
+            x1, z1 = x0 + cw - 0.016, z0 + rh - 0.016
+            m.cur = BRASS
+            m.box((x0, -D - 0.006, z0), (x1, -D, z1), bevel=0.002)
+            m.cur = BLACK
+            m.box((x0 + 0.04, -D - 0.0065, z1 - 0.07), (x1 - 0.04, -D - 0.0055, z1 - 0.05))     # the slot
+            m.cur = DIAL
+            m.box((x0 + 0.05, -D - 0.008, z0 + 0.06), (x1 - 0.05, -D - 0.006, z0 + 0.1))       # name card
+            m.cur = BRASS
+            m.box((x1 - 0.035, -D - 0.014, z0 + 0.03), (x1 - 0.02, -D - 0.006, z0 + 0.045))    # lock
+    return m, [WOOD, BRASS, BLACK, DIAL]
+
+
+def basin():
+    """A pedestal wash basin in white vitreous china (0.55 x 0.42 m, rim at 0.82 m), two brass-and-chrome pillar taps,
+    crazed and stained under the taps. Back on y = 0."""
+    m = G.Mesh()
+    m.cur = ENAMEL
+    m.lathe([(0.11, 0.0), (0.12, 0.01), (0.1, 0.05), (0.085, 0.4), (0.09, 0.62), (0.12, 0.66)], seg=20, centre=(0, -0.2, 0))
+    m.box((-0.275, -0.42, 0.68), (0.275, 0.0, 0.82), bevel=0.03, segments=3, skip=("+z",))
+    # the bowl's rim and a shallow sunk bowl
+    m.box((-0.275, -0.42, 0.8), (0.275, 0.0, 0.82), bevel=0.01, skip=("-z",))
+    m.cur = STEEL
+    m.lathe([(0.0, 0.822), (0.17, 0.822)], seg=24, centre=(0, -0.22, 0))
+    for x in (-0.12, 0.12):
+        m.cur = CHROME
+        m.lathe([(0.0, 0.82), (0.022, 0.82), (0.016, 0.84), (0.014, 0.9), (0.02, 0.92), (0.0, 0.93)], seg=12, centre=(x, -0.05, 0))
+        m.tube([(x, -0.05, 0.89), (x, -0.11, 0.885), (x, -0.12, 0.865)], 0.007, seg=8)
+    return m, [ENAMEL, STEEL, CHROME]
+
+
 PROPS = {
     "SM_HwSinkUnit": sink_unit, "SM_HwBaseUnit": base_unit, "SM_HwWallUnit": wall_unit, "SM_HwCooker": cooker,
     "SM_HwSafelight": safelight, "SM_HwKnifeBlock": knife_block, "SM_HwHatchFrame": hatch_frame,
     "SM_HwHatchPanel": hatch_panel, "SM_HwKitchenClock": kitchen_clock, "SM_HwCeilingLight": ceiling_light,
     "SM_HwKitchenTable": kitchen_table, "SM_HwFlatDoor": lambda: flat_door(True), "SM_HwRoomDoor": lambda: flat_door(False),
     "SM_HwCurtain": curtain, "SM_HwRug": rug, "SM_HwPhotoFrame": photo_frame,
+    "SM_HwWardrobe": wardrobe, "SM_HwChest": chest, "SM_HwBedding": bedding,
+    "SM_HwMailboxes": mailboxes, "SM_HwBasin": basin,
 }
 SIZES = {"SM_HwPhotoFrame": 512, "SM_HwKnifeBlock": 512, "SM_HwHatchPanel": 512, "SM_HwKitchenClock": 512, "SM_HwCeilingLight": 512, "SM_HwSafelight": 512}
 
@@ -548,10 +670,13 @@ SIZES = {"SM_HwPhotoFrame": 512, "SM_HwKnifeBlock": 512, "SM_HwHatchPanel": 512,
 def glass_texture(tex_dir, size=256):
     """Shared old glass (oven window, clock glass): faintly grey, dust and grease film, alpha by film."""
     rng = np.random.default_rng(1964)
-    g = rng.random((size // 16, size // 16)).astype(np.float32)
-    g = np.kron(g, np.ones((16, 16), np.float32))
-    for _ in range(3):
-        g = (g + np.roll(g, 3, 0) + np.roll(g, -3, 0) + np.roll(g, 3, 1) + np.roll(g, -3, 1)) / 5
+    # smooth tileable film: low-frequency noise built in the Fourier domain (no blocks), plus fine dust specks
+    f = np.fft.fftfreq(size) * size
+    fx, fy = np.meshgrid(f, f)
+    spec = np.fft.fft2(rng.standard_normal((size, size))) * np.exp(-(np.sqrt(fx ** 2 + fy ** 2) / 6.0) ** 2)
+    g = np.real(np.fft.ifft2(spec)).astype(np.float32)
+    g = (g - g.min()) / (g.max() - g.min() + 1e-6)
+    g = np.clip(g * 0.85 + (rng.random((size, size)) > 0.995) * 0.6, 0, 1)
     film = np.clip((g - 0.35) * 1.4, 0, 1)
     rgb = np.dstack([0.55 + film * 0.1, 0.56 + film * 0.08, 0.53 + film * 0.04])
     G.save_png(Path(tex_dir) / "T_HarrowGlass_A.png", np.dstack([rgb, 0.12 + film * 0.35]).astype(np.float32), True)

@@ -285,6 +285,11 @@ namespace HollowLaws.EditorTools.Harrow
                     ("hall2b", 3, new Vector3(20.4f, 1.6f, 8.7f), new Vector3(19.4f, 1.4f, 10.4f)),
                     ("living2b", 3, new Vector3(22.1f, 1.6f, 8.8f), new Vector3(25.2f, 0.9f, 14.0f)),
                     ("corridor2", 3, new Vector3(1.2f, 1.6f, 7.5f), new Vector3(20f, 1.3f, 7.5f)),
+                    ("door2b", 3, new Vector3(19.2f, 1.6f, 6.95f), new Vector3(20.45f, 1.2f, 8.4f)),
+                    ("door2a", 3, new Vector3(4.3f, 1.6f, 7.0f), new Vector3(5.55f, 1.3f, 8.4f)),
+                    ("living2b_win", 3, new Vector3(23.0f, 1.55f, 9.2f), new Vector3(25.0f, 1.2f, 14.6f)),
+                    ("darkroom3d_in", 4, new Vector3(21.4f, 1.6f, 2.2f), new Vector3(19.6f, 1.3f, 3.9f)),
+                    ("bedroom2b", 3, new Vector3(18.7f, 1.6f, 11.6f), new Vector3(16.0f, 0.8f, 14.2f)),
                 };
                 foreach (var state in States)
                     for (int f = 0; f < 6; f++)

@@ -106,17 +106,19 @@ namespace HollowLaws.EditorTools.Harrow
                 case "Fridge": return Run(rect, y0, inward, new[] { "SM_HwBaseUnit", "SM_HwBaseUnit" }, wallUnits: false);
                 case "Bench" when kind == "darkroom": return Run(rect, y0, inward, new[] { "SM_HwBaseUnit", "SM_HwBaseUnit", "SM_HwBaseUnit" }, wallUnits: false);
                 case "Table" when kind == "kitchen": return KitchenTable(rect, y0, inward);
-                case "Wardrobe": return Fit("SM_Wardrobe", rect, y0, inward);
+                case "Wardrobe": return Fit(Load("SM_HwWardrobe") != null ? "SM_HwWardrobe" : "SM_Wardrobe", rect, y0, inward);
                 case "Bath": return Fit("SM_Bathtub", rect, y0, inward);
-                case "Bed": return Fit("SM_IronBed", rect, y0, inward, allowTurn: true);
+                case "Bed": return Bed(rect, y0, inward);
                 case "Sofa": return Fit("SM_Sofa", rect, y0, inward);
                 case "Armchair": return Fit("SM_Armchair", rect, y0, inward);
                 case "Sideboard": return Fit("SM_PaintedCabinet", rect, y0, inward);
                 case "TV": return Fit("SM_SideTable", rect, y0, inward);
-                case "Chest": return Fit("SM_Nightstand", rect, y0, inward);
+                case "Chest": return Fit(Load("SM_HwChest") != null ? "SM_HwChest" : "SM_Nightstand", rect, y0, inward);
                 case "Console": return Fit("SM_SideTable", rect, y0, inward);
                 case "Shelves": return Fit("SM_WoodShelves", rect, y0, inward);
                 case "PortersDesk": return Fit("SM_OfficeDesk", rect, y0, inward);
+                case "Mailboxes": return Fit("SM_HwMailboxes", rect, y0, inward);
+                case "Basin": return Fit("SM_HwBasin", rect, y0, inward);
                 case "Bench": return Fit("SM_WoodBench", rect, y0, inward);
                 case "MilkCrates": case "Crates": return Fit("SM_Crate", rect, y0, inward);
                 case "Bin": return Fit("SM_TrashCanRusty", rect, y0, inward);
@@ -127,9 +129,27 @@ namespace HollowLaws.EditorTools.Harrow
 
         /// <summary>One model fitted into a footprint: back to the wall, never scaled up, scaled down to fit (not below 80 %);
         /// allowTurn tries it a quarter turn round too (a bed along the wall).</summary>
-        private static bool Fit(string model, Rect rect, float y0, Vector3 inward, bool allowTurn = false)
+        private static bool Fit(string model, Rect rect, float y0, Vector3 inward, bool allowTurn = false) => FitGo(model, rect, y0, inward, allowTurn) != null;
+
+        /// <summary>The iron bedstead along the wall, made up: mattress, sheet, blanket, pillow at its head.</summary>
+        private static bool Bed(Rect rect, float y0, Vector3 inward)
         {
-            if (Load(model) == null) return false;
+            var bed = FitGo("SM_IronBed", rect, y0, inward, allowTurn: true);
+            if (bed == null) return false;
+            if (Load("SM_HwBedding") != null)
+            {
+                var c = bed.GetComponentsInChildren<Renderer>().Select(r => r.bounds).Aggregate((a, b) => { a.Encapsulate(b); return a; }).center;
+                Put("SM_HwBedding", c.x, c.z, y0 + BedSpringHeight, bed.transform.eulerAngles.y + 180f);
+            }
+            return true;
+        }
+
+        /// <summary>Height of the old_bed_frame's wire spring above the floor (measured on its mesh).</summary>
+        public const float BedSpringHeight = 0.5f;
+
+        private static GameObject FitGo(string model, Rect rect, float y0, Vector3 inward, bool allowTurn = false)
+        {
+            if (Load(model) == null) return null;
             var b = LocalBounds(model);
             float yaw = Yaw(inward);
             float along = rect.width, deep = rect.height;
@@ -141,8 +161,7 @@ namespace HollowLaws.EditorTools.Harrow
             float depth = (turn ? b.size.x : b.size.z) * s;
             var c = rect.center;
             var back = -inward * Mathf.Max(0f, (deep - depth) / 2f);
-            Put(model, c.x + back.x, c.y + back.z, y0, yaw + (turn ? 90f : 0f), s);
-            return true;
+            return Put(model, c.x + back.x, c.y + back.z, y0, yaw + (turn ? 90f : 0f), s);
         }
 
         /// <summary>Kitchen units side by side along a footprint (backs to the wall, centred on it), wall cupboards above
