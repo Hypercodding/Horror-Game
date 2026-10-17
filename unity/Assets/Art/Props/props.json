@@ -2,6 +2,33 @@
   "_doc": "Poly Haven CC0 props (blender/scripts/props/import_polyhaven.py). Units metres, Unity axes (bbox x = width, y = height, z = depth); origin at floor contact, centred; front faces -Z in Unity (Blender -Y). Materials: URP Lit, _A = Base Map (sRGB), _N = Normal Map, _MS = Metallic Map (metallic R, smoothness A; Source = Metallic Alpha), _E = Emission Map.",
   "props": [
     {
+      "name": "SM_Armchair",
+      "class": "prop",
+      "fbx": "Assets/Art/Props/SM_Armchair.fbx",
+      "source": "https://polyhaven.com/a/GreenChair_01",
+      "placement": "floor",
+      "bbox_m": {
+        "x": 0.673,
+        "y": 1.059,
+        "z": 0.664
+      },
+      "materials": [
+        {
+          "material": "M_Armchair",
+          "textures": {
+            "A": "Assets/Art/Props/Textures/T_Armchair_A.png",
+            "MS": "Assets/Art/Props/Textures/T_Armchair_MS.png",
+            "N": "Assets/Art/Props/Textures/T_Armchair_N.png"
+          },
+          "surface": "opaque"
+        }
+      ],
+      "texture_px": 1024,
+      "uvs": "source islands repacked, 100 self-overlapping faces split into own islands",
+      "texel_density_px_per_m": 583.5,
+      "description": "Upholstered armchair, green fabric, carved wooden frame"
+    },
+    {
       "name": "SM_BinderClosed",
       "class": "prop",
       "fbx": "Assets/Art/Props/SM_BinderClosed.fbx",
@@ -373,6 +400,33 @@
       "description": "Vintage upholstered day bed / chaise with mattress"
     },
     {
+      "name": "SM_EnamelPot",
+      "class": "prop",
+      "fbx": "Assets/Art/Props/SM_EnamelPot.fbx",
+      "source": "https://polyhaven.com/a/pot_enamel_01",
+      "placement": "surface",
+      "bbox_m": {
+        "x": 0.263,
+        "y": 0.178,
+        "z": 0.18
+      },
+      "materials": [
+        {
+          "material": "M_EnamelPot",
+          "textures": {
+            "A": "Assets/Art/Props/Textures/T_EnamelPot_A.png",
+            "MS": "Assets/Art/Props/Textures/T_EnamelPot_MS.png",
+            "N": "Assets/Art/Props/Textures/T_EnamelPot_N.png"
+          },
+          "surface": "opaque"
+        }
+      ],
+      "texture_px": 256,
+      "uvs": "source islands repacked, 75 self-overlapping faces split into own islands",
+      "texel_density_px_per_m": 414.2,
+      "description": "Brown enamel cooking pot with lid"
+    },
+    {
       "name": "SM_FluorescentTwin",
       "class": "prop",
       "fbx": "Assets/Art/Props/SM_FluorescentTwin.fbx",
@@ -474,6 +528,114 @@
       "uvs": "source islands repacked, 26 self-overlapping faces split into own islands",
       "texel_density_px_per_m": 531.2,
       "description": "Vintage wooden grandfather (longcase) clock with glass door, dial and hands"
+    },
+    {
+      "name": "SM_IronBed",
+      "class": "hero_prop",
+      "fbx": "Assets/Art/Props/SM_IronBed.fbx",
+      "source": "https://polyhaven.com/a/old_bed_frame",
+      "placement": "floor",
+      "bbox_m": {
+        "x": 0.905,
+        "y": 1.201,
+        "z": 2.002
+      },
+      "materials": [
+        {
+          "material": "M_IronBed",
+          "textures": {
+            "A": "Assets/Art/Props/Textures/T_IronBed_A.png",
+            "MS": "Assets/Art/Props/Textures/T_IronBed_MS.png",
+            "N": "Assets/Art/Props/Textures/T_IronBed_N.png"
+          },
+          "surface": "opaque"
+        }
+      ],
+      "texture_px": 2048,
+      "uvs": "source islands repacked, 536 self-overlapping faces split into own islands",
+      "texel_density_px_per_m": 729.6,
+      "description": "Old painted iron bedstead with a wire spring"
+    },
+    {
+      "name": "SM_Kettle",
+      "class": "prop",
+      "fbx": "Assets/Art/Props/SM_Kettle.fbx",
+      "source": "https://polyhaven.com/a/vintage_electric_kettle",
+      "placement": "surface",
+      "bbox_m": {
+        "x": 0.321,
+        "y": 0.305,
+        "z": 0.249
+      },
+      "materials": [
+        {
+          "material": "M_Kettle",
+          "textures": {
+            "A": "Assets/Art/Props/Textures/T_Kettle_A.png",
+            "MS": "Assets/Art/Props/Textures/T_Kettle_MS.png",
+            "N": "Assets/Art/Props/Textures/T_Kettle_N.png"
+          },
+          "surface": "opaque"
+        }
+      ],
+      "texture_px": 256,
+      "uvs": "source islands repacked, 118 self-overlapping faces split into own islands",
+      "texel_density_px_per_m": 374.2,
+      "description": "Vintage chrome electric kettle with a thermometer dial"
+    },
+    {
+      "name": "SM_KitchenChair",
+      "class": "prop",
+      "fbx": "Assets/Art/Props/SM_KitchenChair.fbx",
+      "source": "https://polyhaven.com/a/painted_wooden_chair_01",
+      "placement": "floor",
+      "bbox_m": {
+        "x": 0.432,
+        "y": 0.956,
+        "z": 0.54
+      },
+      "materials": [
+        {
+          "material": "M_KitchenChair",
+          "textures": {
+            "A": "Assets/Art/Props/Textures/T_KitchenChair_A.png",
+            "MS": "Assets/Art/Props/Textures/T_KitchenChair_MS.png",
+            "N": "Assets/Art/Props/Textures/T_KitchenChair_N.png"
+          },
+          "surface": "opaque"
+        }
+      ],
+      "texture_px": 512,
+      "uvs": "source UVs kept",
+      "texel_density_px_per_m": 415.5,
+      "description": "White painted wooden kitchen chair"
+    },
+    {
+      "name": "SM_MantelClock",
+      "class": "prop",
+      "fbx": "Assets/Art/Props/SM_MantelClock.fbx",
+      "source": "https://polyhaven.com/a/mantel_clock_01",
+      "placement": "surface",
+      "bbox_m": {
+        "x": 0.342,
+        "y": 0.16,
+        "z": 0.126
+      },
+      "materials": [
+        {
+          "material": "M_MantelClock",
+          "textures": {
+            "A": "Assets/Art/Props/Textures/T_MantelClock_A.png",
+            "MS": "Assets/Art/Props/Textures/T_MantelClock_MS.png",
+            "N": "Assets/Art/Props/Textures/T_MantelClock_N.png"
+          },
+          "surface": "opaque"
+        }
+      ],
+      "texture_px": 256,
+      "uvs": "source islands repacked, 525 self-overlapping faces split into own islands",
+      "texel_density_px_per_m": 332.2,
+      "description": "Wooden mantel clock with a white dial"
     },
     {
       "name": "SM_MedicalBox",
@@ -865,6 +1027,60 @@
       "description": "Old tubular steel chair with wooden seat and back"
     },
     {
+      "name": "SM_SideTable",
+      "class": "prop",
+      "fbx": "Assets/Art/Props/SM_SideTable.fbx",
+      "source": "https://polyhaven.com/a/side_table_01",
+      "placement": "floor",
+      "bbox_m": {
+        "x": 0.55,
+        "y": 0.551,
+        "z": 0.45
+      },
+      "materials": [
+        {
+          "material": "M_SideTable",
+          "textures": {
+            "A": "Assets/Art/Props/Textures/T_SideTable_A.png",
+            "MS": "Assets/Art/Props/Textures/T_SideTable_MS.png",
+            "N": "Assets/Art/Props/Textures/T_SideTable_N.png"
+          },
+          "surface": "opaque"
+        }
+      ],
+      "texture_px": 1024,
+      "uvs": "source UVs kept",
+      "texel_density_px_per_m": 551.5,
+      "description": "Small wooden side table with a shelf"
+    },
+    {
+      "name": "SM_Sofa",
+      "class": "prop",
+      "fbx": "Assets/Art/Props/SM_Sofa.fbx",
+      "source": "https://polyhaven.com/a/sofa_02",
+      "placement": "floor",
+      "bbox_m": {
+        "x": 1.807,
+        "y": 0.709,
+        "z": 0.818
+      },
+      "materials": [
+        {
+          "material": "M_Sofa",
+          "textures": {
+            "A": "Assets/Art/Props/Textures/T_Sofa_A.png",
+            "MS": "Assets/Art/Props/Textures/T_Sofa_MS.png",
+            "N": "Assets/Art/Props/Textures/T_Sofa_N.png"
+          },
+          "surface": "opaque"
+        }
+      ],
+      "texture_px": 1024,
+      "uvs": "source islands repacked, 10 self-overlapping faces split into own islands",
+      "texel_density_px_per_m": 330.9,
+      "description": "Buttoned leather two-seat sofa"
+    },
+    {
       "name": "SM_Spectacles",
       "class": "prop",
       "fbx": "Assets/Art/Props/SM_Spectacles.fbx",
@@ -982,6 +1198,33 @@
       "uvs": "source UVs kept",
       "texel_density_px_per_m": 567.7,
       "description": "Vintage leather suitcase standing upright (variant 2)"
+    },
+    {
+      "name": "SM_TeaSet",
+      "class": "prop",
+      "fbx": "Assets/Art/Props/SM_TeaSet.fbx",
+      "source": "https://polyhaven.com/a/tea_set_01",
+      "placement": "surface",
+      "bbox_m": {
+        "x": 0.918,
+        "y": 0.165,
+        "z": 0.484
+      },
+      "materials": [
+        {
+          "material": "M_TeaSet",
+          "textures": {
+            "A": "Assets/Art/Props/Textures/T_TeaSet_A.png",
+            "MS": "Assets/Art/Props/Textures/T_TeaSet_MS.png",
+            "N": "Assets/Art/Props/Textures/T_TeaSet_N.png"
+          },
+          "surface": "opaque"
+        }
+      ],
+      "texture_px": 512,
+      "uvs": "source islands repacked, 118 self-overlapping faces split into own islands",
+      "texel_density_px_per_m": 548.1,
+      "description": "Porcelain tea service: pot, jug, sugar bowl, cups and saucers"
     },
     {
       "name": "SM_Toolbox",

@@ -58,6 +58,16 @@ SM_Spectacles|round_spectacles|prop|1024|-|surface|Round wire-frame spectacles w
 SM_Bookshelf|wooden_bookshelf_worn|prop|2048|-|floor|Worn wooden bookshelf, empty open shelves
 SM_MetalRack|worn_metal_rack|prop|2048|-|floor|Worn painted metal rack / shelving
 SM_OilLamp|vintage_oil_lamp|prop|1024|^vintage_oil_lamp(_glass)?$|surface|Vintage brass oil lamp with glass chimney, unlit (flame mesh dropped)
+# Harrow Court flats (Tomorrow's Files P6): a 1964 council block lived in until 1979
+SM_KitchenChair|painted_wooden_chair_01|prop|1024|-|floor|White painted wooden kitchen chair
+SM_Kettle|vintage_electric_kettle|prop|1024|-|surface|Vintage chrome electric kettle with a thermometer dial
+SM_TeaSet|tea_set_01|prop|1024|-|surface|Porcelain tea service: pot, jug, sugar bowl, cups and saucers
+SM_EnamelPot|pot_enamel_01|prop|512|-|surface|Brown enamel cooking pot with lid
+SM_Sofa|sofa_02|prop|2048|-|floor|Buttoned leather two-seat sofa
+SM_Armchair|GreenChair_01|prop|1024|-|floor|Upholstered armchair, green fabric, carved wooden frame
+SM_MantelClock|mantel_clock_01|prop|1024|-|surface|Wooden mantel clock with a white dial
+SM_IronBed|old_bed_frame|hero_prop|2048|-|floor|Old painted iron bedstead with a wire spring
+SM_SideTable|side_table_01|prop|1024|-|floor|Small wooden side table with a shelf
 EOF
 )
 

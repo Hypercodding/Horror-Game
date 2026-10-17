@@ -1,0 +1,21 @@
+{
+  "file": "/Users/latif/Documents/horror-game/builds/assets/SM_TeaSet.blend",
+  "class": "prop",
+  "passed": true,
+  "errors": [],
+  "warnings": [],
+  "stats": {
+    "triangles": {
+      "LOD0": 2910,
+      "LOD1": 1454,
+      "LOD2": 726
+    },
+    "texture": {
+      "SM_TeaSet_LOD0[0]": "T_TeaSet_A.png.001"
+    },
+    "texel_density_px_per_m": 548.1,
+    "provenance": "{\"tool\": \"blender/scripts/props/import_polyhaven.py (Blender 4.2.23 LTS headless)\", \"plan\": \"n/a\", \"licence\": \"CC0 1.0, Poly Haven (https://polyhaven.com/license; provenance/terms/PolyHaven_CC0.txt)\", \"prompt\": \"none (no AI generation; Poly Haven CC0 model)\", \"human_edits\": \"from tea_set_01: joined 10 meshes, origin at floor centre, Decimate Collapse 40296 -> 2910 triangles, custom normals replaced by smooth + 30 deg sharp edges, materials renamed for Unity; new unique UVs (source islands repacked, 118 self-overlapping faces split into own islands), textures re-baked in Cycles from the full-res source mesh (decimation crossed UV borders)\", \"source_asset\": \"https://polyhaven.com/a/tea_set_01\", \"source_authors\": {\"James Ray Cock\": \"texturing\", \"Rico Cilliers\": \"modeling\", \"Jurita Burger\": \"graphic design\"}, \"sources\": [\"https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/tea_set_01/tea_set_01_2k.gltf\", \"https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/tea_set_01/tea_set_01.bin\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/tea_set_01/tea_set_01_arm_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/tea_set_01/tea_set_01_diff_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/tea_set_01/tea_set_01_nor_gl_2k.jpg\"]}"
+  },
+  "seconds": 0.14,
+  "blender": "4.2.23 LTS"
+}

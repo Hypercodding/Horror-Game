@@ -1,0 +1,21 @@
+{
+  "file": "/Users/latif/Documents/horror-game/builds/assets/SM_IronBed.blend",
+  "class": "hero_prop",
+  "passed": true,
+  "errors": [],
+  "warnings": [],
+  "stats": {
+    "triangles": {
+      "LOD0": 7760,
+      "LOD1": 3263,
+      "LOD2": 1967
+    },
+    "texture": {
+      "SM_IronBed_LOD0[0]": "T_IronBed_A.png.001"
+    },
+    "texel_density_px_per_m": 729.6,
+    "provenance": "{\"tool\": \"blender/scripts/props/import_polyhaven.py (Blender 4.2.23 LTS headless)\", \"plan\": \"n/a\", \"licence\": \"CC0 1.0, Poly Haven (https://polyhaven.com/license; provenance/terms/PolyHaven_CC0.txt)\", \"prompt\": \"none (no AI generation; Poly Haven CC0 model)\", \"human_edits\": \"from old_bed_frame: joined 1 meshes, origin at floor centre, Decimate Collapse 49990 -> 7760 triangles, custom normals replaced by smooth + 30 deg sharp edges, materials renamed for Unity; new unique UVs (source islands repacked, 536 self-overlapping faces split into own islands), textures re-baked in Cycles from the full-res source mesh (decimation crossed UV borders)\", \"source_asset\": \"https://polyhaven.com/a/old_bed_frame\", \"source_authors\": {\"Luca B\": \"All\"}, \"sources\": [\"https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/old_bed_frame/old_bed_frame_2k.gltf\", \"https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/old_bed_frame/old_bed_frame.bin\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/old_bed_frame/old_bed_frame_arm_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/old_bed_frame/old_bed_frame_diff_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/old_bed_frame/old_bed_frame_nor_gl_2k.jpg\"]}"
+  },
+  "seconds": 0.19,
+  "blender": "4.2.23 LTS"
+}

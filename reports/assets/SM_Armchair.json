@@ -1,0 +1,21 @@
+{
+  "file": "/Users/latif/Documents/horror-game/builds/assets/SM_Armchair.blend",
+  "class": "prop",
+  "passed": true,
+  "errors": [],
+  "warnings": [],
+  "stats": {
+    "triangles": {
+      "LOD0": 2909,
+      "LOD1": 1454,
+      "LOD2": 726
+    },
+    "texture": {
+      "SM_Armchair_LOD0[0]": "T_Armchair_A.png.001"
+    },
+    "texel_density_px_per_m": 583.5,
+    "provenance": "{\"tool\": \"blender/scripts/props/import_polyhaven.py (Blender 4.2.23 LTS headless)\", \"plan\": \"n/a\", \"licence\": \"CC0 1.0, Poly Haven (https://polyhaven.com/license; provenance/terms/PolyHaven_CC0.txt)\", \"prompt\": \"none (no AI generation; Poly Haven CC0 model)\", \"human_edits\": \"from GreenChair_01: joined 1 meshes, origin at floor centre, Decimate Collapse 4213 -> 2909 triangles, custom normals replaced by smooth + 30 deg sharp edges, materials renamed for Unity; new unique UVs (source islands repacked, 100 self-overlapping faces split into own islands), textures re-baked in Cycles from the source UVs (100 overlapping triangles)\", \"source_asset\": \"https://polyhaven.com/a/GreenChair_01\", \"source_authors\": {\"Kirill Sannikov\": \"All\"}, \"sources\": [\"https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/GreenChair_01/GreenChair_01_2k.gltf\", \"https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/GreenChair_01/GreenChair_01.bin\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/GreenChair_01/GreenChair_01_arm_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/GreenChair_01/GreenChair_01_diff_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/GreenChair_01/GreenChair_01_nor_gl_2k.jpg\"]}"
+  },
+  "seconds": 0.1,
+  "blender": "4.2.23 LTS"
+}

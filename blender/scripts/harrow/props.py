@@ -1,0 +1,489 @@
+"""Harrow Court hero props (Tomorrow's Files P6, research/31 sections 3, 4 and 10): flat 2B's 1960s kitchen and the
+fixtures the Echo's Laws read (the stopped kitchen clock, the darkroom safelight), the dumbwaiter hatch, the opal
+ceiling light of the halls. Own work: modelled from real period dimensions with the golden helpers
+(blender/scripts/kit/golden/gold.py), textures baked from procedural shading into one atlas per prop. No AI, no images.
+
+Kit axes: +Z up, origin on the floor (or, for wall pieces, at the bottom centre of the back), centred in X, the BACK on
+y = 0 and the FRONT toward -Y (Unity -Z after export). Wall pieces hang from their back plane.
+
+    blender -b --factory-startup -P blender/scripts/harrow/props.py -- --out blender/harrow [--bake] [--only SM_HwCooker ...]
+then per prop: scripts/asset_pipeline.sh blender/harrow/<name>.blend --class harrow_prop --no-unity
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import sys
+from pathlib import Path
+
+import bpy
+import numpy as np
+from mathutils import Matrix
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "kit" / "golden"))
+import gold as G  # noqa: E402
+
+TEX = G.ROOT / "unity/Assets/Art/Environment/Harrow/Props"
+
+# zones (shared by every prop; each prop's shader reads the ones it uses)
+ENAMEL, STEEL, CHROME, BLACK, LAMINATE, ALU, WOOD, PAINT, RUBBER, DIAL, HANDS, RED, BRASS, OPAL, FILTER, BAKELITE, GLASS = range(17)
+
+# zone -> (colour, second colour, roughness, metallic, chip amount (paint off to the under colour), under colour)
+LOOK = {
+    ENAMEL: ("#D9CDAE", "#CBBE9C", 0.32, 0.0, 0.25, "#2B2622"),       # cream stove enamel / steel cabinets, chips go black
+    STEEL: ("#8E8C86", "#A9A7A0", 0.38, 1.0, 0.0, "#55524C"),         # stainless, brushed, water marks
+    CHROME: ("#C4C4C0", "#D6D6D2", 0.12, 1.0, 0.25, "#6B5A3A"),       # chrome worn through to the brass
+    BLACK: ("#121110", "#1C1A18", 0.45, 0.0, 0.15, "#5A5650"),        # black enamel hob, plinth
+    LAMINATE: ("#B9B39C", "#A9A28A", 0.4, 0.0, 0.0, "#B9B39C"),      # 1960s grey-cream formica (fine spatter below)
+    ALU: ("#9A9890", "#B3B1A9", 0.35, 1.0, 0.0, "#9A9890"),
+    WOOD: ("#4E3524", "#6A4A31", 0.55, 0.0, 0.0, "#4E3524"),          # beech / teak
+    PAINT: ("#A9B39C", "#9DA790", 0.35, 0.0, 0.3, "#C9BFA4"),         # eau-de-nil gloss (the hatch), cream under
+    RUBBER: ("#1A1816", "#24211E", 0.8, 0.0, 0.0, "#1A1816"),
+    DIAL: ("#E9E2CF", "#DED5BE", 0.5, 0.0, 0.0, "#E9E2CF"),
+    HANDS: ("#151414", "#151414", 0.5, 0.2, 0.0, "#151414"),
+    RED: ("#8E1C17", "#A32A20", 0.5, 0.0, 0.0, "#8E1C17"),
+    BRASS: ("#7A6234", "#9B7F48", 0.35, 1.0, 0.0, "#5F4B2A"),
+    OPAL: ("#E7E1D3", "#DCD5C4", 0.25, 0.0, 0.0, "#E7E1D3"),
+    FILTER: ("#4A0806", "#5C0B08", 0.2, 0.0, 0.0, "#4A0806"),
+    BAKELITE: ("#2A1A12", "#3A2418", 0.3, 0.0, 0.1, "#5A3A28"),
+}
+GLOW = {OPAL: ("#FFE6C2", 1.0), FILTER: ("#FF1A0A", 1.0)}           # what lights up (emission map)
+
+
+def shader_for(zones):
+    def shader(S):
+        srgb = G.srgb
+        edge = S.edge(0.003)
+        cav = S.cavity(0.02)
+        n1 = S.noise(45.0, None, 8.0, 0.65, 0.2)
+        n2 = S.noise(160.0, None, 5.0, 0.6)
+        n3 = S.noise(600.0, None, 3.0, 0.5)
+        big = S.noise(6.0, None, 3.0, 0.5)
+        z = S.z
+        col = (0.0, 0.0, 0.0)
+        rough = 0.0
+        metal = 0.0
+        height = S.mul(n3, 0.05)
+        emit = (0.0, 0.0, 0.0)
+        first = True
+        for k in zones:
+            c0, c1, r, mt, chip_amt, under = LOOK[k]
+            zm = S.zm(k)
+            base = S.mix(srgb(c0), srgb(c1), S.ss(0.3, 0.7, big))
+            r_k = S.add(r, S.mul(n2, 0.12))
+            if k == STEEL:      # brushed grain, water marks, a dull film
+                grain = S.noise(900.0, S.scale3(0.03, 1.0, 1.0), 2.0, 0.5)
+                base = S.mix(base, srgb("#6F6D66"), S.mul(S.ss(0.55, 0.75, n1), 0.5))
+                r_k = S.add(r_k, S.mul(grain, 0.15), S.mul(S.ss(0.5, 0.8, n1), 0.2))
+            if k == LAMINATE:   # the spatter pattern formica had, and a cup ring or two
+                spat = S.ss(0.62, 0.64, S.noise(900.0, None, 1.0, 0.3))
+                base = S.mix(base, srgb("#6A6455"), S.mul(spat, 0.6))
+            if k == WOOD:       # grain along X
+                grain = S.noise(40.0, S.scale3(0.15, 6.0, 6.0), 6.0, 0.6, 1.5)
+                base = S.mix(srgb(c0), srgb(c1), grain)
+            if chip_amt > 0:
+                wear = S.add(S.mul(edge, 0.7), S.mul(S.ss(0.12, 0.0, z), 0.3))
+                chip = S.mul(S.ss(0.66, 0.7, S.add(S.mul(n1, 0.85), S.mul(wear, chip_amt * 1.6))), 1.0)
+                base = S.mix(base, srgb(under), chip)
+                r_k = S.add(r_k, S.mul(chip, 0.3))
+                height = S.add(height, S.mul(S.mul(chip, zm), -0.5))
+            # grime in the recesses, more on the low parts (mop water, feet)
+            base = S.mix(base, srgb("#2E2A22"), S.mul(S.add(S.mul(cav, 0.55), S.mul(S.ss(0.15, 0.0, z), 0.25)), 0.8))
+            col = base if first else S.mix(col, base, zm)
+            rough = S.mul(zm, r_k) if first else S.add(rough, S.mul(zm, r_k))
+            metal = S.mul(zm, mt) if first else S.add(metal, S.mul(zm, mt))
+            if k in GLOW:
+                hexc, s = GLOW[k]
+                emit = S.mix(emit, srgb(hexc), S.mul(zm, s))
+            first = False
+        return S.finish(col, rough, metal, height, 0.0004, emit=emit)
+    return shader
+
+
+# ------------------------------------------------------------------ geometry helpers
+
+def handle_d(m, x, z, w=0.1, vertical=False, depth=0.03, y0=-0.598):
+    """A chrome D handle standing off a door face at y0 (y < 0 is out)."""
+    m.cur = CHROME
+    r = 0.005
+    if vertical:
+        pts = [(x, y0, z - w / 2), (x, y0 - depth, z - w / 2 + 0.01), (x, y0 - depth, z + w / 2 - 0.01), (x, y0, z + w / 2)]
+    else:
+        pts = [(x - w / 2, y0, z), (x - w / 2 + 0.01, y0 - depth, z), (x + w / 2 - 0.01, y0 - depth, z), (x + w / 2, y0, z)]
+    m.tube(pts, r, seg=8)
+
+
+def carcase(m, w, d, h, plinth=0.1, top=None):
+    """A kitchen cabinet body: recessed black plinth, cream enamel box (front at y = -d)."""
+    m.cur = BLACK
+    m.box((-w / 2 + 0.01, -d + 0.06, 0.0), (w / 2 - 0.01, -0.02, plinth))
+    m.cur = ENAMEL
+    m.box((-w / 2, -d + 0.02, plinth), (w / 2, 0.0, h if top is None else top), bevel=0.004)
+
+
+def door_panel(m, x0, x1, z0, z1, y, zone=ENAMEL, t=0.018):
+    m.cur = zone
+    m.box((x0 + 0.002, y - t, z0 + 0.002), (x1 - 0.002, y, z1 - 0.002), bevel=0.004, segments=2)
+
+
+# ------------------------------------------------------------------ the props
+
+def sink_unit():
+    """1.0 m pressed-steel sink unit: two doors, a stainless one-bowl sink top with a ribbed drainer, pillar taps."""
+    m = G.Mesh()
+    W, D, H = 1.0, 0.6, 0.9
+    carcase(m, W, D, H - 0.035)
+    door_panel(m, -W / 2, 0.0, 0.11, H - 0.045, -D + 0.02)
+    door_panel(m, 0.0, W / 2, 0.11, H - 0.045, -D + 0.02)
+    handle_d(m, -0.05, 0.72, 0.09, vertical=True, depth=0.025)
+    handle_d(m, 0.05, 0.72, 0.09, vertical=True, depth=0.025)
+    # the sink top: a 3.5 cm pressed tray, the bowl on the left, drainer ribs on the right
+    m.cur = STEEL
+    t0, t1 = H - 0.035, H
+    bx0, bx1, by0, by1 = -0.44, -0.02, -0.5, -0.12
+    m.box((-W / 2 - 0.01, -D - 0.015, t0), (W / 2 + 0.01, 0.0, t1), skip=("+z",))
+    # top surface around the bowl (four plates)
+    m.box((-W / 2 - 0.01, -D - 0.015, t1 - 0.002), (bx0, 0.0, t1), skip=("-z",))
+    m.box((bx1, -D - 0.015, t1 - 0.002), (W / 2 + 0.01, 0.0, t1), skip=("-z",))
+    m.box((bx0, -D - 0.015, t1 - 0.002), (bx1, by0, t1), skip=("-z",))
+    m.box((bx0, by1, t1 - 0.002), (bx1, 0.0, t1), skip=("-z",))
+    # the bowl: open box hanging under the hole, a drain
+    bd = 0.17
+    m.face([(bx0, by0, t1), (bx0, by1, t1), (bx0, by1, t1 - bd), (bx0, by0, t1 - bd)], normal=(1, 0, 0))
+    m.face([(bx1, by0, t1), (bx1, by0, t1 - bd), (bx1, by1, t1 - bd), (bx1, by1, t1)], normal=(-1, 0, 0))
+    m.face([(bx0, by0, t1), (bx0, by0, t1 - bd), (bx1, by0, t1 - bd), (bx1, by0, t1)], normal=(0, 1, 0))
+    m.face([(bx0, by1, t1), (bx1, by1, t1), (bx1, by1, t1 - bd), (bx0, by1, t1 - bd)], normal=(0, -1, 0))
+    m.face([(bx0, by0, t1 - bd), (bx0, by1, t1 - bd), (bx1, by1, t1 - bd), (bx1, by0, t1 - bd)], normal=(0, 0, 1))
+    m.cur = CHROME
+    m.lathe([(0.0, t1 - bd + 0.001), (0.022, t1 - bd + 0.001), (0.024, t1 - bd + 0.003), (0.0, t1 - bd + 0.003)], seg=16,
+            centre=((bx0 + bx1) / 2, (by0 + by1) / 2, 0))
+    # drainer ribs
+    m.cur = STEEL
+    for k in range(9):
+        x = 0.06 + k * 0.045
+        m.box((x - 0.006, -0.5, t1), (x + 0.006, -0.12, t1 + 0.004), bevel=0.002)
+    # upstand at the back
+    m.box((-W / 2 - 0.01, -0.012, t1), (W / 2 + 0.01, 0.0, t1 + 0.06), bevel=0.003)
+    # two pillar taps (cross heads), behind the bowl
+    for x, hot in ((-0.31, True), (-0.15, False)):
+        m.cur = CHROME
+        m.lathe([(0.0, t1), (0.024, t1), (0.022, t1 + 0.012), (0.015, t1 + 0.02), (0.014, t1 + 0.09), (0.017, t1 + 0.1),
+                 (0.017, t1 + 0.11), (0.006, t1 + 0.115), (0.0, t1 + 0.116)], seg=14, centre=(x, -0.07, 0))
+        m.tube([(x, -0.07, t1 + 0.075), (x, -0.13, t1 + 0.07), (x, -0.15, t1 + 0.045)], 0.008, seg=10)
+        for a in range(4):
+            ang = math.radians(45 + 90 * a)
+            m.tube([(x, -0.07, t1 + 0.116), (x + math.cos(ang) * 0.035, -0.07 + math.sin(ang) * 0.035, t1 + 0.118)], 0.005, seg=6)
+        m.cur = RED if hot else DIAL
+        m.lathe([(0.0, t1 + 0.118), (0.007, t1 + 0.118), (0.007, t1 + 0.124), (0.0, t1 + 0.125)], seg=10, centre=(x, -0.07, 0))
+    return m, [ENAMEL, BLACK, STEEL, CHROME, RED, DIAL]
+
+
+def base_unit():
+    """0.5 m base unit: a drawer over a door, a formica worktop with an aluminium edge."""
+    m = G.Mesh()
+    W, D, H = 0.5, 0.6, 0.9
+    carcase(m, W, D, H - 0.03)
+    door_panel(m, -W / 2, W / 2, H - 0.2, H - 0.035, -D + 0.02)
+    door_panel(m, -W / 2, W / 2, 0.11, H - 0.21, -D + 0.02)
+    handle_d(m, 0.0, H - 0.115, 0.12, depth=0.025)
+    handle_d(m, 0.17, 0.6, 0.09, vertical=True, depth=0.025)
+    m.cur = LAMINATE
+    m.box((-W / 2, -D - 0.02, H - 0.03), (W / 2, 0.0, H), skip=("-y",))
+    m.cur = ALU
+    m.box((-W / 2, -D - 0.024, H - 0.03), (W / 2, -D - 0.02, H), bevel=0.0015)
+    return m, [ENAMEL, BLACK, CHROME, LAMINATE, ALU]
+
+
+def wall_unit():
+    """1.0 m wall cupboard, two doors (origin at its bottom, back on the wall)."""
+    m = G.Mesh()
+    W, D, H = 1.0, 0.32, 0.6
+    m.cur = ENAMEL
+    m.box((-W / 2, -D + 0.02, 0.0), (W / 2, 0.0, H), bevel=0.004)
+    door_panel(m, -W / 2, 0.0, 0.004, H - 0.004, -D + 0.02)
+    door_panel(m, 0.0, W / 2, 0.004, H - 0.004, -D + 0.02)
+    handle_d(m, -0.05, 0.1, 0.09, vertical=True, depth=0.025, y0=-0.318)
+    handle_d(m, 0.05, 0.1, 0.09, vertical=True, depth=0.025, y0=-0.318)
+    return m, [ENAMEL, CHROME]
+
+
+def cooker():
+    """A 1960s free-standing gas cooker: cream enamel, black hob with four burners and pan supports, a splashback with
+    the knobs, oven door with a window and a chrome bar, a grill drawer under the hob."""
+    m = G.Mesh()
+    W, D, H = 0.55, 0.6, 0.9
+    carcase(m, W, D, H - 0.02)
+    # oven door and grill drawer
+    door_panel(m, -W / 2, W / 2, 0.12, 0.62, -D + 0.02)
+    door_panel(m, -W / 2, W / 2, 0.64, 0.82, -D + 0.02)
+    m.cur = GLASS
+    m.box((-0.16, -D - 0.002, 0.3), (0.16, -D + 0.001, 0.5))
+    m.cur = CHROME
+    m.tube([(-0.22, -D + 0.002, 0.59), (-0.2, -D - 0.035, 0.59), (0.2, -D - 0.035, 0.59), (0.22, -D + 0.002, 0.59)], 0.007, seg=8)
+    handle_d(m, 0.0, 0.79, 0.16, depth=0.022)
+    # the hob
+    m.cur = BLACK
+    m.box((-W / 2, -D, H - 0.02), (W / 2, 0.0, H), bevel=0.004)
+    for bx, by, r in ((-0.13, -0.42, 0.045), (0.13, -0.42, 0.04), (-0.13, -0.18, 0.04), (0.13, -0.18, 0.05)):
+        m.cur = STEEL
+        m.lathe([(0.0, H + 0.012), (r * 0.6, H + 0.012), (r * 0.62, H + 0.008), (r, H + 0.006), (r * 1.05, H), (r * 1.25, H)],
+                seg=16, centre=(bx, by, 0))
+        m.cur = BLACK
+        m.lathe([(r * 0.35, H + 0.012), (r * 0.5, H + 0.016), (r * 0.5, H + 0.019), (0.0, H + 0.02)], seg=12, centre=(bx, by, 0))
+        # cast pan support: four fingers on a ring
+        pts = [(bx + 0.085 * math.cos(2 * math.pi * i / 24 * 0.995), by + 0.085 * math.sin(2 * math.pi * i / 24 * 0.995), H + 0.03)
+               for i in range(25)]
+        m.tube(pts, 0.005, seg=6)
+        for a in range(4):
+            ang = math.radians(45 + 90 * a)
+            m.tube([(bx + 0.085 * math.cos(ang), by + 0.085 * math.sin(ang), H + 0.0),
+                    (bx + 0.085 * math.cos(ang), by + 0.085 * math.sin(ang), H + 0.032),
+                    (bx + 0.04 * math.cos(ang), by + 0.04 * math.sin(ang), H + 0.034)], 0.005, seg=6)
+    # splashback with five knobs
+    m.cur = ENAMEL
+    m.box((-W / 2, -0.06, H), (W / 2, 0.0, H + 0.17), bevel=0.006, segments=2)
+    for k in range(5):
+        x = -0.2 + k * 0.1
+        m.cur = BAKELITE
+        fs = m.lathe([(0.0, 0.0), (0.019, 0.0), (0.02, 0.008), (0.017, 0.022), (0.0, 0.025)], seg=14)
+        m.move(fs, Matrix.Rotation(math.radians(90), 3, "X"), (x, -0.06, H + 0.09))
+        m.cur = CHROME
+        m.box((x - 0.002, -0.087, H + 0.075), (x + 0.002, -0.084, H + 0.105))
+    return m, [ENAMEL, BLACK, STEEL, CHROME, BAKELITE]
+
+
+def safelight():
+    """Darkroom safelight: a black pressed-steel lamp house (26 x 21 x 10 cm) with a red filter in a slide-in frame, on a
+    wall bracket, its flex hanging to a switch."""
+    m = G.Mesh()
+    m.cur = BLACK
+    m.box((-0.03, -0.03, 1.0), (0.03, 0.0, 1.12), bevel=0.003)                   # (lifted 0.7 m below: hung at head height)                   # bracket plate
+    m.box((-0.012, -0.11, 1.05), (0.012, -0.03, 1.065))                         # arm
+    m.box((-0.13, -0.21, 0.94), (0.13, -0.11, 1.15), bevel=0.01, segments=2)     # lamp house
+    for k in range(5):                                                         # vents on top
+        x = -0.08 + k * 0.04
+        m.box((x - 0.012, -0.19, 1.15), (x + 0.012, -0.13, 1.158), bevel=0.002)
+    m.cur = ALU
+    m.box((-0.115, -0.215, 0.955), (0.115, -0.209, 1.135), skip=("+y",))       # filter frame
+    m.cur = FILTER
+    m.box((-0.1, -0.218, 0.97), (0.1, -0.212, 1.12))                            # the red filter
+    m.cur = RUBBER                                                              # the flex
+    lift = list({v for f in m.bm.faces for v in f.verts})
+    import bmesh
+    bmesh.ops.translate(m.bm, verts=lift, vec=(0, 0, 0.7))
+    m.tube([(0.1, -0.16, 1.64), (0.11, -0.16, 1.58), (0.12, -0.03, 1.4), (0.12, -0.01, 0.6), (0.12, -0.01, 0.35)], 0.004, seg=6)
+    return m, [BLACK, ALU, FILTER, RUBBER]
+
+
+def knife_block():
+    """A beech knife block (slanted front), four riveted black handles and one empty slot."""
+    m = G.Mesh()
+    m.cur = WOOD
+    prof = [(0.0, 0.0), (0.0, 0.2), (-0.06, 0.24), (-0.16, 0.24), (-0.16, 0.0)]      # (y, z): slanted top toward the front
+    m.extrude([(p[0], p[1]) for p in prof], (-0.055, 0.0, 0.0), (0, 1, 0), (0, 0, 1), 0.0, 0.11)
+    a = math.radians(-40)
+    for k in range(5):
+        x = -0.04 + k * 0.02
+        if k == 2:      # the empty slot: a dark gash in the slanted top
+            m.cur = BLACK
+            fs = m.box((x - 0.0015, -0.05, -0.0005), (x + 0.0015, 0.05, 0.0005))
+            m.move(fs, Matrix.Rotation(math.atan2(0.04, 0.06), 3, "X"), (0, -0.03, 0.22))
+            continue
+        m.cur = BAKELITE
+        fs = m.box((-0.007, -0.011, 0.0), (0.007, 0.011, 0.11))
+        m.move(fs, Matrix.Rotation(a, 3, "X"), (x, -0.03 - 0.02 * (k % 2), 0.215))
+    return m, [WOOD, BAKELITE, BLACK]
+
+
+def hatch_frame():
+    """The dumbwaiter hatch in the kitchen wall: a painted timber lining and architrave round a 0.6 m square opening
+    (the panel is SM_HwHatchPanel). Origin at the opening's bottom centre on the wall face."""
+    m = G.Mesh()
+    m.cur = PAINT
+    O, A, T = 0.3, 0.06, 0.02
+    m.box((-O - A, -T, -A), (-O, 0.0, 2 * O + A), bevel=0.004)
+    m.box((O, -T, -A), (O + A, 0.0, 2 * O + A), bevel=0.004)
+    m.box((-O, -T, 2 * O), (O, 0.0, 2 * O + A), bevel=0.004)
+    m.box((-O - 0.02, -0.06, -A), (O + 0.02, 0.0, 0.0), bevel=0.004)            # the sill
+    # the lining (into the wall) and the dark shaft behind
+    m.box((-O, 0.0, 0.0), (-O + 0.012, 0.14, 2 * O))
+    m.box((O - 0.012, 0.0, 0.0), (O, 0.14, 2 * O))
+    m.cur = BLACK
+    m.face([(-O, 0.14, 0.0), (O, 0.14, 0.0), (O, 0.14, 2 * O), (-O, 0.14, 2 * O)], normal=(0, -1, 0))
+    m.cur = BRASS                                                               # the latch keep
+    m.box((-0.02, -0.03, 2 * O + 0.005), (0.02, -0.01, 2 * O + 0.025))
+    return m, [PAINT, BLACK, BRASS]
+
+
+def hatch_panel():
+    """The hatch's sliding panel (rises in its grooves): a painted plywood panel with a brass finger pull and latch."""
+    m = G.Mesh()
+    m.cur = PAINT
+    m.box((-0.296, 0.004, 0.0), (0.296, 0.022, 0.6), bevel=0.003)
+    m.cur = BRASS
+    m.box((-0.05, -0.004, 0.05), (0.05, 0.004, 0.08), bevel=0.003)
+    m.box((-0.012, -0.012, 0.56), (0.012, 0.004, 0.6), bevel=0.002)
+    return m, [PAINT, BRASS]
+
+
+def kitchen_clock():
+    """A 1960s electric kitchen clock, 28 cm: cream plastic case, baton dial, black hands stopped at 11:20, a red
+    second hand at 47 s, a domed glass."""
+    m = G.Mesh()
+    R = 0.14
+    m.cur = ENAMEL
+    fs = m.lathe([(0.0, 0.0), (R - 0.01, 0.0), (R, 0.006), (R + 0.004, 0.025), (R, 0.045), (R - 0.012, 0.05), (R - 0.014, 0.044)], seg=40)
+    m.move(fs, Matrix.Rotation(math.radians(90), 3, "X"), (0, 0, 0))
+    m.cur = DIAL
+    fs = m.lathe([(0.0, 0.04), (R - 0.014, 0.04)], seg=40)
+    m.move(fs, Matrix.Rotation(math.radians(90), 3, "X"), (0, 0, 0))
+    m.cur = HANDS
+    for k in range(12):                                         # batons; double at 12
+        a = math.radians(90 - 30 * k)
+        L = 0.022 if k % 3 == 0 else 0.013
+        for off in ((-0.004, 0.004) if k == 0 else (0.0,)):
+            cx, cz = math.cos(a) * (R - 0.03 - L / 2) + off, math.sin(a) * (R - 0.03 - L / 2)
+            fs = m.box((-0.0022, -0.0005, -L / 2), (0.0022, 0.0, L / 2))
+            m.move(fs, Matrix.Rotation(math.radians(30 * k), 3, "Y"), (cx, -0.0405, cz))
+
+    def hand(angle_deg, length, width, y, zone):
+        m.cur = zone
+        fs = m.box((-width / 2, -0.0008, -0.015), (width / 2, 0.0, length))
+        m.move(fs, Matrix.Rotation(math.radians(angle_deg), 3, "Y"), (0, y, 0))
+    hand(30 * 11 + 20 * 0.5, 0.07, 0.007, -0.042, HANDS)          # 11:20
+    hand(20 * 6, 0.1, 0.005, -0.0435, HANDS)
+    hand(47 * 6, 0.105, 0.0015, -0.045, RED)
+    m.cur = RED
+    fs = m.lathe([(0.0, 0.0), (0.004, 0.0), (0.004, 0.004), (0.0, 0.005)], seg=10)
+    m.move(fs, Matrix.Rotation(math.radians(90), 3, "X"), (0, -0.0455, 0))
+    m.slot, m.cur = 1, GLASS
+    fs = m.lathe([(0.0, 0.058), (0.06, 0.056), (0.1, 0.052), (R - 0.012, 0.047)], seg=40)
+    m.move(fs, Matrix.Rotation(math.radians(90), 3, "X"), (0, 0, 0))
+    m.slot = 0
+    return m, [ENAMEL, DIAL, HANDS, RED]
+
+
+def ceiling_light():
+    """The halls' opal flush light (1960s): a pressed-steel ceiling plate and gallery, an opal glass bowl held by three
+    screws. Origin under the bowl; the plate is 0.196 m above it (on the ceiling)."""
+    m = G.Mesh()
+    m.cur = ENAMEL
+    m.lathe([(0.0, 0.0), (0.12, 0.0), (0.125, -0.006), (0.118, -0.012), (0.1, -0.03), (0.098, -0.04), (0.0, -0.04)], seg=32)
+    m.cur = BRASS
+    for k in range(3):
+        a = 2 * math.pi * k / 3
+        m.lathe([(0.0, -0.045), (0.006, -0.045), (0.006, -0.03), (0.0, -0.03)], seg=8, centre=(0.098 * math.cos(a), 0.098 * math.sin(a), 0))
+    m.cur = OPAL
+    m.lathe([(0.093, -0.035), (0.096, -0.06), (0.094, -0.1), (0.085, -0.14), (0.068, -0.17), (0.042, -0.19), (0.0, -0.196)], seg=32)
+    import bmesh
+    bmesh.ops.translate(m.bm, verts=list(m.bm.verts), vec=(0, 0, 0.196))     # origin under the bowl (pivot on the floor rule)
+    return m, [ENAMEL, BRASS, OPAL]
+
+
+def kitchen_table():
+    """A 1960s kitchen table, 0.9 x 0.75 m: a formica top in an aluminium edge band on a chrome tube frame, rubber feet.
+    Free-standing: centred on the origin."""
+    m = G.Mesh()
+    W, D, H = 0.9, 0.75, 0.74
+    m.cur = LAMINATE
+    m.box((-W / 2, -D / 2, H - 0.028), (W / 2, D / 2, H), skip=("-x", "+x", "-y", "+y"))
+    m.box((-W / 2 + 0.002, -D / 2 + 0.002, H - 0.028), (W / 2 - 0.002, D / 2 - 0.002, H - 0.001), skip=("+z",))
+    m.cur = ALU
+    for lo, hi in (((-W / 2 - 0.003, -D / 2 - 0.003), (W / 2 + 0.003, -D / 2)), ((-W / 2 - 0.003, D / 2), (W / 2 + 0.003, D / 2 + 0.003)),
+                   ((-W / 2 - 0.003, -D / 2), (-W / 2, D / 2)), ((W / 2, -D / 2), (W / 2 + 0.003, D / 2))):
+        m.box((lo[0], lo[1], H - 0.03), (hi[0], hi[1], H + 0.001))
+    m.cur = ENAMEL                                                      # the apron under the top
+    m.box((-W / 2 + 0.05, -D / 2 + 0.05, H - 0.1), (W / 2 - 0.05, D / 2 - 0.05, H - 0.028), skip=("+z", "-z"))
+    m.cur = CHROME
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            x, y = sx * (W / 2 - 0.06), sy * (D / 2 - 0.06)
+            m.tube([(x * 1.03, y * 1.03, 0.012), (x, y, H - 0.03)], 0.0125, seg=12)
+            m.cur = RUBBER
+            m.lathe([(0.0, 0.0), (0.014, 0.0), (0.014, 0.014), (0.0, 0.014)], seg=10, centre=(x * 1.03, y * 1.03, 0))
+            m.cur = CHROME
+    m.tube([(-W / 2 + 0.06, -D / 2 + 0.07, 0.16), (W / 2 - 0.06, -D / 2 + 0.07, 0.16)], 0.008, seg=8)    # foot rail
+    m.tube([(-W / 2 + 0.06, D / 2 - 0.07, 0.16), (W / 2 - 0.06, D / 2 - 0.07, 0.16)], 0.008, seg=8)
+    return m, [LAMINATE, ALU, ENAMEL, CHROME, RUBBER]
+
+
+PROPS = {
+    "SM_HwSinkUnit": sink_unit, "SM_HwBaseUnit": base_unit, "SM_HwWallUnit": wall_unit, "SM_HwCooker": cooker,
+    "SM_HwSafelight": safelight, "SM_HwKnifeBlock": knife_block, "SM_HwHatchFrame": hatch_frame,
+    "SM_HwHatchPanel": hatch_panel, "SM_HwKitchenClock": kitchen_clock, "SM_HwCeilingLight": ceiling_light,
+    "SM_HwKitchenTable": kitchen_table,
+}
+SIZES = {"SM_HwKnifeBlock": 512, "SM_HwHatchPanel": 512, "SM_HwKitchenClock": 512, "SM_HwCeilingLight": 512, "SM_HwSafelight": 512}
+
+
+def glass_texture(tex_dir, size=256):
+    """Shared old glass (oven window, clock glass): faintly grey, dust and grease film, alpha by film."""
+    rng = np.random.default_rng(1964)
+    g = rng.random((size // 16, size // 16)).astype(np.float32)
+    g = np.kron(g, np.ones((16, 16), np.float32))
+    for _ in range(3):
+        g = (g + np.roll(g, 3, 0) + np.roll(g, -3, 0) + np.roll(g, 3, 1) + np.roll(g, -3, 1)) / 5
+    film = np.clip((g - 0.35) * 1.4, 0, 1)
+    rgb = np.dstack([0.55 + film * 0.1, 0.56 + film * 0.08, 0.53 + film * 0.04])
+    G.save_png(Path(tex_dir) / "T_HarrowGlass_A.png", np.dstack([rgb, 0.12 + film * 0.35]).astype(np.float32), True)
+    ms = np.dstack([np.zeros_like(film)] * 3 + [0.92 - film * 0.4])
+    G.save_png(Path(tex_dir) / "T_HarrowGlass_MS.png", ms.astype(np.float32), False)
+
+
+def provenance(name):
+    return {"tool": "Blender 4.2 LTS (procedural, scripted by Claude: blender/scripts/harrow/props.py)", "plan": "n/a",
+            "licence": "own work", "prompt": "none (no AI generation)",
+            "human_edits": f"Harrow Court hero prop ({name}, Tomorrow's Files P6): modelled to real 1960s dimensions; "
+                           "textures baked from procedural shading (own work)"}
+
+
+def build(name, bake, out):
+    G.reset()
+    m, zones = PROPS[name]()
+    obj = m.to_object(name + "_LOD0", smooth_angle=35.0)
+    set_name = name[3:]
+    obj.data.materials.append(G.material(set_name, TEX))
+    has_glass = any(f.material_index == 1 for f in obj.data.polygons)
+    if has_glass:
+        obj.data.materials.append(G.material("HarrowGlass", TEX))
+    # the oven window is a box on slot 0 by construction: move GLASS faces to the glass slot
+    zl = np.zeros(len(obj.data.polygons), np.int32)
+    obj.data.attributes["hl_zone"].data.foreach_get("value", zl)
+    if (zl == GLASS).any():
+        if not has_glass:
+            obj.data.materials.append(G.material("HarrowGlass", TEX))
+        for p in obj.data.polygons:
+            if zl[p.index] == GLASS:
+                p.material_index = 1
+    G.unwrap([obj], margin=0.004, angle=40.0)
+    if bake:
+        kinds = ("A", "N", "MS", "AO") + (("E",) if any(z in GLOW for z in zones) else ())
+        G.bake([obj], shader_for(zones), set_name, SIZES.get(name, 1024), tex_dir=TEX, kinds=kinds)
+        mat = bpy.data.materials["M_" + set_name]
+        for n in list(mat.node_tree.nodes):
+            if n.type == "TEX_IMAGE":
+                mat.node_tree.nodes.remove(n)
+        G.material(set_name, TEX)
+    bpy.context.scene["hl_provenance"] = json.dumps(provenance(name))
+    print(f"[harrow_props] {name}: {G.tris(obj)} tris")
+    bpy.ops.wm.save_as_mainfile(filepath=str(Path(out) / f"{name}.blend"))
+
+
+def main():
+    argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--bake", action="store_true")
+    ap.add_argument("--only", nargs="*")
+    a = ap.parse_args(argv)
+    Path(a.out).mkdir(parents=True, exist_ok=True)
+    TEX.mkdir(parents=True, exist_ok=True)
+    if a.bake:
+        glass_texture(TEX)
+    for name in a.only or PROPS:
+        build(name, a.bake, a.out)
+
+
+if __name__ == "__main__":
+    main()
