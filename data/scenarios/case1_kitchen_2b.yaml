@@ -207,23 +207,27 @@ clues:
       hand: person.ade_okafor
       lines:
         - "HARROW CT - LOBBY CAMERA - TAPE 4 - THURS"
-        - "15:00 Tape in. Dalton's milk van, crates to laundry."
+        - "15:00 Tape in."
         - "15:20 Nurse, 2D, out to work."
+        - "15:50 Mrs Vale, 2B, in from school."
         - "23:31 Mr Vale, 2B, in off the back shift."
         - "No other callers. Street door locked 20:00 on. A.O."
       facts:
+        - {from: "15:20", to: "15:20", event: event.nurse_leaves}
+        - {from: "15:50", to: "15:50", event: event.irene_home}
+        - {from: "15:50", to: "15:50", person: person.irene_vale, room: room.lobby}
         - {from: "23:31", to: "23:31", event: event.martin_arrives}
   - id: clue.crate_tag
     room: room.laundry
     key: false
     reveals: [truth.milk_from_laundry]
-    text: "The milk delivery chit: 2B's bottle sits here from the 15:00 delivery until somebody fetches it."
+    text: "The milk delivery chit: 2B's bottle sits here from the morning delivery until somebody fetches it."
     document:
       title: Dalton's Dairy delivery chit
       kind: chit
       lines:
         - "DALTON'S DAIRY - ROUND 14 - HARROW COURT"
-        - "Delivered Thurs 15:00. Crates by the dumbwaiter, laundry."
+        - "Delivered Thurs 06:40. Crates by the dumbwaiter, laundry."
         - "Residents pull up their own. Do NOT leave on landings."
         - "2B - 1 pt gold top - PAID"
         - "1A - 1/2 pt - owes 2 wks"
@@ -295,19 +299,23 @@ clues:
       hand: person.dorothy_rook
       lines:
         - "THURS."
-        - "15.46 Okafor. Rounds. Whistling again."
-        - "16.01 Mrs Vale down for the post. Still in her slippers."
-        - "17.31 3D down. Gloves on. Indoors in gloves."
-        - "17.52 3D up again. Quick."
+        - "15.12 Okafor. Rounds. Whistling again."
+        - "15.50 Mrs Vale in from school. Twenty minutes at his desk, talking."
+        - "16.33 3D down. Gloves on. Indoors in gloves."
+        - "16.58 3D up again. Quick."
+        - "17.33 3D down AGAIN. Gloves."
+        - "17.53 3D up."
         - "23.03 Okafor. Rounds. Not whistling."
         - "23.20 Something heavy went over upstairs. Then the shaft. Knock. Knock."
         - "23.20 to 23.31 NOBODY on the stairs. I was at my door."
         - "23.31 Mr Vale up. Running by the top."
         - "Who uses the shaft??"
       facts:
-        - {from: "15:45", to: "16:00", person: person.ade_okafor, room: room.1_corridor}
-        - {from: "16:00", to: "16:45", person: person.irene_vale, room: room.lobby}
-        - {from: "17:30", to: "17:52", person: person.dennis_harker, room: room.laundry}
+        - {from: "15:12", to: "15:12", person: person.ade_okafor, room: room.1_corridor}
+        - {from: "15:50", to: "16:09", person: person.irene_vale, room: room.lobby}
+        - {from: "16:33", to: "16:33", event: event.rook_sees_harker}
+        - {from: "16:37", to: "16:54", person: person.dennis_harker, room: room.laundry}
+        - {from: "17:38", to: "17:49", person: person.dennis_harker, room: room.laundry}
         - {from: "23:00", to: "23:06", person: person.ade_okafor, room: room.1_corridor}
         - {from: "23:20", to: "23:20", event: event.collapse}
         - {from: "23:20", to: "23:20", event: event.harker_via_dumbwaiter}
@@ -325,12 +333,12 @@ clues:
       hand: person.ade_okafor
       lines:
         - "WEDS. 21.10 Mr Harker (3D) at desk. Asked which crate is 2B's. Says he owes them a pint."
-        - "THURS. 15.45 Round. B: crates in, 2B pint in its crate. Boiler 60. Cages locked."
+        - "THURS. 15.10 Round. B: crates in, 2B pint in its crate. Boiler 60. Cages locked."
         - "1: Pryces at it again. 2: Mr Hurst's door open, told him. 3: 3D chemical smell. Spoke to him before."
         - "23.00 Round. 1, 2, 3 quiet. 2B kettle on. 3D red light under door."
         - "23.12 Round done. Did not get down to B."
       facts:
-        - {from: "15:45", to: "16:21", person: person.ade_okafor, room: room.laundry}
+        - {from: "15:25", to: "15:44", person: person.ade_okafor, room: room.laundry}
         - {from: "23:00", to: "23:12", person: person.ade_okafor, room: room.3_corridor}
         - {from: "23:00", to: "23:12", person: person.ade_okafor, room: room.laundry, absent: true}
   - id: clue.under_bed
@@ -355,13 +363,13 @@ people:
     role: victim
     voice: "41, primary teacher. Dry, quick, kind underneath. Clips her words when she's frightened."
     home: room.2b_living
-    start_room: room.2b_living
+    start_room: offsite        # at school (St Brendan's Primary) until the bell; in by the street door at 15:50
     trust: 0
     awareness: {sight_m: 8, hear_m: 6}
     schedule:
-      - {from: "15:00", to: "16:00", room: room.2b_living}
-      - {from: "16:00", to: "16:45", room: room.lobby}          # collects the afternoon post, talks to the porter
-      - {from: "16:45", to: "23:05", room: room.2b_living}      # (18:00 -> 23:10 off stage)
+      - {from: "15:00", to: "15:50", room: offsite}
+      - {from: "15:50", to: "16:10", room: room.lobby}          # in from school: the afternoon post, a word with the porter
+      - {from: "16:10", to: "23:05", room: room.2b_living}      # marking at the table (18:00 -> 23:10 off stage)
       - {from: "23:05", to: "23:40", room: room.2b_kitchen}
     on_notice:
       - {rooms: [room.2b_hall, room.2b_kitchen, room.2b_living], trust: -1, once: true, unless_trust_at_least: 2,
@@ -369,9 +377,9 @@ people:
     # Lines unlock in this order: the first unused line whose window, trust and flags allow is the one she says.
     dialogue:
       - id: dlg.irene.post
-        direction: "At the mailboxes. She doesn't turn round straight away."
-        line: "You're not from this building. Who are you looking for?"
-        from: "15:00"
+        direction: "Coat still on, a bag of exercise books on one arm. She doesn't look up straight away."
+        line: "I've had thirty eight-year-olds all day. You're not from this building. Who are you looking for?"
+        from: "15:50"
         to: "18:00"
         choices:
           - {id: council, text: "The council sent me about the hatches.", trust: 1,
@@ -381,11 +389,11 @@ people:
           - {id: martin, text: "Your husband asked me to look in on you.", trust: -1,
              reply: "Martin doesn't ask anybody anything. Excuse me."}
       - id: dlg.irene.photos
-        direction: "On the stairs, out of the porter's hearing. She keeps her voice low."
+        direction: "She keeps her voice low, though there's nobody near enough to hear."
         line: "You said photographs. Whose?"
         requires: [irene_warned]
         min_trust: 1
-        from: "15:00"
+        from: "15:50"
         to: "18:00"
         choices:
           - {id: harker, text: "The man in 3D. Harker.", trust: 1, reply: "So I'm not going mad. Good. That's something."}
@@ -394,7 +402,7 @@ people:
       - id: dlg.irene.again
         line: "You again. Say what you came to say."
         min_trust: 1
-        from: "15:00"
+        from: "15:50"
         to: "23:40"
         choices:
           - {id: honest, text: "I think you're in danger tonight.", trust: 1,
@@ -407,11 +415,11 @@ people:
         line: "I've written to the police about him. It's on the sideboard. I haven't posted it."
         requires: [irene_warned]
         min_trust: 2
-        from: "15:00"
+        from: "15:50"
         to: "18:00"
         choices:
-          - {id: post_it, text: "Post it tonight. Don't wait.", trust: 0,
-             reply: "The box isn't emptied till morning. Morning's soon enough."}
+          - {id: post_it, text: "Post it now. Don't wait.", trust: 0,
+             reply: "And have him watch me walk to the box? It can go in the morning."}
           - {id: sister, text: "One of his pictures is of my sister.", trust: 1,
              reply: "The girl on the posters. Seven years. Oh, love."}
           - {id: alone, text: "Don't be on your own at eleven.", trust: 0,
@@ -490,9 +498,11 @@ people:
     trust: 0
     awareness: {sight_m: 9, hear_m: 8}
     schedule:
-      - {from: "15:00", to: "17:30", room: room.3d_darkroom}
-      - {from: "17:30", to: "17:52", room: room.laundry}
-      - {from: "17:52", to: "23:40", room: room.3d_darkroom}
+      - {from: "15:00", to: "16:30", room: room.3d_darkroom}
+      - {from: "16:30", to: "16:55", room: room.laundry}        # down under cover of Mr Hurst's piano: he doctors 2B's pint
+      - {from: "16:55", to: "17:30", room: room.3d_darkroom}
+      - {from: "17:30", to: "17:50", room: room.laundry}        # down again to look at his work (the cap's second crease)
+      - {from: "17:50", to: "23:40", room: room.3d_darkroom}
     hunt:
       while: harker_searching
       seek_item: story.contact_sheets
@@ -501,11 +511,15 @@ people:
       speed: 1.9
       on_catch_sets: [carrier_caught]
       on_catch_clears: [harker_searching]
+      # D-21: a Warden who goes away drops the sheets where they stood; if he finds them there (or nobody holds them at
+      # the end), they are his again: nobody has them, and he stops looking
+      on_recover_sets: [sheets_recovered]
+      on_recover_clears: [harker_searching, sheets_taken]
       says:
         - "Hello? It's only Dennis. From the third floor."
         - "I'm not cross. I'd just like them back."
         - "You'll get lost on these stairs. Everybody does."
-        - "The lights go off halfway up. I always count the steps."
+        - "Seventy-two steps to the top. I always count them."
       on_catch_says: "There. That wasn't so hard, was it? Now. Smile."
     on_notice:
       - {rooms: [room.3d_living, room.3d_darkroom], trust: -2, sets: [harker_alerted],
@@ -537,11 +551,11 @@ people:
       - id: dlg.harker.late
         line: "Still here? That's a long visit. Who did you say you were seeing?"
         requires: [harker_alerted]
-        from: "17:52"
+        from: "16:55"
         to: "23:40"
         choices:
           - {id: rook, text: "Mrs Rook.", trust: 0, reply: "Dorothy! She never mentioned you. She mentions everyone."}
-          - {id: leaving, text: "Nobody. I'm leaving.", trust: 0, reply: "Mind the stairs. The lights go off halfway."}
+          - {id: leaving, text: "Nobody. I'm leaving.", trust: 0, reply: "Mind the stairs. People fall on these stairs."}
 
   - id: person.ade_okafor
     name: Ade Okafor
@@ -552,9 +566,9 @@ people:
     trust: 0
     awareness: {sight_m: 10, hear_m: 8}
     schedule:
-      - {from: "15:00", to: "15:45", room: room.lobby}
-      - {from: "15:45", to: "16:20", route: [room.1_corridor, room.2_corridor, room.3_corridor, room.b_passage, room.laundry]}
-      - {from: "16:20", to: "23:00", room: room.lobby}           # (18:00 -> 23:10 off stage)
+      - {from: "15:00", to: "15:10", room: room.lobby}
+      - {from: "15:10", to: "15:45", route: [room.1_corridor, room.2_corridor, room.3_corridor, room.b_passage, room.laundry]}
+      - {from: "15:45", to: "23:00", room: room.lobby}           # (18:00 -> 23:10 off stage)
       - {from: "23:00", to: "23:12", route: [room.1_corridor, room.2_corridor, room.3_corridor]}
       - {from: "23:12", to: "23:40", room: room.lobby}
     on_notice:
@@ -574,7 +588,7 @@ people:
           - {id: refuse, text: "I'd rather not.", trust: -1,
              reply: "Then you are not visiting. You are trespassing. Politely."}
           - {id: vale, text: "I'm here to see Mrs Vale.", trust: 0,
-             reply: "Two B. She'll be in. She's always in on a Thursday."}
+             reply: "Two B. She's at the school till half three. Then she's always in on a Thursday."}
       - id: dlg.ade.proud
         line: "Twenty-two years I've kept this building. You could eat off that floor."
         min_trust: 1
@@ -593,7 +607,7 @@ people:
         choices:
           - {id: lobby, text: "I'll wait down here.", trust: 0, reply: "Good. Sit. Nobody sits on that bench."}
           - {id: laundry, text: "Will you check the laundry?", trust: 0,
-             reply: "Laundry is quarter to four. Eleven, I do the floors."}
+             reply: "Laundry is my three o'clock round. Eleven, I do the floors."}
       - id: dlg.ade.people
         line: "Ask me about anybody. I know them all. That's the job."
         min_trust: 2
@@ -633,6 +647,16 @@ people:
              reply: "I always watch the stairs. Who's asking me to?"}
           - {id: passing, text: "Just passing, love.", trust: -1,
              reply: "Nobody passes the first floor. They go up or they go down."}
+      - id: dlg.rook.down
+        direction: "The chain is off for once. She has her notebook open against the door frame."
+        line: "Him from 3D just went down. Gloves on. Who wears gloves in his own building?"
+        requires: [rook_saw_harker]
+        from: "16:30"
+        to: "18:00"
+        choices:
+          - {id: where, text: "Down where?", trust: 0, reply: "The cellar. The laundry. Where the milk sits. You work it out."}
+          - {id: thanks, text: "Write it down, Mrs Rook. The time too.", trust: 1,
+             reply: "I always write the time. That's the point of writing."}
       - id: dlg.rook.who
         line: "Still here. What is it you want?"
         min_trust: 0
@@ -640,7 +664,7 @@ people:
         to: "23:40"
         choices:
           - {id: stairs, text: "Who goes up and down these stairs?", trust: 1,
-             reply: "The porter. The Vale woman, for her post. The photographer, when he thinks I'm asleep."}
+             reply: "The porter. The Vale woman, for her post. The photographer, when he thinks I'm not looking."}
           - {id: irene, text: "Do you know Irene Vale?", trust: 0, reply: "Teacher. Says good morning. Husband slams doors."}
       - id: dlg.rook.book
         line: "You're not police. Police don't say sorry."
@@ -659,7 +683,7 @@ people:
         to: "23:40"
         choices:
           - {id: tell, text: "Tell me.", trust: 0,
-             reply: "Him from 3D goes down to the cellar most days. Half past five. In gloves."}
+             reply: "Him from 3D goes down to the cellar. Twice today. Half four, half five. In gloves."}
           - {id: watch_for_me, text: "Will you watch the stairs for me?", trust: 1, sets: [rook_watching],
              reply: "I'll watch. I won't open. Not for anyone."}
 
@@ -683,7 +707,7 @@ people:
         from: "15:00"
         to: "23:40"
         choices:
-          - {id: when, text: "Which nights?", trust: 1, reply: "Tuesdays. Thursdays. After my playing. Always after."}
+          - {id: when, text: "Which nights?", trust: 1, reply: "Tuesdays. Thursdays. Late, long after my playing."}
           - {id: ignore, text: "Old buildings.", trust: 0, reply: "That's what Mr Okafor says. Well. Perhaps."}
           - {id: piano, text: "Do you play every day?", trust: 1,
              reply: "Half past four. Forty years. My wife liked the nocturnes."}
@@ -741,21 +765,30 @@ people:
 
 # The authored truth, and its branches. `actor` + `room`: fires only while that person is in that room (a person can be
 # late; the window `at`..`until` waits for them). Without `until` an event may fire during its own story minute only.
-# Today is the afternoon (15:00-18:00); from 23:10 the night. The poisoned pint waits in the laundry from 17:39 until
+# Today is the afternoon (15:00-18:00); from 23:10 the night. The poisoned pint waits in the laundry from 16:35 until
 # Irene pulls it up on the hatch at 23:12, so a swap in Today still saves her at night.
 events:
   - {id: event.nurse_leaves, at: "15:20", presentation: sound.street_door}
   - {id: event.pryces_argue_1, at: "15:30", presentation: sound.pryces_argue}
+  - {id: event.irene_home, at: "15:50", presentation: sound.street_door}
   - {id: event.piano, at: "16:30", actor: person.leonard_hurst, presentation: sound.piano_starts}
-  - {id: event.pryces_argue_2, at: "16:55", presentation: sound.pryces_argue}
-  - {id: event.lobby_phone, at: "17:00", actor: person.ade_okafor, room: room.lobby, presentation: sound.lobby_phone}
-  - {id: event.baby_cries, at: "17:15", presentation: sound.baby_3b}
-  - {id: event.milk_poisoned, at: "17:39", until: "17:52", actor: person.dennis_harker, room: room.laundry,
+  # Harker goes down twice (Mrs Rook hears her chain-side of it the first time): at 16:30 to doctor 2B's pint, at 17:30
+  # to look at it again. While he is down, his darkroom is empty: two chances at the contact sheets.
+  - {id: event.rook_sees_harker, at: "16:30", until: "16:55", actor: person.dennis_harker, room: room.1_stair,
+     sets: [rook_saw_harker], witness: person.dorothy_rook, presentation: sound.door_chain}
+  - {id: event.milk_poisoned, at: "16:35", until: "16:55", actor: person.dennis_harker, room: room.laundry,
      sets: [milk_poisoned], presentation: sound.bottle_clink}
-  - {id: event.harker_misses_sheets, at: "17:52", until: "23:19", actor: person.dennis_harker, room: room.3d_darkroom,
+  # He goes to his drying line only when he is back from the second trip, so sheets taken on the first are not missed
+  # until then (the hunt starts about 17:52 either way).
+  - {id: event.harker_misses_sheets, at: "17:50", until: "23:19", actor: person.dennis_harker, room: room.3d_darkroom,
      requires: [sheets_taken], sets: [harker_searching]}
   - {id: event.harker_alerted_search, at: "15:00", until: "23:19", requires: [harker_alerted, sheets_taken], blocked_by: [harker_searching],
      sets: [harker_searching]}
+  - {id: event.pryces_argue_2, at: "16:55", presentation: sound.pryces_argue}
+  - {id: event.lobby_phone, at: "17:00", actor: person.ade_okafor, room: room.lobby, presentation: sound.lobby_phone}
+  - {id: event.baby_cries, at: "17:15", presentation: sound.baby_3b}
+  - {id: event.harker_checks_milk, at: "17:30", until: "17:50", actor: person.dennis_harker, room: room.laundry,
+     presentation: sound.cap_lifted}
   - {id: event.pryces_argue_3, at: "17:45", presentation: sound.pryces_argue}
   - {id: event.tea_drunk, at: "23:15", actor: person.irene_vale, room: room.2b_kitchen, blocked_by: [irene_engaged],
      sets: [tea_drunk], presentation: sound.kettle_click}
@@ -801,7 +834,7 @@ interventions:
     name: Swap the milk
     kind: act
     rooms: [room.laundry]
-    from: "17:39"
+    from: "16:35"
     to: "23:15"
     requires: [milk_poisoned]
     blocked_by: [milk_swapped]
@@ -811,7 +844,7 @@ interventions:
     seen_trust: {person.ade_okafor: -1}
     lines:
       - {who: "", text: "2B's foil cap gives under your thumb. It has been lifted before.", cue: "sound.bottle_clink"}
-      - {who: "", text: "You put a clean pint in its place. The other one is warm."}
+      - {who: "", text: "You put a clean pint from the spare crate in its place. The doctored one goes in your coat."}
   - id: intervention.lock_hatch
     name: Lock the dumbwaiter hatch
     kind: act
@@ -852,7 +885,7 @@ interventions:
     to: "23:24"
     requires_present: [person.ade_okafor]
     person: person.ade_okafor
-    min_trust: 0
+    min_trust: 1               # a stranger who hasn't even signed the book gets nowhere with Ade
     blocked_by: [porter_told]
     sets: [porter_told]
     lines:
@@ -887,9 +920,9 @@ interventions:
     needs_clues_any: [clue.cctv_tape, clue.knife, clue.coroner_tag]
     sets: [martin_called]
     lines:
-      - {who: "You", text: "Ring the docks. Get Martin Vale home early tonight."}
-      - {who: "Ade Okafor", text: "Dock office? Ade Okafor, Harrow Court. Martin Vale, please.", cue: "sound.phone_dial"}
-      - {who: "Ade Okafor", text: "Martin. No, she's fine. Just get off early tonight, lad. Yes. Early."}
+      - {who: "You", text: "Ring the docks. Get word to Martin Vale: home early tonight."}
+      - {who: "Ade Okafor", text: "Dock office? Ade Okafor, Harrow Court. A message for Martin Vale, please.", cue: "sound.phone_dial"}
+      - {who: "Ade Okafor", text: "He's on the cranes. They'll let him off a quarter of an hour early. Best they can do."}
 
 # Checked in order at 23:40; the first whose conditions hold is the outcome. The last has none (the fallback).
 # The paper, the photo caption and the voicemail's words are in case1_kitchen_2b_text.yaml.
@@ -980,7 +1013,9 @@ cues:
   - {key: echo.hatch_knock, kind: sound, at: "23:24", text: "Inside the shaft on 2: two knocks, climbing. Up, not down."}
   - {key: echo.key_in_door, kind: sound, at: "23:31", text: "A key in 2B's front door. A man's voice, far off: 'Irene? Love?'"}
   - {key: echo.hall_phone, kind: sound, text: "The Vales' hall phone rings. If answered: a breath, then your sister, close: 'You're slow.'"}
-  - {key: sound.street_door, kind: sound, text: "The street door: buzzer, lock, rain, the heavy door sighing shut."}
+  - {key: sound.street_door, kind: sound, text: "The street door: the lock, the street for a second, the heavy door sighing shut."}
+  - {key: sound.door_chain, kind: sound, text: "1A: a door opened on its chain, an inch, as someone goes by on the stairs. Then shut."}
+  - {key: sound.cap_lifted, kind: sound, text: "Laundry: a foil cap eased off a bottle, slowly, and pressed back down."}
   - {key: sound.buzzer_long, kind: sound, text: "The street door buzzer, long. Somebody downstairs is leaning on it."}
   - {key: sound.footsteps_terrazzo, kind: sound, text: "Wet steps on the lobby's terrazzo. Unhurried. Stockinged feet."}
   - {key: sound.stair_timer_on, kind: light, text: "Click: the stairwell's timer light comes on, floor by floor."}

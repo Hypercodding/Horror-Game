@@ -26,6 +26,11 @@ namespace HollowLaws.Sim.Data
             return null;
         }
 
+        /// <summary>Whether a positional loop sounds in this state and stage ("tomorrow", "today", "deadline"): the TVs
+        /// through the walls are the night's (the Deadline), not the afternoon's.</summary>
+        public static bool EmitterPlays(EmitterDef e, string state, string stage) =>
+            (e.States.Count == 0 || e.States.Contains(state)) && (e.Stages.Count == 0 || e.Stages.Contains(stage));
+
         /// <summary>The first zone a room is in for this state, or null.</summary>
         public static ZoneDef? Zone(SoundscapeDef s, string roomId, string state)
         {

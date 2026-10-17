@@ -55,6 +55,32 @@ namespace HollowLaws.Sim.Tests
                 Assert.Contains(Soundscape.Bed(s, floor, "state.today", "today")!.Layers, l => l.Life);
         }
 
+        /// <summary>D-24: Today is a dry afternoon (no rain, no wet street, no televisions); the Deadline is the night, with
+        /// its own beds (rain still falling, as at 23:52 in Tomorrow) and the TVs through the walls.</summary>
+        [Fact]
+        public void TheAfternoonIsDryAndTheDeadlineHasItsOwnNight()
+        {
+            var s = Harrow();
+            bool Wet(string clip) => clip.Contains("rain") || clip.Contains("wet") || clip.Contains("tv");
+            foreach (var floor in Enumerable.Range(0, 6))
+            {
+                var today = Soundscape.Bed(s, floor, "state.today", "today")!;
+                var night = Soundscape.Bed(s, floor, "state.today", "deadline")!;
+                Assert.NotSame(today, night);
+                Assert.DoesNotContain(today.Layers, l => Wet(l.Clip));
+                Assert.DoesNotContain(today.Oneshots, o => o.Clips.Any(Wet));
+                Assert.Contains("deadline", night.Stages);
+            }
+            foreach (var e in s.Emitters.Where(e => e.Clip.Contains("tv")))
+            {
+                Assert.False(Soundscape.EmitterPlays(e, "state.today", "today"), e.Id);
+                Assert.True(Soundscape.EmitterPlays(e, "state.today", "deadline"), e.Id);
+            }
+            var fridge = s.Emitters.First(e => e.Id == "emit.2b_fridge");
+            Assert.True(Soundscape.EmitterPlays(fridge, "state.today", "today") && Soundscape.EmitterPlays(fridge, "state.today", "deadline"));
+            Assert.False(Soundscape.EmitterPlays(fridge, "state.tomorrow", "tomorrow"));
+        }
+
         [Fact]
         public void ZonesAndSurfacesResolveOnTheRealMap()
         {

@@ -28,7 +28,8 @@ namespace HollowLaws.EditorTools.Harrow
     /// </summary>
     public static class HarrowWalkAudit
     {
-        private const float Radius = 0.3f, Height = 1.8f, Step = 0.2f;
+        private const float Radius = 0.35f, Height = 1.8f, Step = 0.1f;   // the player's own capsule
+        private static string DirOut;
 
         public static void RunFromCommandLine()
         {
@@ -42,6 +43,7 @@ namespace HollowLaws.EditorTools.Harrow
         {
             string dir = System.IO.Path.GetFullPath(System.IO.Path.Combine(Application.dataPath, "..", "..", "reports", "audit", "harrow_walk"));
             Directory.CreateDirectory(dir);
+            DirOut = dir;
             var map = new WorldMap(SimContent.Load().Maps[HarrowRuntime.MapId]);
             float storey = map.Def.StoreyHeightM;
             var issues = new List<string>();
@@ -146,8 +148,9 @@ namespace HollowLaws.EditorTools.Harrow
                     int si = Mathf.Clamp(Mathf.FloorToInt((p.X - r.X) / Step), 0, nx - 1), sj = Mathf.Clamp(Mathf.FloorToInt((p.Y - r.Y) / Step), 0, nz - 1);
                     // the nearest free cell within 0.6 m of the door's point inside the room
                     (int, int)? best = null; float bd = 1e9f;
-                    for (int i = Mathf.Max(0, si - 3); i <= Mathf.Min(nx - 1, si + 3); i++)
-                        for (int j = Mathf.Max(0, sj - 3); j <= Mathf.Min(nz - 1, sj + 3); j++)
+                    int reachCells = Mathf.CeilToInt(0.7f / Step);          // within 0.7 m of the way in, whatever the grid
+                    for (int i = Mathf.Max(0, si - reachCells); i <= Mathf.Min(nx - 1, si + reachCells); i++)
+                        for (int j = Mathf.Max(0, sj - reachCells); j <= Mathf.Min(nz - 1, sj + reachCells); j++)
                             if (free[i, j]) { float dd = (i - si) * (i - si) + (j - sj) * (j - sj); if (dd < bd) { bd = dd; best = (i, j); } }
                     if (best == null) { blockedDoors.Add(d.Id); continue; }
                     if (!seen[best.Value.Item1, best.Value.Item2]) { seen[best.Value.Item1, best.Value.Item2] = true; q.Enqueue(best.Value); }
@@ -164,11 +167,28 @@ namespace HollowLaws.EditorTools.Harrow
                     }
                 }
                 foreach (var id in blockedDoors) issues.Add($"L{f}: {r.Id}: the player cannot step in through {id} (furniture or a wall piece fills the way in)");
+                if (blockedDoors.Count > 0 || (total > 4 && reached < total * (r.W * r.D < 6f ? 0.55f : 0.8f)))
+                {
+                    // a map of what the body meets: white open, green reached from a door, black blocked; what blocks, logged
+                    var tex = new Texture2D(nx * 4, nz * 4, TextureFormat.RGB24, false);
+                    for (int i = 0; i < nx; i++)
+                        for (int j = 0; j < nz; j++)
+                        {
+                            var col = !free[i, j] ? Color.black : seen[i, j] ? new Color(0.3f, 0.8f, 0.3f) : Color.white;
+                            for (int a2 = 0; a2 < 4; a2++) for (int b2 = 0; b2 < 4; b2++) tex.SetPixel(i * 4 + a2, j * 4 + b2, col);
+                        }
+                    tex.Apply();
+                    File.WriteAllBytes(System.IO.Path.Combine(DirOut, $"walkmap_L{f}_{r.Id.Substring(5)}.png"), tex.EncodeToPNG());
+                    Object.DestroyImmediate(tex);
+                    var blockers = Physics.OverlapBox(new Vector3(r.X + r.W / 2f, y0 + 1f, r.Y + r.D / 2f), new Vector3(r.W / 2f, 0.7f, r.D / 2f), Quaternion.identity, ~0, QueryTriggerInteraction.Ignore);
+                    issues.Add($"L{f}: {r.Id}: colliders inside: {string.Join(", ", blockers.Select(c => c.name + "[" + c.GetType().Name + " " + c.bounds.center.x.ToString("0.0", CultureInfo.InvariantCulture) + "," + c.bounds.center.z.ToString("0.0", CultureInfo.InvariantCulture) + " size " + c.bounds.size.x.ToString("0.0", CultureInfo.InvariantCulture) + "x" + c.bounds.size.z.ToString("0.0", CultureInfo.InvariantCulture) + "]").Distinct())}");
+                }
                 int cells = nx * nz;
                 float freeShare = total / (float)cells, reachShare = total > 0 ? reached / (float)total : 0f;
-                if (r.Doors.Count > 0 && reachShare < 0.8f && total > 4)
+                bool small = r.W * r.D < 6f;              // a council bathroom or box room: tight by nature
+                if (r.Doors.Count > 0 && reachShare < (small ? 0.55f : 0.8f) && total > 4)
                     issues.Add(string.Format(CultureInfo.InvariantCulture, "L{0}: {1}: {2:0}% of its open floor cannot be reached from its doors (furniture closes a passage)", f, r.Id, (1 - reachShare) * 100));
-                if (freeShare < 0.25f && cells > 20)
+                if (freeShare < (small ? 0.1f : 0.25f) && cells > 20)
                     issues.Add(string.Format(CultureInfo.InvariantCulture, "L{0}: {1}: only {2:0}% of the floor is walkable (crowded or blocked)", f, r.Id, freeShare * 100));
             }
         }

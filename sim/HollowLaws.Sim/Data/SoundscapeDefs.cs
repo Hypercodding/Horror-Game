@@ -96,6 +96,8 @@ namespace HollowLaws.Sim.Data
         public float RadiusM { get; set; } = 8f;
         public float Volume { get; set; } = 1f;
         public List<string> States { get; set; } = new List<string>();
+        /// <summary>Narrows the states to stages (tomorrow, today, deadline); empty: every stage of them.</summary>
+        public List<string> Stages { get; set; } = new List<string>();
     }
 
     public sealed class SurfacesDef

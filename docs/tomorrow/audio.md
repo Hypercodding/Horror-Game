@@ -6,12 +6,31 @@ Presentation only (CLAUDE.md rule 2): nothing here changes a rule or places the 
 
 ## What you hear
 
-| | Tomorrow (23:52, the scene) | Today / the Deadline (15:00–18:00 afternoon, then 23:10 on; alive) |
-|---|---|---|
-| Basement | the boiler through the walls, cooling pipes, rain under the street; pipe knocks, drips, the building settling | the boiler, running pipes, life above; toilets flushed and steps through the ceiling |
-| Ground | the lobby at night, rain at the street door, the harbour far off; radiator ticks, a wet car passing | the lobby, neighbours through the walls, rain; doors, steps upstairs, the lift running in the core |
-| Flats (1-3) | a dead-night room tone, rain on the windows; radiators, pipes, settling, a ship's horn | room tone, life through the walls, rain; doors, steps above, a toilet, a vacuum next door, the lift |
-| Roof | rooftop wind, rain, the harbour wall and a far town; gusts rattling a frame, the ship's horn, a far siren | the same with the port at night (city hum) |
+| | Tomorrow (23:52, the scene) | Today (15:00–18:00, a dry afternoon) | The Deadline (23:10–23:40, the same night) |
+|---|---|---|---|
+| Basement | the boiler through the walls, cooling pipes, rain under the street; pipe knocks, drips, the building settling | the boiler, running pipes, life above; toilets flushed and steps through the ceiling | the boiler, cooling pipes, the rain faint under the street; knocks, drips, a late toilet |
+| Ground | the lobby at night, rain at the street door, the harbour far off; radiator ticks, a wet car passing | the lobby, neighbours through the walls, the town and port as a far hum; doors, steps upstairs, the lift | the lobby at night, rain at the street door, neighbours faint; radiators, steps above, a late car on the wet street |
+| Flats (1-3) | a dead-night room tone, rain on the windows; radiators, pipes, settling, a ship's horn | room tone, life through the walls, the town far off; doors, steps above, a toilet, a vacuum next door, the lift | night room tone, a quiet TV through a wall, rain on the windows; radiators, a door, steps above, settling |
+| Roof | rooftop wind, rain, the harbour wall and a far town; gusts rattling a frame, the ship's horn, a far siren | wind, the harbour and the port by day; gusts, the ship's horn, a far siren | wind, rain, the harbour at night |
+
+The Deadline's beds (`stages: [deadline]`) come before the afternoon's in the YAML; the afternoon beds have no `stages`
+and are the fallback for `state.today` (the validator wants one stage-less bed per floor and state). Unity already picks
+by `StoryMatch.Stage` (`Soundscape.Bed(..., HarrowSounds.StageName(m.Stage))`). The televisions (lounge, the Pryces)
+are positional loops marked `stages: [deadline]`: in the afternoon nobody has one on. `HarrowAmbience.PlaceEmitters`
+must test `Soundscape.EmitterPlays(e.Def, _state, _stageName)` instead of the states alone (until then the TVs also
+play in the afternoon). Rain at night is kept: Tomorrow (23:52, the same night) has it.
+
+**Still to cut** (not made: clips land in `unity/Assets/Resources/HarrowAudio/` and need `tools/hl/sfx_harrow.py` and a
+listen): the recordings are already in `audio_incoming/` (`West Wolf - Distant Cities And Morning Parks` for a dry
+daytime street with birds, the town bed's daytime part that `harbour()` keeps out; `West Wolf - Quiet School Ambiences`
+for children; `InspectorJ - Essentials 04 Chains` for a door chain).
+- `amb_street_day` (loop): dry traffic far off, birds, a bus; replaces `amb_port_city` in the Today beds.
+- `os_children_street` (one-shot, outside): school out about 15:35; then an `event.school_out` with `sound.children_street`
+  can go back into the case's timeline (it was taken out because no clip exists).
+- `os_dog_far`, `os_radio_through_wall` (one-shots, `life`): the afternoon flats.
+- `os_bus_late` (one-shot, outside): the last bus pulling away, for the Deadline's ground bed (now a wet car).
+- `cue_door_chain`: Mrs Rook's chain (`sound.door_chain`, now a door through a wall); `cue_cap_lifted` (`sound.cap_lifted`,
+  now the bottle clink, quieter).
 
 Zones add a room's own layer (boiler room, stair core with or without the lift, corridors, motor room, darkroom).
 Positional loops (nearest win, muffled through a wall or floor): the boiler, laundry and basement tubes (failing in

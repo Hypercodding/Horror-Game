@@ -163,7 +163,8 @@
         "height_m": {"type": "number", "minimum": 0, "maximum": 3},
         "radius_m": {"type": "number", "exclusiveMinimum": 0},
         "volume": {"$ref": "#/$defs/volume"},
-        "states": {"type": "array", "items": {"$ref": "#/$defs/state"}}
+        "states": {"type": "array", "items": {"$ref": "#/$defs/state"}},
+        "stages": {"type": "array", "items": {"enum": ["tomorrow", "today", "deadline"]}, "description": "Narrows the states to stages; empty: every stage."}
       }
     }
   }

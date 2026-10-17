@@ -16,6 +16,13 @@ namespace HollowLaws.Sim.Story
         LeaveScene = 5,
         /// <summary>Tomorrow: a Warden's hands on the scene (A = wind_clock or safelight, B = the fixture id or null): Match.UseCounter.</summary>
         UseCounter = 6,
+        /// <summary>Today/Deadline: pick up a story item lying within reach (A = item id), e.g. contact sheets an away
+        /// Warden dropped (D-21).</summary>
+        PickUp = 7,
+        /// <summary>Today: ask to let the clock run on (A = "HH:MM", or "+N" minutes; null or "" withdraws the ask). Solo it
+        /// runs at once; with several people it runs when every Warden in play has asked (the earliest time asked wins).
+        /// Refused while anyone is in a conversation, hunted, or away. <see cref="StoryMatch.WhyNotWait"/>.</summary>
+        Wait = 8,
     }
 
     /// <summary>

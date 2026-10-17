@@ -14,8 +14,10 @@ Lines in *(brackets)* are subtitles for sounds or stage directions.
 Dennis Harker in 3D photographs everyone in Harrow Court: through windows, on the stairs, at the bus stop. Seven
 years ago one of his frames was a girl at a ferry rail: your sister. Irene Vale in 2B saw the pictures. She recognised
 the face from the MISSING posters and told him on Tuesday that she would write to the police. On Wednesday he asked the
-porter which milk crate was 2B's. On Thursday afternoon at 17:39 he goes down to the laundry in gloves and doctors the
-Vales' pint with darkroom toner, then presses the foil cap back. The pint waits in its crate. At about 23:12 Irene pulls her milk up on the dumbwaiter, the
+porter which milk crate was 2B's. The dairy leaves the residents' milk in the laundry crates at dawn. On Thursday
+afternoon at 16:30, under cover of Mr Hurst's piano, he goes down to the laundry in gloves and doctors the Vales' pint
+with darkroom toner, then presses the foil cap back; at 17:30 he goes down again to look at it (the cap's second
+crease). The pint waits in its crate. At about 23:12 Irene pulls her milk up on the dumbwaiter, the
 way the residents do. At 23:15 she makes tea, and at 23:20 she collapses. Harker climbs down the shaft and comes through
 the hatch for the photographs and the letter. She is still alive, so he uses the knife from her own block. He leaves the
 way he came. At 23:31 Martin comes home off the back shift, finds her and pulls the knife out. The police take him.
@@ -131,26 +133,27 @@ Proves: She died at 23:20.; Martin came home after she was dead.
 > Collapse before wound. Flushed skin. Almond odour at mouth.  
 > Retain: cup, milk bottle. Query poison.  
 
-<sub>Checked against the sim (unchanged night): event.collapse 23:20–23:20; event.martin_finds_body 23:31–23:32</sub>
+<sub>Checked against the sim (unchanged night, for most of each stated time): event.collapse 23:20–23:20; event.martin_finds_body 23:31–23:32</sub>
 
 #### CCTV log card, lobby, tape 4  
 `clue.cctv_tape` · room.lobby · **key** · handwriting: Ade Okafor  
 Proves: Martin came home after she was dead.
 
 > HARROW CT - LOBBY CAMERA - TAPE 4 - THURS  
-> 15:00 Tape in. Dalton's milk van, crates to laundry.  
+> 15:00 Tape in.  
 > 15:20 Nurse, 2D, out to work.  
+> 15:50 Mrs Vale, 2B, in from school.  
 > 23:31 Mr Vale, 2B, in off the back shift.  
 > No other callers. Street door locked 20:00 on. A.O.  
 
-<sub>Checked against the sim (unchanged night): event.martin_arrives 23:31–23:31</sub>
+<sub>Checked against the sim (unchanged night, for most of each stated time): event.nurse_leaves 15:20–15:20; event.irene_home 15:50–15:50; Irene Vale in room.lobby 15:50–15:50; event.martin_arrives 23:31–23:31</sub>
 
 #### Dalton's Dairy delivery chit  
 `clue.crate_tag` · room.laundry  
 Proves: The poison was in the milk, and the milk sat in the laundry crate store.
 
 > DALTON'S DAIRY - ROUND 14 - HARROW COURT  
-> Delivered Thurs 15:00. Crates by the dumbwaiter, laundry.  
+> Delivered Thurs 06:40. Crates by the dumbwaiter, laundry.  
 > Residents pull up their own. Do NOT leave on landings.  
 > 2B - 1 pt gold top - PAID  
 > 1A - 1/2 pt - owes 2 wks  
@@ -199,29 +202,31 @@ Proves: The killer came and went through the dumbwaiter hatch.; Dennis Harker in
 Proves: She died at 23:20.; The killer came and went through the dumbwaiter hatch.
 
 > THURS.  
-> 15.46 Okafor. Rounds. Whistling again.  
-> 16.01 Mrs Vale down for the post. Still in her slippers.  
-> 17.31 3D down. Gloves on. Indoors in gloves.  
-> 17.52 3D up again. Quick.  
+> 15.12 Okafor. Rounds. Whistling again.  
+> 15.50 Mrs Vale in from school. Twenty minutes at his desk, talking.  
+> 16.33 3D down. Gloves on. Indoors in gloves.  
+> 16.58 3D up again. Quick.  
+> 17.33 3D down AGAIN. Gloves.  
+> 17.53 3D up.  
 > 23.03 Okafor. Rounds. Not whistling.  
 > 23.20 Something heavy went over upstairs. Then the shaft. Knock. Knock.  
 > 23.20 to 23.31 NOBODY on the stairs. I was at my door.  
 > 23.31 Mr Vale up. Running by the top.  
 > Who uses the shaft??  
 
-<sub>Checked against the sim (unchanged night): Ade Okafor in room.1_corridor 15:45–16:00; Irene Vale in room.lobby 16:00–16:45; Dennis Harker in room.laundry 17:30–17:52; Ade Okafor in room.1_corridor 23:00–23:06 (off stage, in the time jump: checked against his schedule); event.collapse 23:20–23:20; event.harker_via_dumbwaiter 23:20–23:20; Dennis Harker never in room.1_stair 23:20–23:30; Dennis Harker never in room.1_corridor 23:20–23:30; event.martin_arrives 23:31–23:31</sub>
+<sub>Checked against the sim (unchanged night, for most of each stated time): Ade Okafor in room.1_corridor 15:12–15:12; Irene Vale in room.lobby 15:50–16:09; event.rook_sees_harker 16:33–16:33; Dennis Harker in room.laundry 16:37–16:54; Dennis Harker in room.laundry 17:38–17:49; Ade Okafor in room.1_corridor 23:00–23:06 (off stage, in the time jump: checked against his schedule); event.collapse 23:20–23:20; event.harker_via_dumbwaiter 23:20–23:20; Dennis Harker never in room.1_stair 23:20–23:30; Dennis Harker never in room.1_corridor 23:20–23:30; event.martin_arrives 23:31–23:31</sub>
 
 #### The porter's round book  
 `clue.round_book` · room.lobby · handwriting: Ade Okafor  
 Proves: The poison was in the milk, and the milk sat in the laundry crate store.; Dennis Harker in 3D did it.
 
 > WEDS. 21.10 Mr Harker (3D) at desk. Asked which crate is 2B's. Says he owes them a pint.  
-> THURS. 15.45 Round. B: crates in, 2B pint in its crate. Boiler 60. Cages locked.  
+> THURS. 15.10 Round. B: crates in, 2B pint in its crate. Boiler 60. Cages locked.  
 > 1: Pryces at it again. 2: Mr Hurst's door open, told him. 3: 3D chemical smell. Spoke to him before.  
 > 23.00 Round. 1, 2, 3 quiet. 2B kettle on. 3D red light under door.  
 > 23.12 Round done. Did not get down to B.  
 
-<sub>Checked against the sim (unchanged night): Ade Okafor in room.laundry 15:45–16:21; Ade Okafor in room.3_corridor 23:00–23:12; Ade Okafor never in room.laundry 23:00–23:12</sub>
+<sub>Checked against the sim (unchanged night, for most of each stated time): Ade Okafor in room.laundry 15:25–15:44; Ade Okafor in room.3_corridor 23:00–23:12 (partly in the time jump: those minutes checked against the schedule); Ade Okafor never in room.laundry 23:00–23:12 (partly in the time jump: those minutes checked against the schedule)</sub>
 
 #### Under the bed  
 `clue.under_bed` · room.2b_bedroom · handwriting: Irene Vale  
@@ -232,7 +237,6 @@ Proves: Irene saw his photographs, and one of them was of your sister.; Dennis H
 > On the back, in Irene's pencil: 'Same girl. 3D. Frame 36. Tell police Thurs.'  
 > Under it, a phone number written twice and underlined.  
 > It is the number of the phone on your desk.  
-
 ### The echoes: Irene's last minutes
 
 | Scene time | Room | Story time | What you hear / see |
@@ -285,14 +289,24 @@ Variant if `clue.under_bed` was read: she opens with *"You looked."*, then a bre
 
 ## 4. Today: Thursday, 15:00 to 18:00 (about 11 minutes), then the jump to 23:10
 
-The same building, alive, in daylight (owner decision D-24): afternoon sun through the windows. TVs mutter through the
-walls, the Pryces row in 1C, the nurse in 2D goes out at 15:20, and Mr Hurst's piano starts at 16:30 (a clock you can
-hear). At 17:00 the phone on the porter's desk rings. Ade answers: *"Harrow Court." … "Hello?" … "Yes. Yes, there
-are."* He hangs up and looks at you. The baby in 3B cries at 17:15.
+The same building, alive, in daylight (owner decision D-24): afternoon sun through the windows, housework through
+the walls. Ade goes up on his three o'clock round at 15:10 (the lobby is empty until 15:45), the nurse in 2D goes out at
+15:20, the Pryces row in 1C. Irene is at school: she comes in by the street door at 15:50 with her exercise books and
+spends twenty minutes at the porter's desk with the post, then goes up to mark in her living room. Mr Hurst's piano
+starts at 16:30 (a clock you can hear), and under it Harker goes down to the laundry; Mrs Rook's chain rattles as he
+passes, and she will tell you about it. At 17:00 the phone on the porter's desk rings. Ade answers: *"Harrow Court."
+… "Hello?" … "Yes. Yes, there are."* He hangs up and looks at you. The baby in 3B cries at 17:15. At 17:30 Harker goes
+down again. While he is down (about 16:30–17:00 and 17:30–17:55) his darkroom is empty: two chances at the contact
+sheets, and the milk can be swapped any time after his first trip.
+
+Nothing needs you every minute. A Warden can **wait** (sit it out until a time, at most half an hour at once): the sim
+runs the afternoon on, and stops early if anyone notices you. With friends, everyone in play has to ask; nobody can
+wait through a conversation, a hunt, or a friend who has dropped out.
 
 At 18:00 the clock jumps to 23:10 and the Deadline begins, at night. The evening is not played: everyone is where the
 night has them (Irene in her kitchen with the kettle on, Ade on his eleven o'clock round, Harker in his darkroom), and
-whatever you changed in the afternoon still holds.
+whatever you changed in the afternoon still holds. You are put on the stair landing of your floor (the lobby on the
+ground floor): nobody finds you standing in their kitchen five hours later, and a chase ends with the afternoon.
 
 People keep their schedules. They notice you, they talk (short lines, 2–3 choices, trust −2…+3), and each says something
 when they catch you where you shouldn't be. Nobody here is a monster. The danger is being seen, being late, and what your
@@ -303,17 +317,20 @@ changes do.
 
 | Time | Event | Needs / blocked by | Sound |
 |---|---|---|---|
-| 15:20 | `event.nurse_leaves` |  | The street door: buzzer, lock, rain, the heavy door sighing shut. |
+| 15:00–23:19 | `event.harker_alerted_search` | harker_alerted, sheets_taken / not harker_searching |  |
+| 15:20 | `event.nurse_leaves` |  | The street door: the lock, the street for a second, the heavy door sighing shut. |
 | 15:30 | `event.pryces_argue_1` |  | Through the 1C wall: a row, two voices, words lost. A door slammed. A laugh, then worse. |
+| 15:50 | `event.irene_home` |  | The street door: the lock, the street for a second, the heavy door sighing shut. |
 | 16:30 | `event.piano` |  | 2A: a slow nocturne on an upright piano, a little out of tune. A clock you can set by. |
+| 16:30–16:55 | `event.rook_sees_harker` |  | 1A: a door opened on its chain, an inch, as someone goes by on the stairs. Then shut. |
+| 16:35–16:55 | `event.milk_poisoned` |  | Laundry: two milk bottles touch. Glass on glass. Small and very clear. |
 | 16:55 | `event.pryces_argue_2` |  | Through the 1C wall: a row, two voices, words lost. A door slammed. A laugh, then worse. |
 | 17:00 | `event.lobby_phone` |  | The porter's desk phone. Ade: 'Harrow Court.' Pause. 'Hello?' Pause. 'Yes. Yes, there are.' He hangs up and looks at you. |
 | 17:15 | `event.baby_cries` |  | A baby crying in 3B, through the ceiling, then hushed. |
-| 17:39–17:52 | `event.milk_poisoned` |  | Laundry: two milk bottles touch. Glass on glass. Small and very clear. |
-| 17:52–23:19 | `event.harker_misses_sheets` | sheets_taken |  |
-| 15:00–23:19 | `event.harker_alerted_search` | harker_alerted, sheets_taken / not harker_searching |  |
+| 17:30–17:50 | `event.harker_checks_milk` |  | Laundry: a foil cap eased off a bottle, slowly, and pressed back down. |
 | 17:45 | `event.pryces_argue_3` |  | Through the 1C wall: a row, two voices, words lost. A door slammed. A laugh, then worse. |
-| 18:00 → 23:10 | *the time jump* |  | (The evening passes off stage.) |
+| 17:50–23:19 | `event.harker_misses_sheets` | sheets_taken |  |
+| 18:00 → 23:10 | *the time jump* |  | (The evening passes off stage. Every Warden is put on the stair landing of their floor, or in the lobby on the ground floor.) |
 | 23:15 | `event.tea_drunk` |  / not irene_engaged | 2B's kettle clicks off. Water poured. A spoon. |
 | 23:15 | `event.tea_skipped` | irene_engaged / not tea_drunk |  |
 | 23:15 | `event.irene_poisoned` | tea_drunk, milk_poisoned / not milk_swapped |  |
@@ -329,7 +346,7 @@ changes do.
 | 23:20–23:30 | `event.photos_taken` | harker_in_flat / not harker_gone |  |
 | 23:25 | `event.police_called` | porter_told | A rotary phone dialled, slowly. Three digits, or a long number for the docks. |
 | 23:30 | `event.irene_dies_of_poison` | irene_collapsed / not irene_dead |  |
-| 23:31 | `event.martin_arrives` |  / not martin_home | The street door: buzzer, lock, rain, the heavy door sighing shut. |
+| 23:31 | `event.martin_arrives` |  / not martin_home | The street door: the lock, the street for a second, the heavy door sighing shut. |
 | 23:31–23:40 | `event.martin_finds_body` | irene_dead / not martin_dead, martin_suspect |  |
 | 23:33 | `event.police_arrive` | police_called | Sirens, two cars, coming up the hill. Blue light across the stairwell glass. |
 | 23:34 | `event.police_arrest_harker` | police_on_scene, harker_seen |  |
@@ -343,32 +360,33 @@ Trust runs −2…+3. A line is said once; the first unused line whose time, tru
 
 *Voice:* 41, primary teacher. Dry, quick, kind underneath. Clips her words when she's frightened.  
 *Starting trust:* 0  
-*Schedule:* 15:00–16:00 room.2b_living; 16:00–16:45 room.lobby; 16:45–23:05 room.2b_living; 23:05–23:40 room.2b_kitchen
+*Starts:* off-site (at school until the bell)  
+*Schedule:* 15:00–15:50 offsite; 15:50–16:10 room.lobby; 16:10–23:05 room.2b_living; 23:05–23:40 room.2b_kitchen
 
 *Notices you in room.2b_hall, room.2b_kitchen, room.2b_living* (trust -1 (once) (not if trust ≥ 2)): "What are you doing in my flat? Out, or I shout for Mr Okafor."  
 
-**`dlg.irene.post`** <sub>(15:00–18:00)</sub>  
-*At the mailboxes. She doesn't turn round straight away.*  
-**IRENE:** You're not from this building. Who are you looking for?  
+**`dlg.irene.post`** <sub>(15:50–18:00)</sub>  
+*Coat still on, a bag of exercise books on one arm. She doesn't look up straight away.*  
+**IRENE:** I've had thirty eight-year-olds all day. You're not from this building. Who are you looking for?  
 - *“The council sent me about the hatches.”* (+1) → About time. Ours knocks at night. Nobody believes me.
 - *“Someone here takes photographs of people.”* (+1, sets irene_warned) → Not here. Not in the lobby. Mr Okafor hears everything.
 - *“Your husband asked me to look in on you.”* (-1) → Martin doesn't ask anybody anything. Excuse me.
 
-**`dlg.irene.photos`** <sub>(15:00–18:00; trust ≥ 1; needs irene_warned)</sub>  
-*On the stairs, out of the porter's hearing. She keeps her voice low.*  
+**`dlg.irene.photos`** <sub>(15:50–18:00; trust ≥ 1; needs irene_warned)</sub>  
+*She keeps her voice low, though there's nobody near enough to hear.*  
 **IRENE:** You said photographs. Whose?  
 - *“The man in 3D. Harker.”* (+1) → So I'm not going mad. Good. That's something.
 - *“I don't know yet. I hoped you did.”* (+0) → I might. I haven't decided about you.
 
-**`dlg.irene.again`** <sub>(15:00–23:40; trust ≥ 1)</sub>  
+**`dlg.irene.again`** <sub>(15:50–23:40; trust ≥ 1)</sub>  
 **IRENE:** You again. Say what you came to say.  
 - *“I think you're in danger tonight.”* (+1) → From who? No. Don't. I think I know.
 - *“Just being neighbourly.”* (+0) → Nobody in this building is neighbourly. Except Mr Hurst.
 - *“What time do you go to bed?”* (-1) → That's a very strange thing to ask a woman on her own.
 
-**`dlg.irene.letter`** <sub>(15:00–18:00; trust ≥ 2; needs irene_warned)</sub>  
+**`dlg.irene.letter`** <sub>(15:50–18:00; trust ≥ 2; needs irene_warned)</sub>  
 **IRENE:** I've written to the police about him. It's on the sideboard. I haven't posted it.  
-- *“Post it tonight. Don't wait.”* (+0) → The box isn't emptied till morning. Morning's soon enough.
+- *“Post it now. Don't wait.”* (+0) → And have him watch me walk to the box? It can go in the morning.
 - *“One of his pictures is of my sister.”* (+1) → The girl on the posters. Seven years. Oh, love.
 - *“Don't be on your own at eleven.”* (+0) → I'm always on my own at eleven. Martin's on the back shift.
 
@@ -415,11 +433,12 @@ Trust runs −2…+3. A line is said once; the first unused line whose time, tru
 
 *Voice:* 53, photographer. Soft, warm, unhurried. Always offering help. Uses your name once he has it.  
 *Starting trust:* 0  
-*Schedule:* 15:00–17:30 room.3d_darkroom; 17:30–17:52 room.laundry; 17:52–23:40 room.3d_darkroom
+*Schedule:* 15:00–16:30 room.3d_darkroom; 16:30–16:55 room.laundry; 16:55–17:30 room.3d_darkroom; 17:30–17:50 room.laundry; 17:50–23:40 room.3d_darkroom
 
 *Notices you in room.3d_living, room.3d_darkroom* (trust -2, sets harker_alerted): "This is a darkroom. You'll fog the prints. Out, please. Now."  
-*Hunting (while `harker_searching`):* "Hello? It's only Dennis. From the third floor." / "I'm not cross. I'd just like them back." / "You'll get lost on these stairs. Everybody does." / "The lights go off halfway up. I always count the steps."  
+*Hunting (while `harker_searching`):* "Hello? It's only Dennis. From the third floor." / "I'm not cross. I'd just like them back." / "You'll get lost on these stairs. Everybody does." / "Seventy-two steps to the top. I always count them."  
 *On catching you:* "There. That wasn't so hard, was it? Now. Smile."  
+*Finding his item on the floor (dropped by a Warden who went away, D-21):* sets sheets_recovered, clears harker_searching, sheets_taken  
 
 **`dlg.harker.stairs`** <sub>(15:00–23:40)</sub>  
 *A camera on a strap round his neck. He's smiling before you speak.*  
@@ -434,16 +453,16 @@ Trust runs −2…+3. A line is said once; the first unused line whose time, tru
 - *“Which flats still have the old hatches?”* (-1, sets harker_alerted) → What a funny thing to want to know.
 - *“Could I see your photographs?”* (+1) → One day. They're never quite ready.
 
-**`dlg.harker.late`** <sub>(17:52–23:40; needs harker_alerted)</sub>  
+**`dlg.harker.late`** <sub>(16:55–23:40; needs harker_alerted)</sub>  
 **DENNIS:** Still here? That's a long visit. Who did you say you were seeing?  
 - *“Mrs Rook.”* (+0) → Dorothy! She never mentioned you. She mentions everyone.
-- *“Nobody. I'm leaving.”* (+0) → Mind the stairs. The lights go off halfway.
+- *“Nobody. I'm leaving.”* (+0) → Mind the stairs. People fall on these stairs.
 
 #### Ade Okafor (porter, home room.g1_living)
 
 *Voice:* 58, the porter. Formal, warm, proud. Says 'this building' like other people say 'my family'.  
 *Starting trust:* 0  
-*Schedule:* 15:00–15:45 room.lobby; 15:45–16:20 round: room.1_corridor → room.2_corridor → room.3_corridor → room.b_passage → room.laundry; 16:20–23:00 room.lobby; 23:00–23:12 round: room.1_corridor → room.2_corridor → room.3_corridor; 23:12–23:40 room.lobby
+*Schedule:* 15:00–15:10 room.lobby; 15:10–15:45 round: room.1_corridor → room.2_corridor → room.3_corridor → room.b_passage → room.laundry; 15:45–23:00 room.lobby; 23:00–23:12 round: room.1_corridor → room.2_corridor → room.3_corridor; 23:12–23:40 room.lobby
 
 *Notices you in room.2b_hall, room.2b_kitchen, room.2b_living, room.3d_living, room.3d_darkroom, room.1a_hall, room.2a_living* (trust -1, sets porter_suspicious): "Excuse me! That is somebody's home. Out. Now, please."  
 *Notices you in room.1_corridor, room.2_corridor, room.3_corridor, room.b_passage, room.laundry* (trust +0, sets porter_saw_players (once)): "Hello. Visitors stay where I can see them, please."  
@@ -453,7 +472,7 @@ Trust runs −2…+3. A line is said once; the first unused line whose time, tru
 **ADE:** Can I help you? Visitors sign the book.  
 - *“Of course. (Sign the book.)”* (+1) → Thank you. This is not a hotel, but it is not a doss-house either.
 - *“I'd rather not.”* (-1) → Then you are not visiting. You are trespassing. Politely.
-- *“I'm here to see Mrs Vale.”* (+0) → Two B. She'll be in. She's always in on a Thursday.
+- *“I'm here to see Mrs Vale.”* (+0) → Two B. She's at the school till half three. Then she's always in on a Thursday.
 
 **`dlg.ade.proud`** <sub>(15:00–23:40; trust ≥ 1)</sub>  
 **ADE:** Twenty-two years I've kept this building. You could eat off that floor.  
@@ -463,7 +482,7 @@ Trust runs −2…+3. A line is said once; the first unused line whose time, tru
 **`dlg.ade.rounds`** <sub>(17:15–18:00; trust ≥ 1)</sub>  
 **ADE:** I go up on my round at eleven. Don't be where you shouldn't be.  
 - *“I'll wait down here.”* (+0) → Good. Sit. Nobody sits on that bench.
-- *“Will you check the laundry?”* (+0) → Laundry is quarter to four. Eleven, I do the floors.
+- *“Will you check the laundry?”* (+0) → Laundry is my three o'clock round. Eleven, I do the floors.
 
 **`dlg.ade.people`** <sub>(15:00–23:40; trust ≥ 2)</sub>  
 **ADE:** Ask me about anybody. I know them all. That's the job.  
@@ -475,6 +494,7 @@ Trust runs −2…+3. A line is said once; the first unused line whose time, tru
 
 *Voice:* 81, widow. Sharp, precise, never raises her voice. Every sentence sounds like a verdict.  
 *Starting trust:* -1  
+*Walks at:* 0.45 m/s  
 *Schedule:* 15:00–23:40 room.1a_hall
 
 *Notices you in room.1_corridor* (trust +0, sets rook_saw_players (once)): "(Behind her door.) I can see you. I'm writing you down."  
@@ -486,9 +506,15 @@ Trust runs −2…+3. A line is said once; the first unused line whose time, tru
 - *“Keep an eye on the stairs tonight.”* (+1, sets rook_watching) → I always watch the stairs. Who's asking me to?
 - *“Just passing, love.”* (-1) → Nobody passes the first floor. They go up or they go down.
 
+**`dlg.rook.down`** <sub>(16:30–18:00; needs rook_saw_harker)</sub>  
+*The chain is off for once. She has her notebook open against the door frame.*  
+**DOROTHY:** Him from 3D just went down. Gloves on. Who wears gloves in his own building?  
+- *“Down where?”* (+0) → The cellar. The laundry. Where the milk sits. You work it out.
+- *“Write it down, Mrs Rook. The time too.”* (+1) → I always write the time. That's the point of writing.
+
 **`dlg.rook.who`** <sub>(15:00–23:40; trust ≥ 0)</sub>  
 **DOROTHY:** Still here. What is it you want?  
-- *“Who goes up and down these stairs?”* (+1) → The porter. The Vale woman, for her post. The photographer, when he thinks I'm asleep.
+- *“Who goes up and down these stairs?”* (+1) → The porter. The Vale woman, for her post. The photographer, when he thinks I'm not looking.
 - *“Do you know Irene Vale?”* (+0) → Teacher. Says good morning. Husband slams doors.
 
 **`dlg.rook.book`** <sub>(15:00–23:40; trust ≥ 1)</sub>  
@@ -498,13 +524,14 @@ Trust runs −2…+3. A line is said once; the first unused line whose time, tru
 
 **`dlg.rook.gloves`** <sub>(15:00–23:40; trust ≥ 2)</sub>  
 **DOROTHY:** One thing. Then you go.  
-- *“Tell me.”* (+0) → Him from 3D goes down to the cellar most days. Half past five. In gloves.
+- *“Tell me.”* (+0) → Him from 3D goes down to the cellar. Twice today. Half four, half five. In gloves.
 - *“Will you watch the stairs for me?”* (+1, sets rook_watching) → I'll watch. I won't open. Not for anyone.
 
 #### Leonard Hurst (neighbour, home room.2a_living)
 
 *Voice:* 74, retired music teacher, widower. Soft, careful, apologetic. Fills silences with 'well'.  
 *Starting trust:* 0  
+*Walks at:* 0.45 m/s  
 *Schedule:* 15:00–23:40 room.2a_living
 
 *Notices you in room.2a_living* (trust +0 (once)): "Oh! You gave me a start. Well. Come in, since you're in."  
@@ -512,7 +539,7 @@ Trust runs −2…+3. A line is said once; the first unused line whose time, tru
 **`dlg.hurst.hatch`** <sub>(15:00–23:40)</sub>  
 *His door is open. He's in a cardigan at the piano, not playing.*  
 **LEONARD:** You hear things in these walls. A hatch, some nights. Somebody going up and down.  
-- *“Which nights?”* (+1) → Tuesdays. Thursdays. After my playing. Always after.
+- *“Which nights?”* (+1) → Tuesdays. Thursdays. Late, long after my playing.
 - *“Old buildings.”* (+0) → That's what Mr Okafor says. Well. Perhaps.
 - *“Do you play every day?”* (+1) → Half past four. Forty years. My wife liked the nocturnes.
 
@@ -556,10 +583,10 @@ actions, so the crew splits naturally: one keeps Irene talking or swaps the milk
 ### What the Wardens can do
 
 #### Swap the milk (`intervention.swap_milk`)
-act · room.laundry · 17:39–23:15. Needs one of: clue.almond_teacup, clue.milk_bottle, clue.crate_tag, clue.round_book.
+act · room.laundry · 16:35–23:15. Needs one of: clue.almond_teacup, clue.milk_bottle, clue.crate_tag, clue.round_book.
 
 > *2B's foil cap gives under your thumb. It has been lifted before.* <sub>[sound.bottle_clink]</sub>  
-> *You put a clean pint in its place. The other one is warm.*  
+> *You put a clean pint from the spare crate in its place. The doctored one goes in your coat.*  
 
 #### Lock the dumbwaiter hatch (`intervention.lock_hatch`)
 act · room.2_stair, room.2b_kitchen · 15:00–23:20. Needs one of: clue.unlatched_hatch, clue.wet_footprints, clue.hatch_scrape, clue.rook_notebook.
@@ -583,7 +610,7 @@ engage · beside Irene Vale · 23:10–23:16. Needs one of: clue.almond_teacup, 
 > **IRENE VALE:** Fine. Go, then. Go on.  
 
 #### Tell the porter (`intervention.tell_porter`)
-act · room.lobby · 15:00–23:24.
+act · room.lobby · 15:00–23:24. Needs Ade Okafor's trust ≥ 1.
 
 > **YOU:** Ring the police at twenty-five past eleven. Flat 2B.  
 > **ADE OKAFOR:** Twenty-five past? You can't know a thing like that.  
@@ -598,10 +625,9 @@ act · room.3d_darkroom · 15:00–23:19. Needs one of: clue.contact_sheet_scrap
 #### Bring Martin home early (`intervention.bring_martin_early`)
 act · room.lobby · 15:00–23:12. Needs one of: clue.cctv_tape, clue.knife, clue.coroner_tag. Needs Ade Okafor's trust ≥ 1.
 
-> **YOU:** Ring the docks. Get Martin Vale home early tonight.  
-> **ADE OKAFOR:** Dock office? Ade Okafor, Harrow Court. Martin Vale, please. <sub>[sound.phone_dial]</sub>  
-> **ADE OKAFOR:** Martin. No, she's fine. Just get off early tonight, lad. Yes. Early.  
-
+> **YOU:** Ring the docks. Get word to Martin Vale: home early tonight.  
+> **ADE OKAFOR:** Dock office? Ade Okafor, Harrow Court. A message for Martin Vale, please. <sub>[sound.phone_dial]</sub>  
+> **ADE OKAFOR:** He's on the cranes. They'll let him off a quarter of an hour early. Best they can do.  
 
 ## 6. Home: the eleven endings
 
@@ -628,11 +654,11 @@ Martin came home early and Harker came through the hatch. The photo shows two bo
 
 **The paper.** *The Harbour Evening Post, Friday 14 March*  
 **TWO DEAD IN HARROW COURT FLAT**  
-*Husband left night shift early after call from home*
+*Husband let off back shift early after message from porter*
 
 > A husband and wife were found dead in their second-floor flat at Harrow Court, Sallow Hill, late on Thursday.
 >
-> Martin Vale, 44, a docker, had left his shift early after a telephone call. He was found in the kitchen beside his wife, Irene, 41, a teacher at St Brendan's Primary.
+> Martin Vale, 44, a docker, had been let off his back shift early after the building's porter telephoned the docks. He was found in the kitchen beside his wife, Irene, 41, a teacher at St Brendan's Primary.
 >
 > Police said the deaths were not being treated as a domestic matter. A spokesman would not say whether anyone else was being sought.
 >
@@ -1010,3 +1036,9 @@ position:
    no rule reads them yet. Sound cover and an extra witness would need sim rules (P5).
 4. **Voices:** the cast notes are written for actors (owner's call, research/31 §12.3). Text-only works as is.
 5. The Echo notes (§8) and the photo briefs above are for P4 and the art phase.
+6. **The afternoon (D-24 audit, 2026-10-17):** Irene now teaches until the bell and is in at 15:50; the milk is a dawn
+   delivery; Harker goes down twice (16:30, 17:30), so the sheets have two windows and the milk can be swapped from
+   16:35; he still misses the sheets only after his second trip, so the hunt starts near 17:52 as before and the outcome
+   table is unchanged. Creative calls left open: whether Harker should notice a swapped pint on his 17:30 visit (a
+   second chance for him: today he only looks); whether the porter needing trust 1 before he will ring the police is
+   right; the spoken numbers ("Seventy-two steps to the top", "thirty eight-year-olds").

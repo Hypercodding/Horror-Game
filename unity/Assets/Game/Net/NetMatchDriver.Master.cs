@@ -211,8 +211,10 @@ namespace HollowLaws.Net
         private void OnAway(int sender)
         {
             var slot = SlotOfPeer(sender);
-            if (slot == null || Match == null) return;
-            Match.Background(slot.PlayerId, "away");
+            if (slot == null) return;
+            if (Story != null) Story.Background(slot.PlayerId, "away");      // D-21 in a story stage too
+            else if (Match != null) Match.Background(slot.PlayerId, "away");
+            else return;
             slot.PeerId = -1;                 // its connection is going away; the rejoin brings a new one
             slot.HasPending = false;
         }
@@ -221,8 +223,10 @@ namespace HollowLaws.Net
         private void OnBye(int sender)
         {
             var slot = SlotOfPeer(sender);
-            if (slot == null || Match == null) return;
-            Match.Leave(slot.PlayerId, "left");
+            if (slot == null) return;
+            if (Story != null) Story.Leave(slot.PlayerId, "left");
+            else if (Match != null) Match.Leave(slot.PlayerId, "left");
+            else return;
             slot.PeerId = -1;
             slot.HasPending = false;
             Note("left", $"{slot.Name} left the case");
@@ -241,10 +245,17 @@ namespace HollowLaws.Net
         private void SeatLost(int peer)
         {
             var slot = SlotOfPeer(peer);
-            if (slot == null || Match == null) return;
+            if (slot == null || (Match == null && Story == null)) return;
             slot.PeerId = -1;
             slot.HasPending = false;
             slot.SilentAway = false;
+            if (Story != null)
+            {
+                if (!Story.Background(slot.PlayerId, "disconnected") && StoryAway(slot.PlayerId))
+                    Story.Emit("away", slot.PlayerId, "disconnected");
+                return;
+            }
+            if (Match == null) return;
             // already away because it went quiet: now it is known that the link is gone (the crew list says so)
             if (!Match.Background(slot.PlayerId, "disconnected") && Match.PlayerById(slot.PlayerId)?.Away == true)
                 Match.Emit("away", slot.PlayerId, "disconnected");

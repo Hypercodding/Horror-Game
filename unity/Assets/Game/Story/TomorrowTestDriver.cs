@@ -12,7 +12,8 @@ namespace HollowLaws.Game.Story
     /// <summary>
     /// Test only (-tomorrowtest): the story mode's whole loop on a device with no human (research/31 P3 "full loop"):
     /// office -> cabinet -> drawer -> the opening call -> Tomorrow (read the scene, understood too much, leave) -> home
-    /// (the evidence, the between-stages call) -> Today (talk to Irene, lock the hatch, swap the milk) -> the Deadline
+    /// (the evidence, the between-stages call) -> Today (WAIT, talk to Irene in the lobby at 15:52, lock the hatch, swap
+    /// the milk at 17:57) -> the time jump (the Warden placed on its landing) -> the Deadline
     /// (the save point) -> home (the paper, the voicemail, the drawer). A screenshot per step
     /// (tomorrow_shell_NN_name.png in the app's files folder: adb pull), "[TomorrowTest]" log lines and a JSON summary.
     /// Starts from a clean case save. Lives across scene loads.
@@ -76,6 +77,13 @@ namespace HollowLaws.Game.Story
 
         private static OfficeMenu Office => FindAnyObjectByType<OfficeMenu>();
 
+        /// <summary>After a teleport or the jump: the target floor and its neighbours are in (HarrowStreamer.Expect).</summary>
+        private static IEnumerator WaitForStreamer()
+        {
+            yield return null;
+            yield return WaitFor(() => HollowLaws.Game.Harrow.HarrowStreamer.Instance == null || HollowLaws.Game.Harrow.HarrowStreamer.Instance.Ready, 20f);
+        }
+
         private IEnumerator Run()
         {
             Log("start");
@@ -125,6 +133,7 @@ namespace HollowLaws.Game.Story
             foreach (var room in new[] { "room.2b_kitchen", "room.2b_living", "room.2b_bedroom", "room.lobby", "room.laundry", "room.2_stair", "room.3d_darkroom" })
             {
                 stage.TeleportTo(room);
+                yield return WaitForStreamer();
                 yield return new WaitForSecondsRealtime(0.5f);
                 foreach (var c in m.Scenario.Def.Clues)
                 {
@@ -141,6 +150,7 @@ namespace HollowLaws.Game.Story
             yield return new WaitForSecondsRealtime(1f);
             yield return Shot("understood");
             stage.TeleportTo("room.lobby");
+            yield return WaitForStreamer();
             yield return new WaitForSecondsRealtime(0.6f);
             stage.Command(new StoryCommand(StoryCommandKind.LeaveScene, stage.LocalId));
             yield return WaitFor(() => stage.Ended, 5f);
@@ -179,8 +189,25 @@ namespace HollowLaws.Game.Story
             yield return new WaitForSecondsRealtime(2.5f);
             Check("the clock reads 15:00", hud.ClockText.Contains("15:0"), hud.ClockText);
             yield return Shot("today_title");
-            stage.TeleportTo("room.2b_living");
-            yield return new WaitForSecondsRealtime(1.5f);
+            // WAIT (D-24 audit): solo, one ask runs the clock on at once (it may stop early if someone sees you)
+            yield return WaitFor(() => hud.WaitShown, 5f);
+            Check("the WAIT button shows in Today", hud.WaitShown && hud.WaitAllowed, hud.WaitCaption + " " + (m.WhyNotWait(stage.LocalId) ?? ""));
+            yield return Shot("today_wait");
+            int waitFrom = m.Minute;
+            hud.RequestWait("+30");
+            yield return WaitFor(() => m.Events.Exists(e => e.Kind == "wait_end"), 5f);
+            var waitEnd = m.Events.FindLast(e => e.Kind == "wait_end");
+            Check("WAIT runs the clock on", waitEnd != null && m.Minute > waitFrom, (waitEnd != null ? waitEnd.Detail : "no wait_end") + ", " + hud.ClockText);
+            yield return new WaitForSecondsRealtime(0.8f);
+            yield return Shot("today_waited");
+            // Irene comes home from school at 15:50 and stops in the lobby for the post: meet her there
+            stage.RunUntil("15:52");
+            var irene = m.Person("person.irene_vale");
+            var lobby = m.Map.Room("room.lobby").Center;
+            stage.TeleportTo("room.lobby", irene.Pos.X + 1.2f - lobby.X, irene.Pos.Y - lobby.Y);
+            yield return WaitForStreamer();
+            yield return new WaitForSecondsRealtime(0.5f);
+            Check("Irene is in the lobby at 15:52", m.RoomIdOf(irene.Pos) == "room.lobby", m.RoomIdOf(irene.Pos) + " " + hud.ClockText);
             Face(stage, "person.irene_vale");
             yield return new WaitForSecondsRealtime(0.8f);
             var actors = stage.GetComponent<StoryActors>();
@@ -190,7 +217,6 @@ namespace HollowLaws.Game.Story
             yield return new WaitForSecondsRealtime(0.5f);
             Check("Irene has a line for you", hud.CardOpen, hud.CardText);
             yield return Shot("dialogue");
-            var irene = m.Person("person.irene_vale");
             var line = m.CurrentLine(irene);
             if (line != null)
             {
@@ -199,27 +225,37 @@ namespace HollowLaws.Game.Story
                 hud.CloseCard();
                 stage.Command(new StoryCommand(StoryCommandKind.Talk, stage.LocalId, irene.Id, choice));
             }
-            yield return new WaitForSecondsRealtime(0.6f);
-            Check("the line was said", m.UsedDialogue.Count > 0);
+            yield return WaitFor(() => m.UsedDialogue.Count > 0, 5f);
+            Check("the line was said", m.UsedDialogue.Count > 0, (line != null ? line.Id : "no line") + " " + (m.LastRefusal ?? ""));
             stage.TeleportTo("room.2b_kitchen");
+            yield return WaitForStreamer();
             yield return new WaitForSecondsRealtime(0.8f);
             stage.Command(new StoryCommand(StoryCommandKind.Intervene, stage.LocalId, "intervention.lock_hatch"));
             yield return new WaitForSecondsRealtime(0.6f);
-            Check("the hatch is locked", m.HasFlag("hatch_locked"), m.WhyNot(stage.LocalId, "intervention.lock_hatch") ?? "");
+            Check("the hatch is locked", m.HasFlag("hatch_locked"), m.WhyNot(stage.LocalId, "intervention.lock_hatch") ?? m.LastRefusal ?? "");
             yield return Shot("hatch_locked");
+            // the milk: doctored about 16:35, Harker back down to look at it 17:30-17:50; swap it once he has gone
             stage.RunUntil("17:57");
             stage.TeleportTo("room.laundry");
+            yield return WaitForStreamer();
             yield return new WaitForSecondsRealtime(0.8f);
             string why = m.WhyNot(stage.LocalId, "intervention.swap_milk");
             stage.Command(new StoryCommand(StoryCommandKind.Intervene, stage.LocalId, "intervention.swap_milk"));
             yield return new WaitForSecondsRealtime(0.6f);
-            Check("the milk is swapped", m.HasFlag("milk_swapped"), why ?? "");
+            Check("the milk is swapped", m.HasFlag("milk_swapped"), why ?? m.LastRefusal ?? "");
             yield return Shot("milk_swapped");
 
             // ---------------------------------------------------------------- the Deadline
             stage.RunUntil("23:11");
-            yield return new WaitForSecondsRealtime(1.5f);
+            yield return new WaitForSecondsRealtime(0.5f);
+            yield return WaitForStreamer();
+            yield return new WaitForSecondsRealtime(1.0f);
             Check("the Deadline begins at 23:10", m.Stage == Stage.Deadline, hud.ClockText);
+            // the jump stood the Warden on its floor's landing ("placed"): the character went with it
+            var placed = m.PlayerById(stage.LocalId);
+            float off = placed != null ? new Vector2(stage.player.position.x - placed.Pos.X, stage.player.position.z - placed.Pos.Y).magnitude : -1f;
+            Check("the jump puts the Warden on the landing", placed != null && off >= 0f && off < 1.0f,
+                (placed != null ? m.RoomIdOf(placed.Pos) : "-") + $", {off:0.00} m from the sim");
             Check("the save point is written", stage.SavePointWritten && StorySaves.Load(Case)?.Resume != null);
             yield return Shot("deadline");
             stage.RunUntil("23:40");

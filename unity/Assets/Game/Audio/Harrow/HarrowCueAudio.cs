@@ -8,8 +8,8 @@ namespace HollowLaws.Game.Audio.Harrow
 {
     /// <summary>
     /// The case's sounds in the building (data/audio cues; research/31 §4.2, docs/tomorrow/case1_script.md): when the
-    /// story's timeline plays a `sound.*` presentation in Today or the Deadline (the street door at 21:15, the piano at
-    /// 22:00, the baby at 22:30, the kettle at 23:15...), it is heard from its room: in the room clear, through a wall
+    /// story's timeline plays a `sound.*` presentation in Today or the Deadline (the street door at 15:20, the piano at
+    /// 16:30, the baby at 17:15, the kettle at 23:15...), it is heard from its room: in the room clear, through a wall
     /// muffled, through a floor more so. And a stinger when a stage begins (Tomorrow, Today, the Deadline).
     /// Tomorrow's echoes and "understood" sounds are the Echo's (EchoAudio). Presentation only.
     /// </summary>

@@ -100,8 +100,10 @@ namespace HollowLaws.EditorTools.Harrow
                 bool northInside = r.Y + r.D < HarrowGeometry.D - HarrowGeometry.Outer - 0.05f;
                 float wy = northInside ? r.Y + r.D - HarrowGeometry.Partition / 2f : r.Y + HarrowGeometry.Partition / 2f;
                 var inward = northInside ? Vector3.back : Vector3.forward;
-                foreach (var (dx, h) in new[] { (-0.25f, 1.45f), (0.22f, 1.55f) })
-                    PutAt("SM_HwPhotoFrame", new Vector3(c.X + dx, y0 + h, wy), HarrowProps.Yaw(inward), parent, statics);
+                var spot = HarrowWalls.Clear(r, inward, c.X, 0.5f);         // the pair, clear of doors and windows
+                if (spot != null)
+                    foreach (var (dx, h) in new[] { (-0.25f, 1.45f), (0.22f, 1.55f) })
+                        PutAt("SM_HwPhotoFrame", new Vector3(spot.Value + dx, y0 + h, wy), HarrowProps.Yaw(inward), parent, statics);
             }
         }
 
@@ -154,6 +156,15 @@ namespace HollowLaws.EditorTools.Harrow
                 if (!map.TryRoom(f.Room, out var r) || r.Floor != floor) continue;
                 float x = f.Pos != null && f.Pos.Count >= 2 ? f.Pos[0] : r.X + r.W / 2f;
                 float y = f.Pos != null && f.Pos.Count >= 2 ? f.Pos[1] : r.Y + r.D - 0.1f;
+                // wall-hung fixtures hang on solid wall, never across a door or a window (owner play test 2026-10-17)
+                if (f.Kind == "mirror" || f.Kind == "clock")
+                {
+                    var wi = HarrowWalls.InwardAt(r, x, y);
+                    bool alongX = Mathf.Abs(wi.z) > 0.5f;
+                    var a = HarrowWalls.Clear(r, wi, alongX ? x : y, f.Kind == "mirror" ? 0.45f : 0.2f);
+                    if (a == null) { Debug.Log($"[Harrow] no clear wall for {f.Id} in {r.Id}"); continue; }
+                    if (alongX) x = a.Value; else y = a.Value;
+                }
                 var inward = Inward(r, x, y);
                 float yaw = HarrowProps.Yaw(inward);
                 string name = "FixtureArt_" + f.Id;

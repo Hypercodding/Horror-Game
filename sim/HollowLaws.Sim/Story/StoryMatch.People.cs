@@ -20,6 +20,7 @@ namespace HollowLaws.Sim.Story
         {
             foreach (var a in People)
             {
+                if (a.Offsite) Arrive(a);
                 if (a.Offsite) { a.Perceiving = 0; continue; }
                 var hunt = a.Def.Hunt;
                 if (hunt != null && Flags.Contains(hunt.While))
@@ -39,6 +40,32 @@ namespace HollowLaws.Sim.Story
             }
             foreach (var a in People) if (!a.Offsite) Perceive(a);
             foreach (var a in People) if (!a.Offsite && a.HuntTarget != null) TryCatch(a);
+            if (Dropped.Count > 0) foreach (var a in People) if (!a.Offsite) TryRecover(a);
+        }
+
+        /// <summary>The schedule entry in force at <see cref="Tick"/>, or -1.</summary>
+        private int ScheduleEntryNow(PersonAgent a)
+        {
+            var sched = a.Def.Schedule;
+            for (int i = 0; i < sched.Count; i++)
+                if (Tick >= Scenario.TickAt(sched[i].From) && Tick < Scenario.TickAt(sched[i].To)) return i;
+            return -1;
+        }
+
+        /// <summary>Someone out of the building whose schedule now has them in it (Irene in from school) comes in by the
+        /// street door (the map's entry) and walks on from there. Timeline moves bring people in their own way.</summary>
+        private void Arrive(PersonAgent a)
+        {
+            if (a.OverrideRoom != null) return;
+            int i = ScheduleEntryNow(a);
+            if (i < 0 || a.Def.Schedule[i].Room == "offsite") return;
+            a.Offsite = false;
+            a.Pos = Spot(a, Map.Entry.Id);
+            a.HasPath = false;
+            a.Path.Clear();
+            a.PathStep = 0;
+            a.RouteEntry = -1;
+            Emit("arrived", a.Id, Map.Entry.Id);
         }
 
         /// <summary>The schedule entry for now: a room to be in, or the next room of a route. Null: stay put.</summary>
@@ -70,19 +97,28 @@ namespace HollowLaws.Sim.Story
 
         /// <summary>
         /// The time jump between Today and the Deadline (today.to before deadline.from): the evening passes off stage.
-        /// Conversations end; each person is put where their schedule has them at deadline.from (a room, or the room of a
-        /// route they are part-way round, by the minutes gone), or where a timeline move sent them. A person who is
-        /// hunting keeps hunting from where they are. The Wardens stay where they stood. Flags carry over unchanged, so
-        /// whatever was done in Today still holds at night. Nothing here is random.
+        /// Conversations end, and any ask to wait. Each person is put where their schedule has them at deadline.from (a
+        /// room, or the room of a route they are part-way round, by the minutes gone), or where a timeline move sent them.
+        /// A chase ends ("hunt_end"): the hunter is put where his schedule says and loses whoever he was after; if he is
+        /// still searching (the flag holds) he starts his search again from there. Every Warden is put on the stair landing
+        /// of the floor they stood on ("placed": the phone must follow), and nobody reacts to anyone at the jump: what each
+        /// person perceives is taken afresh without a notice, so Irene does not find you in her kitchen after five hours.
+        /// Flags carry over unchanged, so whatever was done in Today still holds at night. Nothing here is random.
         /// </summary>
         private void JumpToDeadline()
         {
             for (int i = Engagements.Count - 1; i >= 0; i--) EndEngagement(i, "time_jump");
+            CancelWait("time_jump");
             int at = Scenario.DeadlineFrom;
             foreach (var a in People)
             {
                 var hunt = a.Def.Hunt;
-                if (hunt != null && Flags.Contains(hunt.While)) continue;
+                if (hunt != null && Flags.Contains(hunt.While))
+                {
+                    a.HuntTarget = null;
+                    a.HuntStep = 0;
+                    Emit("hunt_end", a.Id, "time_jump");
+                }
                 if (a.OverrideRoom != null) { if (!a.Offsite) Place(a, a.OverrideRoom); continue; }
                 var sched = a.Def.Schedule;
                 for (int i = 0; i < sched.Count; i++)
@@ -101,8 +137,26 @@ namespace HollowLaws.Sim.Story
                     break;
                 }
             }
+            foreach (var p in Players)
+            {
+                if (p.Left) continue;
+                p.Pos = p.PrevPos = LandingSpot(p.Pos.Floor, p.Index);
+                p.Sprinting = p.Crouching = false;
+                p.HoldInputUntilTick = Tick + JumpInputHoldTicks;
+                Emit("placed", p.Id, RoomIdOf(p.Pos));
+            }
+            foreach (var a in People)
+            {
+                int now = 0;
+                if (!a.Offsite) foreach (var p in Players) if (CanPerceive(a, p)) now |= 1 << p.Index;
+                a.Perceiving = now;                       // taken afresh, silently: no "noticed" for being where the jump put you
+            }
             Emit("time_jump", "story", Scenario.Def.Stages.Today.To + " " + Scenario.Def.Stages.Deadline.From);
         }
+
+        /// <summary>After the jump a Warden's inputs are ignored this long (1 s), so a phone still sending where its
+        /// Warden stood before the jump cannot walk it back; the phone teleports it on "placed".</summary>
+        public const int JumpInputHoldTicks = 20;
 
         private void Place(PersonAgent a, string room)
         {
@@ -119,22 +173,51 @@ namespace HollowLaws.Sim.Story
         {
             foreach (var p in Players)
             {
-                if (!a.Perceives(p.Index) || (h.SeekItem != null && !p.Carries(h.SeekItem))) continue;
+                if (!p.Active || !a.Perceives(p.Index) || (h.SeekItem != null && !p.Carries(h.SeekItem))) continue;
                 if (a.HuntTarget != p.Id) Emit("hunting", a.Id, p.Id);
                 a.HuntTarget = p.Id;
                 return p.Pos;
             }
             a.HuntTarget = null;
+            // what he is looking for, lying on the floor where he can see it (an away Warden dropped it): he goes to it
+            int d = SeenDropped(a, h);
+            if (d >= 0) return Dropped[d].Pos;
             var at = Spot(a, h.Route[a.HuntStep % h.Route.Count]);
             if (Arrived(a.Pos, at)) { a.HuntStep = (a.HuntStep + 1) % h.Route.Count; at = Spot(a, h.Route[a.HuntStep]); }
             return at;
+        }
+
+        /// <summary>The dropped item this hunter seeks that he can see from where he stands (same floor, in sight, a clear
+        /// line through openings), or -1.</summary>
+        private int SeenDropped(PersonAgent a, HuntDef h)
+        {
+            if (h.SeekItem == null) return -1;
+            for (int i = 0; i < Dropped.Count; i++)
+            {
+                var d = Dropped[i];
+                if (d.Item != h.SeekItem || d.Pos.Floor != a.Pos.Floor) continue;
+                if (Vec2.Distance(a.Pos, d.Pos) <= a.Def.Awareness.SightM && Map.LineOfSight(a.Pos, d.Pos, SightThrough)) return i;
+            }
+            return -1;
+        }
+
+        /// <summary>A hunter standing on the item he seeks picks it up.</summary>
+        private void TryRecover(PersonAgent a)
+        {
+            var h = a.Def.Hunt;
+            if (h == null || h.SeekItem == null || !Flags.Contains(h.While)) return;
+            for (int i = 0; i < Dropped.Count; i++)
+            {
+                var d = Dropped[i];
+                if (d.Item == h.SeekItem && d.Pos.Floor == a.Pos.Floor && Vec2.Distance(d.Pos, a.Pos) <= h.CatchM) { Recover(a, i, "floor"); return; }
+            }
         }
 
         private void TryCatch(PersonAgent a)
         {
             var h = a.Def.Hunt!;
             var p = PlayerById(a.HuntTarget);
-            if (p == null || p.Pos.Floor != a.Pos.Floor || Vec2.Distance(p.Pos, a.Pos) > h.CatchM) return;
+            if (p == null || !p.Active || p.Pos.Floor != a.Pos.Floor || Vec2.Distance(p.Pos, a.Pos) > h.CatchM) return;
             if (h.SeekItem != null) p.Carrying.Remove(h.SeekItem);
             foreach (var f in h.OnCatchSets) Flags.Add(f);
             foreach (var f in h.OnCatchClears) Flags.Remove(f);
@@ -173,7 +256,7 @@ namespace HollowLaws.Sim.Story
 
         public bool CanPerceive(PersonAgent a, StoryPlayer p)
         {
-            if (a.Offsite) return false;
+            if (a.Offsite || !p.Active || Tick < p.UnseenUntilTick) return false;      // D-21: nobody sees an away Warden
             var aw = a.Def.Awareness;
             if (a.Pos.Floor == p.Pos.Floor)
             {

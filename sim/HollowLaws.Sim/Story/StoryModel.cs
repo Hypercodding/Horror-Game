@@ -39,9 +39,32 @@ namespace HollowLaws.Sim.Story
         public float VoiceLevel;
         /// <summary>Story items carried (e.g. story.contact_sheets). Sorted when written.</summary>
         public List<string> Carrying { get; } = new List<string>();
+        /// <summary>D-21: the app went to the background or the link dropped. Out of play until <see cref="StoryMatch.Return"/>
+        /// or the hold (<see cref="AwayUntilTick"/>) runs out.</summary>
+        public bool Away;
+        public int AwayUntilTick = -1;
+        /// <summary>D-21: gone for good (LEAVE, quit, or the hold ran out). Never replaced, never back.</summary>
+        public bool Left;
+        /// <summary>Back from away, or just put somewhere by the story: nobody perceives them before this tick.</summary>
+        public int UnseenUntilTick;
+        /// <summary>Inputs are ignored before this tick (the time jump put them somewhere; the phone has to follow first).</summary>
+        public int HoldInputUntilTick;
+        /// <summary>The story minute this Warden asked to wait until (<see cref="StoryCommandKind.Wait"/>), or -1.</summary>
+        public int WaitVote = -1;
+        public int WaitVoteTick;
 
         public StoryPlayer(string id, int index) { Id = id; Index = index; }
         public bool Carries(string item) => Carrying.Contains(item);
+        /// <summary>In play: people can see, hear and catch them, and they count (D-21). Bots are always active.</summary>
+        public bool Active => !Away && !Left;
+    }
+
+    /// <summary>A story item lying where a Warden dropped it (D-21: what an away or departed Warden carried).</summary>
+    public sealed class DroppedItem
+    {
+        public string Item = "";
+        public Vec2 Pos;
+        public string By = "";
     }
 
     /// <summary>

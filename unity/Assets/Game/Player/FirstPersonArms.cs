@@ -25,7 +25,8 @@ namespace HollowLaws.Game.Player
         private const float LowFillGlow = 0.06f;
         private Animator _anim;
         private Vector3 _lightLocalPos;
-        private float _lower, _speed, _away;
+        private float _lower, _speed, _away, _stowed;
+        private bool _armsShown = true;
         private static readonly int SpeedId = Animator.StringToHash("Speed");
         private static readonly int CrouchId = Animator.StringToHash("Crouch");
 
@@ -123,11 +124,18 @@ namespace HollowLaws.Game.Player
             // a clue, the case board or the briefing in front of you: the hands go down out of the way (0.25 s, eased)
             // and come back when it is put away
             bool overlay = HollowLaws.Game.Case.ClueInspect.Open || HollowLaws.Game.Case.CaseBoard.Open
-                           || HollowLaws.Game.Case.CaseBriefing.Open || HudPanels.AnyOpen;
+                           || HollowLaws.Game.Case.CaseBriefing.Open || HudPanels.AnyOpen
+                           || HollowLaws.Game.Story.StoryHud.CardUp;                      // a dialogue card (QA L1)
             _away = Mathf.MoveTowards(_away, overlay ? 1f : 0f, Time.deltaTime / 0.25f);
             float away = _away * _away * (3f - 2f * _away);
-            _arms.localPosition = new Vector3(0f, -0.4f * Mathf.Max(_lower, away), 0f);
+            // the hands come up only with the torch on (owner play test 2026-10-17); switching it on raises them in 0.3 s
+            bool lit = torchLight == null || (torchLight.enabled && torchLight.intensity > 0.01f);
+            _stowed = Mathf.MoveTowards(_stowed, lit ? 0f : 1f, Time.deltaTime / 0.3f);
+            float stowed = _stowed * _stowed * (3f - 2f * _stowed);
+            _arms.localPosition = new Vector3(0f, -0.4f * Mathf.Max(Mathf.Max(_lower, away), stowed * 1.5f), 0f);
             _arms.localRotation = Quaternion.identity;
+            bool show = _stowed < 0.999f;
+            if (show != _armsShown) { _armsShown = show; _arms.gameObject.SetActive(show); }
 
             // not on Low: its light budget (research/07) is the torch and the failing lamps; the hands are a touch darker there
             if (_spill != null && torchLight != null) _spill.enabled = torchLight.enabled && torchLight.intensity > 0.01f && QualitySettings.GetQualityLevel() > 0;

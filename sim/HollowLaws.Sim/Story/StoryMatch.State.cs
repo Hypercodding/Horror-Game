@@ -49,7 +49,12 @@ namespace HollowLaws.Sim.Story
                     w.Bool(p.Crouching); w.Bool(p.Sprinting); w.Float(p.VoiceLevel);
                     w.VarU((ulong)p.Carrying.Count);
                     foreach (var c in p.Carrying) w.Str(c);
+                    w.Bool(p.Away); w.Int(p.AwayUntilTick); w.Bool(p.Left);
+                    w.Int(p.UnseenUntilTick); w.Int(p.HoldInputUntilTick); w.Int(p.WaitVote); w.Int(p.WaitVoteTick);
                 }
+                w.VarU((ulong)Dropped.Count);
+                foreach (var d in Dropped) { w.Str(d.Item); w.Vec(d.Pos); w.Str(d.By); }
+                w.Int(WaitTargetTick);
                 w.VarU((ulong)People.Count);
                 foreach (var a in People)
                 {
@@ -107,7 +112,12 @@ namespace HollowLaws.Sim.Story
                     p.Crouching = r.Bool(); p.Sprinting = r.Bool(); p.VoiceLevel = r.Float();
                     p.Carrying.Clear();
                     for (int n = r.Count(64); n > 0; n--) p.Carrying.Add(r.StrNotNull());
+                    p.Away = r.Bool(); p.AwayUntilTick = r.Int(); p.Left = r.Bool();
+                    p.UnseenUntilTick = r.Int(); p.HoldInputUntilTick = r.Int(); p.WaitVote = r.Int(); p.WaitVoteTick = r.Int();
                 }
+                Dropped.Clear();
+                for (int n = r.Count(64); n > 0; n--) Dropped.Add(new DroppedItem { Item = r.StrNotNull(), Pos = r.Vec(), By = r.StrNotNull() });
+                WaitTargetTick = r.Int();
                 if (r.Count(256) != People.Count) throw new StateException("people count differs");
                 foreach (var a in People)
                 {

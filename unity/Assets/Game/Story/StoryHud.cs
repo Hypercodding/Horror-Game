@@ -13,9 +13,12 @@ namespace HollowLaws.Game.Story
     /// The mode's HUD (research/31 P3): the stage's title card, the story clock (15:00 to 18:00 in Today, a jump, 23:10 to 23:40 in the Deadline),
     /// the objective and NEXT lines, prompts on the things you can act on (WorldPrompt: on the thing, only when you face it,
     /// kept in the middle band, never under a thumb control), a short dialogue card (the person's line and two or three
-    /// choices; trust shows only as a subtle word), the clue card, toasts, and the end-of-stage card. Built in code like the
-    /// rest of the HUD; it reads the story and sends actions through <see cref="StoryStage.Command"/>. Text changes only when
-    /// what it shows changed.
+    /// choices; trust shows only as a subtle word), the clue card, toasts, and the end-of-stage card; in Today a WAIT button
+    /// (let the clock run on, StoryCommandKind.Wait) and toasts for the D-21 seats (away, back, left, a dropped item).
+    /// Built in code like the rest of the HUD; it reads the story and sends actions through <see cref="StoryStage.Command"/>.
+    /// Text changes only when what it shows changed, and the objective and the prompts' candidates are rebuilt only when
+    /// the story's state changes (<see cref="Signature"/>: the minute, the stage, a new event, who is in which room and in
+    /// reach), so a steady frame allocates nothing (audit L1).
     /// </summary>
     public sealed class StoryHud : MonoBehaviour
     {
@@ -31,6 +34,8 @@ namespace HollowLaws.Game.Story
         private Sprite _rounded;
         private CanvasGroup _title, _jump;
         private float _jumpUntil;
+        private HollowLaws.Game.Office.LeaveCaseDialog _leaveDialog;
+        private System.Func<bool> _backCard;
         private Text _jumpSub;
         private Text _titleText, _titleSub, _clock, _objective, _next, _toast;
         private RectTransform _clockCard, _objCard, _toastCard;
@@ -49,6 +54,21 @@ namespace HollowLaws.Game.Story
         private string _shownClock, _shownObjective, _shownNext;
         private int _clockMinute = -1;
 
+        // WAIT (Today): a round clock button bottom right, a caption under it ("WAIT", online "WAITING 1/3"), a small choice
+        private RectTransform _wait, _waitChoice;
+        private CanvasGroup _waitGroup;
+        private Text _waitCaption;
+        private bool _waitAllowed;
+        private int _shownAsks = -1, _shownNeeded = -1;
+        private bool _shownMine;
+        private float _waitChoiceUntil;
+        public const float WaitSize = 110f, WaitCaptionH = 30f;
+
+        // the state the objective and the prompt candidates were built for (rebuilt only when it changes)
+        private int _signature;
+        private bool _built;
+        private string _obj = "", _nextLine = "";
+
         /// <summary>What the HUD shows (tests and screenshots read them).</summary>
         public string ClockText => _clock != null ? _clock.text : "";
         public string ObjectiveText => _objective != null ? _objective.text : "";
@@ -57,8 +77,15 @@ namespace HollowLaws.Game.Story
         public string TitleText => _titleText != null ? _titleText.text : "";
         public bool TitleShowing => _title != null && _title.alpha > 0.05f;
         public bool CardOpen => _modal != null && _modal.gameObject.activeSelf;
+
+        /// <summary>A dialogue card is up on this phone (the first-person hands lower out of its way).</summary>
+        public static bool CardUp { get; private set; }
         public string CardText => CardOpen ? _cardHead.text + "|" + _cardBody.text : "";
         public bool EndShowing => _end != null && _end.gameObject.activeSelf;
+        /// <summary>The WAIT button shows (Today) and the story would take an ask to wait from this Warden now.</summary>
+        public bool WaitShown => _wait != null && _wait.gameObject.activeSelf;
+        public bool WaitAllowed => WaitShown && _waitAllowed;
+        public string WaitCaption => _waitCaption != null ? _waitCaption.text : "";
         /// <summary>The prompts showing now: "LABEL" each (tests).</summary>
         public IEnumerable<string> PromptLabels { get { foreach (var p in _prompts) if (p.Shown) yield return p.Label.text; } }
 
@@ -71,6 +98,33 @@ namespace HollowLaws.Game.Story
             public bool Shown;
             public string Key;
         }
+
+        /// <summary>One thing a prompt can offer (READ a clue, TALK to someone, an intervention, PICK UP): its key, label
+        /// and action are made once and reused, so showing it every frame allocates nothing.</summary>
+        private sealed class Spec
+        {
+            public string Key;
+            public string Label;
+            public System.Action Do;
+            public string Why;            // the "why not yet" the label was built for (act prompts)
+            public string Item;           // PICK UP: the story item
+        }
+
+        private enum CandKind : byte { Clue, Release, Engage, Talk, Act, Dropped }
+
+        /// <summary>A prompt that may show while the story's state holds (its place on screen is checked every frame).</summary>
+        private struct Cand
+        {
+            public CandKind Kind;
+            public Spec Spec;
+            public int Index;             // person index (Release/Engage/Talk), intervention index (Act)
+            public Vector3 World;         // Clue, Dropped: where it is
+            public Vec2 Sim;              // Dropped: where it lies
+        }
+
+        private readonly List<Cand> _cands = new List<Cand>(16);
+        private Spec[] _clueSpecs, _talkSpecs, _ivSpecs, _releaseSpecs;
+        private readonly Dictionary<string, Spec> _pickSpecs = new Dictionary<string, Spec>();
 
         private void Start()
         {
@@ -85,6 +139,8 @@ namespace HollowLaws.Game.Story
         private void OnDestroy()
         {
             if (stage != null) stage.EventRaised -= OnEvent;
+            CardUp = false;
+            if (_backCard != null) HollowLaws.Game.Player.BackStack.Remove(_backCard);
         }
 
         // ---------------------------------------------------------------- building
@@ -142,6 +198,8 @@ namespace HollowLaws.Game.Story
             Register(_leave);
             _leave.gameObject.SetActive(false);
 
+            BuildWait();
+
             // the modal card: a clue's text, or a person's line with choices
             _modal = Ui.Img("Modal", _canvas, null, new Color(0, 0, 0, 0.55f), stretch: true);
             _modal.GetComponent<Image>().raycastTarget = true;
@@ -191,6 +249,95 @@ namespace HollowLaws.Game.Story
             Ui.Anchor((RectTransform)_endBody.transform, new Vector2(0.5f, 0.5f), new Vector2(0, -40), new Vector2(1400, 200));
             _endBody.horizontalOverflow = HorizontalWrapMode.Wrap;
             _end.gameObject.SetActive(false);
+
+            // Android back (audit M3): a dialogue card closes first, else the "leave the case?" dialog
+            _leaveDialog = HollowLaws.Game.Office.LeaveCaseDialog.Create(transform, font);
+            _backCard = () => { if (!CardOpen) return false; CloseCard(); return true; };
+            HollowLaws.Game.Player.BackStack.Push(_backCard, 150);
+        }
+
+        /// <summary>WAIT: right of the toasts, left of crouch, under the torch and LEAVE slots (<see cref="WaitRect"/>).</summary>
+        private void BuildWait()
+        {
+            var f = HudLayout.Current;
+            // anchored bottom right; WardenHud moves it off a right cutout as it does crouch (WaitRect is the same place)
+            var pos = new Vector2(-WaitFromRight, WaitCentreY);
+            var icon = WaitIcon();
+            if (stage.hud != null) _wait = stage.hud.RoundButton("Wait", _canvas, new Vector2(1, 0), pos, WaitSize, icon, OnWaitTapped);
+            else
+            {
+                _wait = Ui.Img("Wait", _canvas, HudSprites.Disc(256, 0f), WardenHud.Glass);
+                Ui.Anchor(_wait, new Vector2(1, 0), pos + new Vector2(HudLayout.EdgeShift(f, 1f), 0f), Vector2.one * WaitSize);
+                if (icon != null) Ui.Img("Icon", _wait, icon, Color.white, inset: 0.25f);
+                Ui.AddButton(_wait, OnWaitTapped);
+            }
+            if (icon == null)
+            {
+                // the icon did not import: the word instead of a white square
+                var ic = _wait.Find("Icon");
+                if (ic != null) ic.gameObject.SetActive(false);
+                var w = Ui.Label("Word", _wait, font, "WAIT", 26, TextAnchor.MiddleCenter, Paper);
+                Ui.Stretch((RectTransform)w.transform);
+                w.raycastTarget = false;
+            }
+            _waitGroup = _wait.gameObject.AddComponent<CanvasGroup>();
+            _waitCaption = Ui.Label("Caption", _wait, font, "WAIT", 22, TextAnchor.MiddleCenter, Paper);
+            Ui.Anchor((RectTransform)_waitCaption.transform, new Vector2(0.5f, 0f), new Vector2(0, -WaitCaptionH * 0.5f - 4f), new Vector2(170, WaitCaptionH));
+            _waitCaption.raycastTarget = false;
+            _waitCaption.gameObject.AddComponent<Shadow>().effectDistance = new Vector2(2, -2);
+            _wait.gameObject.SetActive(false);
+
+            // the choice: how long (the sim clamps to 30 minutes and to the end of Today)
+            _waitChoice = Ui.Img("WaitChoice", _canvas, _rounded, new Color(0.05f, 0.06f, 0.07f, 0.85f), sliced: true);
+            Ui.Anchor(_waitChoice, new Vector2(0.5f, 0f), Vector2.zero, new Vector2(WaitChoiceW, WaitChoiceH));   // HudLayout.Apply places it
+            _waitChoice.GetComponent<Image>().raycastTarget = true;
+            Register(_waitChoice);
+            string[] args = { "+15", "+30" };
+            string[] labels = { "+15 MIN", "+30 MIN" };
+            for (int i = 0; i < 2; i++)
+            {
+                var b = Ui.Img("Choice" + i, _waitChoice, _rounded, WardenHud.Amber, sliced: true);
+                Ui.Anchor(b, new Vector2(0.5f, 0.5f), new Vector2(i == 0 ? -70f : 70f, 0f), new Vector2(130, 62));
+                var l = Ui.Label("Label", b, font, labels[i], 28, TextAnchor.MiddleCenter, Ink);
+                Ui.Stretch((RectTransform)l.transform);
+                l.raycastTarget = false;
+                string arg = args[i];
+                Ui.AddButton(b, () => { RequestWait(arg); CloseWaitChoice(); });
+            }
+            _waitChoice.gameObject.SetActive(false);
+        }
+
+        public const float WaitChoiceW = 290f, WaitChoiceH = 90f;
+
+        /// <summary>The WAIT button's place (canvas units, origin bottom left): left of crouch, below the torch and LEAVE
+        /// slots, right of the bottom-centre toasts (which keep clear of it: <see cref="WaitObstacle"/>).</summary>
+        public static Rect WaitRect(HudLayout.Frame f) => HudLayout.Centred(f.W - f.SafeRight - WaitFromRight, WaitCentreY, WaitSize, WaitSize);
+        public const float WaitFromRight = 360f, WaitCentreY = 30f + WaitCaptionH + WaitSize * 0.5f;
+
+        /// <summary>The button and its caption together (what a bottom card must keep clear of).</summary>
+        public static Rect WaitObstacle(HudLayout.Frame f)
+        {
+            var b = WaitRect(f);
+            return Rect.MinMaxRect(b.center.x - 85f, b.yMin - WaitCaptionH - 8f, b.center.x + 85f, b.yMax);
+        }
+
+        /// <summary>The choice card (+15 MIN | +30 MIN) just above the button: left of crouch, under the torch and LEAVE.</summary>
+        public static Rect WaitChoiceRect(HudLayout.Frame f)
+        {
+            var b = WaitRect(f);
+            return HudLayout.Centred(b.center.x - 55f, b.yMax + HudLayout.Gap + WaitChoiceH * 0.5f, WaitChoiceW, WaitChoiceH);
+        }
+
+        private static Sprite _waitSprite;
+
+        /// <summary>The clock icon (tools/hl/icons.py wait_clock -> Resources/UI/ic_wait.png), made a sprite once.</summary>
+        private static Sprite WaitIcon()
+        {
+            if (_waitSprite != null) return _waitSprite;
+            var tex = Resources.Load<Texture2D>("UI/ic_wait");
+            if (tex == null) return null;
+            _waitSprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 100f);
+            return _waitSprite;
         }
 
         private RectTransform Card(string name, Vector2 anchor, float w, float h, Color color)
@@ -243,19 +390,30 @@ namespace HollowLaws.Game.Story
             var f = HudLayout.Current;
             HudLayout.Apply(_clockCard, HudLayout.FitTop(f, HudLayout.RibbonY, 74f, 360f, Rect.zero), f);
             HudLayout.Apply(_objCard, HudLayout.FitTop(f, HudLayout.RibbonY + 98f, 92f, 900f, Rect.zero), f);
-            // the bottom-centre strip between the stick and the crouch button: never under the interaction prompt (owner QA 2026-10-17)
-            HudLayout.Apply(_toastCard, HudLayout.FitBottom(f, 64f, 64f, 900f), f);
+            // the bottom-centre strip between the stick and the crouch button: never under the interaction prompt (owner QA 2026-10-17),
+            // and clear of WAIT in Today
+            bool waitSlot = m.Stage == Stage.Today;
+            HudLayout.Apply(_toastCard, waitSlot ? HudLayout.FitCentre(f, 32f, 96f, 900f, WaitObstacle(f)) : HudLayout.FitBottom(f, 64f, 64f, 900f), f);
             if (m.Minute != _clockMinute || _shownClock == null)
             {
                 _clockMinute = m.Minute;
                 string c = m.Stage == Stage.Tomorrow ? "TOMORROW  ·  " + m.Clock : m.Stage == Stage.Deadline ? "DEADLINE  ·  " + m.Clock : "TODAY  ·  " + m.Clock;
                 if (c != _shownClock) { _shownClock = c; _clock.text = c; _clock.color = m.Stage == Stage.Deadline ? Red : Paper; }
             }
-            Objectives(m, out var obj, out var next);
-            if (obj != _shownObjective) { _shownObjective = obj; _objective.text = obj; }
-            if (next != _shownNext) { _shownNext = next; _next.text = next; }
+            var me = PlayerPos();
+            int sig = Signature(m, me);
+            if (!_built || sig != _signature)
+            {
+                _built = true;
+                _signature = sig;
+                Objectives(m, out _obj, out _nextLine);
+                BuildCandidates(m);
+            }
+            if (!ReferenceEquals(_obj, _shownObjective)) { _shownObjective = _obj; _objective.text = _obj; }
+            if (!ReferenceEquals(_nextLine, _shownNext)) { _shownNext = _nextLine; _next.text = _nextLine; }
 
             _title.alpha = Mathf.MoveTowards(_title.alpha, Time.unscaledTime < _titleUntil ? 1f : 0f, Time.unscaledDeltaTime * 1.2f);
+            CardUp = CardOpen;
             // a resumed save or a guest joining after the jump never sees time_jump: follow the sim's light (idempotent)
             if (m.Light == "night" && HollowLaws.Game.Harrow.HarrowRuntime.Instance != null && HollowLaws.Game.Harrow.HarrowRuntime.Instance.GoNight())
                 _jumpUntil = Time.unscaledTime + 0.5f;       // QA H5: the swap after a resume or a late join happens under black too
@@ -265,16 +423,18 @@ namespace HollowLaws.Game.Story
             _jump.blocksRaycasts = _jump.alpha > 0.05f;
             _toastGroup.alpha = Mathf.MoveTowards(_toastGroup.alpha, Time.unscaledTime < _toastUntil ? 1f : 0f, Time.unscaledDeltaTime * 3f);
 
-            if (stage.Ended) { ShowEnd(stage.EndProgress, m); HidePrompts(); _leave.gameObject.SetActive(false); return; }
-            if (CardOpen) { HidePrompts(); return; }
-            UpdatePrompts(m);
+            if (stage.Ended) { ShowEnd(stage.EndProgress, m); HidePrompts(); _leave.gameObject.SetActive(false); UpdateWait(m, false); return; }
+            UpdateWait(m, !CardOpen && _jump.alpha < 0.05f);
+            if (CardOpen || _waitChoice.gameObject.activeSelf) { HidePrompts(); return; }
+            UpdatePrompts(m, me);
             bool atExit = m.Tomorrow != null && m.Tomorrow.RoomOf(PlayerPos()).Id == m.Scenario.Def.Stages.Tomorrow.ExitRoom;
             if (_leave.gameObject.activeSelf != atExit) _leave.gameObject.SetActive(atExit);
         }
 
         private Vec2 PlayerPos() => stage.PlayerPos(stage.LocalId, out var p) ? p : default;
 
-        /// <summary>The objective and the NEXT line, in plain words, from the story's state.</summary>
+        /// <summary>The objective and the NEXT line, in plain words, from the story's state (only when <see cref="Signature"/>
+        /// changed: the sim's checks build strings).</summary>
         private void Objectives(StoryMatch m, out string obj, out string next)
         {
             if (m.Stage == Stage.Tomorrow)
@@ -307,88 +467,280 @@ namespace HollowLaws.Game.Story
 
         private int _used;
 
-        private void UpdatePrompts(StoryMatch m)
+        /// <summary>
+        /// What the objective and the prompts depend on, as one number (no allocation): the stage, the story minute, the
+        /// count of story events (flags, clues, trust, conversations, interventions, dropped items all come with one), the
+        /// room you are in, and per person their room, whether they are here at all, their trust, and whether they are within
+        /// talking range and each engage's range of you. Positions on screen are checked every frame; the sim's rules only
+        /// when this changes.
+        /// </summary>
+        private int Signature(StoryMatch m, Vec2 me)
         {
-            _used = 0;
-            var cam = stage.playerCamera;
-            var me = PlayerPos();
+            unchecked
+            {
+                int h = (int)m.Stage * 7919 + m.Minute;
+                h = h * 31 + (stage.Net != null ? stage.Net.StoryEvents.Count : m.Events.Count);
+                h = h * 31 + m.Map.NearestRoom(me).Index;
+                h = h * 31 + me.Floor;
+                if (!m.Living) return h;
+                var defs = m.Scenario.Def.Interventions;
+                foreach (var a in m.People)
+                {
+                    h = h * 31 + (a.Offsite ? 1 : 2);
+                    if (a.Offsite) continue;
+                    h = h * 31 + m.Map.NearestRoom(a.Pos).Index;
+                    h = h * 31 + a.Trust;
+                    float d = a.Pos.Floor == me.Floor ? Vec2.Distance(a.Pos, me) : float.MaxValue;
+                    int bits = d <= StoryMatch.TalkRangeM ? 1 : 0;
+                    for (int i = 0, k = 1; i < defs.Count; i++)
+                        if (defs[i].Kind == "engage" && defs[i].Person == a.Id) { k <<= 1; if (d <= defs[i].RangeM) bits |= k; }
+                    h = h * 31 + bits;
+                }
+                return h;
+            }
+        }
+
+        /// <summary>Which prompts may show while the story's state holds (the sim's rules, run only on a change).</summary>
+        private void BuildCandidates(StoryMatch m)
+        {
+            _cands.Clear();
+            var def = m.Scenario.Def;
+            if (_clueSpecs == null || _clueSpecs.Length != def.Clues.Count) _clueSpecs = new Spec[def.Clues.Count];
+            if (_talkSpecs == null || _talkSpecs.Length != def.People.Count) _talkSpecs = new Spec[def.People.Count];
+            if (_ivSpecs == null || _ivSpecs.Length != def.Interventions.Count) { _ivSpecs = new Spec[def.Interventions.Count]; _releaseSpecs = new Spec[def.Interventions.Count]; }
             if (m.Tomorrow != null)
             {
                 // the case's clues: a marker in their room (StoryMarkers); READ when you face it close by
-                foreach (var c in m.Scenario.Def.Clues)
+                for (int ci = 0; ci < def.Clues.Count; ci++)
                 {
+                    var c = def.Clues[ci];
                     if (m.Progress.Clues.Contains(c.Id) || !StoryMarkers.ClueSpot(m, c.Id, out var at)) continue;
-                    var world = stage.ToUnity(at, 0.9f);
-                    if (!WorldPrompt.Sees(cam, world, 2.6f, 42f)) continue;
-                    string id = c.Id;
-                    Use("READ", world, "read " + id, () => stage.Command(new StoryCommand(StoryCommandKind.InspectClue, stage.LocalId, id)));
+                    var spec = _clueSpecs[ci];
+                    if (spec == null)
+                    {
+                        string id = c.Id;
+                        spec = _clueSpecs[ci] = new Spec { Key = "read " + id, Label = "READ", Do = () => stage.Command(new StoryCommand(StoryCommandKind.InspectClue, stage.LocalId, id)) };
+                    }
+                    _cands.Add(new Cand { Kind = CandKind.Clue, Spec = spec, World = stage.ToUnity(at, 0.9f) });
                 }
+                return;
             }
-            else
+            var sp = m.PlayerById(stage.LocalId);
+            // people: TALK when they have a line for you; KEEP TALKING when an engage intervention is possible
+            for (int pi = 0; pi < m.People.Count; pi++)
             {
-                // people: TALK when they have a line for you; KEEP TALKING when an engage intervention is possible
-                foreach (var a in m.People)
+                var a = m.People[pi];
+                if (a.Offsite) continue;
+                int held = HeldIndex(m, pi);
+                if (held >= 0)
                 {
-                    if (a.Offsite || a.Pos.Floor != me.Floor || Vec2.Distance(a.Pos, me) > 3.2f) continue;
-                    var head = stage.ToUnity(a.Pos, 1.55f);
-                    if (!WorldPrompt.Sees(cam, head, 3.6f, 50f, 1.0f)) continue;
-                    var held = Held(m, a.Id);
-                    if (held != null) { string ivId = held; Use("LET " + First(a.Def.Name) + " GO", head, "release " + a.Id, () => stage.Command(new StoryCommand(StoryCommandKind.Release, stage.LocalId, ivId))); continue; }
-                    foreach (var iv in m.Scenario.Def.Interventions)
-                        if (iv.Kind == "engage" && iv.Person == a.Id && m.WhyNot(stage.LocalId, iv.Id) == null)
-                        {
-                            string ivId = iv.Id;
-                            Use(iv.Name.ToUpperInvariant(), head + Vector3.up * 0.3f, "engage " + iv.Id, () => stage.Command(new StoryCommand(StoryCommandKind.Intervene, stage.LocalId, ivId)));
-                        }
-                    if (m.CurrentLine(a) != null && m.PlayerById(stage.LocalId) is StoryPlayer sp && m.CanTalk(sp, a))
+                    var rs = _releaseSpecs[held];
+                    if (rs == null)
+                    {
+                        string ivId = def.Interventions[held].Id;
+                        rs = _releaseSpecs[held] = new Spec { Key = "release " + a.Id, Label = "LET " + First(a.Def.Name) + " GO", Do = () => stage.Command(new StoryCommand(StoryCommandKind.Release, stage.LocalId, ivId)) };
+                    }
+                    _cands.Add(new Cand { Kind = CandKind.Release, Spec = rs, Index = pi });
+                    continue;
+                }
+                for (int ii = 0; ii < def.Interventions.Count; ii++)
+                {
+                    var iv = def.Interventions[ii];
+                    if (iv.Kind != "engage" || iv.Person != a.Id || m.WhyNot(stage.LocalId, iv.Id) != null) continue;
+                    var es = _ivSpecs[ii];
+                    if (es == null)
+                    {
+                        string ivId = iv.Id;
+                        es = _ivSpecs[ii] = new Spec { Key = "engage " + iv.Id, Label = iv.Name.ToUpperInvariant(), Do = () => stage.Command(new StoryCommand(StoryCommandKind.Intervene, stage.LocalId, ivId)) };
+                    }
+                    _cands.Add(new Cand { Kind = CandKind.Engage, Spec = es, Index = pi });
+                }
+                if (sp != null && m.CurrentLine(a) != null && m.CanTalk(sp, a))
+                {
+                    var ts = _talkSpecs[pi];
+                    if (ts == null)
                     {
                         string pid = a.Id;
-                        Use("TALK  ·  " + First(a.Def.Name).ToUpperInvariant(), head, "talk " + pid, () => OpenDialogue(pid));
+                        ts = _talkSpecs[pi] = new Spec { Key = "talk " + pid, Label = "TALK  ·  " + First(a.Def.Name).ToUpperInvariant(), Do = () => OpenDialogue(pid) };
                     }
+                    _cands.Add(new Cand { Kind = CandKind.Talk, Spec = ts, Index = pi });
                 }
-                // interventions where they are done: a marker (StoryMarkers); the prompt says what, or why not yet
-                foreach (var iv in m.Scenario.Def.Interventions)
+            }
+            // interventions where they are done: a marker (StoryMarkers); the prompt says what, or why not yet
+            for (int ii = 0; ii < def.Interventions.Count; ii++)
+            {
+                var iv = def.Interventions[ii];
+                if (iv.Kind != "act") continue;
+                var why = m.WhyNot(stage.LocalId, iv.Id);
+                if (why != null && (why.StartsWith("you don't know", System.StringComparison.Ordinal) || why == "already done" || why == "not here")) continue;
+                var s = _ivSpecs[ii];
+                if (s == null)
                 {
-                    if (iv.Kind != "act" || !StoryMarkers.InterventionSpot(m, iv.Id, me, out var at)) continue;
-                    var world = stage.ToUnity(at, 1.0f);
-                    if (!WorldPrompt.Sees(cam, world, 3.2f, 45f)) continue;
-                    var why = m.WhyNot(stage.LocalId, iv.Id);
-                    if (why != null && (why.StartsWith("you don't know") || why == "already done" || why == "not here")) continue;
                     string ivId = iv.Id;
-                    string label = why == null ? iv.Name.ToUpperInvariant() : iv.Name.ToUpperInvariant() + "\n<size=20>" + why + "</size>";
-                    Use(label, world, "do " + ivId, () =>
+                    s = _ivSpecs[ii] = new Spec
                     {
-                        var w = stage.WhyNot(ivId);
-                        if (w != null) Toast(w);
-                        else stage.Command(new StoryCommand(StoryCommandKind.Intervene, stage.LocalId, ivId));
-                    });
+                        Key = "do " + ivId, Label = iv.Name.ToUpperInvariant(),
+                        Do = () =>
+                        {
+                            var w = stage.WhyNot(ivId);
+                            if (w != null) Toast(w);
+                            else stage.Command(new StoryCommand(StoryCommandKind.Intervene, stage.LocalId, ivId));
+                        },
+                    };
+                }
+                if (s.Why != why)
+                {
+                    s.Why = why;
+                    s.Label = why == null ? iv.Name.ToUpperInvariant() : iv.Name.ToUpperInvariant() + "\n<size=20>" + why + "</size>";
+                }
+                _cands.Add(new Cand { Kind = CandKind.Act, Spec = s, Index = ii });
+            }
+            // D-21: what an away Warden dropped, where it lies
+            foreach (var d in m.Dropped)
+            {
+                if (!_pickSpecs.TryGetValue(d.Item, out var ps))
+                {
+                    string item = d.Item;
+                    ps = new Spec { Key = "pick " + item, Item = item, Label = "PICK UP  ·  " + ItemName(item).ToUpperInvariant(), Do = () => stage.Command(new StoryCommand(StoryCommandKind.PickUp, stage.LocalId, item)) };
+                    _pickSpecs[item] = ps;
+                }
+                _cands.Add(new Cand { Kind = CandKind.Dropped, Spec = ps, Sim = d.Pos, World = stage.ToUnity(d.Pos, 0.25f) });
+            }
+        }
+
+        /// <summary>The prompts this frame: each candidate that is on your floor, in reach and faced (no allocation).</summary>
+        private void UpdatePrompts(StoryMatch m, Vec2 me)
+        {
+            _used = 0;
+            var cam = stage.playerCamera;
+            for (int i = 0; i < _cands.Count; i++)
+            {
+                var c = _cands[i];
+                switch (c.Kind)
+                {
+                    case CandKind.Clue:
+                        if (WorldPrompt.Sees(cam, c.World, 2.6f, 42f)) Use(c.Spec, c.World);
+                        break;
+                    case CandKind.Release:
+                    case CandKind.Engage:
+                    case CandKind.Talk:
+                    {
+                        if (c.Index >= m.People.Count) break;
+                        var a = m.People[c.Index];
+                        if (a.Offsite || a.Pos.Floor != me.Floor || Vec2.Distance(a.Pos, me) > 3.2f) break;
+                        var head = stage.ToUnity(a.Pos, 1.55f);
+                        if (!WorldPrompt.Sees(cam, head, 3.6f, 50f, 1.0f)) break;
+                        Use(c.Spec, c.Kind == CandKind.Engage ? head + Vector3.up * 0.3f : head);
+                        break;
+                    }
+                    case CandKind.Act:
+                    {
+                        if (!StoryMarkers.InterventionSpot(m, m.Scenario.Def.Interventions[c.Index].Id, me, out var at)) break;
+                        var world = stage.ToUnity(at, 1.0f);
+                        if (WorldPrompt.Sees(cam, world, 3.2f, 45f)) Use(c.Spec, world);
+                        break;
+                    }
+                    case CandKind.Dropped:
+                        if (c.Sim.Floor != me.Floor || Vec2.Distance(c.Sim, me) > StoryMatch.PickUpRangeM) break;
+                        if (WorldPrompt.Sees(cam, c.World, StoryMatch.PickUpRangeM + 1.2f, 60f, 0.8f)) Use(c.Spec, c.World);
+                        break;
                 }
             }
             for (int i = _used; i < _prompts.Count; i++)
                 if (_prompts[i].Shown) { _prompts[i].Shown = false; _prompts[i].Rect.gameObject.SetActive(false); }
         }
 
-        private static string First(string name) { int s = name.IndexOf(' '); return s > 0 ? name.Substring(0, s) : name; }
-
-        /// <summary>The engage intervention this Warden holds with a person, if any.</summary>
-        private string Held(StoryMatch m, string personId)
+        /// <summary>A story item's words ("story.contact_sheets" -> "contact sheets").</summary>
+        private static string ItemName(string item)
         {
-            foreach (var e in m.Engagements)
-                if (e.PlayerId == stage.LocalId && m.People[e.Person].Id == personId) return m.Scenario.Def.Interventions[e.Intervention].Id;
-            return null;
+            if (string.IsNullOrEmpty(item)) return "";
+            int dot = item.IndexOf('.');
+            return (dot >= 0 ? item.Substring(dot + 1) : item).Replace('_', ' ');
         }
 
-        private void Use(string label, Vector3 world, string key, System.Action act)
+        private static string First(string name) { int s = name.IndexOf(' '); return s > 0 ? name.Substring(0, s) : name; }
+
+        /// <summary>The engage intervention (its index) this Warden holds with a person, or -1.</summary>
+        private int HeldIndex(StoryMatch m, int personIndex)
+        {
+            foreach (var e in m.Engagements)
+                if (e.PlayerId == stage.LocalId && e.Person == personIndex) return e.Intervention;
+            return -1;
+        }
+
+        private void Use(Spec spec, Vector3 world)
         {
             if (_used >= _prompts.Count) return;
             var p = _prompts[_used];
             if (!p.Shown) { p.Shown = true; p.Rect.gameObject.SetActive(true); }
-            if (p.Key != key) { p.Key = key; p.Label.text = label; }
-            else if (p.Label.text != label) p.Label.text = label;
-            p.Do = act;
+            if (!ReferenceEquals(p.Key, spec.Key) || !ReferenceEquals(p.Label.text, spec.Label)) { p.Key = spec.Key; p.Label.text = spec.Label; }
+            p.Do = spec.Do;
             var avoid = _used > 0 ? _prompts[_used - 1].Rect : null;
             if (!WorldPrompt.Place(p.Rect, stage.playerCamera, world, avoid)) { p.Shown = false; p.Rect.gameObject.SetActive(false); return; }
             _used++;
+        }
+
+        // ---------------------------------------------------------------- WAIT
+
+        /// <summary>WAIT shows in Today (not under a card, not in the jump's black); bright when the story would take an ask
+        /// from this Warden now (<see cref="StoryMatch.WhyNotWait(string)"/>), dim otherwise. Online its caption counts the
+        /// asks ("WAITING 1/3"). No allocation unless the count changed.</summary>
+        private void UpdateWait(StoryMatch m, bool canShow)
+        {
+            bool show = canShow && m.Stage == Stage.Today && !m.Finished;
+            if (_wait.gameObject.activeSelf != show) _wait.gameObject.SetActive(show);
+            if (!show) { if (_waitChoice.gameObject.activeSelf) CloseWaitChoice(); return; }
+            _waitAllowed = m.WhyNotWait(stage.LocalId) == null;
+            float alpha = _waitAllowed ? 1f : 0.4f;
+            if (Mathf.Abs(_waitGroup.alpha - alpha) > 0.01f) _waitGroup.alpha = alpha;
+            int asks = m.WaitAsks, needed = m.WaitAsksNeeded;
+            var me = m.PlayerById(stage.LocalId);
+            bool mine = me != null && me.WaitVote >= 0;
+            if (asks != _shownAsks || needed != _shownNeeded || mine != _shownMine)
+            {
+                _shownAsks = asks; _shownNeeded = needed; _shownMine = mine;
+                _waitCaption.text = asks > 0 && needed > 1 ? "WAITING " + asks + "/" + needed : "WAIT";
+                _waitCaption.color = mine ? WardenHud.Amber : Paper;
+            }
+            if (_waitChoice.gameObject.activeSelf)
+            {
+                if (!_waitAllowed || Time.unscaledTime > _waitChoiceUntil) CloseWaitChoice();
+                else HudLayout.Apply(_waitChoice, WaitChoiceRect(HudLayout.Current), HudLayout.Current);
+            }
+        }
+
+        private void OnWaitTapped()
+        {
+            var m = stage.Match;
+            if (m == null) return;
+            var me = m.PlayerById(stage.LocalId);
+            if (me != null && me.WaitVote >= 0)
+            {
+                // asked already (online, waiting for the others): a second tap takes the ask back
+                stage.Command(new StoryCommand(StoryCommandKind.Wait, stage.LocalId, null));
+                Toast("You don't want to wait any more.", 2f);
+                return;
+            }
+            var why = m.WhyNotWait(stage.LocalId);
+            if (why != null) { Toast("You can't wait now: " + why + ".", 2.5f); return; }
+            if (_waitChoice.gameObject.activeSelf) { CloseWaitChoice(); return; }
+            _waitChoice.gameObject.SetActive(true);
+            _waitChoiceUntil = Time.unscaledTime + 6f;
+            HudLayout.Apply(_waitChoice, WaitChoiceRect(HudLayout.Current), HudLayout.Current);
+        }
+
+        private void CloseWaitChoice() => _waitChoice.gameObject.SetActive(false);
+
+        /// <summary>Ask the story to let the clock run on ("+15", "+30" or "HH:MM"; the sim clamps it). Solo it runs at once;
+        /// online when every Warden in play has asked.</summary>
+        public void RequestWait(string arg)
+        {
+            var m = stage.Match;
+            if (m == null) return;
+            var why = m.WhyNotWait(stage.LocalId);
+            if (why != null) { Toast("You can't wait now: " + why + ".", 2.5f); return; }
+            stage.Command(new StoryCommand(StoryCommandKind.Wait, stage.LocalId, arg));
+            if (stage.Online && m.WaitAsksNeeded > 1) Toast("You want to wait. The others have to agree.", 2.5f);
         }
 
         // ---------------------------------------------------------------- dialogue
@@ -488,6 +840,8 @@ namespace HollowLaws.Game.Story
                     _jump.alpha = 1f;
                     if (CardOpen) CloseCard();                    // QA H7: a Today line's choices must not survive the jump
                     HidePrompts();
+                    CloseWaitChoice();
+                    if (actors != null) actors.SnapAt(e.Tick);   // everyone is somewhere else five hours later
                     if (HollowLaws.Game.Harrow.HarrowRuntime.Instance != null) HollowLaws.Game.Harrow.HarrowRuntime.Instance.GoNight();
                     break;
                 case "trust":
@@ -511,7 +865,70 @@ namespace HollowLaws.Game.Story
                         else Toast(First(who.Def.Name) + " has seen you.", 2.5f);
                     }
                     break;
+                // D-21 seats: who stepped away, came back, left; what they dropped and who has it now
+                case "away":
+                    if (e.Actor != stage.LocalId)
+                        Say("", NameOf(e.Actor) + (e.Detail == "disconnected" ? " lost the connection. Their place is kept for now." : " stepped away. Their place is kept for now."));
+                    break;
+                case "returned": Say("", e.Actor == stage.LocalId ? "You are back." : NameOf(e.Actor) + " is back."); break;
+                case "left":
+                    if (e.Actor != stage.LocalId) Say("", NameOf(e.Actor) + (e.Detail == "hold_expired" ? " did not come back." : " has left the case."));
+                    break;
+                case "dropped":
+                {
+                    // "story.contact_sheets room.laundry"
+                    var d = (e.Detail ?? "").Split(' ');
+                    string what = ItemName(d[0]), where = d.Length > 1 ? RoomName(m, d[1]) : "";
+                    Say("", NameOf(e.Actor) + " dropped the " + what + (where.Length > 0 ? " in " + where : "") + ".");
+                    break;
+                }
+                case "picked_up": Say("", (e.Actor == stage.LocalId ? "You have the " : NameOf(e.Actor) + " has the ") + ItemName(e.Detail) + "."); break;
+                case "recovered":
+                {
+                    var d = (e.Detail ?? "").Split(' ');
+                    string who = e.Actor != null && m.Scenario.HasPerson(e.Actor) ? First(m.Person(e.Actor).Def.Name) : "Someone";
+                    Say("", who + " has the " + ItemName(d[0]) + " back.");
+                    break;
+                }
+                // WAIT: someone asks, the clock runs, it stops (why)
+                case "wait_ask":
+                    if (e.Actor != stage.LocalId && e.Detail != null && e.Detail != "none" && e.Detail != "lapsed")
+                        Toast(NameOf(e.Actor) + " wants to wait until " + e.Detail + ". Tap WAIT to agree.", 3f);
+                    else if (e.Actor == stage.LocalId && e.Detail == "lapsed") Toast("Nobody else wanted to wait.", 2.5f);
+                    break;
+                case "wait_start": CloseWaitChoice(); break;
+                case "wait_end":
+                    if (actors != null) actors.SnapAt(e.Tick);   // people moved a long way in one frame
+                    WaitEnded(m, e.Detail);
+                    break;
                 case "stage": if (e.Detail == "deadline") { ShowTitle(m); if (stage.SavePointWritten || !stage.Online) Toast("Saved. The file can be resumed at 23:10.", 3f + Mathf.Max(0f, _jumpUntil - Time.unscaledTime) + 2f); } break;
+            }
+        }
+
+        /// <summary>"15:30 reached", "15:22 noticed person.irene_vale", "hunting person.x", "caught", "engage", "away".</summary>
+        private void WaitEnded(StoryMatch m, string detail)
+        {
+            if (string.IsNullOrEmpty(detail)) return;
+            int sp = detail.IndexOf(' ');
+            string at = sp > 0 ? detail.Substring(0, sp) : detail, why = sp > 0 ? detail.Substring(sp + 1) : "";
+            string person = null;
+            int ps = why.IndexOf(' ');
+            if (ps > 0)
+            {
+                var id = why.Substring(ps + 1);
+                if (m.Scenario.HasPerson(id)) person = First(m.Person(id).Def.Name);
+                why = why.Substring(0, ps);
+            }
+            switch (why)
+            {
+                case "time_jump": return;                                     // the jump's own black card says it
+                case "reached": Toast("You wait. It is " + at + ".", 3f); break;
+                case "noticed": Toast((person ?? "Someone") + " has seen you. It is " + at + ".", 3.5f); break;
+                case "hunting": Toast("Someone is looking for you. It is " + at + ".", 3.5f); break;
+                case "caught": Toast("The wait is over: someone was caught. It is " + at + ".", 3.5f); break;
+                case "engage": Toast("Someone is talking to someone. It is " + at + ".", 3f); break;
+                case "away": Toast("A Warden stepped away. The wait stops at " + at + ".", 3f); break;
+                default: Toast("The wait stops at " + at + ".", 3f); break;
             }
         }
 

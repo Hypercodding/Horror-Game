@@ -59,6 +59,10 @@ namespace HollowLaws.Game.Story
         private float _endAt = -1f;
         private bool _wasTomorrow;
         private Stage _lastStage;
+        private StoryActors _actors;
+        /// <summary>The story tick of a "placed" for this Warden still to follow (online the replica may not hold the new
+        /// position yet when the event lands), or -1.</summary>
+        private int _placeAtTick = -1;
 
         // ---------------------------------------------------------------- install
 
@@ -124,11 +128,13 @@ namespace HollowLaws.Game.Story
             }
             var m = Match;
             Storey = m.Map.Def.StoreyHeightM > 0f ? m.Map.Def.StoreyHeightM : 3f;
+            _mapDef = m.Map.Def;
             _wasTomorrow = m.Stage == Stage.Tomorrow;
             _lastStage = m.Stage;
             PlaceAtSeat();
             var actors = gameObject.AddComponent<StoryActors>();
             actors.stage = this;
+            _actors = actors;
             gameObject.AddComponent<StoryMarkers>().stage = this;
             var shell = gameObject.AddComponent<StoryHud>();
             shell.stage = this;
@@ -151,7 +157,16 @@ namespace HollowLaws.Game.Story
             return true;
         }
 
-        public Vector3 ToUnity(Vec2 p, float up = 0f) => new Vector3(p.X, p.Floor * Storey + up, p.Y);
+        private HollowLaws.Sim.Data.MapDef _mapDef;
+
+        /// <summary>A sim point in the world: on the stair it stands on the flight or half landing (HarrowStairs), so people
+        /// climb the treads instead of gliding through them (owner play test 2026-10-17).</summary>
+        public Vector3 ToUnity(Vec2 p, float up = 0f) =>
+            new Vector3(p.X, HollowLaws.Game.Harrow.HarrowStairs.SurfaceY(_mapDef, p, Storey) + up, p.Y);
+
+        /// <summary>As ToUnity, for a walker that was at height `wasY` a moment ago (continuity over the half landing).</summary>
+        public Vector3 ToUnityNear(Vec2 p, float wasY) =>
+            new Vector3(p.X, HollowLaws.Game.Harrow.HarrowStairs.SurfaceY(_mapDef, p, Storey, wasY), p.Y);
 
         private void PlaceAtSeat()
         {
@@ -233,7 +248,26 @@ namespace HollowLaws.Game.Story
             }
             FollowTheSim();
             Publish();
+            Placed();
             WatchStages();
+        }
+
+        /// <summary>
+        /// The story put this Warden somewhere ("placed": the time jump stands every Warden on their floor's landing,
+        /// docs/tomorrow/sim.md): teleport the character to its sim position, on every phone, once the story holds it.
+        /// </summary>
+        private void Placed()
+        {
+            if (_placeAtTick < 0) return;
+            var m = Match;
+            if (m.Tick < _placeAtTick || !PlayerPos(LocalId, out var at)) return;
+            _placeAtTick = -1;
+            if (at.Floor != _floor)
+            {
+                var streamer = HollowLaws.Game.Harrow.HarrowStreamer.Instance;
+                if (streamer != null) streamer.Expect(at.Floor);
+            }
+            Respawn(ToUnity(at, 0.05f), player.eulerAngles.y);
         }
 
         /// <summary>The sim moved the Warden somewhere else (woken at the entry, taken): follow it. Never small moves.</summary>
@@ -257,7 +291,12 @@ namespace HollowLaws.Game.Story
                 _cursor = _net != null ? 0 : events.Count;
             }
             if (_cursor > events.Count) _cursor = 0;
-            while (_cursor < events.Count) EventRaised?.Invoke(events[_cursor++]);
+            while (_cursor < events.Count)
+            {
+                var e = events[_cursor++];
+                if (e.Kind == "placed" && e.Actor == LocalId) _placeAtTick = e.Tick;
+                EventRaised?.Invoke(e);
+            }
         }
 
         private void WatchStages()
@@ -301,23 +340,29 @@ namespace HollowLaws.Game.Story
             if (m == null || _net != null) return;
             var c = m.Map.Room(roomId).Center;
             var target = new Vec2(c.X + dx, c.Y + dy, c.Floor);
+            var streamer = HollowLaws.Game.Harrow.HarrowStreamer.Instance;
+            if (streamer != null) streamer.Expect(target.Floor);          // the target floor streams in before the clock goes on
             Respawn(ToUnity(target, 0.05f), player.eulerAngles.y);
             if (m.Tomorrow != null) { var p = m.Tomorrow.PlayerById(LocalId); p.Pos = p.PrevPos = target; }
             else { var p = m.PlayerById(LocalId); p.Pos = p.PrevPos = target; }
         }
 
-        /// <summary>Test only (solo): run the story on to a story time ("23:00"), the Warden standing still.</summary>
+        /// <summary>Test only (solo): run the story on to a story time ("23:00"), the Warden standing still where the sim
+        /// has it (its own position each tick: the time jump moves it to the landing, "placed" then moves the character).
+        /// People moved a long way in one frame: their views snap.</summary>
         public void RunUntil(string hhmm)
         {
             var m = Match;
             if (m == null || _net != null || m.Tomorrow != null) return;
             int until = m.Scenario.TickAt(hhmm);
-            var pos = LocalSimPos();
             while (m.Tick < until && !m.Finished)
             {
-                m.SetInput(LocalId, new PlayerInput { Pos = pos });
+                var p = m.PlayerById(LocalId);
+                m.SetInput(LocalId, new PlayerInput { Pos = p != null ? p.Pos : LocalSimPos() });
                 m.Step();
             }
+            _acc = 0f;
+            if (_actors != null) _actors.SnapAt(m.Tick);
         }
 
         /// <summary>Test only (solo): keep the Echo off the Warden while the test reads the scene.</summary>

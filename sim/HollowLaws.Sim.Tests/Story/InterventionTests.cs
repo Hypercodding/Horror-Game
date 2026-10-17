@@ -103,11 +103,11 @@ namespace HollowLaws.Sim.Tests.Story
         public void YouCannotSwapTheMilkUnderHarkersNose()
         {
             var m = Human();
-            StoryFixture.HoldAt(m, "p1", StoryFixture.Center(m, "room.laundry"), "17:45");
+            StoryFixture.HoldAt(m, "p1", StoryFixture.Center(m, "room.laundry"), "16:45");
             Assert.True(m.HasFlag("milk_poisoned"));
             Assert.False(m.Intervene("p1", "intervention.swap_milk"));
             Assert.Equal("Dennis Harker is right here", m.LastRefusal);
-            StoryFixture.HoldAt(m, "p1", StoryFixture.Center(m, "room.laundry"), "17:59");
+            StoryFixture.HoldAt(m, "p1", StoryFixture.Center(m, "room.laundry"), "17:05");
             Assert.True(m.Intervene("p1", "intervention.swap_milk"));
         }
 
@@ -158,7 +158,7 @@ namespace HollowLaws.Sim.Tests.Story
         public void TakingTheSheetsPutsThemInYourHands()
         {
             var m = Human();
-            StoryFixture.HoldAt(m, "p1", StoryFixture.Center(m, "room.3d_darkroom"), "17:36");      // Harker is down in the laundry
+            StoryFixture.HoldAt(m, "p1", StoryFixture.Center(m, "room.3d_darkroom"), "16:40");      // Harker is down in the laundry
             Assert.True(m.Intervene("p1", "intervention.take_sheets"));
             Assert.True(m.PlayerById("p1")!.Carries("story.contact_sheets"));
             Assert.True(m.HasFlag("sheets_taken"));

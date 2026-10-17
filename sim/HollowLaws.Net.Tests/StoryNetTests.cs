@@ -76,26 +76,27 @@ namespace HollowLaws.Net.Tests
             StartStory(rig, host, Stage.Today, save);
             var guest = rig.Phones[1];
             Assert.Equal(save.Clues.Count, guest.Driver.Story!.Progress.Clues.Count);       // the host's save travelled
-            // the guest walks to Irene (the input is clamped to walking speed by the sim) and talks to her
+            // the guest walks to Mrs Rook (home all afternoon; Irene is at school until 15:50) and talks to her (the input is
+            // clamped to walking speed by the sim)
             const float frame = 1f / 60f;
             bool talked = false;
             for (float t = 0; t < 120f && !talked; t += frame)
             {
                 var replica = guest.Driver.Story!;
-                var irene = replica.Person("person.irene_vale");
+                var rook = replica.Person("person.dorothy_rook");
                 var me = replica.PlayerById(guest.Driver.LocalPlayerId)!;
-                int floor = me.Pos.Floor + System.Math.Sign(irene.Pos.Floor - me.Pos.Floor);  // one storey at a time (the sim's rule)
-                guest.Driver.SubmitLocalInput(new PlayerInput { Pos = new Vec2(irene.Pos.X, irene.Pos.Y, floor), Facing = 0f });
+                int floor = me.Pos.Floor + System.Math.Sign(rook.Pos.Floor - me.Pos.Floor);  // one storey at a time (the sim's rule)
+                guest.Driver.SubmitLocalInput(new PlayerInput { Pos = new Vec2(rook.Pos.X, rook.Pos.Y, floor), Facing = 0f });
                 host.Driver.SubmitLocalInput(new PlayerInput { Pos = host.Driver.Story!.Map.Entry.Center });
-                if (me.Pos.Floor == irene.Pos.Floor && Vec2.Distance(me.Pos, irene.Pos) < 2f && replica.CurrentLine(irene) != null)
+                if (me.Pos.Floor == rook.Pos.Floor && Vec2.Distance(me.Pos, rook.Pos) < 2f && replica.CurrentLine(rook) != null)
                 {
-                    var line = replica.CurrentLine(irene)!;
-                    guest.Driver.SendStoryCommand(new StoryCommand(StoryCommandKind.Talk, "ignored", irene.Id, line.Choices[0].Id));
+                    var line = replica.CurrentLine(rook)!;
+                    guest.Driver.SendStoryCommand(new StoryCommand(StoryCommandKind.Talk, "ignored", rook.Id, line.Choices[0].Id));
                     talked = true;
                 }
                 rig.Update(frame);
             }
-            Assert.True(talked, "the guest never reached Irene");
+            Assert.True(talked, "the guest never reached Mrs Rook");
             rig.Run(3f, until: () => guest.Driver.Story!.UsedDialogue.Count > 0);
             var m = host.Driver.Story!;
             Assert.Single(m.UsedDialogue);

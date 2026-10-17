@@ -45,13 +45,16 @@ namespace HollowLaws.EditorTools.Harrow
         {
             HarrowMesh.EnsureOwnMaterials();
             HarrowArt.EnsureMaterials();        // P6: the golden surfaces and hero props
+            TuneMaterials();
             HarrowProps.BeginBuild();
+            HarrowFurnish.BeginBuild();
             HarrowScene.Forget();
             HarrowMesh.BeginBuild();
             HarrowDressing.BeginBuild();
             var content = SimContent.Load();
             var map = new WorldMap(content.Maps[MapId]);
             HarrowGeometry.Storey = map.Def.StoreyHeightM;
+            HarrowWalls.Map = map;
             var scenes = new List<string>();
             foreach (var state in Selected())
             {
@@ -100,7 +103,8 @@ namespace HollowLaws.EditorTools.Harrow
             warden.GetComponentInChildren<Camera>().farClipPlane = 60f;
             // owner review 2026-10-17: Today is an ordinary lit evening at home; nobody carries a torch round their own block
             bool today = state == "today";
-            torch.intensity = 16f; torch.range = 20f;
+            // softer and wider than Saltmarsh's corridor torch: rooms here are small, a 16 burnt walls white at 1 m (C1)
+            torch.intensity = 9f; torch.range = 18f; torch.spotAngle = 62f; torch.innerSpotAngle = 24f;
             // D-24: by day the torch rides in your hand, switched off (intensity 0, see the budget below)
             // your arms, exactly as Saltmarsh has them (owner 2026-10-17: "player walk is perfect in Saltmarsh... get the
             // benchmark from Saltmarsh"): the motion-captured walk / run / crouch arms and the torch in your fist
@@ -155,14 +159,19 @@ namespace HollowLaws.EditorTools.Harrow
             HarrowDressing.Exits(map, f, root, statics);
             HarrowDressing.Windows(shell, f, state, root, statics);
             HarrowProps.LightsOn = state == "tonight";      // D-24: the table and standard lamps burn at night at home only
-            int before = HarrowDressing.Obstacles.Count;
             HarrowDressing.Furniture(map, f, root, statics);
-            if (!collectObstacles) HarrowDressing.Obstacles.RemoveRange(before, HarrowDressing.Obstacles.Count - before);
             HarrowDressing.Lights(map, f, false, root, st, statics);
+            // the corridor's and stair's lamps copied into this floor's bake too, so floors and walls lit from both sides of
+            // a doorway match where the two scenes meet (owner play test: a lighter patch of carpet by the lift)
+            HarrowDressing.Lights(map, f, true, root, st, statics, lightsOnly: true);
             HarrowScene.Dress(map, f, state, root, statics, shell);
             KeepInside(f);
+            // final footprints: clear blocked doorways, then collision and the sim's obstacles from where pieces stand
+            var obstacles = HarrowFurnish.Finish(map, f, root);
+            if (collectObstacles) HarrowDressing.Obstacles.AddRange(obstacles);
             ReportClipping(map, f);
             HarrowScene.Probes(map, f, false, root);
+            Reflections(map, f, root);
             Atmosphere(state, false);
             MarkStatic(statics);
             string path = ScenePath(state, "L" + f);
@@ -209,6 +218,43 @@ namespace HollowLaws.EditorTools.Harrow
             }
         }
 
+        /// <summary>Owner audit C6: near-black scanned pieces read as holes under game light. The Chesterfield's black
+        /// leather (albedo 0.035) becomes oxblood (period-typical), the armchair's leather and the sideboard a little lighter.</summary>
+        /// <summary>A small baked reflection probe per lived-in room (owner audit: mirrors and glass rendered black, there
+        /// was nothing to reflect). 64 px cubemaps, box-projected to the room.</summary>
+        private static void Reflections(WorldMap map, int f, Transform root)
+        {
+            foreach (var r in map.Rooms.Where(r => r.Floor == f && !HarrowGeometry.IsCore(r) && !HarrowGeometry.IsShut(r) && !r.Def.Outdoor && r.Def.Kind == "room"))
+            {
+                var probe = new GameObject("Reflections_" + r.Id.Substring(5)).AddComponent<ReflectionProbe>();
+                probe.transform.SetParent(root, false);
+                float h = HarrowGeometry.Clear(r);
+                probe.transform.position = new Vector3(r.X + r.W / 2f, HarrowGeometry.Base(f) + 1.5f, r.Y + r.D / 2f);
+                probe.mode = ReflectionProbeMode.Baked;
+                probe.size = new Vector3(r.W, h, r.D);
+                probe.center = new Vector3(0f, h / 2f - 1.5f, 0f);
+                probe.boxProjection = true;
+                probe.resolution = 64;
+                probe.importance = 1;
+            }
+        }
+
+        private static void TuneMaterials()
+        {
+            void Tint(string name, Color c)
+            {
+                var m = AssetDatabase.LoadAssetAtPath<Material>($"{HarrowArt.MaterialFolder}/{name}.mat");
+                if (m == null) return;
+                m.SetColor("_BaseColor", c);
+                EditorUtility.SetDirty(m);
+            }
+            Tint("M_PhSofa", new Color(3.6f, 1.9f, 1.3f));
+            Tint("M_PhArmchair", new Color(1.7f, 1.25f, 1.0f));
+            Tint("M_PhArmchair_1", new Color(1.7f, 1.25f, 1.0f));
+            Tint("M_PhSideboard", new Color(1.6f, 1.45f, 1.3f));
+            AssetDatabase.SaveAssets();
+        }
+
         private static void MarkStatic(List<GameObject> statics)
         {
             foreach (var go in statics.Where(g => g != null))
@@ -230,16 +276,18 @@ namespace HollowLaws.EditorTools.Harrow
             if (day)
             {
                 RenderSettings.ambientMode = AmbientMode.Trilight;
-                RenderSettings.ambientSkyColor = new Color(0.62f, 0.68f, 0.78f);
-                RenderSettings.ambientEquatorColor = new Color(0.46f, 0.46f, 0.44f);
+                RenderSettings.ambientSkyColor = new Color(0.58f, 0.58f, 0.56f);      // no lavender ceilings (audit H2)
+                RenderSettings.ambientEquatorColor = new Color(0.48f, 0.46f, 0.42f);
                 RenderSettings.ambientGroundColor = new Color(0.22f, 0.20f, 0.17f);
                 var sun = new GameObject("Sun").AddComponent<Light>();
                 sun.type = LightType.Directional;
                 sun.color = new Color(1f, 0.93f, 0.82f);
-                sun.intensity = 3.2f;
+                sun.intensity = 4.0f;
                 sun.shadows = LightShadows.Soft;
                 sun.lightmapBakeType = LightmapBakeType.Baked;
-                sun.transform.rotation = Quaternion.LookRotation(new Vector3(-0.35f, -0.45f, -0.82f));
+                // a March afternoon sun in the south-west (z is north): it travels north-east and lands through the south
+                // windows (1C, 2D, 3D...); it came from the north before, so no patches showed (audit H2)
+                sun.transform.rotation = Quaternion.LookRotation(new Vector3(0.55f, -0.42f, 0.72f));
             }
             else if (tonight)
             {
@@ -251,8 +299,12 @@ namespace HollowLaws.EditorTools.Harrow
             }
             else
             {
-                RenderSettings.ambientMode = AmbientMode.Flat;
-                RenderSettings.ambientLight = new Color(0.018f, 0.02f, 0.026f);
+                // Tomorrow: a cold night fill, low enough to stay frightening, high enough that a room's shape reads
+                // outside the torch (audit C1: "a black screen with a white disc")
+                RenderSettings.ambientMode = AmbientMode.Trilight;
+                RenderSettings.ambientSkyColor = new Color(0.045f, 0.05f, 0.065f);
+                RenderSettings.ambientEquatorColor = new Color(0.035f, 0.038f, 0.045f);
+                RenderSettings.ambientGroundColor = new Color(0.015f, 0.015f, 0.018f);
             }
             RenderSettings.skybox = null;
             RenderSettings.fog = !day && !tonight;
@@ -279,7 +331,7 @@ namespace HollowLaws.EditorTools.Harrow
             AssetDatabase.CreateAsset(profile, profilePath);
             var tone = profile.Add<Tonemapping>(true); tone.mode.Override(TonemappingMode.ACES);
             var adj = profile.Add<ColorAdjustments>(true);
-            adj.postExposure.Override(day ? 0.8f : tonight ? 0.35f : 1.1f);
+            adj.postExposure.Override(day ? 0.8f : tonight ? 0.0f : 0.9f);
             adj.saturation.Override(day ? 5f : tonight ? -5f : -18f);
             adj.contrast.Override(day ? 4f : 8f);
             // a clean picture by day and at home at night (owner QA 2026-10-17: "very grainy"); a little at the scene
@@ -311,6 +363,7 @@ namespace HollowLaws.EditorTools.Harrow
                 filteringMode = LightingSettings.FilterMode.Auto,
                 ao = true,
                 aoMaxDistance = 0.8f,
+                lightmapPadding = 4,              // bright lines along joints were texels bleeding across chart edges
                 lightmapCompression = LightmapCompression.NormalQuality,   // LowQuality smudged dark blocks along wall edges on Android (owner QA 2026-10-17)
             };
             string lp = Path.ChangeExtension(path, ".lighting");

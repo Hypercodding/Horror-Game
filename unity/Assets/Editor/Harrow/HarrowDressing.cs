@@ -213,16 +213,18 @@ namespace HollowLaws.EditorTools.Harrow
             string mat = state == "tomorrow" ? "HW_SkyTomorrow" : Daylight ? "HW_SkyDay" : "HW_SkyToday";
             foreach (var w in shell.Windows)
             {
-                var c = w.Pos + w.Out * 0.6f;
-                var side = Vector3.Cross(Vector3.up, w.Out).normalized * 0.9f;
-                var up = Vector3.up * 0.9f;
+                // big enough that no line of sight through the glass passes its edge (the audit saw a strip of nothing
+                // under every box-room window when looking down through it)
+                var c = w.Pos + w.Out * 0.45f;
+                var side = Vector3.Cross(Vector3.up, w.Out).normalized * 1.6f;
+                var up = Vector3.up * 1.8f;
                 mb.Quad(mat, c - side - up, c + side - up, c + side + up, c - side + up, -w.Out);
             }
             // by day the sky takes part in the bake (it is the rooms' main light); it casts no shadow, so the sun gets in
             var go = mb.Emit($"WindowSky_L{floor}_{state}", parent, false, Daylight ? statics : null);
-            if (Daylight)
-                foreach (var w in shell.Windows)
+            foreach (var w in shell.Windows)
                 {
+                    if (!Daylight && state == "today") continue;
                     // the sky through the window, as a soft baked area light filling the opening (a window's skylight is far
                     // stronger than its emissive sky alone carries into the bake): the room is lit from its windows by day
                     var sky = new GameObject("WindowDaylight").AddComponent<Light>();
@@ -230,8 +232,11 @@ namespace HollowLaws.EditorTools.Harrow
                     sky.transform.SetPositionAndRotation(w.Pos - w.Out * 0.2f + Vector3.up * 0.0f, Quaternion.LookRotation(-w.Out));
                     sky.type = LightType.Rectangle;
                     sky.areaSize = new Vector2(HarrowGeometry.WindowW, HarrowGeometry.WindowTop - HarrowGeometry.Sill);
-                    sky.color = new Color(0.86f, 0.9f, 1f);
-                    sky.intensity = 8f;
+                    // afternoon sky (warm-neutral), the Deadline's street (sodium orange, low), Tomorrow's moon (cold, low):
+                    // the window's shape lands on the floor, so a dark room still shows its shape (audit C1, C3)
+                    bool night = state == "tonight", scene = state == "tomorrow";
+                    sky.color = night ? new Color(1f, 0.62f, 0.32f) : scene ? new Color(0.55f, 0.65f, 0.9f) : new Color(0.95f, 0.95f, 0.92f);
+                    sky.intensity = night ? 0.9f : scene ? 0.7f : 8f;
                     sky.range = 8f;
                     sky.lightmapBakeType = LightmapBakeType.Baked;
                 }
@@ -361,7 +366,7 @@ namespace HollowLaws.EditorTools.Harrow
                 foreach (var h in r.Def.Hides)
                 {
                     if (h.Type == "cavity") continue;
-                    var it = h.Type == "closet" ? new Item("Wardrobe", 1.2f, 0.6f, 2.0f, "PaintedWood") : new Item("Bath", 1.7f, 0.75f, 0.55f, "Enamel");
+                    var it = h.Type == "closet" ? new Item("Wardrobe", 1.0f, 0.6f, 2.0f, "PaintedWood") : new Item("Bath", 1.7f, 0.75f, 0.55f, "Enamel");
                     var rect = new Rect(h.Pos[0] - it.W / 2f, h.Pos[1] - it.Dp / 2f, it.W, it.Dp);
                     Place(mb, cols, r, rect, it, y0, placed, floor);
                 }
@@ -371,9 +376,7 @@ namespace HollowLaws.EditorTools.Harrow
                     else Debug.Log($"[Harrow] no room for {it.Name} in {r.Id}");
                 }
             }
-            var go = mb.Emit($"Furniture_L{floor}", parent, false, statics);
-            if (go == null) return;
-            foreach (var (c, s) in cols) { var b = go.AddComponent<BoxCollider>(); b.center = c; b.size = s; }
+            mb.Emit($"Furniture_L{floor}", parent, false, statics);   // greybox blocks for anything without a model
         }
 
         private static void Place(HarrowMesh mb, List<(Vector3, Vector3)> cols, Room r, Rect rect, Item it, float y0, List<Rect> placed, int floor)
@@ -381,12 +384,20 @@ namespace HollowLaws.EditorTools.Harrow
             var min = new Vector3(rect.xMin, y0, rect.yMin);
             var max = new Vector3(rect.xMax, y0 + it.H, rect.yMax);
             HarrowProps.CurrentRoom = r;
+            int first = HarrowProps.PutLog.Count;
             bool dressed = HarrowProps.Dress(it.Name, r, rect, y0);
             HarrowProps.CurrentRoom = null;
             if (!dressed) mb.Box(it.Mat, min, max, bottom: false);
-            cols.Add(((min + max) / 2f, max - min));
             placed.Add(rect);
-            Obstacles.Add((floor, rect, $"{it.Name} ({r.Id})"));
+            // collision and the sim's obstacle come later from where the piece really ends up (HarrowFurnish.Finish)
+            var piece = new HarrowFurnish.Piece { Room = r, Item = it.Name, Floor = floor, Plan = rect, Height = it.H };
+            if (dressed)
+                for (int i = first; i < HarrowProps.PutLog.Count; i++)
+                {
+                    var g = HarrowProps.PutLog[i];
+                    if (g != null && g.transform.parent == HarrowProps.Parent) piece.Roots.Add(g);   // clutter rides its piece
+                }
+            HarrowFurnish.Pieces.Add(piece);
         }
 
         private static bool TrySpot(Room r, Item it, List<Rect> placed, List<Rect> keepClear, out Rect spot)
@@ -459,16 +470,25 @@ namespace HollowLaws.EditorTools.Harrow
                 if (r.Def.Kind == "stairs" && state.Lights == "on") level = "dim";
                 // D-24 afternoon: rooms with windows are lit by the day, their ceiling lamps off (the fitting stays, unlit)
                 if (Daylight && state.Lights == "on" && HasDaylight(r)) level = "dark";
+                // the Deadline at 23:10: a living room or bedroom is lit by its table and standard lamps, the ceiling light
+                // off (owner audit H1: "brighter at night than in the afternoon"); its switch turns the ceiling light on
+                string kindNight = r.Id.Substring(r.Id.LastIndexOf('_') + 1);
+                if (!Daylight && state.Lights == "on" && (kindNight == "living" || kindNight == "bedroom")) level = "dark";
                 if (HarrowGeometry.IsShut(r)) continue;
                 if (level == "dark")
                 {
                     if (lightsOnly) continue;
-                    // P6: the fitting is there, dead (where today a lamp burns)
-                    if (r.Def.Outdoor || r.Def.Light == "dark") continue;
+                    // P6: the fitting is there, dead (where today a lamp burns). Today and the Deadline: a light switch by
+                    // the door turns it on, so no room is ever pitch black (owner play test 2026-10-17); even the basement
+                    // plant gets its bulkhead. Tomorrow the building is dark at the scene: no switches, the torch.
+                    if (r.Def.Outdoor) continue;
+                    if (r.Def.Light == "dark" && state.Lights != "on") continue;
                     HarrowProps.Parent = parent; HarrowProps.Statics = statics;
                     float cy = y0 + HarrowGeometry.Clear(r);
                     var at = r.Def.Kind == "stairs" ? new Vector3(r.X + r.W / 2f, 0, r.Y + 0.7f) : new Vector3(r.X + r.W / 2f, 0, r.Y + r.D / 2f);
-                    HarrowProps.Fitting(r, at, cy, lit: false);
+                    var fit = HarrowProps.Fitting(r, at, cy, lit: false);
+                    if (state.Lights == "on" && r.Def.Kind != "stairs")
+                        HarrowSwitches.Add(r, fit, new Vector3(at.x, cy - 0.45f, at.z), parent);
                     continue;
                 }
                 var spots = new List<Vector2>();
@@ -482,10 +502,15 @@ namespace HollowLaws.EditorTools.Harrow
                     spots.Add(along ? new Vector2(r.X + r.W * t, r.Y + r.D / 2f) : new Vector2(r.X + r.W / 2f, r.Y + r.D * t));
                 }
                 if (r.Def.Kind == "stairs") spots = new List<Vector2> { new Vector2(r.X + r.W / 2f, r.Y + 0.7f) };   // over the floor's landing
+                // and over the half landing, by day and at night (owner play test: dark gaps on the stairs; audit P6)
+                var half = r.Def.Kind == "stairs" && state.Lights == "on" ? map.Def.Landings.FirstOrDefault(l => l.Floor == floor && l.Box.Count >= 4) : null;
+                if (half != null) spots.Add(new Vector2((half.Box[0] + half.Box[2]) / 2f, (half.Box[1] + half.Box[3]) / 2f));
                 float range = Mathf.Clamp(Mathf.Sqrt(r.W * r.D / n) * (state.Lights == "on" ? 2.0f : 1.4f), state.Lights == "on" ? 5f : 3.5f, 8f);
                 foreach (var s in spots)
                 {
-                    float hy = y0 + (r.Def.Outdoor ? 2.4f : HarrowGeometry.Clear(r)) - 0.25f;
+                    bool onHalf = half != null && Mathf.Abs(s.y - (half.Box[1] + half.Box[3]) / 2f) < 0.01f;
+                    float clear = onHalf ? half.Height + 2.75f : HarrowGeometry.Clear(r);
+                    float hy = y0 + (r.Def.Outdoor ? 2.4f : clear) - 0.25f;
                     var l = new GameObject("Lamp_" + r.Id.Substring(5)).AddComponent<Light>();
                     l.transform.SetParent(parent, false);
                     l.transform.position = new Vector3(s.x, hy, s.y);
@@ -494,7 +519,9 @@ namespace HollowLaws.EditorTools.Harrow
                     // today (D-24, afternoon): halls and stairs have no windows and keep their lamps; a flat's rooms are lit by
                     // their windows, a lamp on low; tomorrow a lamp left on
                     bool windowless = r.Def.Kind == "corridor" || r.Def.Kind == "stairs" || r.Def.Kind == "entry";
-                    l.intensity = state.Lights != "on" ? 0.6f : Daylight ? (windowless ? 4.0f : 2.0f) : (level == "lit" ? 4.5f : 3.0f);
+                    // afternoon: halls, stairs and wet rooms ~2/3 of before (audit H2: brighter than the daylit rooms);
+                    // night: kitchens and halls on, softer; tomorrow: the few lamps left on read as lamps (audit C1)
+                    l.intensity = state.Lights != "on" ? 1.6f : Daylight ? (windowless ? 2.6f : 2.0f) : (level == "lit" ? 3.2f : 2.4f);
                     l.range = range;
                     l.shadows = LightShadows.Soft;
                     l.lightmapBakeType = LightmapBakeType.Baked;
@@ -503,7 +530,7 @@ namespace HollowLaws.EditorTools.Harrow
                         // a level's lamp copied into the core's bake: the core walls a flat shares (lift, stair, corridor) get
                         // that flat's light, or they bake black beside a lit room. No fitting (the level has it).
                         l.name = "CoreBake_" + l.name;
-                        if (!r.Def.Outdoor) l.transform.position = new Vector3(s.x, y0 + HarrowGeometry.Clear(r) - (state.Lights == "on" ? 0.5f : 0.14f), s.y);
+                        if (!r.Def.Outdoor) l.transform.position = new Vector3(s.x, y0 + clear - (state.Lights == "on" ? 0.5f : 0.14f), s.y);
                         continue;
                     }
                     if (r.Def.Outdoor)
@@ -522,9 +549,9 @@ namespace HollowLaws.EditorTools.Harrow
                     {
                         // P6: a real fitting round the lamp (opal flush light or enamel pendant), the lamp inside it
                         HarrowProps.Parent = parent; HarrowProps.Statics = statics;
-                        HarrowProps.Fitting(r, new Vector3(s.x, 0, s.y), y0 + HarrowGeometry.Clear(r), lit: true);
+                        HarrowProps.Fitting(r, new Vector3(s.x, 0, s.y), y0 + clear, lit: true);
                         // today the lamp's centre sits lower so the ceiling takes a broad wash, not a burnt disc round the fitting
-                        l.transform.position = new Vector3(s.x, y0 + HarrowGeometry.Clear(r) - (state.Lights == "on" ? 0.5f : 0.14f), s.y);
+                        l.transform.position = new Vector3(s.x, y0 + clear - (state.Lights == "on" ? 0.5f : 0.14f), s.y);
                     }
                 }
             }

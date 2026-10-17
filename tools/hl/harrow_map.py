@@ -189,7 +189,7 @@ def build() -> dict:
                 extra = {"outdoor": True} if outdoor else {}
                 if rid == "room.lift_motor_room":
                     extra["lair_candidate"] = True
-                b.room(rid, name, lv, (x0, y0, x1, y1), kind, "dark" if roof or rid != "room.laundry" else "dim", **extra)
+                b.room(rid, name, lv, (x0, y0, x1, y1), kind, "dark" if roof or rid != "room.laundry" else "lit", **extra)   # the laundry is used by day: three fittings (owner QA 2026-10-17)
                 b.door("door." + rid[5:], corridor, rid, fpos, "opening" if outdoor else "door")
                 continue
             fid = flat_id(lv, key)
@@ -286,7 +286,7 @@ def build() -> dict:
             parts = {rn: (a0, b0, a1, b1) for rn, a0, b0, a1, b1 in flat_rooms(x0, y0, x1, y1, cor_below, core_west)}
             bx0, by0, bx1, by1 = parts["Bedroom"]
             outer_y = by0 + 0.4 if cor_below else by1 - 0.4          # against the outside wall
-            core_x = bx0 + 0.75 if core_west else bx1 - 0.75          # in the corner by the core (the box-room door is at the far end)
+            core_x = bx0 + 0.62 if core_west else bx1 - 0.62          # in the corner by the core, a 1.0 m wardrobe clear of the window (owner QA 2026-10-17)
             ax0, ay0, ax1, ay1 = parts["Bath"]
             tub_y = ay0 + 0.45 if cor_below else ay1 - 0.45           # along the box room's wall, away from the hall door
             bath_id = "darkroom" if fid == "3d" else "bath"

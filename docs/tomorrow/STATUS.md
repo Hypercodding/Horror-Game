@@ -15,6 +15,11 @@ Last updated: 2026-10-17, 08:10, after the overnight build. Read this file first
     unchanged. Every Today schedule, event, window and time-naming line moved to the afternoon. Unity reads
     `StoryMatch.Light` and the `time_jump` event; see `docs/tomorrow/sim.md` "The clock and the time jump". The Unity
     side (HUD strings, test driver times, lighting) still has to follow; run `scripts/sync_sim.sh` first.
+    Audit after it (2026-10-17, sim and data only): Irene home from school at 15:50, a dawn milk delivery, Harker's two
+    trips (two chances at the sheets), afternoon-wrong lines re-worded, the Wardens put on their floor's landing at the
+    jump (a chase ends), D-21 seats in Today/Deadline (away, dropped items), a `Wait` command, a dry afternoon and a
+    night soundscape. The Unity and net changes this needs are listed in `docs/tomorrow/sim.md` "For Unity and the net
+    layer"; the driver steps in `HarrowTodayTests.TheEmulatorWalkthroughStillWorks`.
   - D-25: the people stay free (no paid character kits).
 - **Morning report page:** https://claude.ai/artifact/VpY6MYjNFwkEvmD9P9YHZw
 - **Earlier pages:**

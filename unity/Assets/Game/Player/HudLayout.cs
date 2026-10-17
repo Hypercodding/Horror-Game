@@ -42,6 +42,8 @@ namespace HollowLaws.Game.Player
         public static Rect Crouch(Frame f) => Centred(f.W - f.SafeRight - 170f, 170f, 150f, 150f);
         /// <summary>LEAVE (right, low): the one world action with a fixed place (you are inside the wardrobe).</summary>
         public static Rect HideButton(Frame f) => Centred(f.W - f.SafeRight - 330f, H * 0.5f - 170f, 150f, 150f);
+        /// <summary>The torch switch over crouch (WardenHud: anchor bottom right, (-170, 360), 120 across) on maps with a torch.</summary>
+        public static Rect TorchButton(Frame f) => Centred(f.W - f.SafeRight - 170f, 360f, 120f, 120f);
 
         /// <summary>The bottom of the lowest card hanging from the top that a world prompt must stay under (the tutorial
         /// card while it shows), else the top edge. Set by the card's owner.</summary>
@@ -99,7 +101,7 @@ namespace HollowLaws.Game.Player
         {
             float xMin = Mathf.Max(StickColumn(f).xMax, TasksButton(f).xMax);
             if (panel.width > 0f) xMin = Mathf.Max(xMin, panel.xMax);
-            float xMax = Mathf.Min(Mathf.Min(HideButton(f).xMin, Crouch(f).xMin), TopRightButtons(f).xMin);
+            float xMax = Mathf.Min(Mathf.Min(HideButton(f).xMin, Crouch(f).xMin), Mathf.Min(TorchButton(f).xMin, TopRightButtons(f).xMin));
             xMin += Gap + halfW; xMax -= Gap + halfW;
             return xMax < xMin ? (xMin + xMax) * 0.5f : Mathf.Clamp(x, xMin, xMax);
         }
@@ -121,6 +123,7 @@ namespace HollowLaws.Game.Player
             Obstacles[n++] = StickColumn(f);
             Obstacles[n++] = Crouch(f);
             Obstacles[n++] = HideButton(f);
+            Obstacles[n++] = TorchButton(f);
             Obstacles[n++] = panel;
             float left = f.SafeLeft, right = f.W - f.SafeRight, mid = f.W * 0.5f;
             for (int i = 0; i < n; i++)

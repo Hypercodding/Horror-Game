@@ -575,8 +575,10 @@ namespace HollowLaws.Game.Office
             bool master = d.Session.IsMaster;
             int countdown = d.QuickPlayCountdown >= 0 ? Mathf.CeilToInt(d.QuickPlayCountdown) : -1;
             bool hold = Time.unscaledTime < _statusHoldUntil;
+            bool story = d.Mode.IsStory;                                // story rooms refuse late joiners (the copy must say so)
             if (countdown == _lastCountdown && ai == _lastAi && d.AllReady == _lastAllReady && master == _lastMaster && d.LocalReady == _lastLocalReady && hold == _lastHold
-                && d.AiFill == _lastAiFill && people == _lastPeople) return;
+                && d.AiFill == _lastAiFill && people == _lastPeople && story == _lastStory) return;
+            _lastStory = story;
             _lastHold = hold;
             _lastAiFill = d.AiFill;
             _lastPeople = people;
@@ -591,7 +593,9 @@ namespace HollowLaws.Game.Office
                 _aiNote.text = $"Friends only: {people} Warden{(people == 1 ? "" : "s")}. No AI; anyone who leaves is gone for the case."
                                + (master ? "" : "  (The host's choice.)");
             else
-                _aiNote.text = ai > 0 ? $"{ai} AI Warden{(ai > 1 ? "s" : "")} fill{(ai > 1 ? "" : "s")} the empty seat{(ai > 1 ? "s" : "")}. Friends who arrive later take their places." : "A full crew. No AI tonight.";
+                _aiNote.text = ai > 0
+                    ? string.Format(story ? UiText.LobbyAiFillStory : UiText.LobbyAiFill, ai, ai > 1 ? "s" : "", ai > 1 ? "" : "s")
+                    : story ? UiText.LobbyFullCrewStory : UiText.LobbyFullCrew;
             if (countdown >= 0)
             {
                 if (!hold) _lobbyStatus.text = $"Going in in {countdown}…";
@@ -613,7 +617,7 @@ namespace HollowLaws.Game.Office
             }
         }
 
-        private bool _lastLocalReady, _lastHold, _lastAiFill;
+        private bool _lastLocalReady, _lastHold, _lastAiFill, _lastStory;
         private int _lastPeople = -1;
 
         /// <summary>What the room plays, on the switch and on every seat card (only when it changed).</summary>

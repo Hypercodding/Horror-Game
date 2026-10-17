@@ -17,8 +17,9 @@ namespace HollowLaws.Sim.Tests.Story
             m.RunToEnd();
             Assert.Equal(new[]
             {
-                "event.nurse_leaves", "event.pryces_argue_1", "event.piano", "event.pryces_argue_2", "event.lobby_phone",
-                "event.baby_cries", "event.milk_poisoned", "event.pryces_argue_3", "event.tea_drunk", "event.irene_poisoned",
+                "event.nurse_leaves", "event.pryces_argue_1", "event.irene_home", "event.piano", "event.rook_sees_harker",
+                "event.milk_poisoned", "event.pryces_argue_2", "event.lobby_phone", "event.baby_cries",
+                "event.harker_checks_milk", "event.pryces_argue_3", "event.tea_drunk", "event.irene_poisoned",
                 "event.collapse", "event.harker_via_dumbwaiter", "event.irene_killed", "event.photos_taken",
                 "event.martin_arrives", "event.martin_finds_body",
             }, TimelineOf(m));
@@ -41,7 +42,7 @@ namespace HollowLaws.Sim.Tests.Story
         public void APoisoningWaitsForHarkerInTheLaundry()
         {
             var m = StoryFixture.Living(bots: 1);
-            StoryFixture.RunUntil(m, "17:15");
+            StoryFixture.RunUntil(m, "16:00");
             m.Person("person.dennis_harker").OverrideRoom = "room.3d_darkroom";      // he never goes down today
             StoryFixture.RunUntil(m, "18:00");
             Assert.False(m.HasFlag("milk_poisoned"));
@@ -120,10 +121,11 @@ namespace HollowLaws.Sim.Tests.Story
             Assert.Equal("room.3d_darkroom", m.RoomIdOf(m.Person("person.dennis_harker").Pos));
             Assert.Equal("room.3_corridor", m.RoomIdOf(m.Person("person.ade_okafor").Pos));
             Assert.True(m.Person("person.martin_vale").Offsite);
-            Assert.Equal(p1, m.PlayerById("p1")!.Pos);                           // the Wardens stay where they stood
+            Assert.NotEqual(p1, m.PlayerById("p1")!.Pos);                        // the Warden is put on the landing
+            Assert.Equal("room.lobby", m.RoomIdOf(m.PlayerById("p1")!.Pos));        // on the ground floor: the lobby
         }
 
-        /// <summary>What was done in the afternoon still holds at night: a pint swapped at 17:45 saves her at 23:15.</summary>
+        /// <summary>What was done in the afternoon still holds at night: a pint swapped before six saves her at 23:15.</summary>
         [Fact]
         public void AnAfternoonSwapStillSavesHerAtNight()
         {

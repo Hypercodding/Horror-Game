@@ -22,6 +22,8 @@ namespace HollowLaws.Sim.Story
                 case StoryCommandKind.Release: return c.A != null && Release(c.PlayerId, c.A);
                 case StoryCommandKind.LeaveScene: return LeaveScene(c.PlayerId);
                 case StoryCommandKind.UseCounter: return Tomorrow != null && !Finished && c.A != null && Tomorrow.UseCounter(c.PlayerId, c.A, c.B);
+                case StoryCommandKind.PickUp: return c.A != null && PickUp(c.PlayerId, c.A);
+                case StoryCommandKind.Wait: return Wait(c.PlayerId, c.A);
             }
             return false;
         }
@@ -60,6 +62,7 @@ namespace HollowLaws.Sim.Story
             var p = PlayerById(playerId);
             if (p == null || !Scenario.HasPerson(personId)) return Refuse("no such player or person");
             var a = Person(personId);
+            if (!p.Active) return Refuse("you are away");
             if (!CanTalk(p, a)) return Refuse("not in talking range");
             var line = CurrentLine(a);
             if (line == null) return Refuse("nothing to say");
@@ -86,6 +89,7 @@ namespace HollowLaws.Sim.Story
             var iv = Scenario.Def.Interventions[ii];
             var p = PlayerById(playerId);
             if (p == null) return "no such player";
+            if (!p.Active) return "you are away";
             if (Tick < Scenario.TickAt(iv.From)) return "too early";
             if (Tick >= Scenario.TickAt(iv.To)) return "too late";
             if (iv.NeedsCluesAny.Count > 0)
@@ -171,7 +175,8 @@ namespace HollowLaws.Sim.Story
                 var a = People[e.Person];
                 var p = PlayerById(e.PlayerId);
                 if (Tick >= Scenario.TickAt(iv.To)) EndEngagement(i, "window");
-                else if (p == null || a.Offsite || p.Pos.Floor != a.Pos.Floor || Vec2.Distance(p.Pos, a.Pos) > iv.RangeM + 0.5f)
+                else if (p == null || !p.Active) EndEngagement(i, "away");
+                else if (a.Offsite || p.Pos.Floor != a.Pos.Floor || Vec2.Distance(p.Pos, a.Pos) > iv.RangeM + 0.5f)
                     EndEngagement(i, "walked away");
             }
         }

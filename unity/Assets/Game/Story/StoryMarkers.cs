@@ -13,6 +13,7 @@ namespace HollowLaws.Game.Story
     /// </summary>
     public sealed class StoryMarkers : MonoBehaviour
     {
+        private bool _actsBuilt;
         public StoryStage stage;
 
         private readonly Dictionary<string, GameObject> _clues = new Dictionary<string, GameObject>();
@@ -97,8 +98,9 @@ namespace HollowLaws.Game.Story
                     if (go.activeSelf != show) go.SetActive(show);
                 }
             }
-            else
+            else if (!_actsBuilt)
             {
+                _actsBuilt = true;                         // the case's acts and rooms never change: build once (audit L1)
                 foreach (var iv in m.Scenario.Def.Interventions)
                 {
                     if (iv.Kind != "act") continue;

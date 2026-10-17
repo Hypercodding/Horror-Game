@@ -30,9 +30,14 @@ def line(d, pts, width=LINE):
         d.ellipse((q[0] - r, q[1] - r, q[0] + r, q[1] + r), fill="white")
 
 
-def save(im, name):
-    OUT.mkdir(parents=True, exist_ok=True)
-    im.resize((S, S), Image.LANCZOS).save(OUT / f"ic_{name}.png")
+# Icons the HUD builds in code at runtime (no scene field to hold them) are loaded from Resources.
+RUNTIME_OUT = Path(__file__).resolve().parents[2] / "unity/Assets/Resources/UI"
+
+
+def save(im, name, out=None):
+    out = out or OUT
+    out.mkdir(parents=True, exist_ok=True)
+    im.resize((S, S), Image.LANCZOS).save(out / f"ic_{name}.png")
 
 
 def door_open():
@@ -205,10 +210,36 @@ def torch(on):
     save(im, "torch_on" if on else "torch_off")
 
 
+def wait_clock():
+    """Tomorrow's Files, Today: WAIT (let the clock run on). A clock face, its rim an arrow running on clockwise round
+    the top: time going forward. Loaded at runtime by StoryHud (Resources/UI/ic_wait)."""
+    im, d = canvas()
+    c, r = 0.5, 0.33
+    w = int(7 * SS)
+    d.arc([p(c - r, c - r), p(c + r, c + r)], start=-60, end=250, fill="white", width=w)      # the face, open at the top
+    for a in (0, 90, 180, 270):                                                                 # four hour marks
+        t = math.radians(a)
+        line(d, [(c + math.cos(t) * r * 0.72, c + math.sin(t) * r * 0.72), (c + math.cos(t) * r * 0.8, c + math.sin(t) * r * 0.8)], width=int(5 * SS))
+    line(d, [(c, c), (c, c - r * 0.6)])                                                         # the minute hand: up
+    line(d, [(c, c), (c + r * 0.42, c + r * 0.12)])                                             # the hour hand: past ten-ish
+    d.ellipse([p(c - 0.035, c - 0.035), p(c + 0.035, c + 0.035)], fill="white")
+    # the arrow head at the clockwise end of the face (250 degrees: eleven o'clock), pointing on round the top
+    t = math.radians(250)
+    end = (c + math.cos(t) * r, c + math.sin(t) * r)
+    tan = (-math.sin(t), math.cos(t))                 # clockwise in image coordinates (y down)
+    nrm = (math.cos(t), math.sin(t))
+    tip = (end[0] + tan[0] * 0.11, end[1] + tan[1] * 0.11)
+    b1 = (end[0] - tan[0] * 0.02 + nrm[0] * 0.08, end[1] - tan[1] * 0.02 + nrm[1] * 0.08)
+    b2 = (end[0] - tan[0] * 0.02 - nrm[0] * 0.08, end[1] - tan[1] * 0.02 - nrm[1] * 0.08)
+    d.polygon([p(*tip), p(*b1), p(*b2)], fill="white")
+    save(im, "wait", RUNTIME_OUT)
+
+
 def main():
     torch(True); torch(False)
     headphones(); back(); board(); read(); hand(); hide(); leave()
     door_open(); door_closed(); figure(True); figure(False); sprint(); lock(); gear(); map_icon(); arrow(); check(); close()
+    wait_clock()
     print(f"icons -> {OUT}: {sorted(x.name for x in OUT.glob('ic_*.png'))}")
 
 

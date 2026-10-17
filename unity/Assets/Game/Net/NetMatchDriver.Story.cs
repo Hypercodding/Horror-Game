@@ -205,7 +205,8 @@ namespace HollowLaws.Net
         /// <summary>Only these come from a phone; the player id is the sender's seat, never the wire's.</summary>
         public static bool ClientMayIssue(StoryCommandKind k) =>
             k == StoryCommandKind.InspectClue || k == StoryCommandKind.Talk || k == StoryCommandKind.Intervene
-            || k == StoryCommandKind.Release || k == StoryCommandKind.LeaveScene || k == StoryCommandKind.UseCounter;
+            || k == StoryCommandKind.Release || k == StoryCommandKind.LeaveScene || k == StoryCommandKind.UseCounter
+            || k == StoryCommandKind.PickUp || k == StoryCommandKind.Wait;
 
         private void OnStoryCommand(int sender, StateReader r)
         {
@@ -230,6 +231,12 @@ namespace HollowLaws.Net
                 uint seq = NetCodec.ReadInput(r, out var input, out var voice);
                 if (k != 0 || seq <= slot.InputSeq) continue;
                 slot.LastInputAt = _now;
+                if (slot.SilentAway)
+                {
+                    // the phone is back (a pause longer than the grace, no rejoin needed): its Warden returns to play
+                    slot.SilentAway = false;
+                    if (Story != null && StoryAway(slot.PlayerId)) Story.Return(slot.PlayerId);
+                }
                 slot.InputSeq = seq;
                 slot.Pending = input;
                 slot.HasPending = true;
@@ -264,6 +271,12 @@ namespace HollowLaws.Net
                 local.InputSeq++;
             }
             _hasLocalInput = false;
+            // D-21: a seat that went quiet (its app paused, or froze) is out of play until its inputs come back
+            foreach (var s in Slots)
+            {
+                if (s.PeerId < 0 || s.PeerId == Session.LocalPeerId || s.SilentAway || s.LastInputAt < 0 || _now - s.LastInputAt < Settings.SilentAwaySeconds) continue;
+                if (m.Background(s.PlayerId, "away")) { s.SilentAway = true; s.HasPending = false; Note("silent", $"{s.Name}: no packet for {_now - s.LastInputAt:0.0} s: away (story)"); }
+            }
             _accumulator += dt;
             int steps = 0;
             while (_accumulator >= SimTime.Dt && steps < Settings.MaxStepsPerUpdate && !m.Finished)
@@ -437,10 +450,19 @@ namespace HollowLaws.Net
             foreach (var s in Slots)
             {
                 s.HasPending = false;
-                if (s.SeatKey == _myKey) { s.PeerId = Session.LocalPeerId; LocalPlayerId = s.PlayerId; continue; }
+                s.SilentAway = false;
+                if (s.SeatKey == _myKey)
+                {
+                    s.PeerId = Session.LocalPeerId;
+                    LocalPlayerId = s.PlayerId;
+                    if (StoryAway(s.PlayerId)) Story!.Return(s.PlayerId);
+                    continue;
+                }
                 bool here = false;
                 foreach (var p in Session.Peers) if (p.Id == s.PeerId) here = true;
-                if (!here || s.PeerId == previous) s.PeerId = -1;
+                if (here && s.PeerId != previous) continue;
+                s.PeerId = -1;                                   // gone, or the master that stalled: out of play, seat held (D-21)
+                Story!.Background(s.PlayerId, "disconnected");
             }
             var me = LocalPlayerId != null ? SlotOfPlayer(LocalPlayerId) : null;
             foreach (var (seq, c) in _pendingStory)
@@ -452,6 +474,24 @@ namespace HollowLaws.Net
             SendStoryFrame(NetTarget.Others);
         }
 
+        /// <summary>D-21: this seat's Warden is out of play now (in Tomorrow, the scene match's player).</summary>
+        private bool StoryAway(string id)
+        {
+            var m = Story;
+            if (m == null) return false;
+            if (m.Tomorrow != null) return m.Tomorrow.PlayerById(id)?.Away == true;
+            return m.PlayerById(id)?.Away == true;
+        }
+
+        /// <summary>D-21: this seat's Warden has left the case for good.</summary>
+        private bool StoryLeft(string id)
+        {
+            var m = Story;
+            if (m == null) return false;
+            if (m.Tomorrow != null) return m.Tomorrow.PlayerById(id)?.Life == LifeState.Left;
+            return m.PlayerById(id)?.Left == true;
+        }
+
         /// <summary>A seated phone came back (same token) mid-stage: it gets the start again and carries on.</summary>
         private bool StoryHello(int sender, string key, string name, WardenLook look)
         {
@@ -459,11 +499,22 @@ namespace HollowLaws.Net
             var slot = SlotOfKey(key);
             if (slot == null) { Refuse(sender, JoinFailure.Full); return true; }     // no late joining a story stage
             if (slot.PeerId >= 0 && slot.PeerId != sender && PeerHere(slot.PeerId)) return true;
-            if (slot.PeerId != sender) { slot.InputSeq = 0; slot.CommandSeq = 0; slot.HasPending = false; }
+            if (StoryLeft(slot.PlayerId))
+            {
+                // they left this case for good (or were away past the hold): never back into it (D-21)
+                if (slot.PeerId == sender) slot.PeerId = -1;
+                Refuse(sender, JoinFailure.LeftThisCase);
+                Note("hello_refused", $"{name} left this case (story)");
+                return true;
+            }
+            if (slot.PeerId != sender) { slot.InputSeq = 0; slot.CommandSeq = 0; slot.HasPending = false; slot.LastInputAt = -1; }
             slot.PeerId = sender;
+            slot.SilentAway = false;
             slot.Name = name;
             slot.Look = look;
             SlotsVersion++;
+            if (StoryAway(slot.PlayerId)) Story!.Return(slot.PlayerId);
+            PublishStoryEvents();
             SendStoryStart(sender);
             Note("reconnect", $"{name} back as {slot.PlayerId} (story)");
             return true;

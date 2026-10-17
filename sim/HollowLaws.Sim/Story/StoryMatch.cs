@@ -126,6 +126,7 @@ namespace HollowLaws.Sim.Story
         {
             if (Finished) return;
             if (Stage == Stage.Tomorrow) StepTomorrow();
+            else if (WaitTargetTick >= 0) RunWait();
             else StepLiving();
         }
 
@@ -138,6 +139,8 @@ namespace HollowLaws.Sim.Story
         {
             foreach (var p in Players) p.PrevPos = p.Pos;
             ApplyInput();
+            UpdateAway();
+            ExpireWaitVotes();
             Bots.TickLiving();
             FireEvents();
             UpdateEngagements();
@@ -158,6 +161,7 @@ namespace HollowLaws.Sim.Story
 
         private void EndLiving()
         {
+            RecoverLeftovers();
             Outcome = OutcomeEvaluator.Evaluate(Scenario, Flags);
             Finished = true;
             Progress.Stage = CaseStage.Finished;
@@ -186,6 +190,7 @@ namespace HollowLaws.Sim.Story
             foreach (var p in Players)
             {
                 if (!_input.TryGetValue(p.Id, out var i)) continue;
+                if (!p.Active || Tick < p.HoldInputUntilTick) continue;      // nobody drives an away Warden (D-21)
                 var step = i.Pos - p.Pos;
                 float max = MaxHumanSpeed * SimTime.Dt * Math.Max(1, Math.Min(10, i.Ticks));
                 float len = step.Length;

@@ -190,8 +190,21 @@ namespace HollowLaws.Net
             if (Leaving) return;
             if (Phase == NetPhase.Playing && Story != null)
             {
-                // a story stage: the next phone carries on from the newest frame (nothing in the story to remove)
-                if (Acting) { SendStoryFrame(NetTarget.Others); int next = Successor(); if (next >= 0) Session.HandOverMaster(next); }
+                // a story stage (D-21): this Warden leaves for good, and the next phone carries on from the newest frame
+                if (Acting)
+                {
+                    if (LocalPlayerId != null) Story.Leave(LocalPlayerId, "left");
+                    PublishStoryEvents();
+                    SendStoryFrame(NetTarget.Others);
+                    int next = Successor();
+                    if (next >= 0) Session.HandOverMaster(next);
+                }
+                else if (LocalPlayerId != null)
+                {
+                    _w.Reset();
+                    _w.Byte((byte)NetMsg.Bye);
+                    Send(NetTarget.Master, NetChannel.Reliable);
+                }
                 _leaveAt = _now + flushSeconds;
                 Note("leave", "left the story stage on purpose");
                 return;
@@ -502,6 +515,9 @@ namespace HollowLaws.Net
             _backgrounded = true;
             if (Acting && Phase == NetPhase.Playing && Story != null)
             {
+                // D-21: the master's own Warden is out of play ("away") before the role goes to another phone
+                if (LocalPlayerId != null) Story.Background(LocalPlayerId, "away");
+                PublishStoryEvents();
                 SendStoryFrame(NetTarget.Others);
                 int next = Successor();
                 if (next >= 0) Session.HandOverMaster(next);

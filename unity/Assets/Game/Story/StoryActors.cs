@@ -44,6 +44,18 @@ namespace HollowLaws.Game.Story
             return true;
         }
 
+        private int _snapAtTick = -1;
+
+        /// <summary>
+        /// The story moved people a long way in one go (a wait ran the clock on, the time jump, a test's RunUntil): put
+        /// every view straight where the sim has them instead of walking there, once the story (online: the replica) has
+        /// reached <paramref name="tick"/>.
+        /// </summary>
+        public void SnapAt(int tick)
+        {
+            if (tick > _snapAtTick) _snapAtTick = tick;
+        }
+
         internal static Material Mat(Color c, float emission = 0f) => LitMaterial.Make(c, emission);
 
         private Body Make(string name, Color color, float height, string label)
@@ -88,6 +100,12 @@ namespace HollowLaws.Game.Story
             var m = stage != null ? stage.Match : null;
             if (m == null) return;
             float k = 1f - Mathf.Exp(-Time.deltaTime * (stage.Online ? 8f : 16f));
+            if (_snapAtTick >= 0 && m.Tick >= _snapAtTick)
+            {
+                _snapAtTick = -1;
+                foreach (var b in _people.Values) b.Placed = false;
+                foreach (var b in _wardens.Values) b.Placed = false;
+            }
             if (m.Living)
             {
                 foreach (var a in m.People)
@@ -140,7 +158,7 @@ namespace HollowLaws.Game.Story
             var go = b.View.gameObject;
             if (go.activeSelf != show) { go.SetActive(show); b.Root.gameObject.SetActive(show); }
             if (!show) { b.Placed = false; return; }
-            b.Target = stage.ToUnity(pos);
+            b.Target = b.Placed ? stage.ToUnityNear(pos, b.Target.y) : stage.ToUnity(pos);   // on the treads (HarrowStairs)
             b.Yaw = HollowLaws.Game.Sim.SimSpace.FacingToYaw(facing);
             if (!b.Placed) { b.View.Place(b.Target, b.Yaw); b.Placed = true; }
             var cam = stage.playerCamera;
@@ -172,7 +190,7 @@ namespace HollowLaws.Game.Story
         {
             if (b.Root.gameObject.activeSelf != show) b.Root.gameObject.SetActive(show);
             if (!show) { b.Placed = false; return; }
-            b.Target = stage.ToUnity(pos);
+            b.Target = b.Placed ? stage.ToUnityNear(pos, b.Target.y) : stage.ToUnity(pos);   // on the treads (HarrowStairs)
             b.Yaw = HollowLaws.Game.Sim.SimSpace.FacingToYaw(facing);
             if (!b.Placed || (b.Root.position - b.Target).sqrMagnitude > 9f) { b.Root.position = b.Target; b.Placed = true; }
             else b.Root.position = Vector3.Lerp(b.Root.position, b.Target, k);

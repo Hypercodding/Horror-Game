@@ -22,7 +22,7 @@ namespace HollowLaws.Sim.Tests.Story
             Assert.Equal(7, s.Def.People.Count);
             Assert.Equal(6, s.Def.Interventions.Count);
             Assert.True(s.Def.Clues.Count >= 10);
-            Assert.Contains(s.Def.Events, e => e.Id == "event.milk_poisoned" && e.At == "17:39" && e.Actor == "person.dennis_harker");
+            Assert.Contains(s.Def.Events, e => e.Id == "event.milk_poisoned" && e.At == "16:35" && e.Actor == "person.dennis_harker");
             Assert.Contains(s.Def.Events, e => e.Id == "event.martin_arrives" && e.At == "23:31");
         }
 
@@ -140,7 +140,7 @@ namespace HollowLaws.Sim.Tests.Story
         [Fact]
         public void TheLoaderRefusesOverlappingSchedules()
         {
-            var bad = Mutated(t => t.Replace("{from: \"16:00\", to: \"16:45\", room: room.lobby}", "{from: \"15:30\", to: \"16:45\", room: room.lobby}"));
+            var bad = Mutated(t => t.Replace("{from: \"15:50\", to: \"16:10\", room: room.lobby}", "{from: \"15:30\", to: \"16:10\", room: room.lobby}"));
             Assert.Contains(ScenarioLoader.Check(StoryFixture.Content, bad, StoryFixture.MapId), e => e.Contains("person.irene_vale") && e.Contains("overlapping"));
         }
 

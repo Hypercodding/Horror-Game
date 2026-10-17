@@ -156,6 +156,7 @@ def _check_case(d, report, laws, bodies, maps, directors) -> None:
         if h:
             tested.append((["people", pi, "hunt", "while"], h.get("while")))
             set_flags.update(h.get("on_catch_sets", []) or [])
+            set_flags.update(h.get("on_recover_sets", []) or [])
             for ri, r in enumerate(h.get("route", []) or []):
                 _room(d, report, maps, s, ["people", pi, "hunt", "route", ri], r)
         for ni, n in enumerate(p.get("on_notice", []) or []):

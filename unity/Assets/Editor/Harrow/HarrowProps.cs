@@ -28,7 +28,10 @@ namespace HollowLaws.EditorTools.Harrow
         /// off: their shades take the _Off material (no emission) and no light.</summary>
         public static bool LightsOn = true;
 
-        public static void BeginBuild() { Cache.Clear(); BoundsCache.Clear(); Placed.Clear(); PlacedIn.Clear(); CurrentRoom = null; }
+        public static void BeginBuild() { Cache.Clear(); BoundsCache.Clear(); Placed.Clear(); PlacedIn.Clear(); PutLog.Clear(); CurrentRoom = null; }
+
+        /// <summary>Every model put, in order (HarrowDressing.Place takes the ones its Dress call put).</summary>
+        public static readonly List<GameObject> PutLog = new List<GameObject>();
 
         /// <summary>The room the builder is furnishing (set round Dress): each piece put meanwhile belongs to it, so the
         /// builder can keep it inside that room's walls (HarrowBuilder.KeepInside).</summary>
@@ -89,6 +92,7 @@ namespace HollowLaws.EditorTools.Harrow
             if (objName != null) go.name = objName;
             Statics?.Add(go);
             Placed.Add(go);
+            PutLog.Add(go);
             if (CurrentRoom != null) PlacedIn[go] = CurrentRoom;
             return go;
         }
@@ -231,6 +235,11 @@ namespace HollowLaws.EditorTools.Harrow
         {
             if (Load(model) == null) return null;
             var p = WallPoint(r, rect, inward) + inward * (LocalBounds(model).size.z / 2f + 0.004f);
+            // never across a door or a window (owner play test 2026-10-17): slide along the wall, or leave it off
+            bool alongX = Mathf.Abs(inward.z) > 0.5f;
+            var clear = HarrowWalls.Clear(r, inward, alongX ? p.x : p.z, LocalBounds(model).size.x / 2f);
+            if (clear == null) return null;
+            if (alongX) p.x = clear.Value; else p.z = clear.Value;
             return Put(model, p.x, p.z, y0 + h, Yaw(inward));
         }
 
@@ -332,8 +341,8 @@ namespace HollowLaws.EditorTools.Harrow
             l.transform.SetParent(go.transform, true);          // the light rides the lamp (and the lamp its furniture)
             l.type = LightType.Point;
             l.color = Tungsten;
-            l.intensity = 2.5f;
-            l.range = 4f;
+            l.intensity = 3.2f;          // the key light of a room at night (audit H1)
+            l.range = 5f;
             l.shadows = LightShadows.Soft;
             l.lightmapBakeType = LightmapBakeType.Baked;
             return true;
@@ -450,11 +459,11 @@ namespace HollowLaws.EditorTools.Harrow
 
         /// <summary>A ceiling fitting round a lamp: the block's opal flush light (the council fitted the same one
         /// everywhere). Lit or dark (no emission). It never casts shadows (the lamp is inside it).</summary>
-        public static void Fitting(Room r, Vector3 lampPos, float ceilingY, bool lit)
+        public static GameObject Fitting(Room r, Vector3 lampPos, float ceilingY, bool lit)
         {
             string k = r.Id.Substring(5);
             k = k.Contains('_') ? k.Substring(k.LastIndexOf('_') + 1) : k;
-            if (Load("SM_HwCeilingLight") == null) return;
+            if (Load("SM_HwCeilingLight") == null) return null;
             var go = Put("SM_HwCeilingLight", lampPos.x, lampPos.z, ceilingY - LocalBounds("SM_HwCeilingLight").size.y, 0f);
             if (!lit && go != null)
             {
@@ -463,12 +472,13 @@ namespace HollowLaws.EditorTools.Harrow
                     foreach (var rr in go.GetComponentsInChildren<MeshRenderer>())
                         rr.sharedMaterials = rr.sharedMaterials.Select(m => m != null && m.name == "M_HwCeilingLight" ? off : m).ToArray();
             }
-            if (go == null) return;
+            if (go == null) return null;
             foreach (var rr in go.GetComponentsInChildren<MeshRenderer>())
             {
                 rr.shadowCastingMode = ShadowCastingMode.Off;
                 if (lit) rr.gameObject.name = "Bulb";       // EchoView flickers renderers named Bulb near the Echo
             }
+            return go;
         }
     }
 }

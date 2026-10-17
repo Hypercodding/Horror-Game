@@ -35,7 +35,7 @@ namespace HollowLaws.Game.Player
         public Sprite icTorchOn, icTorchOff;
         private Image _torchIcon;
         private int _shownTorch = -1;
-        private float _torchIntensity = 16f;
+        private float _torchIntensity = 9f;            // Harrow's softer room torch (HarrowBuilder)
 
         public bool TorchOn => torch != null && torch.enabled && torch.intensity > 0.01f;
 
@@ -44,7 +44,7 @@ namespace HollowLaws.Game.Player
         {
             if (torch == null) return;
             if (torch.intensity > 0.01f) _torchIntensity = torch.intensity;
-            else if (_torchIntensity < 0.01f) _torchIntensity = 16f;
+            else if (_torchIntensity < 0.01f) _torchIntensity = 9f;
             if (TorchOn) torch.intensity = 0f;
             else { torch.enabled = true; torch.intensity = _torchIntensity; }
         }
@@ -317,13 +317,28 @@ namespace HollowLaws.Game.Player
             Ui.Anchor((RectTransform)_status.transform, new Vector2(0.5f, 0), new Vector2(0, 30), new Vector2(300, 30));
             _status.gameObject.SetActive(_showStatus);
 
-            _settings = SettingsPanel.Build(this, _canvas, input != null ? input.Settings : GameSettings.Load());
+            _settingsData = input != null ? input.Settings : GameSettings.Load();
+            _settings = SettingsPanel.Build(this, _canvas, _settingsData);
             _settings.SetActive(false);
+            // Android back (audit M3): closes settings; in a case with a way out, opens settings (it holds Leave)
+            _backSettings = () => { if (_settings == null || !_settings.activeSelf) return false; CloseSettings(_settingsData); return true; };
+            _backPause = () => { if (Leave == null || _settings == null) return false; OpenSettings(); return true; };
+            BackStack.Push(_backSettings, 200);
+            BackStack.Push(_backPause, 0);
             var home = StickMath.Home(Screen.height, (input != null ? input.Settings.joystickSize : 0.13f) * Screen.height, Screen.safeArea.xMin);
             ShowStick(home, home, false, false, false);
         }
 
         private void OpenSettings() => _settings.SetActive(true);
+
+        private Func<bool> _backSettings, _backPause;
+        private GameSettings _settingsData;
+
+        private void OnDestroy()
+        {
+            if (_backSettings != null) BackStack.Remove(_backSettings);
+            if (_backPause != null) BackStack.Remove(_backPause);
+        }
 
         /// <summary>Closes the settings screen after saving (called by its Done button).</summary>
         public void CloseSettings(GameSettings s)

@@ -165,23 +165,25 @@ namespace HollowLaws.Sim.Tests.Story
                     continue;
                 }
                 Assert.Contains(Def.People, p => p.Id == f.Person);
-                if (Enumerable.Range(from, to - from + 1).All(mi => m.Scenario.InJump(mi)))
-                {
-                    // the evening between Today and the Deadline is not played (D-24): such a fact is checked against the
-                    // schedule the night keeps off stage (the porter's eleven o'clock round starts at 23:00)
-                    var person = Def.People.Single(p => p.Id == f.Person);
-                    bool scheduled = person.Schedule.Any(e => StoryTime.Parse(e.From) <= to && StoryTime.Parse(e.To) > from
-                                                              && (e.Room == f.Room || (e.Route != null && e.Route.Contains(f.Room!))));
-                    Assert.True(scheduled != f.Absent, what + " (off stage, by the schedule)");
-                    offStage++;
-                    continue;
-                }
-                bool there = Enumerable.Range(from, to - from + 1).Any(mi => seen.Contains((f.Person!, f.Room!, mi)));
-                Assert.True(there != f.Absent, what + (f.Absent ? " was there" : " was not there"));
+                // A stated time range must be true for most of it, not for one minute of it (a "15.45 to 16.20" that is
+                // really "16.19" is a red herring nobody can check); an "absent" claim must hold for every minute. The
+                // evening between Today and the Deadline is not played (D-24): its minutes are checked against the
+                // schedule the night keeps off stage (the porter's eleven o'clock round starts at 23:00, in the jump).
+                var person = Def.People.Single(p => p.Id == f.Person);
+                bool Planned(int mi) => person.Schedule.Any(e => StoryTime.Parse(e.From) <= mi && StoryTime.Parse(e.To) > mi
+                                                                && (e.Room == f.Room || (e.Route != null && e.Route.Contains(f.Room!))));
+                var minutes = Enumerable.Range(from, to - from + 1).ToList();
+                int present = minutes.Count(mi => m.Scenario.InJump(mi) ? Planned(mi) : seen.Contains((f.Person!, f.Room!, mi)));
+                if (minutes.All(mi => m.Scenario.InJump(mi))) offStage++;
+                Assert.True(f.Absent ? present == 0 : Most(present, minutes.Count),
+                    $"{what}: there {present} of {minutes.Count} min" + (f.Absent ? " (should be never)" : " (should be most)"));
             }
             Assert.True(n >= 10, "the documents should pin the night down with times");
             Assert.True(offStage <= 2, "most timed facts should be ones the sim plays, not the evening off stage");
         }
+
+        /// <summary>More than half of the minutes (a one-minute claim: that minute).</summary>
+        private static bool Most(int present, int minutes) => present * 2 > minutes;
 
         // ---------------- people ----------------
 

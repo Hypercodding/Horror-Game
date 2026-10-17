@@ -257,6 +257,42 @@ namespace HollowLaws.Tests
             Assert.IsTrue(Menu.Story.PhoneRinging, "the outcome's voicemail");
         }
 
+        /// <summary>D-24 audit: WAIT in Today runs the clock on (solo: one ask is everyone), never in the Deadline; at the time
+        /// jump the story stands the Warden on its floor's landing ("placed") and the character follows it.</summary>
+        [UnityTest]
+        public IEnumerator TodayWaitsAndTheJumpPlacesTheWarden()
+        {
+            var st = MakeStage(HollowLaws.Sim.Story.Stage.Today);
+            yield return null;
+            yield return null;
+            var m = st.Match;
+            var hud = st.GetComponent<StoryHud>();
+            st.TeleportTo("room.3_corridor");                                   // out of everyone's way at 15:00
+            yield return null;
+            Assert.IsTrue(hud.WaitShown, "WAIT shows in Today");
+            Assert.IsTrue(hud.WaitAllowed, m.WhyNotWait(st.LocalId));
+            int from = m.Minute;
+            hud.RequestWait("+15");
+            yield return Until(() => m.Events.Exists(e => e.Kind == "wait_end"), 3f);
+            Assert.IsTrue(m.Events.Exists(e => e.Kind == "wait_start"), "the wait started");
+            var end = m.Events.FindLast(e => e.Kind == "wait_end");
+            Assert.IsNotNull(end, "the wait ended");
+            Assert.Greater(m.Minute, from, end.Detail);
+            Assert.LessOrEqual(m.Minute, from + 16, end.Detail);
+
+            st.TeleportTo("room.2b_kitchen");
+            yield return null;
+            st.RunUntil("23:11");
+            yield return null;
+            yield return null;
+            Assert.AreEqual(HollowLaws.Sim.Story.Stage.Deadline, m.Stage);
+            Assert.IsTrue(m.Events.Exists(e => e.Kind == "placed" && e.Actor == st.LocalId), "the jump placed the Warden");
+            var p = m.PlayerById(st.LocalId);
+            var at = st.player.position;
+            Assert.Less(new Vector2(at.x - p.Pos.X, at.z - p.Pos.Y).magnitude, 0.5f, $"the character is where the sim put it ({m.RoomIdOf(p.Pos)})");
+            Assert.IsFalse(hud.WaitShown, "the Deadline does not wait");
+        }
+
         private string RefreshDrawer()
         {
             Menu.Story.OpenDrawer();

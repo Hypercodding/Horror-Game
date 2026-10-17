@@ -199,6 +199,8 @@
               "speed": {"type": "number", "exclusiveMinimum": 0, "maximum": 4},
               "on_catch_sets": {"$ref": "#/$defs/flags"},
               "on_catch_clears": {"$ref": "#/$defs/flags"},
+              "on_recover_sets": {"$ref": "#/$defs/flags", "description": "When he takes his item back off the floor (a Warden who went away dropped it, D-21), or nobody holds it when the night ends."},
+              "on_recover_clears": {"$ref": "#/$defs/flags"},
               "says": {"type": "array", "items": {"$ref": "#/$defs/say"}, "description": "Barks while hunting (text only)."},
               "on_catch_says": {"$ref": "#/$defs/say"}
             }

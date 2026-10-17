@@ -27,6 +27,7 @@ namespace HollowLaws.Sim.Story
             "imitation_start", "imitation_line", "imitation_end",
             "clock_wound", "clock_stopped", "safelight_on", "safelight_off",
             "attack_windup", "attack_hit", "attack_miss", "downed", "woken", "spotted", "ability",
+            "away", "returned", "left",          // D-21 seats in Tomorrow: the HUD names who stepped away or came back
         };
 
         private int _innerCursor;

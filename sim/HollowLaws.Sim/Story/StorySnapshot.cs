@@ -14,7 +14,7 @@ namespace HollowLaws.Sim.Story
     /// </summary>
     public static class StorySnapshot
     {
-        public const byte FormatVersion = 2;              // 2: the Echo (understood sounds, unsecured clues)
+        public const byte FormatVersion = 3;              // 2: the Echo (understood sounds, unsecured clues); 3: D-21 seats, dropped items, the wait
         private const byte M0 = (byte)'H', M1 = (byte)'L', M2 = (byte)'T';
 
         public static byte[] Take(StoryMatch m)

@@ -262,7 +262,9 @@ namespace HollowLaws.Game.Audio.Harrow
             int k = Mathf.Min(_loops.Length, _nearest.Length), n = 0;
             foreach (var e in _emitters)
             {
-                if (e.Def.States.Count > 0 && !e.Def.States.Contains(_state)) continue;
+                // the state and the stage (the TVs through the walls are the Deadline's night, not Today's afternoon); a
+                // stage change re-resolves (Locate) and comes straight back here, so the afternoon's loops fade at the jump
+                if (!Soundscape.EmitterPlays(e.Def, _state, _stageName)) continue;
                 float d2 = (e.At - ear).sqrMagnitude;
                 if (d2 > e.Def.RadiusM * e.Def.RadiusM) continue;
                 if (n < k) { _nearest[n++] = e; continue; }

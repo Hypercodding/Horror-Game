@@ -18,7 +18,7 @@ rooms:
   - {id: room.lift_pit, name: Lift pit, floor: 0, rect: [13.9, 8.4, 1.6, 1.9], kind: lair, light: dark, lair_candidate: true, clue_sockets: 1}
   - {id: room.b_pumps, name: Pump room, floor: 0, rect: [10.5, 0.3, 5.0, 6.3], kind: flavour, light: dark, clue_sockets: 1}
   - {id: room.boiler, name: Boiler room, floor: 0, rect: [0.3, 8.4, 10.2, 6.3], kind: room, light: dark, clue_sockets: 1, component_sockets: 1}
-  - {id: room.laundry, name: Laundry, floor: 0, rect: [15.5, 8.4, 10.2, 6.3], kind: room, light: dim, clue_sockets: 2, component_sockets: 1}
+  - {id: room.laundry, name: Laundry, floor: 0, rect: [15.5, 8.4, 10.2, 6.3], kind: room, light: lit, clue_sockets: 2, component_sockets: 1}
   - {id: room.storage_cages, name: Storage cages, floor: 0, rect: [0.3, 0.3, 10.2, 6.3], kind: room, light: dark, clue_sockets: 2, component_sockets: 1}
   - {id: room.bin_store, name: Bin store, floor: 0, rect: [15.5, 0.3, 10.2, 6.3], kind: room, light: dark, clue_sockets: 1, component_sockets: 1}
   # ---- floor 1: level G (Ground floor)
@@ -27,7 +27,7 @@ rooms:
   - {id: room.g_lift, name: "Lift, ground floor", floor: 1, rect: [13.9, 8.4, 1.6, 1.9], kind: lift, light: dim}
   - {id: room.lobby, name: Lobby, floor: 1, rect: [10.5, 0.3, 5.0, 6.3], kind: entry, light: lit, clue_sockets: 2, component_sockets: 1}
   - {id: room.g1_kitchen, name: G1 kitchen, floor: 1, rect: [6.8, 8.4, 3.7, 2.9], kind: room, light: lit, clue_sockets: 2, component_sockets: 1}
-  - {id: room.g1_bedroom, name: G1 bedroom, floor: 1, rect: [6.8, 11.3, 3.7, 3.4], kind: room, light: dim, hides: [{id: hide.g1_wardrobe, type: closet, pos: [9.75, 14.3]}], clue_sockets: 1, component_sockets: 1}
+  - {id: room.g1_bedroom, name: G1 bedroom, floor: 1, rect: [6.8, 11.3, 3.7, 3.4], kind: room, light: dim, hides: [{id: hide.g1_wardrobe, type: closet, pos: [9.88, 14.3]}], clue_sockets: 1, component_sockets: 1}
   - {id: room.g1_hall, name: G1 hall, floor: 1, rect: [4.3, 8.4, 2.5, 2.5], kind: room, light: dim, clue_sockets: 1}
   - {id: room.g1_bath, name: G1 bathroom, floor: 1, rect: [4.3, 10.9, 2.5, 2.2], kind: room, light: dim, hides: [{id: hide.g1_bath, type: tub, pos: [5.55, 12.65]}], clue_sockets: 1}
   - {id: room.g1_box, name: G1 box room, floor: 1, rect: [4.3, 13.1, 2.5, 1.6], kind: room, light: dark, clue_sockets: 1, component_sockets: 1}
@@ -41,19 +41,19 @@ rooms:
   - {id: room.1_lift, name: "Lift, floor 1", floor: 2, rect: [13.9, 8.4, 1.6, 1.9], kind: lift, light: dim}
   - {id: room.1_riser, name: "Riser cupboard, floor 1", floor: 2, rect: [10.5, 0.3, 5.0, 6.3], kind: flavour, light: dark}
   - {id: room.1a_kitchen, name: "1A kitchen", floor: 2, rect: [6.8, 8.4, 3.7, 2.9], kind: room, light: lit, clue_sockets: 2, component_sockets: 1}
-  - {id: room.1a_bedroom, name: "1A bedroom", floor: 2, rect: [6.8, 11.3, 3.7, 3.4], kind: room, light: dim, hides: [{id: hide.1a_wardrobe, type: closet, pos: [9.75, 14.3]}], clue_sockets: 1, component_sockets: 1}
+  - {id: room.1a_bedroom, name: "1A bedroom", floor: 2, rect: [6.8, 11.3, 3.7, 3.4], kind: room, light: dim, hides: [{id: hide.1a_wardrobe, type: closet, pos: [9.88, 14.3]}], clue_sockets: 1, component_sockets: 1}
   - {id: room.1a_hall, name: "1A hall", floor: 2, rect: [4.3, 8.4, 2.5, 2.5], kind: room, light: dim, clue_sockets: 1}
   - {id: room.1a_bath, name: "1A bathroom", floor: 2, rect: [4.3, 10.9, 2.5, 2.2], kind: room, light: dim, hides: [{id: hide.1a_bath, type: tub, pos: [5.55, 12.65]}], clue_sockets: 1}
   - {id: room.1a_box, name: "1A box room", floor: 2, rect: [4.3, 13.1, 2.5, 1.6], kind: room, light: dark, clue_sockets: 1, component_sockets: 1}
   - {id: room.1a_living, name: "1A living room", floor: 2, rect: [0.3, 8.4, 4.0, 6.3], kind: room, light: lit, clue_sockets: 2, component_sockets: 1}
   - {id: room.1b_kitchen, name: "1B kitchen", floor: 2, rect: [15.5, 8.4, 3.7, 2.9], kind: room, light: lit, hides: [{id: hide.1b_cavity, type: cavity, pos: [15.9, 9.5]}], clue_sockets: 2, component_sockets: 1}
-  - {id: room.1b_bedroom, name: "1B bedroom", floor: 2, rect: [15.5, 11.3, 3.7, 3.4], kind: room, light: dim, hides: [{id: hide.1b_wardrobe, type: closet, pos: [16.25, 14.3]}], clue_sockets: 1, component_sockets: 1}
+  - {id: room.1b_bedroom, name: "1B bedroom", floor: 2, rect: [15.5, 11.3, 3.7, 3.4], kind: room, light: dim, hides: [{id: hide.1b_wardrobe, type: closet, pos: [16.12, 14.3]}], clue_sockets: 1, component_sockets: 1}
   - {id: room.1b_hall, name: "1B hall", floor: 2, rect: [19.2, 8.4, 2.5, 2.5], kind: room, light: dim, clue_sockets: 1}
   - {id: room.1b_bath, name: "1B bathroom", floor: 2, rect: [19.2, 10.9, 2.5, 2.2], kind: room, light: dim, hides: [{id: hide.1b_bath, type: tub, pos: [20.45, 12.65]}], clue_sockets: 1}
   - {id: room.1b_box, name: "1B box room", floor: 2, rect: [19.2, 13.1, 2.5, 1.6], kind: room, light: dark, clue_sockets: 1, component_sockets: 1}
   - {id: room.1b_living, name: "1B living room", floor: 2, rect: [21.7, 8.4, 4.0, 6.3], kind: room, light: lit, clue_sockets: 2, component_sockets: 1}
   - {id: room.1c_kitchen, name: "1C kitchen", floor: 2, rect: [6.8, 3.7, 3.7, 2.9], kind: room, light: lit, clue_sockets: 2, component_sockets: 1}
-  - {id: room.1c_bedroom, name: "1C bedroom", floor: 2, rect: [6.8, 0.3, 3.7, 3.4], kind: room, light: dim, hides: [{id: hide.1c_wardrobe, type: closet, pos: [9.75, 0.7]}], clue_sockets: 1, component_sockets: 1}
+  - {id: room.1c_bedroom, name: "1C bedroom", floor: 2, rect: [6.8, 0.3, 3.7, 3.4], kind: room, light: dim, hides: [{id: hide.1c_wardrobe, type: closet, pos: [9.88, 0.7]}], clue_sockets: 1, component_sockets: 1}
   - {id: room.1c_hall, name: "1C hall", floor: 2, rect: [4.3, 4.1, 2.5, 2.5], kind: room, light: dim, clue_sockets: 1}
   - {id: room.1c_bath, name: "1C bathroom", floor: 2, rect: [4.3, 1.9, 2.5, 2.2], kind: room, light: dim, hides: [{id: hide.1c_bath, type: tub, pos: [5.55, 2.35]}], clue_sockets: 1}
   - {id: room.1c_box, name: "1C box room", floor: 2, rect: [4.3, 0.3, 2.5, 1.6], kind: room, light: dark, clue_sockets: 1, component_sockets: 1}
@@ -65,20 +65,20 @@ rooms:
   - {id: room.2_lift, name: "Lift, floor 2", floor: 3, rect: [13.9, 8.4, 1.6, 1.9], kind: lift, light: dim}
   - {id: room.2_riser, name: "Riser cupboard, floor 2", floor: 3, rect: [10.5, 0.3, 5.0, 6.3], kind: flavour, light: dark}
   - {id: room.2a_kitchen, name: "2A kitchen", floor: 3, rect: [6.8, 8.4, 3.7, 2.9], kind: room, light: lit, clue_sockets: 2, component_sockets: 1}
-  - {id: room.2a_bedroom, name: "2A bedroom", floor: 3, rect: [6.8, 11.3, 3.7, 3.4], kind: room, light: dim, hides: [{id: hide.2a_wardrobe, type: closet, pos: [9.75, 14.3]}], clue_sockets: 1, component_sockets: 1}
+  - {id: room.2a_bedroom, name: "2A bedroom", floor: 3, rect: [6.8, 11.3, 3.7, 3.4], kind: room, light: dim, hides: [{id: hide.2a_wardrobe, type: closet, pos: [9.88, 14.3]}], clue_sockets: 1, component_sockets: 1}
   - {id: room.2a_hall, name: "2A hall", floor: 3, rect: [4.3, 8.4, 2.5, 2.5], kind: room, light: dim, clue_sockets: 1}
   - {id: room.2a_bath, name: "2A bathroom", floor: 3, rect: [4.3, 10.9, 2.5, 2.2], kind: room, light: dim, hides: [{id: hide.2a_bath, type: tub, pos: [5.55, 12.65]}], clue_sockets: 1}
   - {id: room.2a_box, name: "2A box room", floor: 3, rect: [4.3, 13.1, 2.5, 1.6], kind: room, light: dark, clue_sockets: 1, component_sockets: 1}
   - {id: room.2a_living, name: "2A living room", floor: 3, rect: [0.3, 8.4, 4.0, 6.3], kind: room, light: lit, clue_sockets: 2, component_sockets: 1}
   - {id: room.2b_kitchen, name: "2B kitchen", floor: 3, rect: [15.5, 8.4, 3.7, 2.9], kind: room, light: lit, clue_sockets: 7, component_sockets: 1}
-  - {id: room.2b_bedroom, name: "2B bedroom", floor: 3, rect: [15.5, 11.3, 3.7, 3.4], kind: room, light: dim, hides: [{id: hide.2b_wardrobe, type: closet, pos: [16.25, 14.3]}], clue_sockets: 1, component_sockets: 1}
+  - {id: room.2b_bedroom, name: "2B bedroom", floor: 3, rect: [15.5, 11.3, 3.7, 3.4], kind: room, light: dim, hides: [{id: hide.2b_wardrobe, type: closet, pos: [16.12, 14.3]}], clue_sockets: 1, component_sockets: 1}
   - {id: room.2b_hall, name: "2B hall", floor: 3, rect: [19.2, 8.4, 2.5, 2.5], kind: room, light: dim, clue_sockets: 1}
   - {id: room.2b_bath, name: "2B bathroom", floor: 3, rect: [19.2, 10.9, 2.5, 2.2], kind: room, light: dim, hides: [{id: hide.2b_bath, type: tub, pos: [20.45, 12.65]}], clue_sockets: 1}
   - {id: room.2b_box, name: "2B box room", floor: 3, rect: [19.2, 13.1, 2.5, 1.6], kind: room, light: dark, clue_sockets: 1, component_sockets: 1}
   - {id: room.2b_living, name: "2B living room", floor: 3, rect: [21.7, 8.4, 4.0, 6.3], kind: room, light: lit, clue_sockets: 2, component_sockets: 1}
   - {id: room.2c, name: Flat 2C (locked), floor: 3, rect: [0.3, 0.3, 10.2, 6.3], kind: room, light: dark}
   - {id: room.2d_kitchen, name: "2D kitchen", floor: 3, rect: [15.5, 3.7, 3.7, 2.9], kind: room, light: lit, clue_sockets: 2, component_sockets: 1}
-  - {id: room.2d_bedroom, name: "2D bedroom", floor: 3, rect: [15.5, 0.3, 3.7, 3.4], kind: room, light: dim, hides: [{id: hide.2d_wardrobe, type: closet, pos: [16.25, 0.7]}], clue_sockets: 1, component_sockets: 1}
+  - {id: room.2d_bedroom, name: "2D bedroom", floor: 3, rect: [15.5, 0.3, 3.7, 3.4], kind: room, light: dim, hides: [{id: hide.2d_wardrobe, type: closet, pos: [16.12, 0.7]}], clue_sockets: 1, component_sockets: 1}
   - {id: room.2d_hall, name: "2D hall", floor: 3, rect: [19.2, 4.1, 2.5, 2.5], kind: room, light: dim, clue_sockets: 1}
   - {id: room.2d_bath, name: "2D bathroom", floor: 3, rect: [19.2, 1.9, 2.5, 2.2], kind: room, light: dim, hides: [{id: hide.2d_bath, type: tub, pos: [20.45, 2.35]}], clue_sockets: 1}
   - {id: room.2d_box, name: "2D box room", floor: 3, rect: [19.2, 0.3, 2.5, 1.6], kind: room, light: dark, clue_sockets: 1, component_sockets: 1}
@@ -92,7 +92,7 @@ rooms:
   - {id: room.3b, name: Flat 3B (locked), floor: 4, rect: [15.5, 8.4, 10.2, 6.3], kind: room, light: dark}
   - {id: room.3c, name: Flat 3C (locked), floor: 4, rect: [0.3, 0.3, 10.2, 6.3], kind: room, light: dark}
   - {id: room.3d_kitchen, name: "3D kitchen", floor: 4, rect: [15.5, 3.7, 3.7, 2.9], kind: room, light: lit, clue_sockets: 2, component_sockets: 1}
-  - {id: room.3d_bedroom, name: "3D bedroom", floor: 4, rect: [15.5, 0.3, 3.7, 3.4], kind: room, light: dim, hides: [{id: hide.3d_wardrobe, type: closet, pos: [16.25, 0.7]}], clue_sockets: 1, component_sockets: 1}
+  - {id: room.3d_bedroom, name: "3D bedroom", floor: 4, rect: [15.5, 0.3, 3.7, 3.4], kind: room, light: dim, hides: [{id: hide.3d_wardrobe, type: closet, pos: [16.12, 0.7]}], clue_sockets: 1, component_sockets: 1}
   - {id: room.3d_hall, name: "3D hall", floor: 4, rect: [19.2, 4.1, 2.5, 2.5], kind: room, light: dim, clue_sockets: 1}
   - {id: room.3d_darkroom, name: "3D darkroom (bathroom)", floor: 4, rect: [19.2, 1.9, 2.5, 2.2], kind: room, light: dim, clue_sockets: 2, component_sockets: 1}
   - {id: room.3d_box, name: "3D box room", floor: 4, rect: [19.2, 0.3, 2.5, 1.6], kind: room, light: dark, clue_sockets: 1, component_sockets: 1}

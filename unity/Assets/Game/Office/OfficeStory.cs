@@ -1,5 +1,4 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using HollowLaws.Game.Player;
 using HollowLaws.Game.Sim;
@@ -27,6 +26,8 @@ namespace HollowLaws.Game.Office
         private static readonly Color Manila = new Color(0.86f, 0.74f, 0.52f, 0.98f);
         private static readonly Color Stamp = new Color(0.66f, 0.16f, 0.12f);
         private static readonly Color Card = new Color(0.06f, 0.065f, 0.07f, 0.92f);
+        private static readonly Color PrintWhite = new Color(0.95f, 0.93f, 0.88f, 1f);
+        private const int MachineRowsShown = 4;
 
         private OfficeMenu _menu;
         private Content _content;
@@ -41,6 +42,8 @@ namespace HollowLaws.Game.Office
         private RectTransform _callView;
         private List<CallLineDef> _playing;
         private int _lineIndex;
+        private float _lineLeft;
+        private bool _appPaused;
         private string _drawerNote = "";
 
         /// <summary>What the screens show (tests and the -tomorrowtest run read them).</summary>
@@ -205,6 +208,14 @@ namespace HollowLaws.Game.Office
             }
         }
 
+        /// <summary>The front's chip in Tomorrow's Files: the first case and where it stands ("" without a case).</summary>
+        public string ChipLine()
+        {
+            var c = Case1;
+            if (c == null) return "";
+            return string.Format(UiText.ChipCase, c.CaseNumber, CaseFiles.StatusText(CaseFiles.Status(StorySaves.Load(c.Id))));
+        }
+
         // ---------------------------------------------------------------- the cabinet and the drawer
 
         public void OpenCabinet() => _menu.ShowPanel("cabinet", _cabinet, _menu.views != null ? _menu.views.cabinet : null);
@@ -242,14 +253,11 @@ namespace HollowLaws.Game.Office
             var status = CaseFiles.Status(save);
             var r = Ui.Img("File" + c.CaseNumber, _drawerList, _menu.RoundedSprite, open ? Manila : Card, sliced: true);
             Ui.Anchor(r, new Vector2(0.5f, 0.5f), new Vector2(0, 170 - i * 250), new Vector2(1500, 230));
-            // the file photo: the scene as tomorrow's photographer left it (greybox: the photo's id until P6 shoots them)
-            var photo = Ui.Img("Photo", r, null, new Color(0.08f, 0.08f, 0.08f, 1f));
-            Ui.Anchor(photo, new Vector2(0, 0.5f), new Vector2(150, 0), new Vector2(220, 170));
+            // the file photo: the scene as tomorrow's police photographer left it, a sepia print with a white border,
+            // clipped to the folder a little askew (the outcome's own photo once it has one, else the scene)
             var paper = CaseDesk.Paper(c, TextOf(c.Id), save);
-            string photoId = paper != null ? paper.Photo : "photo." + c.Id.Replace("scenario.", "") + ".scene";
-            var pl = Ui.Label("PhotoId", photo, _menu.font, PhotoLabel(photoId), 18, TextAnchor.MiddleCenter, new Color(1, 1, 1, 0.45f));
-            Ui.Stretch((RectTransform)pl.transform);
-            pl.horizontalOverflow = HorizontalWrapMode.Wrap;
+            string photoId = paper != null ? paper.Photo : ScenePhotoId(c);
+            PolicePrint(r, StoryPhoto(photoId) ?? StoryPhoto(ScenePhotoId(c)), photoId, new Vector2(150, 0), new Vector2(220, 170), -2.5f);
             var head = Ui.Label("Case", r, _menu.fontBold, $"CASE {c.CaseNumber:00}  ·  {c.Name.ToUpperInvariant()}", 38, TextAnchor.UpperLeft, Ink);
             Ui.Anchor((RectTransform)head.transform, new Vector2(0, 1), new Vector2(720, -36), new Vector2(760, 50));
             var stamp = Ui.Label("Dated", r, _menu.fontBold, "DATED  THURSDAY  ·  TOMORROW", 26, TextAnchor.UpperLeft, Stamp);
@@ -286,6 +294,42 @@ namespace HollowLaws.Game.Office
         }
 
         private static string PhotoLabel(string id) => id.Replace("photo.", "").Replace('.', ' ').Replace('_', ' ').ToUpperInvariant();
+
+        private static string ScenePhotoId(CaseDef c) => c == null ? "" : "photo." + c.Id.Replace("scenario.", "") + ".scene";
+
+        private static readonly Dictionary<string, Sprite> Photos = new Dictionary<string, Sprite>();
+
+        /// <summary>A story photo by id (photo.case1.empty_kitchen -> Resources StoryPhotos/photo_case1_empty_kitchen),
+        /// or null while it is not shot yet. Prints from our own renders (tools/hl/story_photos.py).</summary>
+        public static Sprite StoryPhoto(string photoId)
+        {
+            if (string.IsNullOrEmpty(photoId)) return null;
+            if (Photos.TryGetValue(photoId, out var sp)) return sp;
+            // LoadAll: Unity 6 imports a new sprite texture as Multiple (one sprite "_0"), where Load<Sprite> finds nothing
+            var all = Resources.LoadAll<Sprite>("StoryPhotos/" + photoId.Replace('.', '_'));
+            sp = all != null && all.Length > 0 ? all[0] : null;
+            Photos[photoId] = sp;
+            return sp;
+        }
+
+        /// <summary>A print: a soft shadow, the white border, the picture inside (or, not shot yet, a dark plate that
+        /// says so in small type), turned a few degrees.</summary>
+        private void PolicePrint(RectTransform parent, Sprite pic, string photoId, Vector2 pos, Vector2 size, float tilt)
+        {
+            var shadow = Ui.Img("PhotoShadow", parent, null, new Color(0, 0, 0, 0.3f));
+            Ui.Anchor(shadow, new Vector2(0, 0.5f), pos + new Vector2(5, -6), size);
+            shadow.localRotation = Quaternion.Euler(0, 0, tilt);
+            var frame = Ui.Img("Photo", parent, null, PrintWhite);
+            Ui.Anchor(frame, new Vector2(0, 0.5f), pos, size);
+            frame.localRotation = Quaternion.Euler(0, 0, tilt);
+            var inner = Ui.Img("Print", frame, pic, pic != null ? Color.white : new Color(0.1f, 0.09f, 0.08f, 1f));
+            Ui.Stretch(inner);
+            inner.offsetMin = new Vector2(9, 9); inner.offsetMax = new Vector2(-9, -9);
+            if (pic != null) return;
+            var pl = Ui.Label("PhotoId", inner, _menu.font, PhotoLabel(photoId) + "\n" + UiText.PhotoNotDeveloped, 16, TextAnchor.MiddleCenter, new Color(1, 1, 1, 0.45f));
+            Ui.Stretch((RectTransform)pl.transform);
+            pl.horizontalOverflow = HorizontalWrapMode.Wrap;
+        }
 
         /// <summary>Open a file with an action (solo). The opening call comes first: the phone rings until it is answered.</summary>
         public void Begin(string caseId, FileAction action)
@@ -338,13 +382,16 @@ namespace HollowLaws.Game.Office
             if (c != null)
             {
                 var msgs = CaseDesk.Messages(c, TextOf(c.Id), StorySaves.Load(c.Id), _log);
-                var head = Ui.Label("Machine", _phoneBody, _menu.fontBold, $"THE MACHINE  ·  {msgs.Count} MESSAGE{(msgs.Count == 1 ? "" : "S")}", 26, TextAnchor.MiddleLeft, WardenHud.Amber);
+                string more = msgs.Count > MachineRowsShown ? string.Format(UiText.MachineScroll, msgs.Count - MachineRowsShown) : "";
+                var head = Ui.Label("Machine", _phoneBody, _menu.fontBold, string.Format(UiText.MachineCount, msgs.Count, msgs.Count == 1 ? "" : "S") + more, 26, TextAnchor.MiddleLeft, WardenHud.Amber);
                 Ui.Anchor((RectTransform)head.transform, new Vector2(0.5f, 0.5f), new Vector2(0, -70), new Vector2(1200, 40));
-                for (int i = 0; i < msgs.Count && i < 4; i++)
+                // every message, in a list that scrolls when there are more than fit (it used to drop the rest silently)
+                var list = MessageList(_phoneBody, msgs.Count);
+                for (int i = 0; i < msgs.Count; i++)
                 {
                     var m = msgs[i];
-                    var row = Ui.Img("Msg" + i, _phoneBody, _menu.RoundedSprite, Card, sliced: true);
-                    Ui.Anchor(row, new Vector2(0.5f, 0.5f), new Vector2(0, -140 - i * 84), new Vector2(1200, 74));
+                    var row = Ui.Img("Msg" + i, list, _menu.RoundedSprite, Card, sliced: true);
+                    Ui.Anchor(row, new Vector2(0.5f, 1f), new Vector2(0, -37 - i * 84), new Vector2(1200, 74));
                     var t = Ui.Label("From", row, _menu.font, (m.Call.Kind == "call" ? "CALL  ·  " : "VOICEMAIL  ·  ") + m.Call.From, 28, TextAnchor.MiddleLeft, Paper);
                     Ui.Anchor((RectTransform)t.transform, new Vector2(0, 0.5f), new Vector2(430, 0), new Vector2(800, 50));
                     var mm = m;
@@ -353,6 +400,30 @@ namespace HollowLaws.Game.Office
                 }
             }
             PhoneText = sb.ToString();
+        }
+
+        /// <summary>A clipped, vertically scrolling list under the machine's heading (four rows show; drag for more).
+        /// Returns the content the rows go in, its top at the list's top.</summary>
+        private RectTransform MessageList(RectTransform parent, int count)
+        {
+            var view = Ui.Img("Messages", parent, null, new Color(0, 0, 0, 0));
+            Ui.Anchor(view, new Vector2(0.5f, 0.5f), new Vector2(0, -103 - MachineRowsShown * 84 * 0.5f), new Vector2(1200, MachineRowsShown * 84));
+            view.GetComponent<Image>().raycastTarget = true;               // drags between rows still scroll
+            view.gameObject.AddComponent<RectMask2D>();
+            var content = new GameObject("Content", typeof(RectTransform)).GetComponent<RectTransform>();
+            content.SetParent(view, false);
+            content.anchorMin = new Vector2(0, 1); content.anchorMax = new Vector2(1, 1);
+            content.pivot = new Vector2(0.5f, 1f);
+            content.anchoredPosition = Vector2.zero;
+            content.sizeDelta = new Vector2(0, Mathf.Max(count, 1) * 84);
+            var sr = view.gameObject.AddComponent<ScrollRect>();
+            sr.content = content;
+            sr.viewport = view;
+            sr.horizontal = false;
+            sr.vertical = count > MachineRowsShown;
+            sr.movementType = ScrollRect.MovementType.Elastic;
+            sr.scrollSensitivity = 40f;
+            return content;
         }
 
         /// <summary>Pick up the ringing call (tests and the PICK UP button). False when nothing rings.</summary>
@@ -377,19 +448,33 @@ namespace HollowLaws.Game.Office
             _callView.gameObject.SetActive(true);
             _phoneBody.gameObject.SetActive(false);    // the call alone on screen: no list under the subtitles (owner QA 2026-10-17)
             _menu.Sound(_menu.click);
-            StopAllCoroutines();
-            StartCoroutine(AutoAdvance());
             NextLine();
         }
 
-        private IEnumerator AutoAdvance()
+        /// <summary>How long a line stays before the next (tap skips): long lines get time to be read.</summary>
+        public static float LineSeconds(string text) => Mathf.Max(2.5f, 1.2f + 0.06f * (text != null ? text.Length : 0));
+
+        /// <summary>The call moves on by itself, one line at a time, on its own clock: it stops while the app is in the
+        /// background and one long frame (coming back) counts as a tenth of a second, so no line is skipped unseen.
+        /// A call left on screen when the phone closes hangs up.</summary>
+        private void Update()
         {
-            while (_callView.gameObject.activeSelf)
-            {
-                int at = _lineIndex;
-                yield return new WaitForSecondsRealtime(4.5f);
-                if (_lineIndex == at && _callView.gameObject.activeSelf) NextLine();
-            }
+            if (_playing == null) return;
+            if (!_phonePanel.activeSelf) { HangUp(); return; }
+            if (_appPaused) return;
+            _lineLeft -= Mathf.Min(Time.unscaledDeltaTime, 0.1f);
+            if (_lineLeft <= 0f) NextLine();
+        }
+
+        private void OnApplicationPause(bool paused) => _appPaused = paused;
+
+        /// <summary>End the playing call now (the back button, or the phone closing). False when no call plays.</summary>
+        public bool HangUp()
+        {
+            if (_playing == null) return false;
+            _lineIndex = _playing.Count - 1;
+            NextLine();
+            return true;
         }
 
         public void NextLine()
@@ -409,7 +494,8 @@ namespace HollowLaws.Game.Office
             var l = _playing[_lineIndex];
             _callWho.text = string.IsNullOrEmpty(l.Who) ? "" : l.Who.ToUpperInvariant();
             _callLine.text = l.Text;
-            _callHint.text = _lineIndex + 1 < _playing.Count ? "tap for more" : "tap to hang up";
+            _callHint.text = _lineIndex + 1 < _playing.Count ? UiText.TapForMore : UiText.TapToHangUp;
+            _lineLeft = LineSeconds(l.Text);
             LineShown?.Invoke(_playingKind, l);
         }
 
@@ -421,15 +507,15 @@ namespace HollowLaws.Game.Office
             Clear(_paperBody);
             var c = Case1;
             var p = c != null ? CaseDesk.Paper(c, TextOf(c.Id), StorySaves.Load(c.Id)) : null;
-            NewsPage(_paperBody, p, new Vector2(0, -20));
+            NewsPage(_paperBody, p, new Vector2(0, -20), ScenePhotoId(c));
             PaperText = p != null ? p.Headline : "";
         }
 
-        private void NewsPage(RectTransform parent, HollowLaws.Sim.Story.DeskPaper p, Vector2 at)
+        private void NewsPage(RectTransform parent, HollowLaws.Sim.Story.DeskPaper p, Vector2 at, string fallbackPhoto)
         {
             var page = Ui.Img("Page", parent, _menu.RoundedSprite, new Color(0.9f, 0.87f, 0.8f, 0.98f), sliced: true);
             Ui.Anchor(page, new Vector2(0.5f, 0.5f), at, new Vector2(1180, 640));
-            var mast = Ui.Label("Masthead", page, _menu.fontBold, "THE EVENING POST", 34, TextAnchor.UpperCenter, Ink);
+            var mast = Ui.Label("Masthead", page, _menu.fontBold, UiText.PaperMasthead, 34, TextAnchor.UpperCenter, Ink);
             Ui.Anchor((RectTransform)mast.transform, new Vector2(0.5f, 1f), new Vector2(0, -34), new Vector2(1100, 44));
             var rule = Ui.Img("Rule", page, null, Ink);
             Ui.Anchor(rule, new Vector2(0.5f, 1f), new Vector2(0, -74), new Vector2(1100, 3));
@@ -444,11 +530,17 @@ namespace HollowLaws.Game.Office
             head.horizontalOverflow = HorizontalWrapMode.Wrap;
             head.verticalOverflow = VerticalWrapMode.Truncate;
             head.resizeTextForBestFit = true; head.resizeTextMinSize = 32; head.resizeTextMaxSize = 60;
-            var photo = Ui.Img("Photo", page, null, new Color(0.12f, 0.12f, 0.12f));
+            // the outcome's photo in newsprint; until it is shot, the scene's print, greyed like the paper's own
+            var own = StoryPhoto(p.Photo);
+            var pic = own != null ? own : StoryPhoto(fallbackPhoto);
+            var photo = Ui.Img("Photo", page, pic, pic != null ? (own != null ? Color.white : new Color(0.8f, 0.8f, 0.78f)) : new Color(0.12f, 0.12f, 0.12f));
             Ui.Anchor(photo, new Vector2(0, 0), new Vector2(230, 190), new Vector2(380, 280));
-            var pid = Ui.Label("PhotoId", photo, _menu.font, PhotoLabel(p.Photo), 20, TextAnchor.MiddleCenter, new Color(1, 1, 1, 0.5f));
-            Ui.Stretch((RectTransform)pid.transform);
-            pid.horizontalOverflow = HorizontalWrapMode.Wrap;
+            if (pic == null)
+            {
+                var pid = Ui.Label("PhotoId", photo, _menu.font, PhotoLabel(p.Photo) + "\n" + UiText.PhotoNotDeveloped, 20, TextAnchor.MiddleCenter, new Color(1, 1, 1, 0.5f));
+                Ui.Stretch((RectTransform)pid.transform);
+                pid.horizontalOverflow = HorizontalWrapMode.Wrap;
+            }
             if (!string.IsNullOrEmpty(p.Caption))
             {
                 var cap = Ui.Label("Caption", page, _menu.font, p.Caption, 20, TextAnchor.UpperLeft, Ink);
@@ -528,7 +620,7 @@ namespace HollowLaws.Game.Office
                 var paper = CaseDesk.Paper(c, TextOf(c.Id), p);
                 if (heading != null) heading.text = "The morning after";
                 if (sub != null) sub.text = $"CASE {c.CaseNumber:00}  ·  WHAT TOMORROW SAYS NOW";
-                NewsPage(_homeBody, paper, new Vector2(-230, -40));
+                NewsPage(_homeBody, paper, new Vector2(-230, -40), ScenePhotoId(c));
                 var o = p.OutcomeId != null ? CaseDesk.FindOutcome(c, p.OutcomeId) : null;
                 var sum = Ui.Label("Summary", _homeBody, _menu.font, o != null ? o.Summary : "", 26, TextAnchor.UpperLeft, Paper);
                 Ui.Anchor((RectTransform)sum.transform, new Vector2(0.5f, 0.5f), new Vector2(680, 160), new Vector2(500, 260));

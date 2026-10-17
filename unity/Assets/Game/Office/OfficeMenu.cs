@@ -18,6 +18,12 @@ namespace HollowLaws.Game.Office
     /// who doesn't explore. Modes: Solo, Night Shift (AI team), Tutorial, and Friends (rooms by code and quick match:
     /// FriendsPanel over NetService; it explains when this build has no online transport yet). Built in code with the
     /// HUD's UI kit; presentation and navigation only.
+    ///
+    /// Two games share the office (owner audit 2026-10-17: the front belonged to one of them): a switch under the title
+    /// picks HOLLOW LAWS or TOMORROW'S FILES, and the title, subtitle, chip, buttons, hint and the board's tap follow it.
+    /// In Tomorrow's Files PLAY opens the drawer (BEGIN / CONTINUE). The choice is remembered; coming home from a story
+    /// stage selects Tomorrow's Files. The Android back button closes the top screen (BackStack); every screen keeps
+    /// clear of a camera cutout (SafeEdges, the HUD's SafeLeft / SafeRight).
     /// </summary>
     public sealed class OfficeMenu : MonoBehaviour, ISettingsHost
     {
@@ -38,6 +44,11 @@ namespace HollowLaws.Game.Office
 
         /// <summary>Which screen is up (tests and the self-check read it).</summary>
         public string Current { get; private set; } = "home";
+
+        /// <summary>Which game the front shows.</summary>
+        public enum FrontMode { HollowLaws = 0, TomorrowsFiles = 1 }
+        public FrontMode Mode { get; private set; } = FrontMode.HollowLaws;
+        private const string ModeKey = "office.front_mode";
 
         private RectTransform _canvas;
         private CanvasGroup _home;
@@ -61,6 +72,12 @@ namespace HollowLaws.Game.Office
         private Vector2 _pressAt;
         private bool _going;
         private readonly List<RaycastResult> _hits = new List<RaycastResult>();
+        private Text _title, _subtitle, _hint, _phoneLabel;
+        private RectTransform _hlButtons, _tfButtons;
+        private Image _tabHl, _tabTf;
+        private Text _tabHlLabel, _tabTfLabel;
+        private readonly SafeEdges _safe = new SafeEdges();
+        private Func<bool> _back;
 
         private static readonly Color Paper = new Color(0.89f, 0.86f, 0.78f);
         private static readonly Color Card = new Color(0.06f, 0.065f, 0.07f, 0.92f);
@@ -76,6 +93,7 @@ namespace HollowLaws.Game.Office
         private void Start()
         {
             _s = GameSettings.Load();
+            Mode = PlayerPrefs.GetInt(ModeKey, 0) == 1 ? FrontMode.TomorrowsFiles : FrontMode.HollowLaws;
             Build();
             ApplyVisualSettings(_s);
             // -flowtest: the player's own path, office -> TUTORIAL, so the office-to-map transition is tested too
@@ -85,7 +103,11 @@ namespace HollowLaws.Game.Office
             if (HollowLaws.Game.Perf.LaunchOptions.Has("-tomorrowtest")) HollowLaws.Game.Story.TomorrowTestDriver.Ensure();
             // back from a story stage: what came back (the evidence, or the paper and the voicemail) before anything else
             bool storyHome = _story.OnArrive();
-            if (storyHome) OfficeReturn.ToLobby = false;                  // its own BACK TO THE LOBBY button takes them there
+            if (storyHome)
+            {
+                OfficeReturn.ToLobby = false;                             // its own BACK TO THE LOBBY button takes them there
+                SetMode(FrontMode.TomorrowsFiles);                        // and home from here is the story's front
+            }
             // -online create | join CODE | quick: straight into a room (two-phone and emulator tests)
             if (HollowLaws.Game.Perf.LaunchOptions.Has("-online")) Invoke(nameof(GoOnline), 1f);
             // back from an online case: straight to the room's lobby (the host starts the next case from there)
@@ -112,7 +134,9 @@ namespace HollowLaws.Game.Office
             if (spot == null) return;
             switch (spot.kind)
             {
-                case OfficeHotspot.Kind.Board: OpenPlay(); break;
+                case OfficeHotspot.Kind.Board:
+                    if (Mode == FrontMode.TomorrowsFiles) _story.OpenDrawer(); else OpenPlay();
+                    break;
                 case OfficeHotspot.Kind.Cabinet: _story.OpenCabinet(); break;
                 case OfficeHotspot.Kind.Phone: _story.OpenPhone(); break;
                 case OfficeHotspot.Kind.Newspaper: _story.OpenPaper(); break;
@@ -131,6 +155,65 @@ namespace HollowLaws.Game.Office
             es.RaycastAll(new PointerEventData(es) { position = screen }, _hits);
             return _hits.Count > 0;
         }
+
+        // ---------------------------------------------------------------- the back button
+
+        private void OnEnable()
+        {
+            if (_back == null) _back = OnBackKey;
+            BackStack.Push(_back, 100);
+        }
+
+        private void OnDisable() => BackStack.Remove(_back);
+
+        /// <summary>Android back: close the top screen (a playing call hangs up first; settings save as with Done).
+        /// On the front itself it does nothing (false), so the system's default applies.</summary>
+        private bool OnBackKey()
+        {
+            if (_going || _home == null) return false;
+            switch (Current)
+            {
+                case "home": return false;
+                case "settings": CloseSettings(_s); return true;
+                case "phone": if (_story != null && _story.HangUp()) return true; break;
+            }
+            Back();
+            return true;
+        }
+
+        // ---------------------------------------------------------------- the front: which game
+
+        /// <summary>Switch the front between the two games (the switch under the title; tests call it too).</summary>
+        public void SetMode(FrontMode mode)
+        {
+            Mode = mode;
+            PlayerPrefs.SetInt(ModeKey, (int)mode);
+            PlayerPrefs.Save();
+            RefreshFront();
+        }
+
+        private void RefreshFront()
+        {
+            if (_title == null) return;
+            bool tf = Mode == FrontMode.TomorrowsFiles;
+            _title.text = tf ? UiText.TitleTomorrow : UiText.TitleHollowLaws;
+            _subtitle.text = tf ? UiText.SubTomorrow : UiText.SubHollowLaws;
+            _hint.text = tf ? UiText.HintTomorrow : UiText.HintHollowLaws;
+            _hlButtons.gameObject.SetActive(!tf);
+            _tfButtons.gameObject.SetActive(tf);
+            var off = new Color(0.04f, 0.045f, 0.05f, 0.72f);
+            _tabHl.color = tf ? off : WardenHud.Amber;
+            _tabTf.color = tf ? WardenHud.Amber : off;
+            _tabHlLabel.color = tf ? Paper : new Color(0.08f, 0.06f, 0.03f);
+            _tabTfLabel.color = tf ? new Color(0.08f, 0.06f, 0.03f) : Paper;
+            if (_phoneLabel != null) _phoneLabel.text = _story != null && _story.PhoneRinging ? UiText.ThePhoneRinging : UiText.ThePhone;
+            RefreshChip();
+        }
+
+        /// <summary>What the front shows (tests and captures): mode|title|the buttons.</summary>
+        public string FrontText => _title == null ? "" : Mode + "|" + _title.text + "|" + (Mode == FrontMode.TomorrowsFiles
+            ? UiText.Play + "|" + (_phoneLabel != null ? _phoneLabel.text : "") + "|" + UiText.WithFriends + "|" + UiText.Settings
+            : UiText.Play + "|" + UiText.WardenRoom + "|" + UiText.CaseFiles + "|" + UiText.Settings);
 
         // ---------------------------------------------------------------- navigation
 
@@ -182,7 +265,7 @@ namespace HollowLaws.Game.Office
             if (fromWarden) _wardenRoom.Close();
             Muffle(false);
             Current = "home";
-            RefreshChip();
+            RefreshFront();
             _play.SetActive(false);
             _cases.SetActive(false);
             _settings.SetActive(false);
@@ -213,6 +296,7 @@ namespace HollowLaws.Game.Office
             _warden.SetActive(false);
             foreach (var g in _extra) g.SetActive(false);
             panel.SetActive(true);
+            _safe.Refresh((RectTransform)panel.transform);
             if (view != null && views != null) views.Show(view);
         }
 
@@ -255,6 +339,7 @@ namespace HollowLaws.Game.Office
 
         private void LateUpdate()
         {
+            _safe.Tick();                                                 // a cutout moved (the phone turned round)
             if (_muffle == null) return;
             float cut = Mathf.Lerp(_muffle.cutoffFrequency, _muffleTarget, 1f - Mathf.Exp(-Time.unscaledDeltaTime * 3f));
             if (Mathf.Abs(cut - _muffle.cutoffFrequency) > 1f) _muffle.cutoffFrequency = cut;
@@ -303,6 +388,7 @@ namespace HollowLaws.Game.Office
             _play = BuildPlay();
             _cases = BuildCases();
             _settings = SettingsPanel.Build(this, _canvas, _s);
+            _safe.Add((RectTransform)_settings.transform);
             var friends = Panel("Friends", "With friends", "UP TO FIVE WARDENS  ·  ROOM CODE OR QUICK MATCH");
             _friendsPanel = FriendsPanel.Attach(this, friends);
             _friends = friends.gameObject;
@@ -326,6 +412,7 @@ namespace HollowLaws.Game.Office
             _play.SetActive(false);
             _cases.SetActive(false);
             _settings.SetActive(false);
+            RefreshFront();
         }
 
         private void BuildHome()
@@ -335,18 +422,31 @@ namespace HollowLaws.Game.Office
             Ui.Stretch(root);
             _home = root.GetComponent<CanvasGroup>();
 
-                        var title = Ui.Label("Title", root, fontBold, "HOLLOW LAWS", 104, TextAnchor.MiddleLeft, Paper);
-            Ui.Anchor((RectTransform)title.transform, new Vector2(0, 1), new Vector2(470, -110), new Vector2(860, 120));
-            var sub = Ui.Label("Subtitle", root, font, "THE WARDEN'S OFFICE  ·  NIGHT SHIFT", 28, TextAnchor.MiddleLeft, WardenHud.Amber);
-            Ui.Anchor((RectTransform)sub.transform, new Vector2(0, 1), new Vector2(470, -186), new Vector2(860, 40));
+            _title = Ui.Label("Title", root, fontBold, UiText.TitleHollowLaws, 104, TextAnchor.MiddleLeft, Paper);
+            Ui.Anchor((RectTransform)_title.transform, new Vector2(0, 1), new Vector2(520, -110), new Vector2(960, 120));
+            _title.horizontalOverflow = HorizontalWrapMode.Wrap;            // TOMORROW'S FILES is longer: shrink, never spill
+            _title.verticalOverflow = VerticalWrapMode.Truncate;
+            _title.resizeTextForBestFit = true; _title.resizeTextMinSize = 64; _title.resizeTextMaxSize = 104;
+            _subtitle = Ui.Label("Subtitle", root, font, UiText.SubHollowLaws, 28, TextAnchor.MiddleLeft, WardenHud.Amber);
+            Ui.Anchor((RectTransform)_subtitle.transform, new Vector2(0, 1), new Vector2(520, -186), new Vector2(960, 40));
             // a soft drop shadow keeps the title readable over the room without a box behind it
-            foreach (var t in new[] { title, sub }) t.gameObject.AddComponent<Shadow>().effectDistance = new Vector2(3, -3);
+            foreach (var t in new[] { _title, _subtitle }) t.gameObject.AddComponent<Shadow>().effectDistance = new Vector2(3, -3);
+
+            // the switch: which game the office is for tonight
+            _tabHl = Tab(root, UiText.ModeHollowLaws, new Vector2(40 + 170, -262), 340, () => { Sound(click); SetMode(FrontMode.HollowLaws); }, out _tabHlLabel);
+            _tabTf = Tab(root, UiText.ModeTomorrow, new Vector2(40 + 340 + 14 + 190, -262), 380, () => { Sound(click); SetMode(FrontMode.TomorrowsFiles); }, out _tabTfLabel);
 
             float y = 190;
-            Big(root, "PLAY", true, new Vector2(-300, y), OpenPlay);
-            Big(root, "WARDEN ROOM", false, new Vector2(-300, y - 130), OpenWardenRoom);
-            Big(root, "CASE FILES", false, new Vector2(-300, y - 260), OpenCases);
-            Big(root, "SETTINGS", false, new Vector2(-300, y - 390), OpenSettings);
+            _hlButtons = Group(root, "HollowLawsButtons");
+            Big(_hlButtons, UiText.Play, true, new Vector2(-300, y), OpenPlay);
+            Big(_hlButtons, UiText.WardenRoom, false, new Vector2(-300, y - 130), OpenWardenRoom);
+            Big(_hlButtons, UiText.CaseFiles, false, new Vector2(-300, y - 260), OpenCases);
+            Big(_hlButtons, UiText.Settings, false, new Vector2(-300, y - 390), OpenSettings);
+            _tfButtons = Group(root, "TomorrowsFilesButtons");
+            Big(_tfButtons, UiText.Play, true, new Vector2(-300, y), () => _story.OpenDrawer());   // BEGIN / CONTINUE are in the drawer
+            _phoneLabel = Big(_tfButtons, UiText.ThePhone, false, new Vector2(-300, y - 130), () => _story.OpenPhone());
+            Big(_tfButtons, UiText.WithFriends, false, new Vector2(-300, y - 260), OpenFriends);
+            Big(_tfButtons, UiText.Settings, false, new Vector2(-300, y - 390), OpenSettings);
 
             // who you are tonight, top right: tap it to change
             var chip = Ui.Img("Profile", root, RoundedSprite, new Color(0.03f, 0.035f, 0.04f, 0.72f), sliced: true);
@@ -365,17 +465,39 @@ namespace HollowLaws.Game.Office
             Ui.AddButton(chip, OpenWardenRoom);
             RefreshChip();
 
+            // the headphones icon and the hint side by side (the hint used to start under the icon)
             var hp = Ui.Img("Headphones", root, icHeadphones, new Color(1, 1, 1, 0.55f));
             Ui.Anchor(hp, new Vector2(0, 0), new Vector2(80, 70), new Vector2(44, 44));
-            var hint = Ui.Label("Hint", root, font, "Headphones recommended.   Tap the board, the cabinet, the phone or the lamp.", 24, TextAnchor.MiddleLeft, new Color(1, 1, 1, 0.5f));
-            Ui.Anchor((RectTransform)hint.transform, new Vector2(0, 0), new Vector2(620, 70), new Vector2(1060, 40));
+            _hint = Ui.Label("Hint", root, font, UiText.HintHollowLaws, 24, TextAnchor.MiddleLeft, new Color(1, 1, 1, 0.5f));
+            Ui.Anchor((RectTransform)_hint.transform, new Vector2(0, 0), new Vector2(124 + 530, 70), new Vector2(1060, 40));
             DevHarrowEntry(root);
+            _safe.Add(root);
         }
 
-        /// <summary>Development builds that carry the Harrow Court greybox (Tomorrow's Files P2): two small links bottom
-        /// right that walk straight into it (tomorrow / today). Release builds leave the map out, so nothing shows there.</summary>
+        private static RectTransform Group(RectTransform parent, string name)
+        {
+            var g = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>();
+            g.SetParent(parent, false);
+            Ui.Stretch(g);                                               // no graphic: SafeEdges insets it off a cutout
+            return g;
+        }
+
+        private Image Tab(RectTransform parent, string text, Vector2 pos, float w, Action onClick, out Text label)
+        {
+            var b = Ui.Img("Mode_" + text, parent, RoundedSprite, new Color(0.04f, 0.045f, 0.05f, 0.72f), sliced: true);
+            Ui.Anchor(b, new Vector2(0, 1), pos, new Vector2(w, 64));
+            label = Ui.Label("Label", b, fontBold, text, 28, TextAnchor.MiddleCenter, Paper);
+            Ui.Stretch((RectTransform)label.transform);
+            Ui.AddButton(b, onClick);
+            return b.GetComponent<Image>();
+        }
+
+        /// <summary>Development builds (and the editor) that carry the Harrow Court greybox (Tomorrow's Files P2): two
+        /// small links bottom right that walk straight into it (tomorrow / today). Release builds compile them out.</summary>
         private void DevHarrowEntry(RectTransform root)
         {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (!Debug.isDebugBuild) return;
             bool has = false;
             foreach (var loc in UnityEngine.AddressableAssets.Addressables.ResourceLocators)
                 if (loc.Locate(MapKeys.HarrowTomorrow, null, out _)) { has = true; break; }
@@ -385,7 +507,7 @@ namespace HollowLaws.Game.Office
             {
                 var b = Ui.Img("DevHarrow_" + state, root, RoundedSprite, new Color(0.04f, 0.045f, 0.05f, 0.72f), sliced: true);
                 Ui.Anchor(b, new Vector2(1, 0), new Vector2(-190, 70 + 70 * i++), new Vector2(320, 56));
-                var l = Ui.Label("Label", b, font, "DEV  ·  HARROW " + state.ToUpperInvariant(), 24, TextAnchor.MiddleCenter, new Color(1, 1, 1, 0.6f));
+                var l = Ui.Label("Label", b, font, string.Format(UiText.DevHarrow, state.ToUpperInvariant()), 24, TextAnchor.MiddleCenter, new Color(1, 1, 1, 0.6f));
                 Ui.Stretch((RectTransform)l.transform);
                 string s = state;
                 Ui.AddButton(b, () =>
@@ -396,15 +518,19 @@ namespace HollowLaws.Game.Office
                     SceneFlow.Go(MapKeys.Harrow(s), s == "today" ? "Harrow Court  ·  Thursday  ·  15:00" : "Harrow Court  ·  Thursday  ·  23:52");
                 });
             }
+#endif
         }
 
-        private void Big(RectTransform parent, string text, bool primary, Vector2 pos, Action onClick)
+        private Text Big(RectTransform parent, string text, bool primary, Vector2 pos, Action onClick)
         {
             var b = Ui.Img(text, parent, RoundedSprite, primary ? WardenHud.Amber : new Color(0.04f, 0.045f, 0.05f, 0.72f), sliced: true);
             Ui.Anchor(b, new Vector2(1, 0.5f), pos, new Vector2(460, 104));
             var l = Ui.Label("Label", b, fontBold, text, 42, TextAnchor.MiddleCenter, primary ? new Color(0.08f, 0.06f, 0.03f) : Paper);
             Ui.Stretch((RectTransform)l.transform);
+            l.horizontalOverflow = HorizontalWrapMode.Wrap;                 // "THE PHONE · RINGING" fits the button
+            l.resizeTextForBestFit = true; l.resizeTextMinSize = 28; l.resizeTextMaxSize = 42;
             Ui.AddButton(b, onClick);
+            return l;
         }
 
         /// <summary>The home screen's "on shift" chip: your name and which Warden you are.</summary>
@@ -413,7 +539,8 @@ namespace HollowLaws.Game.Office
             if (_chipName == null) return;
             var p = PlayerProfile.Load();
             _chipName.text = p.name.ToUpperInvariant();
-            _chipRole.text = "ON SHIFT  ·  " + HollowLaws.Net.WardenLooks.Titles[p.character];
+            string story = Mode == FrontMode.TomorrowsFiles && _story != null ? _story.ChipLine() : "";
+            _chipRole.text = story.Length > 0 ? story : string.Format(UiText.ChipOnShift, HollowLaws.Net.WardenLooks.Titles[p.character]);
         }
 
         private RectTransform Panel(string name, string heading, string sub, float shadeAlpha = 0.5f)
@@ -428,6 +555,7 @@ namespace HollowLaws.Game.Office
             Ui.Anchor((RectTransform)h.transform, new Vector2(0, 1), new Vector2(620, -90), new Vector2(900, 80));
             var s = Ui.Label("Sub", shade, font, sub, 28, TextAnchor.MiddleLeft, WardenHud.Amber);
             Ui.Anchor((RectTransform)s.transform, new Vector2(0, 1), new Vector2(620, -150), new Vector2(900, 40));
+            _safe.Add(shade);                                            // the back arrow and heading move off a cutout
             return shade;
         }
 

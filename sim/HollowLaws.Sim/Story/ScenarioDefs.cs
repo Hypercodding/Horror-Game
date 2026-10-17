@@ -171,6 +171,10 @@ namespace HollowLaws.Sim.Story
         public float Speed { get; set; } = 1.9f;
         public List<string> OnCatchSets { get; set; } = new List<string>();
         public List<string> OnCatchClears { get; set; } = new List<string>();
+        /// <summary>When he picks his item up off the floor (a Warden who went away dropped it, D-21), or nobody holds it
+        /// when the night ends: flags set and cleared.</summary>
+        public List<string> OnRecoverSets { get; set; } = new List<string>();
+        public List<string> OnRecoverClears { get; set; } = new List<string>();
     }
 
     /// <summary>What a person does when they start to see a player in one of these rooms.</summary>

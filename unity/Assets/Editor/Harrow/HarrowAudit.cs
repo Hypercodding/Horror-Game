@@ -52,7 +52,8 @@ namespace HollowLaws.EditorTools.Harrow
                     UnityEngine.SceneManagement.SceneManager.SetActiveScene(level);
                     LightProbes.Tetrahedralize();
                     var rt = Object.FindAnyObjectByType<HarrowRuntime>();
-                    if (look == "tonight" && rt != null && rt.volume != null && rt.nightProfile != null) rt.volume.sharedProfile = rt.nightProfile;
+                    if (look == "tonight" && rt != null) rt.GoNight();          // the game's night grade and ambient, as in play
+                    if (f == 3) CurtainProbe(look);
                     // the player's torch only where it is on in play (tomorrow), from the eye
                     var torch = Object.FindObjectsByType<Light>(FindObjectsSortMode.None).FirstOrDefault(l => l.type == LightType.Spot && l.name.Contains("Flashlight"));
                     if (torch != null) torch.enabled = look == "tomorrow";
@@ -72,8 +73,15 @@ namespace HollowLaws.EditorTools.Harrow
                         {
                             cam.transform.SetPositionAndRotation(eye, Quaternion.Euler(8f, yaw, 0f));
                             if (torch != null) torch.transform.SetPositionAndRotation(eye + cam.transform.right * 0.25f - Vector3.up * 0.2f, cam.transform.rotation);
+                            // measured on a render without the colour grade (it shifted magenta and white out of the tests)
+                            var raw = cam.GetUniversalAdditionalCameraData();
+                            raw.renderPostProcessing = false;
+                            var m = Shot(cam, 640, 360);
+                            Measure(m, out var lum, out var black, out var blown, out var hole);
+                            Object.DestroyImmediate(m);
+                            raw.renderPostProcessing = true;
                             var t = Shot(cam, 640, 360);
-                            Measure(t, out var lum, out var black, out var blown, out var hole);
+                            Measure(t, out lum, out var _, out var _, out var _);       // brightness as the player sees it
                             lums.Add(lum); blacks.Add(black); blowns.Add(blown); holes.Add(hole);
                             tiles.Add(t);
                         }
@@ -118,7 +126,7 @@ namespace HollowLaws.EditorTools.Harrow
                 var rs = go.GetComponentsInChildren<Renderer>().Where(x => !x.name.Contains("_LOD1") && !x.name.Contains("_LOD2")).ToList();
                 if (rs.Count == 0) continue;
                 var b = rs[0].bounds; foreach (var x in rs) b.Encapsulate(x.bounds);
-                if (b.center.y < y0 - 0.5f || b.center.y > y0 + storey) continue;
+                if (b.center.y < y0 || b.center.y > y0 + storey) continue;      // a piece belongs to the floor its middle is on
                 var room = map.Rooms.FirstOrDefault(r => r.Floor == f && b.center.x >= r.X && b.center.x <= r.X + r.W && b.center.z >= r.Y && b.center.z <= r.Y + r.D);
                 boxes.Add((go, b, room));
                 bool wallHung = go.name.Contains("Picture") || go.name.Contains("Mirror") || go.name.Contains("Clock") || go.name.Contains("Curtain")
@@ -151,6 +159,21 @@ namespace HollowLaws.EditorTools.Harrow
             }
         }
 
+        /// <summary>Diagnostic: the light the 2B living room's curtains receive from the probes, against the sofa's.</summary>
+        private static void CurtainProbe(string look)
+        {
+            foreach (var r in Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None))
+            {
+                if (!(r.name.StartsWith("SM_HwCurtain") || r.name.StartsWith("SM_PhSofa") || r.name.StartsWith("SM_HwSofa")) || r.name.Contains("_LOD1") || r.name.Contains("_LOD2")) continue;
+                var c = r.bounds.center;
+                if (c.x < 21.7f || c.x > 25.7f || c.z < 8.4f || c.z > 14.7f) continue;      // 2B living
+                LightProbes.GetInterpolatedProbe(c, r, out var sh);
+                var outCol = new Color[1];
+                sh.Evaluate(new[] { -r.transform.forward }, outCol);
+                Debug.Log($"[HarrowAudit] probe {look} {r.name} at {c} gi={(r is MeshRenderer mr ? mr.receiveGI.ToString() : "?")} usage={r.lightProbeUsage} lum={outCol[0].grayscale:0.000}");
+            }
+        }
+
         private static string PathOf(Transform t) => t.parent == null ? t.name : PathOf(t.parent) + "/" + t.name;
 
         private static Texture2D Shot(Camera cam, int w, int h)
@@ -170,8 +193,8 @@ namespace HollowLaws.EditorTools.Harrow
                 float l = (0.2126f * c.r + 0.7152f * c.g + 0.0722f * c.b) / 255f;
                 sum += l;
                 if (l < 0.03f) bk++;
-                if (c.r > 250 && c.g > 250 && c.b > 250) bl++;
-                if (c.r > 240 && c.g < 20 && c.b > 240) ho++;
+                if (c.r > 247 && c.g > 247 && c.b > 247) bl++;
+                if (c.r > 200 && c.g < 70 && c.b > 200) ho++;
             }
             lum = (float)(sum / px.Length); black = bk / (float)px.Length; blown = bl / (float)px.Length; hole = ho / (float)px.Length;
         }
