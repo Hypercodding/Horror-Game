@@ -26,6 +26,8 @@ namespace HollowLaws.Game.Harrow
         [Tooltip("Per stop: the point in front of the landing gate (outside the shaft).")]
         public Vector3[] callSpots;
         public DoorView carButton;
+        [Tooltip("Per stop: the landing's CALL LIFT button beside the gate.")]
+        public DoorView[] callButtons;
         public Transform player;
         [Tooltip("How far the gates slide open (m).")]
         public float slide = 0.9f;
@@ -47,6 +49,12 @@ namespace HollowLaws.Game.Harrow
             if (player != null) _body = player.GetComponent<CharacterController>();
             for (int i = 0; i < _labels.Length; i++) _labels[i] = "LIFT  " + (i < Names.Length ? Names[i] : i.ToString());
             if (carButton != null) carButton.onUse = PressInCar;
+            if (callButtons != null)
+                for (int i = 0; i < callButtons.Length; i++)
+                {
+                    int stop = i;
+                    if (callButtons[i] != null) callButtons[i].onUse = () => CallTo(stop);
+                }
             _lastY = _car.HeightM;
             Place();
         }
@@ -58,6 +66,13 @@ namespace HollowLaws.Game.Harrow
         {
             if (_car.Stuck) return false;
             _car.Call(NextStop());
+            return true;
+        }
+
+        private bool CallTo(int stop)
+        {
+            if (_car.Stuck || _car.OpenAt(stop)) return false;
+            if (!_car.Called(stop)) _car.Call(stop);
             return true;
         }
 
@@ -104,6 +119,10 @@ namespace HollowLaws.Game.Harrow
                     var d = player.position - callSpots[i];
                     if (Mathf.Abs(d.y) < 1.2f && d.x * d.x + d.z * d.z < 1.0f && !_car.OpenAt(i) && !_car.Called(i)) _car.Call(i);
                 }
+            if (callButtons != null)
+                for (int i = 0; i < callButtons.Length; i++)
+                    if (callButtons[i] != null)
+                        callButtons[i].useLabel = _car.Stuck ? "LIFT STUCK" : _car.OpenAt(i) ? "LIFT IS HERE" : _car.Called(i) ? "LIFT COMING" : "CALL LIFT";
             if (carButton != null)
             {
                 int target = _car.Stuck ? -1 : NextStop();

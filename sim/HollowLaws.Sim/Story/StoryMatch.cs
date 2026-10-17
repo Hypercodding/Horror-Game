@@ -116,6 +116,9 @@ namespace HollowLaws.Sim.Story
         public int Minute => Stage == Stage.Tomorrow ? 23 * 60 + 52 : Scenario.MinuteAt(Tick);
         public string Clock => StoryTime.Format(Minute);
         public bool Living => Stage != Stage.Tomorrow;
+        /// <summary>How the stage is lit (presentation only; Unity reads it): "afternoon" in case 1's Today, "night" in the
+        /// Deadline and in Tomorrow. See <see cref="StoryLight"/> and the stages' <c>light</c> in data/scenarios.</summary>
+        public string Light => Scenario.LightOf(Stage);
 
         // ---------------- the tick ----------------
 
@@ -142,6 +145,7 @@ namespace HollowLaws.Sim.Story
             Tick++;
             if (Tick == Scenario.TodayTicks && Stage == Stage.Today)
             {
+                if (Scenario.HasJump) JumpToDeadline();
                 Stage = Stage.Deadline;
                 Emit("stage", "story", "deadline");
                 if (Progress.Stage < CaseStage.TodayDone) Progress.Stage = CaseStage.TodayDone;

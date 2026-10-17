@@ -26,6 +26,8 @@
         "at": {"$ref": "#/$defs/time", "description": "Said at this story minute (an engagement's lines)."}
       }
     },
+    "light": {"enum": ["morning", "day", "afternoon", "dusk", "night"],
+      "description": "Time of day the stage is lit as (presentation only; Unity reads StoryMatch.Light). Omitted: derived from the stage's start time."},
     "living_stage": {
       "type": "object",
       "additionalProperties": false,
@@ -34,7 +36,8 @@
         "label": {"type": "string"},
         "from": {"$ref": "#/$defs/time"},
         "to": {"$ref": "#/$defs/time"},
-        "ticks_per_minute": {"type": "integer", "minimum": 20, "maximum": 1200, "description": "Sim ticks (20 Hz) per story minute."}
+        "ticks_per_minute": {"type": "integer", "minimum": 20, "maximum": 1200, "description": "Sim ticks (20 Hz) per story minute."},
+        "light": {"$ref": "#/$defs/light"}
       }
     }
   },
@@ -55,6 +58,7 @@
           "required": ["length_s", "body", "exit_room"],
           "properties": {
             "label": {"type": "string"},
+            "light": {"$ref": "#/$defs/light"},
             "length_s": {"type": "integer", "minimum": 60, "maximum": 1800},
             "body": {"type": "string", "pattern": "^body\\.[a-z0-9_]+$"},
             "laws": {"type": "array", "items": {"type": "string", "pattern": "^law\\.[a-z0-9_]+$"}, "minItems": 3, "maxItems": 3},

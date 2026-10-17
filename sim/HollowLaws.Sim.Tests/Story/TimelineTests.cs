@@ -31,7 +31,7 @@ namespace HollowLaws.Sim.Tests.Story
             var m = StoryFixture.Living(bots: 1);
             m.RunToEnd();
             int Tick(string id) => m.Events.First(e => e.Kind == "timeline" && e.Actor == id).Tick;
-            Assert.Equal(m.Scenario.TickAt("22:00"), Tick("event.piano"));
+            Assert.Equal(m.Scenario.TickAt("16:30"), Tick("event.piano"));
             Assert.Equal(m.Scenario.TickAt("23:15"), Tick("event.tea_drunk"));
             Assert.Equal(m.Scenario.TickAt("23:20"), Tick("event.collapse"));
             Assert.Equal(m.Scenario.TickAt("23:31"), Tick("event.martin_arrives"));
@@ -41,9 +41,9 @@ namespace HollowLaws.Sim.Tests.Story
         public void APoisoningWaitsForHarkerInTheLaundry()
         {
             var m = StoryFixture.Living(bots: 1);
-            StoryFixture.RunUntil(m, "22:30");
-            m.Person("person.dennis_harker").OverrideRoom = "room.3d_darkroom";      // he never goes down tonight
-            StoryFixture.RunUntil(m, "23:00");
+            StoryFixture.RunUntil(m, "17:15");
+            m.Person("person.dennis_harker").OverrideRoom = "room.3d_darkroom";      // he never goes down today
+            StoryFixture.RunUntil(m, "18:00");
             Assert.False(m.HasFlag("milk_poisoned"));
             Assert.False(m.Fired("event.milk_poisoned"));
         }
@@ -83,15 +83,59 @@ namespace HollowLaws.Sim.Tests.Story
         }
 
         [Fact]
-        public void TheDeadlineBeginsAt2310()
+        public void TodayEndsAt1800AndTheDeadlineBeginsAt2310()
         {
             var m = StoryFixture.Living(bots: 1);
-            StoryFixture.RunUntil(m, "23:09");
+            StoryFixture.RunUntil(m, "17:59");
             Assert.Equal(Stage.Today, m.Stage);
+            Assert.Equal("17:59", m.Clock);
+            Assert.Equal("afternoon", m.Light);
+            Assert.False(StoryFixture.Has(m, "time_jump"));
             StoryFixture.RunUntil(m, "23:10");
             Assert.Equal(Stage.Deadline, m.Stage);
             Assert.Equal("23:10", m.Clock);
+            Assert.Equal("night", m.Light);
+            Assert.True(StoryFixture.Has(m, "time_jump", "story", "18:00 23:10"));
             Assert.True(StoryFixture.Has(m, "stage", "story", "deadline"));
+            var jump = m.Events.First(e => e.Kind == "time_jump");
+            Assert.Equal(m.Scenario.TodayTicks, jump.Tick);
+            Assert.True(m.Events.IndexOf(jump) < m.Events.FindIndex(e => e.Kind == "stage" && e.Detail == "deadline"));
+        }
+
+        /// <summary>At the jump each person is where the night has them at 23:10: Irene in her kitchen, Harker in his
+        /// darkroom, the porter most of the way round his eleven o'clock round (on 3), Martin still at the docks.</summary>
+        [Fact]
+        public void TheJumpPutsEveryoneWhereTheNightHasThem()
+        {
+            var m = StoryFixture.Living(bots: 0, humans: 1);
+            while (m.Tick < m.Scenario.TodayTicks - 1) m.Step();                    // the last tick of the afternoon
+            Assert.Equal("17:59", m.Clock);
+            Assert.Equal("room.2b_living", m.RoomIdOf(m.Person("person.irene_vale").Pos));
+            Assert.Equal("room.lobby", m.RoomIdOf(m.Person("person.ade_okafor").Pos));
+            var p1 = m.PlayerById("p1")!.Pos;
+            m.Step();                                                              // 17:59 -> 23:10
+            Assert.Equal(m.Scenario.TodayTicks, m.Tick);
+            Assert.Equal("23:10", m.Clock);
+            Assert.Equal("room.2b_kitchen", m.RoomIdOf(m.Person("person.irene_vale").Pos));
+            Assert.Equal("room.3d_darkroom", m.RoomIdOf(m.Person("person.dennis_harker").Pos));
+            Assert.Equal("room.3_corridor", m.RoomIdOf(m.Person("person.ade_okafor").Pos));
+            Assert.True(m.Person("person.martin_vale").Offsite);
+            Assert.Equal(p1, m.PlayerById("p1")!.Pos);                           // the Wardens stay where they stood
+        }
+
+        /// <summary>What was done in the afternoon still holds at night: a pint swapped at 17:45 saves her at 23:15.</summary>
+        [Fact]
+        public void AnAfternoonSwapStillSavesHerAtNight()
+        {
+            var m = StoryFixture.Living(new[] { "intervention.swap_milk" }, bots: 1);
+            StoryFixture.RunUntil(m, "18:00");
+            Assert.Equal(Stage.Deadline, m.Stage);
+            Assert.True(m.HasFlag("milk_swapped"));                               // done in Today
+            Assert.True(m.Done.Single().Tick < m.Scenario.TodayTicks);
+            m.RunToEnd();
+            Assert.True(m.Fired("event.tea_drunk"));
+            Assert.False(m.Fired("event.irene_poisoned"));
+            Assert.Equal("outcome.saved_harker_free", m.Outcome!.Id);
         }
     }
 }

@@ -6,7 +6,7 @@ Presentation only (CLAUDE.md rule 2): nothing here changes a rule or places the 
 
 ## What you hear
 
-| | Tomorrow (23:52, the scene) | Today / the Deadline (21:00 on, alive) |
+| | Tomorrow (23:52, the scene) | Today / the Deadline (15:00–18:00 afternoon, then 23:10 on; alive) |
 |---|---|---|
 | Basement | the boiler through the walls, cooling pipes, rain under the street; pipe knocks, drips, the building settling | the boiler, running pipes, life above; toilets flushed and steps through the ceiling |
 | Ground | the lobby at night, rain at the street door, the harbour far off; radiator ticks, a wet car passing | the lobby, neighbours through the walls, rain; doors, steps upstairs, the lift running in the core |

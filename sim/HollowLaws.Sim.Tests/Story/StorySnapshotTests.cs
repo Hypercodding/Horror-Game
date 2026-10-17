@@ -35,7 +35,7 @@ namespace HollowLaws.Sim.Tests.Story
         public void ATodaySessionRestoredMidwayRunsOnIdentically()
         {
             var a = StoryFixture.Living(new[] { "intervention.keep_irene_talking", "intervention.take_sheets" });
-            StoryFixture.RunUntil(a, "22:41");                                   // mid-walk, mid-schedule
+            StoryFixture.RunUntil(a, "17:31");                                   // mid-walk, mid-schedule
             AssertRunsOnIdentically(a);
         }
 

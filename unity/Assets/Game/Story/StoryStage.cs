@@ -209,10 +209,14 @@ namespace HollowLaws.Game.Story
                 Crouching = warden != null && warden.IsCrouching,
                 VoiceLevel = _net != null && NetService.Instance != null ? NetService.Instance.MicLevel01 : 0f,
             };
+            // QA 2026-10-17 (C2): while this phone's floors stream in (the start, Today's time jump) the story clock waits
+            bool streaming = HollowLaws.Game.Harrow.HarrowStreamer.Instance != null && !HollowLaws.Game.Harrow.HarrowStreamer.Instance.Ready;
             if (_net != null)
             {
+                _net.PauseStory = streaming;
                 if (!Ended) _net.SubmitLocalInput(input);
             }
+            else if (streaming) _acc = 0f;
             else
             {
                 _acc += Mathf.Min(Time.deltaTime, 0.25f);

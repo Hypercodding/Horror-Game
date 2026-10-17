@@ -1,0 +1,28 @@
+{
+  "file": "/Users/latif/Documents/horror-game/builds/assets/SM_PhMousetrap.blend",
+  "class": "harrow_prop",
+  "passed": true,
+  "errors": [],
+  "warnings": [
+    {
+      "rule": "lods",
+      "message": "LOD1 missing (run make_lods.py)"
+    },
+    {
+      "rule": "lods",
+      "message": "LOD2 missing (run make_lods.py)"
+    }
+  ],
+  "stats": {
+    "triangles": {
+      "LOD0": 582
+    },
+    "texture": {
+      "SM_PhMousetrap[0]": "T_PhMousetrap_A.png.001"
+    },
+    "texel_density_px_per_m": 3347.6,
+    "provenance": "{\"tool\": \"blender/scripts/props/import_polyhaven.py (Blender 4.2.23 LTS headless)\", \"plan\": \"n/a\", \"licence\": \"CC0 1.0, Poly Haven (https://polyhaven.com/license; provenance/terms/PolyHaven_CC0.txt)\", \"prompt\": \"none (no AI generation; Poly Haven CC0 model)\", \"human_edits\": \"from mousetrap: joined 1 meshes, origin at floor centre, Decimate Collapse 5136 -> 582 triangles, custom normals replaced by smooth + 30 deg sharp edges, materials renamed for Unity; new unique UVs (source islands repacked, 40 self-overlapping faces split into own islands), textures re-baked in Cycles from the full-res source mesh (decimation crossed UV borders)\", \"source_asset\": \"https://polyhaven.com/a/mousetrap\", \"source_authors\": {\"GreenPixel\": \"All\"}, \"sources\": [\"https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/mousetrap/mousetrap_2k.gltf\", \"https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/mousetrap/mousetrap.bin\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/mousetrap/mousetrap_arm_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/mousetrap/mousetrap_diff_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/mousetrap/mousetrap_nor_gl_2k.jpg\"]}"
+  },
+  "seconds": 0.02,
+  "blender": "4.2.23 LTS"
+}

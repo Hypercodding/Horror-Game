@@ -37,7 +37,7 @@ calls:
     lines:
       - {who: "", text: "(The phone rings once. Picks itself up.)", cue: sound.phone_pickup}
       - {who: "Your sister", text: "You saw her."}
-      - {who: "Your sister", text: "Now go back. Not tomorrow. Today. Nine o'clock. The building's awake."}
+      - {who: "Your sister", text: "Now go back. Not tomorrow. Today. Three o'clock. The building's awake."}
       - {who: "Your sister", text: "The old woman on the first floor writes everyone down. Be someone worth writing down."}
       - {who: "", text: "(A pause.)", cue: pause.2s}
       - {who: "Your sister", text: "Save her. If that's what you want to do."}
@@ -52,7 +52,7 @@ calls:
       - {who: "Your sister", text: "You looked."}
       - {who: "", text: "(A breath.)", cue: sound.breath}
       - {who: "Your sister", text: "I asked you one thing."}
-      - {who: "Your sister", text: "Now go back. Not tomorrow. Today. Nine o'clock. The building's awake."}
+      - {who: "Your sister", text: "Now go back. Not tomorrow. Today. Three o'clock. The building's awake."}
       - {who: "Your sister", text: "The old woman on the first floor writes everyone down. Be someone worth writing down."}
       - {who: "", text: "(A pause.)", cue: pause.2s}
       - {who: "Your sister", text: "Save her. If that's what you want to do."}

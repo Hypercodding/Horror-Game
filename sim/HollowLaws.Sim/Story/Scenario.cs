@@ -19,7 +19,10 @@ namespace HollowLaws.Sim.Story
 
     /// <summary>
     /// A loaded case, ready to run: the data plus the clock. Today runs from today.from to today.to at its
-    /// ticks-per-minute, then the Deadline from deadline.from (= today.to) to deadline.to at its own, on one tick counter.
+    /// ticks-per-minute, then the Deadline from deadline.from to deadline.to at its own, on one tick counter. When
+    /// today.to is before deadline.from the clock jumps (case 1: 18:00 -> 23:10): the story minutes between are not
+    /// played, and every one of them maps to the first tick of the Deadline (<see cref="TodayTicks"/>), so a schedule
+    /// entry or a window that starts in the jump starts with the Deadline, and one that lies wholly inside it never opens.
     /// Story times become whole ticks here, once, so the sim never compares float seconds.
     /// </summary>
     public sealed class Scenario
@@ -27,7 +30,11 @@ namespace HollowLaws.Sim.Story
         public CaseDef Def { get; }
         public string Id => Def.Id;
         public int TodayFrom { get; }
+        /// <summary>The story minute Today ends (= <see cref="DeadlineFrom"/> unless the clock jumps).</summary>
+        public int TodayTo { get; }
         public int DeadlineFrom { get; }
+        /// <summary>True when the clock jumps from <see cref="TodayTo"/> to <see cref="DeadlineFrom"/> between the stages.</summary>
+        public bool HasJump => TodayTo < DeadlineFrom;
         public int End { get; }
         public int TodayTpm { get; }
         public int DeadlineTpm { get; }
@@ -45,11 +52,12 @@ namespace HollowLaws.Sim.Story
         {
             Def = def;
             TodayFrom = StoryTime.Parse(def.Stages.Today.From);
+            TodayTo = StoryTime.Parse(def.Stages.Today.To);
             DeadlineFrom = StoryTime.Parse(def.Stages.Deadline.From);
             End = StoryTime.Parse(def.Stages.Deadline.To);
             TodayTpm = def.Stages.Today.TicksPerMinute;
             DeadlineTpm = def.Stages.Deadline.TicksPerMinute;
-            TodayTicks = (DeadlineFrom - TodayFrom) * TodayTpm;
+            TodayTicks = (TodayTo - TodayFrom) * TodayTpm;
             LivingTicks = TodayTicks + (End - DeadlineFrom) * DeadlineTpm;
             TomorrowTicks = def.Stages.Tomorrow.LengthS * Core.SimTime.TicksPerSecond;
             for (int i = 0; i < def.People.Count; i++) _person[def.People[i].Id] = i;
@@ -68,11 +76,13 @@ namespace HollowLaws.Sim.Story
             }
         }
 
-        /// <summary>The living-session tick at which a story minute begins (clamped to the session).</summary>
+        /// <summary>The living-session tick at which a story minute begins (clamped to the session; a minute inside the
+        /// jump between Today and the Deadline is the Deadline's first tick).</summary>
         public int TickAt(int minute)
         {
             if (minute <= TodayFrom) return 0;
-            if (minute <= DeadlineFrom) return (minute - TodayFrom) * TodayTpm;
+            if (minute <= TodayTo) return (minute - TodayFrom) * TodayTpm;
+            if (minute <= DeadlineFrom) return TodayTicks;
             if (minute >= End) return LivingTicks;
             return TodayTicks + (minute - DeadlineFrom) * DeadlineTpm;
         }
@@ -87,6 +97,19 @@ namespace HollowLaws.Sim.Story
         }
 
         public Stage StageAt(int tick) => tick < TodayTicks ? Stage.Today : Stage.Deadline;
+
+        /// <summary>True when this story minute falls in the unplayed hours between Today and the Deadline.</summary>
+        public bool InJump(int minute) => minute > TodayTo && minute < DeadlineFrom;
+
+        /// <summary>The time of day a stage is lit as (presentation only): the stage's <c>light</c>, else a default for
+        /// its start time.</summary>
+        public string LightOf(Stage stage)
+        {
+            var st = Def.Stages;
+            if (stage == Stage.Tomorrow) return st.Tomorrow.Light;
+            var l = stage == Stage.Today ? st.Today : st.Deadline;
+            return l.Light ?? StoryLight.For(StoryTime.Parse(l.From));
+        }
 
         public int PersonIndex(string id) => _person.TryGetValue(id, out var i) ? i : throw new KeyNotFoundException("person " + id);
         public bool HasPerson(string id) => _person.ContainsKey(id);
@@ -111,6 +134,8 @@ namespace HollowLaws.Sim.Story
             }
             Mix(Def.Id); Mix(Def.Map);
             Mix(TodayFrom.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            Mix(TodayTo.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            Mix(DeadlineFrom.ToString(System.Globalization.CultureInfo.InvariantCulture));
             Mix(LivingTicks.ToString(System.Globalization.CultureInfo.InvariantCulture));
             foreach (var p in Def.People) { Mix(p.Id); foreach (var s in p.Schedule) { Mix(s.From); Mix(s.Room); } }
             foreach (var e in Def.Events) { Mix(e.Id); Mix(e.At); Mix(e.Until); }

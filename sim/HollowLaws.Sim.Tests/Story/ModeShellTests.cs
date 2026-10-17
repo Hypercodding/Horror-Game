@@ -157,7 +157,7 @@ namespace HollowLaws.Sim.Tests.Story
         {
             var host = StoryFixture.Living(new[] { "intervention.swap_milk" });
             var replica = StoryFixture.Living(new[] { "intervention.swap_milk" });
-            StoryFixture.RunUntil(host, "22:50");
+            StoryFixture.RunUntil(host, "17:45");
             var snap = StorySnapshot.Take(host);
             StorySnapshot.Restore(replica, snap, 0, snap.Length);
             Assert.Equal(host.Tick, replica.Tick);

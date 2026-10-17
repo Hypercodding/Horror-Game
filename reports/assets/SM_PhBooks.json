@@ -1,0 +1,27 @@
+{
+  "file": "/Users/latif/Documents/horror-game/builds/assets/SM_PhBooks.blend",
+  "class": "harrow_prop",
+  "passed": true,
+  "errors": [],
+  "warnings": [
+    {
+      "rule": "lods",
+      "message": "LOD1 keeps 100% of LOD0 (target ~50%)"
+    }
+  ],
+  "stats": {
+    "triangles": {
+      "LOD0": 2425,
+      "LOD1": 2425,
+      "LOD2": 1212
+    },
+    "texture": {
+      "SM_PhBooks_LOD0[0]": "T_PhBooks_A.png.001",
+      "SM_PhBooks_LOD0[1]": "T_PhBooks1_A.png.001"
+    },
+    "texel_density_px_per_m": 373.6,
+    "provenance": "{\"tool\": \"blender/scripts/props/import_polyhaven.py (Blender 4.2.23 LTS headless)\", \"plan\": \"n/a\", \"licence\": \"CC0 1.0, Poly Haven (https://polyhaven.com/license; provenance/terms/PolyHaven_CC0.txt)\", \"prompt\": \"none (no AI generation; Poly Haven CC0 model)\", \"human_edits\": \"from book_encyclopedia_set_01: joined 20 meshes, origin at floor centre, Decimate Collapse 67282 -> 2425 triangles, custom normals replaced by smooth + 30 deg sharp edges, materials renamed for Unity; new unique UVs (source islands repacked, 44 self-overlapping faces split into own islands), textures re-baked in Cycles from the full-res source mesh (decimation crossed UV borders)\", \"source_asset\": \"https://polyhaven.com/a/book_encyclopedia_set_01\", \"source_authors\": {\"John Malcolm\": \"All\"}, \"sources\": [\"https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/book_encyclopedia_set_01/book_encyclopedia_set_01_2k.gltf\", \"https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/book_encyclopedia_set_01/book_encyclopedia_set_01.bin\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/book_encyclopedia_set_01/book_encyclopedia_set_01_cover_arm_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/book_encyclopedia_set_01/book_encyclopedia_set_01_cover_diff_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/book_encyclopedia_set_01/book_encyclopedia_set_01_cover_nor_gl_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/book_encyclopedia_set_01/book_encyclopedia_set_01_paper_diff_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/book_encyclopedia_set_01/book_encyclopedia_set_01_paper_nor_gl_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/book_encyclopedia_set_01/book_encyclopedia_set_01_paper_roughness_2k.jpg\"]}"
+  },
+  "seconds": 0.13,
+  "blender": "4.2.23 LTS"
+}

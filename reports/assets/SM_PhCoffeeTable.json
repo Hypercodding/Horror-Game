@@ -1,0 +1,26 @@
+{
+  "file": "/Users/latif/Documents/horror-game/builds/assets/SM_PhCoffeeTable.blend",
+  "class": "harrow_prop",
+  "passed": true,
+  "errors": [],
+  "warnings": [
+    {
+      "rule": "lods",
+      "message": "LOD2 keeps 77% of LOD1 (target ~50%)"
+    }
+  ],
+  "stats": {
+    "triangles": {
+      "LOD0": 2910,
+      "LOD1": 1454,
+      "LOD2": 1114
+    },
+    "texture": {
+      "SM_PhCoffeeTable_LOD0[0]": "T_PhCoffeeTable_A.png"
+    },
+    "texel_density_px_per_m": 687.4,
+    "provenance": "{\"tool\": \"blender/scripts/props/import_polyhaven.py (Blender 4.2.23 LTS headless)\", \"plan\": \"n/a\", \"licence\": \"CC0 1.0, Poly Haven (https://polyhaven.com/license; provenance/terms/PolyHaven_CC0.txt)\", \"prompt\": \"none (no AI generation; Poly Haven CC0 model)\", \"human_edits\": \"from small_wooden_table_01: joined 1 meshes, origin at floor centre, Decimate Collapse 3410 -> 2910 triangles, custom normals replaced by smooth + 30 deg sharp edges, materials renamed for Unity\", \"source_asset\": \"https://polyhaven.com/a/small_wooden_table_01\", \"source_authors\": {\"Ulan Cabanilla\": \"All\"}, \"sources\": [\"https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/small_wooden_table_01/small_wooden_table_01_2k.gltf\", \"https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/small_wooden_table_01/small_wooden_table_01.bin\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/small_wooden_table_01/small_wooden_table_01_arm_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/small_wooden_table_01/small_wooden_table_01_diff_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/small_wooden_table_01/small_wooden_table_01_nor_gl_2k.jpg\"]}"
+  },
+  "seconds": 0.32,
+  "blender": "4.2.23 LTS"
+}

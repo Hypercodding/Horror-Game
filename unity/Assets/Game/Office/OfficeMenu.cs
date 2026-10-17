@@ -393,7 +393,7 @@ namespace HollowLaws.Game.Office
                     if (_going) return;
                     _going = true;
                     Sound(paper);
-                    SceneFlow.Go(MapKeys.Harrow(s), s == "today" ? "Harrow Court  ·  Thursday  ·  21:00" : "Harrow Court  ·  Thursday  ·  23:52");
+                    SceneFlow.Go(MapKeys.Harrow(s), s == "today" ? "Harrow Court  ·  Thursday  ·  15:00" : "Harrow Court  ·  Thursday  ·  23:52");
                 });
             }
         }

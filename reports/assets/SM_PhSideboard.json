@@ -1,0 +1,21 @@
+{
+  "file": "/Users/latif/Documents/horror-game/builds/assets/SM_PhSideboard.blend",
+  "class": "harrow_prop",
+  "passed": true,
+  "errors": [],
+  "warnings": [],
+  "stats": {
+    "triangles": {
+      "LOD0": 5820,
+      "LOD1": 2910,
+      "LOD2": 1455
+    },
+    "texture": {
+      "SM_PhSideboard_LOD0[0]": "T_PhSideboard_A.png.001"
+    },
+    "texel_density_px_per_m": 246.5,
+    "provenance": "{\"tool\": \"blender/scripts/props/import_polyhaven.py (Blender 4.2.23 LTS headless)\", \"plan\": \"n/a\", \"licence\": \"CC0 1.0, Poly Haven (https://polyhaven.com/license; provenance/terms/PolyHaven_CC0.txt)\", \"prompt\": \"none (no AI generation; Poly Haven CC0 model)\", \"human_edits\": \"from modern_wooden_cabinet: joined 3 meshes, resized x(0.72, 0.9, 1) to fit its footprint, origin at floor centre, Decimate Collapse 24976 -> 5820 triangles, custom normals replaced by smooth + 30 deg sharp edges, materials renamed for Unity; new unique UVs (source islands repacked, 599 self-overlapping faces split into own islands), textures re-baked in Cycles from the full-res source mesh (decimation crossed UV borders)\", \"source_asset\": \"https://polyhaven.com/a/modern_wooden_cabinet\", \"source_authors\": {\"Patrik Pangerl\": \"All\"}, \"sources\": [\"https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/modern_wooden_cabinet/modern_wooden_cabinet_2k.gltf\", \"https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/modern_wooden_cabinet/modern_wooden_cabinet.bin\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/modern_wooden_cabinet/modern_wooden_cabinet_arm_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/modern_wooden_cabinet/modern_wooden_cabinet_diff_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/modern_wooden_cabinet/modern_wooden_cabinet_nor_gl_2k.jpg\"]}"
+  },
+  "seconds": 0.29,
+  "blender": "4.2.23 LTS"
+}

@@ -14,11 +14,11 @@ namespace HollowLaws.Sim.Tests.Story
         public void PeopleFollowTheirSchedules()
         {
             var m = Human();
-            StoryFixture.RunUntil(m, "21:50");
+            StoryFixture.RunUntil(m, "16:10");
             Assert.Equal("room.lobby", m.RoomIdOf(m.Person("person.irene_vale").Pos));
-            StoryFixture.RunUntil(m, "22:50");
+            StoryFixture.RunUntil(m, "17:45");
             Assert.Equal("room.laundry", m.RoomIdOf(m.Person("person.dennis_harker").Pos));
-            StoryFixture.RunUntil(m, "23:08");
+            StoryFixture.RunUntil(m, "23:11");
             Assert.Equal("room.2b_kitchen", m.RoomIdOf(m.Person("person.irene_vale").Pos));
             Assert.Equal("room.3d_darkroom", m.RoomIdOf(m.Person("person.dennis_harker").Pos));
         }
@@ -29,10 +29,10 @@ namespace HollowLaws.Sim.Tests.Story
             var m = Human();
             var ade = m.Person("person.ade_okafor");
             var seen = new System.Collections.Generic.HashSet<string>();
-            while (m.Tick < m.Scenario.TickAt("21:55")) { m.Step(); seen.Add(m.RoomIdOf(ade.Pos)); }
+            while (m.Tick < m.Scenario.TickAt("16:20")) { m.Step(); seen.Add(m.RoomIdOf(ade.Pos)); }
             foreach (var r in new[] { "room.1_corridor", "room.2_corridor", "room.3_corridor", "room.b_passage", "room.laundry" })
                 Assert.Contains(r, seen);
-            StoryFixture.RunUntil(m, "22:05");
+            StoryFixture.RunUntil(m, "16:30");
             Assert.Equal("room.lobby", m.RoomIdOf(ade.Pos));
         }
 
@@ -40,11 +40,11 @@ namespace HollowLaws.Sim.Tests.Story
         public void ThePorterSeesYouOnHisRounds()
         {
             var m = Human();
-            StoryFixture.HoldAt(m, "p1", new Vec2(20f, 7.5f, 3), "21:56");
+            StoryFixture.HoldAt(m, "p1", new Vec2(20f, 7.5f, 3), "16:21");
             var e = m.Events.FirstOrDefault(x => x.Kind == "noticed" && x.Actor == "person.ade_okafor");
             Assert.NotNull(e);
             Assert.Equal("p1 room.2_corridor", e!.Detail);
-            Assert.InRange(e.Tick, m.Scenario.TickAt("21:30"), m.Scenario.TickAt("21:55"));
+            Assert.InRange(e.Tick, m.Scenario.TickAt("15:45"), m.Scenario.TickAt("16:20"));
             Assert.True(m.HasFlag("porter_saw_players"));
             Assert.Equal(0, m.Person("person.ade_okafor").Trust);                  // a visitor in a corridor is no crime
         }
@@ -53,7 +53,7 @@ namespace HollowLaws.Sim.Tests.Story
         public void ThePorterDoesNotSeeYouBeforeHisRounds()
         {
             var m = Human();
-            StoryFixture.HoldAt(m, "p1", new Vec2(20f, 7.5f, 4), "21:29");
+            StoryFixture.HoldAt(m, "p1", new Vec2(20f, 7.5f, 4), "15:44");
             Assert.DoesNotContain(m.Events, x => x.Kind == "noticed" && x.Actor == "person.ade_okafor");
         }
 
@@ -64,7 +64,7 @@ namespace HollowLaws.Sim.Tests.Story
             var rook = m.Person("person.dorothy_rook");
             var at = new Vec2(24f, 7.5f, 2);                                      // far down the corridor, out of plain sight
             Assert.True(Vec2.Distance(rook.Pos, at) > rook.Def.Awareness.SightM);
-            StoryFixture.HoldAt(m, "p1", at, "21:02");
+            StoryFixture.HoldAt(m, "p1", at, "15:02");
             Assert.True(StoryFixture.Has(m, "noticed", "person.dorothy_rook", "p1 room.1_corridor"));
             Assert.True(m.HasFlag("rook_saw_players"));
         }
@@ -99,11 +99,11 @@ namespace HollowLaws.Sim.Tests.Story
         public void BeingFoundInHerFlatCostsIrenesTrustOnce()
         {
             var m = Human();
-            StoryFixture.HoldAt(m, "p1", StoryFixture.Center(m, "room.2b_living"), "21:05");
+            StoryFixture.HoldAt(m, "p1", StoryFixture.Center(m, "room.2b_living"), "15:05");
             var irene = m.Person("person.irene_vale");
             Assert.Equal(-1, irene.Trust);
-            StoryFixture.HoldAt(m, "p1", StoryFixture.Center(m, "room.2_corridor"), "21:07");
-            StoryFixture.HoldAt(m, "p1", StoryFixture.Center(m, "room.2b_living"), "21:10");
+            StoryFixture.HoldAt(m, "p1", StoryFixture.Center(m, "room.2_corridor"), "15:07");
+            StoryFixture.HoldAt(m, "p1", StoryFixture.Center(m, "room.2b_living"), "15:10");
             Assert.Equal(-1, irene.Trust);                                          // "once": she already knows you're odd
         }
 
@@ -112,7 +112,7 @@ namespace HollowLaws.Sim.Tests.Story
         {
             var m = Human();
             m.Person("person.irene_vale").Trust = 2;
-            StoryFixture.HoldAt(m, "p1", StoryFixture.Center(m, "room.2b_living"), "21:05");
+            StoryFixture.HoldAt(m, "p1", StoryFixture.Center(m, "room.2b_living"), "15:05");
             Assert.Equal(2, m.Person("person.irene_vale").Trust);
         }
 
@@ -130,9 +130,9 @@ namespace HollowLaws.Sim.Tests.Story
         private static StoryMatch BesideIreneInTheLobby()
         {
             var m = Human();
-            StoryFixture.RunUntil(m, "21:50");
+            StoryFixture.RunUntil(m, "16:10");
             var irene = m.Person("person.irene_vale");
-            StoryFixture.HoldAt(m, "p1", new Vec2(irene.Pos.X + 1f, irene.Pos.Y, irene.Pos.Floor), "21:51");
+            StoryFixture.HoldAt(m, "p1", new Vec2(irene.Pos.X + 1f, irene.Pos.Y, irene.Pos.Floor), "16:11");
             return m;
         }
 
@@ -174,7 +174,7 @@ namespace HollowLaws.Sim.Tests.Story
         public void YouMustBeCloseToTalk()
         {
             var m = Human();
-            StoryFixture.RunUntil(m, "21:50");
+            StoryFixture.RunUntil(m, "16:10");
             Assert.False(m.Talk("p1", "person.dorothy_rook", "polite"));
             Assert.Equal("not in talking range", m.LastRefusal);
         }
@@ -183,9 +183,9 @@ namespace HollowLaws.Sim.Tests.Story
         public void HarkerHuntsWhoeverHasHisSheetsAndCatchesThem()
         {
             var m = Human();
-            StoryFixture.HoldAt(m, "p1", StoryFixture.Center(m, "room.3d_darkroom"), "22:44");
+            StoryFixture.HoldAt(m, "p1", StoryFixture.Center(m, "room.3d_darkroom"), "17:36");      // Harker is down in the laundry
             Assert.True(m.Intervene("p1", "intervention.take_sheets"));
-            StoryFixture.HoldAt(m, "p1", new Vec2(18f, 7.5f, 4), "23:10");      // dawdling in his corridor
+            StoryFixture.HoldAt(m, "p1", new Vec2(18f, 7.5f, 4), "23:12");      // dawdling in his corridor (the hunt runs on through the jump)
             Assert.True(m.Fired("event.harker_misses_sheets"));
             Assert.True(StoryFixture.Has(m, "hunting", "person.dennis_harker", "p1"));
             Assert.True(StoryFixture.Has(m, "caught", "person.dennis_harker", "p1"));

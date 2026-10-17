@@ -10,7 +10,7 @@ using UnityEngine.UI;
 namespace HollowLaws.Game.Story
 {
     /// <summary>
-    /// The mode's HUD (research/31 P3): the stage's title card, the story clock (21:00 to 23:40 in Today and the Deadline),
+    /// The mode's HUD (research/31 P3): the stage's title card, the story clock (15:00 to 18:00 in Today, a jump, 23:10 to 23:40 in the Deadline),
     /// the objective and NEXT lines, prompts on the things you can act on (WorldPrompt: on the thing, only when you face it,
     /// kept in the middle band, never under a thumb control), a short dialogue card (the person's line and two or three
     /// choices; trust shows only as a subtle word), the clue card, toasts, and the end-of-stage card. Built in code like the
@@ -29,7 +29,9 @@ namespace HollowLaws.Game.Story
 
         private RectTransform _canvas;
         private Sprite _rounded;
-        private CanvasGroup _title;
+        private CanvasGroup _title, _jump;
+        private float _jumpUntil;
+        private Text _jumpSub;
         private Text _titleText, _titleSub, _clock, _objective, _next, _toast;
         private RectTransform _clockCard, _objCard, _toastCard;
         private float _titleUntil, _toastUntil;
@@ -168,6 +170,17 @@ namespace HollowLaws.Game.Story
             }
             _modal.gameObject.SetActive(false);
 
+            // D-24: Today's time jump: a hard cut to black while the block's night streams in, then a slow fade up
+            var jump = Ui.Img("TimeJump", _canvas, null, Color.black, stretch: true);
+            _jump = jump.gameObject.AddComponent<CanvasGroup>();
+            _jump.blocksRaycasts = true;                  // QA H7: nothing under the black card can be tapped
+            var jh = Ui.Label("Head", jump, font, "THAT NIGHT", 64, TextAnchor.MiddleCenter, Paper);
+            Ui.Anchor((RectTransform)jh.transform, new Vector2(0.5f, 0.5f), new Vector2(0, 40), new Vector2(1600, 90));
+            _jumpSub = Ui.Label("Sub", jump, font, "", 32, TextAnchor.MiddleCenter, WardenHud.Amber);
+            var js = _jumpSub;
+            Ui.Anchor((RectTransform)js.transform, new Vector2(0.5f, 0.5f), new Vector2(0, -40), new Vector2(1600, 50));
+            _jump.alpha = 0f;
+
             // the end of the stage
             _end = Ui.Img("End", _canvas, null, new Color(0, 0, 0, 0.78f), stretch: true);
             _end.GetComponent<Image>().raycastTarget = true;
@@ -243,6 +256,13 @@ namespace HollowLaws.Game.Story
             if (next != _shownNext) { _shownNext = next; _next.text = next; }
 
             _title.alpha = Mathf.MoveTowards(_title.alpha, Time.unscaledTime < _titleUntil ? 1f : 0f, Time.unscaledDeltaTime * 1.2f);
+            // a resumed save or a guest joining after the jump never sees time_jump: follow the sim's light (idempotent)
+            if (m.Light == "night" && HollowLaws.Game.Harrow.HarrowRuntime.Instance != null && HollowLaws.Game.Harrow.HarrowRuntime.Instance.GoNight())
+                _jumpUntil = Time.unscaledTime + 0.5f;       // QA H5: the swap after a resume or a late join happens under black too
+            bool streaming = HollowLaws.Game.Harrow.HarrowStreamer.Instance != null && !HollowLaws.Game.Harrow.HarrowStreamer.Instance.Ready;
+            if (_jump.alpha > 0f || Time.unscaledTime < _jumpUntil)
+                _jump.alpha = Time.unscaledTime < _jumpUntil || streaming ? 1f : Mathf.MoveTowards(_jump.alpha, 0f, Time.unscaledDeltaTime * 0.5f);
+            _jump.blocksRaycasts = _jump.alpha > 0.05f;
             _toastGroup.alpha = Mathf.MoveTowards(_toastGroup.alpha, Time.unscaledTime < _toastUntil ? 1f : 0f, Time.unscaledDeltaTime * 3f);
 
             if (stage.Ended) { ShowEnd(stage.EndProgress, m); HidePrompts(); _leave.gameObject.SetActive(false); return; }
@@ -460,6 +480,16 @@ namespace HollowLaws.Game.Story
                     break;
                 case "engage": Toast(e.Actor == stage.LocalId ? "You keep them talking. Stay close." : NameOf(e.Actor) + " is keeping someone talking."); break;
                 case "engage_end": if (e.Actor == stage.LocalId) Toast("The conversation ends."); break;
+                case "time_jump":
+                    // "18:00 23:10": the card says where the clock lands (QA H8: no hard-coded hours)
+                    var hop = (e.Detail ?? "").Split(' ');
+                    _jumpSub.text = (hop.Length > 1 ? hop[1] : m.Clock) + "  ·  the Deadline";
+                    _jumpUntil = Time.unscaledTime + 3f;          // cut to black now; hold at least 3 s
+                    _jump.alpha = 1f;
+                    if (CardOpen) CloseCard();                    // QA H7: a Today line's choices must not survive the jump
+                    HidePrompts();
+                    if (HollowLaws.Game.Harrow.HarrowRuntime.Instance != null) HollowLaws.Game.Harrow.HarrowRuntime.Instance.GoNight();
+                    break;
                 case "trust":
                     if (e.Actor != null && m.Scenario.HasPerson(e.Actor) && e.Detail != null)
                     {
@@ -481,7 +511,7 @@ namespace HollowLaws.Game.Story
                         else Toast(First(who.Def.Name) + " has seen you.", 2.5f);
                     }
                     break;
-                case "stage": if (e.Detail == "deadline") { ShowTitle(m); if (stage.SavePointWritten || !stage.Online) Toast("Saved. The file can be resumed at 23:10.", 3f); } break;
+                case "stage": if (e.Detail == "deadline") { ShowTitle(m); if (stage.SavePointWritten || !stage.Online) Toast("Saved. The file can be resumed at 23:10.", 3f + Mathf.Max(0f, _jumpUntil - Time.unscaledTime) + 2f); } break;
             }
         }
 
@@ -538,7 +568,7 @@ namespace HollowLaws.Game.Story
             string sub = m.Stage == Stage.Tomorrow ? st.Tomorrow.Label : m.Stage == Stage.Deadline ? st.Deadline.Label : st.Today.Label;
             _titleText.text = head;
             _titleSub.text = (m.Scenario.Def.Name + "  ·  " + sub).ToUpperInvariant();
-            _titleUntil = Time.unscaledTime + 4f;
+            _titleUntil = Time.unscaledTime + 4f + Mathf.Max(0f, _jumpUntil - Time.unscaledTime);   // after the jump's black
         }
 
         private bool _endShown;

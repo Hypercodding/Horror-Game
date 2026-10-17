@@ -190,7 +190,23 @@ def leave():
     save(im, "leave")
 
 
+def torch(on):
+    """The torch switch: a hand torch pointing up-right; lit, three rays from the lens."""
+    im, d = canvas()
+    line(d, [(0.2, 0.8), (0.44, 0.56)])                                            # body: two long edges, a cap
+    line(d, [(0.3, 0.9), (0.54, 0.66)])
+    line(d, [(0.2, 0.8), (0.3, 0.9)])
+    line(d, [(0.44, 0.56), (0.42, 0.42), (0.68, 0.68), (0.54, 0.66)])              # the flared head and its lens
+    d.ellipse([p(0.33, 0.7), p(0.39, 0.76)], fill="white")                         # the switch
+    if on:
+        line(d, [(0.62, 0.42), (0.74, 0.3)])
+        line(d, [(0.7, 0.54), (0.88, 0.48)])
+        line(d, [(0.5, 0.34), (0.56, 0.16)])
+    save(im, "torch_on" if on else "torch_off")
+
+
 def main():
+    torch(True); torch(False)
     headphones(); back(); board(); read(); hand(); hide(); leave()
     door_open(); door_closed(); figure(True); figure(False); sprint(); lock(); gear(); map_icon(); arrow(); check(); close()
     print(f"icons -> {OUT}: {sorted(x.name for x in OUT.glob('ic_*.png'))}")

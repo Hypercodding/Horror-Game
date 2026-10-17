@@ -78,6 +78,7 @@ namespace HollowLaws.EditorTools.Harrow
             var gates = new List<Transform>();
             var blocks = new List<Collider>();
             var calls = new List<Vector3>();
+            var callButtons = new List<DoorView>();
             foreach (var s in link.Stops)
             {
                 var gate = map.Door(s.Def.Gate);
@@ -91,10 +92,24 @@ namespace HollowLaws.EditorTools.Harrow
                 bl.center = new Vector3(0, HarrowGeometry.DoorH / 2f, 0); bl.size = new Vector3(GateW, HarrowGeometry.DoorH, 0.08f);
                 blocks.Add(bl);
                 calls.Add(new Vector3(gate.Def.Pos[0], y, gate.Def.Pos[1] - 0.8f));
+                // the landing's CALL button (owner QA 2026-10-17: "unable to use lift"; standing at the gate was the only
+                // way and nothing said so): a steel plate on the corridor wall beside the gate, used like a door
+                var callAt = new Vector3(gate.Def.Pos[0] + GateW / 2f + 0.28f, y + 1.25f, gate.Def.Pos[1] - 0.17f);
+                var ch = new GameObject("CallButton_" + s.Id.Substring(5)).transform;
+                ch.SetParent(view.transform, false);
+                ch.position = callAt - new Vector3(-0.49f, 1.1f, 0f);
+                var cb = ch.gameObject.AddComponent<DoorView>();
+                cb.openAngle = 0f;
+                cb.useLabel = "CALL LIFT";
+                callButtons.Add(cb);
+                var cp = new HarrowMesh();
+                cp.Box("HarrowRail", callAt + new Vector3(-0.06f, -0.1f, -0.015f), callAt + new Vector3(0.06f, 0.1f, 0.015f));
+                cp.Emit("LiftCallPlate", ch, false, null);
             }
             view.landingGates = gates.ToArray();
             view.landingBlocks = blocks.ToArray();
             view.callSpots = calls.ToArray();
+            view.callButtons = callButtons.ToArray();
             return view;
         }
 

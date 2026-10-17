@@ -1,0 +1,26 @@
+{
+  "file": "/Users/latif/Documents/horror-game/builds/assets/SM_PhAlarmClock.blend",
+  "class": "harrow_prop",
+  "passed": true,
+  "errors": [],
+  "warnings": [
+    {
+      "rule": "lods",
+      "message": "LOD1 keeps 100% of LOD0 (target ~50%)"
+    }
+  ],
+  "stats": {
+    "triangles": {
+      "LOD0": 2910,
+      "LOD1": 2904,
+      "LOD2": 1452
+    },
+    "texture": {
+      "SM_PhAlarmClock_LOD0[0]": "T_PhAlarmClock_A.png.001"
+    },
+    "texel_density_px_per_m": 2330.1,
+    "provenance": "{\"tool\": \"blender/scripts/props/import_polyhaven.py (Blender 4.2.23 LTS headless)\", \"plan\": \"n/a\", \"licence\": \"CC0 1.0, Poly Haven (https://polyhaven.com/license; provenance/terms/PolyHaven_CC0.txt)\", \"prompt\": \"none (no AI generation; Poly Haven CC0 model)\", \"human_edits\": \"from alarm_clock_01: joined 4 meshes, faces of materials matching 'Glass' removed (720), origin at floor centre, Decimate Collapse 8265 -> 2910 triangles, custom normals replaced by smooth + 30 deg sharp edges, materials renamed for Unity; new unique UVs (source islands repacked), textures re-baked in Cycles from the full-res source mesh (decimation crossed UV borders)\", \"source_asset\": \"https://polyhaven.com/a/alarm_clock_01\", \"source_authors\": {\"Yann Kervran\": \"Rigging\", \"James Ray Cock\": \"Modeling & Texturing\"}, \"sources\": [\"https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/alarm_clock_01/alarm_clock_01_2k.gltf\", \"https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/alarm_clock_01/alarm_clock_01.bin\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/alarm_clock_01/alarm_clock_01_arm_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/alarm_clock_01/alarm_clock_01_diff_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/alarm_clock_01/alarm_clock_01_nor_gl_2k.jpg\"]}"
+  },
+  "seconds": 0.07,
+  "blender": "4.2.23 LTS"
+}

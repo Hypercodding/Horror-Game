@@ -58,7 +58,7 @@ namespace HollowLaws.Game.Story
         public static string LineFor(Stage s) => s == Stage.Tomorrow
             ? "Tomorrow's Files  ·  Harrow Court  ·  Thursday  ·  23:52"
             : s == Stage.Deadline ? "Tomorrow's Files  ·  Harrow Court  ·  23:10  ·  the deadline"
-            : "Tomorrow's Files  ·  Harrow Court  ·  Thursday  ·  21:00";
+            : "Tomorrow's Files  ·  Harrow Court  ·  Thursday  ·  15:00";
 
         /// <summary>Solo, from the drawer: open a case's file with one of its actions.</summary>
         public static void BeginSolo(string caseId, FileAction action)

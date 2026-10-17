@@ -313,7 +313,7 @@ def build() -> dict:
         {"id": "exit.yard", "room": "room.bin_store", "pos": pt(YARD_DOOR[0] + YARD_DOOR[1] / 2, D - WALL), "width": YARD_DOOR[1], "note": "back door to the yard"},
     ]
     states = [
-        {"id": "state.today", "name": "Today: Thursday 21:00, the building alive", "lights": "on"},
+        {"id": "state.today", "name": "Today: Thursday afternoon (15:00-18:00), then the night to 23:40; the building alive", "lights": "on"},
         {"id": "state.tomorrow", "name": "Tomorrow: Thursday 23:52, the scene", "lights": "off",
          "dim_rooms": ["room.lobby", "room.2b_kitchen", "room.2_corridor"],
          "lift_stuck_between": ["stop.lift_1", "stop.lift_2"], "taped_doors": ["door.2b_front"]},

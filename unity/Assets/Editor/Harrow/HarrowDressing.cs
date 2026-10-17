@@ -210,7 +210,7 @@ namespace HollowLaws.EditorTools.Harrow
         {
             if (shell.Windows.Count == 0) return;
             var mb = new HarrowMesh();
-            string mat = state == "today" ? "HW_SkyToday" : "HW_SkyTomorrow";
+            string mat = state == "tomorrow" ? "HW_SkyTomorrow" : Daylight ? "HW_SkyDay" : "HW_SkyToday";
             foreach (var w in shell.Windows)
             {
                 var c = w.Pos + w.Out * 0.6f;
@@ -218,7 +218,23 @@ namespace HollowLaws.EditorTools.Harrow
                 var up = Vector3.up * 0.9f;
                 mb.Quad(mat, c - side - up, c + side - up, c + side + up, c - side + up, -w.Out);
             }
-            var go = mb.Emit($"WindowSky_L{floor}_{state}", parent, false, null);
+            // by day the sky takes part in the bake (it is the rooms' main light); it casts no shadow, so the sun gets in
+            var go = mb.Emit($"WindowSky_L{floor}_{state}", parent, false, Daylight ? statics : null);
+            if (Daylight)
+                foreach (var w in shell.Windows)
+                {
+                    // the sky through the window, as a soft baked area light filling the opening (a window's skylight is far
+                    // stronger than its emissive sky alone carries into the bake): the room is lit from its windows by day
+                    var sky = new GameObject("WindowDaylight").AddComponent<Light>();
+                    sky.transform.SetParent(parent, false);
+                    sky.transform.SetPositionAndRotation(w.Pos - w.Out * 0.2f + Vector3.up * 0.0f, Quaternion.LookRotation(-w.Out));
+                    sky.type = LightType.Rectangle;
+                    sky.areaSize = new Vector2(HarrowGeometry.WindowW, HarrowGeometry.WindowTop - HarrowGeometry.Sill);
+                    sky.color = new Color(0.86f, 0.9f, 1f);
+                    sky.intensity = 8f;
+                    sky.range = 8f;
+                    sky.lightmapBakeType = LightmapBakeType.Baked;
+                }
             foreach (var r in go.GetComponentsInChildren<MeshRenderer>()) { r.shadowCastingMode = ShadowCastingMode.Off; r.receiveGI = ReceiveGI.LightProbes; }
             // P6: the window itself: a painted timber frame with a mullion and a transom, an inside sill board, and old
             // glass (grimy, faintly reflective) in the middle of the wall's thickness
@@ -364,7 +380,10 @@ namespace HollowLaws.EditorTools.Harrow
         {
             var min = new Vector3(rect.xMin, y0, rect.yMin);
             var max = new Vector3(rect.xMax, y0 + it.H, rect.yMax);
-            if (!HarrowProps.Dress(it.Name, r, rect, y0)) mb.Box(it.Mat, min, max, bottom: false);
+            HarrowProps.CurrentRoom = r;
+            bool dressed = HarrowProps.Dress(it.Name, r, rect, y0);
+            HarrowProps.CurrentRoom = null;
+            if (!dressed) mb.Box(it.Mat, min, max, bottom: false);
             cols.Add(((min + max) / 2f, max - min));
             placed.Add(rect);
             Obstacles.Add((floor, rect, $"{it.Name} ({r.Id})"));
@@ -417,6 +436,18 @@ namespace HollowLaws.EditorTools.Harrow
 
         private static readonly Color Tungsten = new Color(1f, 0.78f, 0.55f);
 
+        /// <summary>A lived-in room on floors 1-4 against the block's outside wall has windows (HarrowGeometry's rule): by day
+        /// it needs no lamp. Inner kitchens (2B's, by the lift), halls and bathrooms keep theirs.</summary>
+        /// <summary>The scene being built is the afternoon look (set by HarrowBuilder per scene).</summary>
+        public static bool Daylight;
+
+        public static bool HasDaylight(Room r)
+        {
+            if (r.Floor < 1 || r.Floor > 4 || r.Def.Kind != "room") return false;
+            const float o = HarrowGeometry.Outer, e = 0.05f;
+            return Mathf.Abs(r.X - o) < e || Mathf.Abs(r.Y - o) < e || Mathf.Abs(r.X + r.W - (HarrowGeometry.W - o)) < e || Mathf.Abs(r.Y + r.D - (HarrowGeometry.D - o)) < e;
+        }
+
         /// <summary>The room's lamps in this state: today by its light level (lit: one per ~14 m², dim: one weak),
         /// tomorrow dark but for the state's dim rooms. Baked (lightmaps), a bulb you can see; no realtime cost.</summary>
         public static void Lights(WorldMap map, int floor, bool core, Transform parent, MapStateDef state, List<GameObject> statics, bool lightsOnly = false)
@@ -426,6 +457,8 @@ namespace HollowLaws.EditorTools.Harrow
             {
                 string level = state.Lights == "on" ? r.Def.Light : state.DimRooms.Contains(r.Id) ? "dim" : "dark";
                 if (r.Def.Kind == "stairs" && state.Lights == "on") level = "dim";
+                // D-24 afternoon: rooms with windows are lit by the day, their ceiling lamps off (the fitting stays, unlit)
+                if (Daylight && state.Lights == "on" && HasDaylight(r)) level = "dark";
                 if (HarrowGeometry.IsShut(r)) continue;
                 if (level == "dark")
                 {
@@ -458,7 +491,10 @@ namespace HollowLaws.EditorTools.Harrow
                     l.transform.position = new Vector3(s.x, hy, s.y);
                     l.type = LightType.Point;
                     l.color = Tungsten;
-                    l.intensity = state.Lights == "on" ? (level == "lit" ? 4.5f : 3.0f) : 0.6f;   // today: lit homes and halls (owner 2026-10-17); tomorrow a lamp left on
+                    // today (D-24, afternoon): halls and stairs have no windows and keep their lamps; a flat's rooms are lit by
+                    // their windows, a lamp on low; tomorrow a lamp left on
+                    bool windowless = r.Def.Kind == "corridor" || r.Def.Kind == "stairs" || r.Def.Kind == "entry";
+                    l.intensity = state.Lights != "on" ? 0.6f : Daylight ? (windowless ? 4.0f : 2.0f) : (level == "lit" ? 4.5f : 3.0f);
                     l.range = range;
                     l.shadows = LightShadows.Soft;
                     l.lightmapBakeType = LightmapBakeType.Baked;

@@ -62,6 +62,8 @@ namespace HollowLaws.Sim.Story
     public sealed class TomorrowStageDef
     {
         public string? Label { get; set; }
+        /// <summary>Time of day for presentation (<see cref="StoryLight"/>); the scene is at night.</summary>
+        public string Light { get; set; } = StoryLight.Night;
         public int LengthS { get; set; } = 720;
         public string Body { get; set; } = "body.echo";
         public List<string>? Laws { get; set; }
@@ -99,13 +101,31 @@ namespace HollowLaws.Sim.Story
         public float AtS { get; set; }
     }
 
-    /// <summary>Today or the Deadline: a span of story time and how many sim ticks one story minute lasts.</summary>
+    /// <summary>Today or the Deadline: a span of story time and how many sim ticks one story minute lasts. Today may end
+    /// before the Deadline begins (case 1: Today 15:00-18:00, then a time jump to 23:10): the hours between are not played.</summary>
     public sealed class LivingStageDef
     {
         public string? Label { get; set; }
         public string From { get; set; } = "21:00";
         public string To { get; set; } = "23:10";
         public int TicksPerMinute { get; set; } = 100;
+        /// <summary>Time of day for presentation (Unity lights the stage by it): one of <see cref="StoryLight"/>'s keys.
+        /// Null: derived from the stage's start time. The sim's rules never read it.</summary>
+        public string? Light { get; set; }
+    }
+
+    /// <summary>The time-of-day keys a stage's <c>light</c> can name (presentation only).</summary>
+    public static class StoryLight
+    {
+        public const string Morning = "morning", Day = "day", Afternoon = "afternoon", Dusk = "dusk", Night = "night";
+        public static readonly string[] All = { Morning, Day, Afternoon, Dusk, Night };
+
+        /// <summary>A default for a story minute: 06-11 morning, 11-14 day, 14-18 afternoon, 18-20 dusk, else night.</summary>
+        public static string For(int minute)
+        {
+            int h = minute / 60 % 24;
+            return h >= 6 && h < 11 ? Morning : h >= 11 && h < 14 ? Day : h >= 14 && h < 18 ? Afternoon : h >= 18 && h < 20 ? Dusk : Night;
+        }
     }
 
     public sealed class TruthDef

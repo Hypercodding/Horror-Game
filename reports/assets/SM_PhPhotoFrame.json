@@ -1,0 +1,31 @@
+{
+  "file": "/Users/latif/Documents/horror-game/builds/assets/SM_PhPhotoFrame.blend",
+  "class": "harrow_prop",
+  "passed": true,
+  "errors": [],
+  "warnings": [
+    {
+      "rule": "lods",
+      "message": "LOD1 keeps 100% of LOD0 (target ~50%)"
+    },
+    {
+      "rule": "lods",
+      "message": "LOD2 keeps 100% of LOD1 (target ~50%)"
+    }
+  ],
+  "stats": {
+    "triangles": {
+      "LOD0": 679,
+      "LOD1": 679,
+      "LOD2": 679
+    },
+    "texture": {
+      "SM_PhPhotoFrame_LOD0[0]": "T_PhPhotoFrame_A.png.001",
+      "SM_PhPhotoFrame_LOD0[1]": "T_PhPhotoFrame1_A.png.001"
+    },
+    "texel_density_px_per_m": 1101.2,
+    "provenance": "{\"tool\": \"blender/scripts/props/import_polyhaven.py (Blender 4.2.23 LTS headless)\", \"plan\": \"n/a\", \"licence\": \"CC0 1.0, Poly Haven (https://polyhaven.com/license; provenance/terms/PolyHaven_CC0.txt)\", \"prompt\": \"none (no AI generation; Poly Haven CC0 model)\", \"human_edits\": \"from standing_picture_frame_01: joined 1 meshes, faces of materials matching 'glass' removed (2), turned 180 deg about the vertical (front to -Y), origin at floor centre, Decimate Collapse 1632 -> 679 triangles, custom normals replaced by smooth + 30 deg sharp edges, materials renamed for Unity; new unique UVs (source islands repacked, 86 self-overlapping faces split into own islands), textures re-baked in Cycles from the full-res source mesh (decimation crossed UV borders)\", \"source_asset\": \"https://polyhaven.com/a/standing_picture_frame_01\", \"source_authors\": {\"James Ray Cock\": \"All\"}, \"sources\": [\"https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/standing_picture_frame_01/standing_picture_frame_01_2k.gltf\", \"https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/standing_picture_frame_01/standing_picture_frame_01.bin\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/standing_picture_frame_01/standing_picture_frame_01_arm_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/standing_picture_frame_01/standing_picture_frame_01_artwork_diff_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/standing_picture_frame_01/standing_picture_frame_01_artwork_nor_gl_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/standing_picture_frame_01/standing_picture_frame_01_artwork_rough_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/standing_picture_frame_01/standing_picture_frame_01_diff_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/standing_picture_frame_01/standing_picture_frame_01_nor_gl_2k.jpg\"]}"
+  },
+  "seconds": 0.02,
+  "blender": "4.2.23 LTS"
+}

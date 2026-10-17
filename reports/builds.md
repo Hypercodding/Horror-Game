@@ -80,3 +80,4 @@
 | 2026-10-17 01:37 | Android (ARM64, IL2CPP) | test | 6000.3.26f1 | 406s | 609.3 MB | 44.8 MB | 564.5 MB | 4314222 |
 | 2026-10-17 02:13 | Android (ARM64, IL2CPP) | test | 6000.3.26f1 | 901s | 609.9 MB | 45.4 MB | 564.5 MB | a1075b2 |
 | 2026-10-17 09:04 | Android (ARM64, IL2CPP) | test | 6000.3.26f1 | 411s | 793.5 MB | 124.7 MB | 668.7 MB | 8c9eb52 |
+| 2026-10-17 10:55 | Android (ARM64, IL2CPP) | test | 6000.3.26f1 | 522s | 836.0 MB | 124.8 MB | 711.2 MB | 8eabbfa |

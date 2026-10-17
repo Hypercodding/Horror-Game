@@ -160,6 +160,9 @@ namespace HollowLaws.EditorTools.Harrow
             Emissive("HW_BulbLit", new Color(1f, 0.78f, 0.55f), 6f);
             Emissive("HW_BulbDim", new Color(1f, 0.78f, 0.55f), 3f);
             Unlit("HW_SkyToday", new Color(0.13f, 0.15f, 0.2f));      // P6: a wet dusk, not a blue card
+            // D-24: Today is an afternoon. The window sky is a bright overcast-to-clear March sky that LIGHTS the rooms in
+            // the bake (baked emissive), so each flat is lit from its windows as a real flat is by day
+            Emissive("HW_SkyDay", new Color(0.80f, 0.86f, 0.95f), 3.0f);
             Unlit("HW_SkyTomorrow", new Color(0.022f, 0.026f, 0.036f));
             AssetDatabase.SaveAssets();
         }

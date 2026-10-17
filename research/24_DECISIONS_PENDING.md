@@ -218,3 +218,14 @@ Question: the Matron does not scale with the number of Wardens (bots-only win ra
 name, Harrow Court, case 1 "The Kitchen at 2B", the implementation plan P1–P8. Hollow Laws stays unchanged as the other
 mode. Voice: text + radio-style sound first (actors can replace lines later, owner's call). Build starts now (P1 sim
 foundations, P2 greybox Harrow Court).
+
+## ✅ 2026-10-17: D-24 Today is in daylight; the Deadline stays at night (owner)
+After testing Today on the emulator ("still like night", "very dark"). **Owner decision:** "Afternoon, then night":
+Today runs in daylight (about 15:00–18:00, sun through the windows); then a time jump; the Deadline stays that night
+(23:10–23:40), dark. The death at 23:20 and Tomorrow are unchanged. People's Today schedules and any lines that name
+times are re-timed to the afternoon.
+
+## ✅ 2026-10-17: D-25 Characters stay free (owner)
+Question: buy a realistic human kit (Character Creator, Asset Store humans) or keep the people free? **Owner decision:**
+"No, keep it free." Improve the six people with free, licence-clean sources (CC0 scans, MakeHuman/MPFB CC0 output,
+own work). Do not propose paid character kits again unless the owner raises it.

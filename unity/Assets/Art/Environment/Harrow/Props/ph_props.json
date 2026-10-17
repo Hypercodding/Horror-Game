@@ -1,0 +1,662 @@
+{
+  "_doc": "Poly Haven CC0 props (blender/scripts/props/import_polyhaven.py). Units metres, Unity axes (bbox x = width, y = height, z = depth); origin at floor contact, centred; front faces -Z in Unity (Blender -Y). Materials: URP Lit, _A = Base Map (sRGB), _N = Normal Map, _MS = Metallic Map (metallic R, smoothness A; Source = Metallic Alpha), _E = Emission Map.",
+  "props": [
+    {
+      "name": "SM_PhAlarmClock",
+      "class": "harrow_prop",
+      "fbx": "Assets/Art/Environment/Harrow/Models/SM_PhAlarmClock.fbx",
+      "source": "https://polyhaven.com/a/alarm_clock_01",
+      "placement": "surface",
+      "bbox_m": {
+        "x": 0.132,
+        "y": 0.174,
+        "z": 0.062
+      },
+      "materials": [
+        {
+          "material": "M_PhAlarmClock",
+          "textures": {
+            "A": "Assets/Art/Environment/Harrow/Props/T_PhAlarmClock_A.png",
+            "MS": "Assets/Art/Environment/Harrow/Props/T_PhAlarmClock_MS.png",
+            "N": "Assets/Art/Environment/Harrow/Props/T_PhAlarmClock_N.png"
+          },
+          "surface": "opaque"
+        }
+      ],
+      "texture_px": 1024,
+      "uvs": "source islands repacked",
+      "texel_density_px_per_m": 2330.1,
+      "description": "Twin-bell wind-up alarm clock with a glass face"
+    },
+    {
+      "name": "SM_PhApple",
+      "class": "harrow_prop",
+      "fbx": "Assets/Art/Environment/Harrow/Models/SM_PhApple.fbx",
+      "source": "https://polyhaven.com/a/food_apple_01",
+      "placement": "surface",
+      "bbox_m": {
+        "x": 0.098,
+        "y": 0.085,
+        "z": 0.096
+      },
+      "materials": [
+        {
+          "material": "M_PhApple",
+          "textures": {
+            "A": "Assets/Art/Environment/Harrow/Props/T_PhApple_A.png",
+            "MS": "Assets/Art/Environment/Harrow/Props/T_PhApple_MS.png",
+            "N": "Assets/Art/Environment/Harrow/Props/T_PhApple_N.png"
+          },
+          "surface": "opaque"
+        }
+      ],
+      "texture_px": 512,
+      "uvs": "source islands repacked, 53 self-overlapping faces split into own islands",
+      "texel_density_px_per_m": 2379.6,
+      "description": "A red apple"
+    },
+    {
+      "name": "SM_PhArmchair",
+      "class": "harrow_prop",
+      "fbx": "Assets/Art/Environment/Harrow/Models/SM_PhArmchair.fbx",
+      "source": "https://polyhaven.com/a/modern_arm_chair_01",
+      "placement": "floor",
+      "bbox_m": {
+        "x": 0.82,
+        "y": 1.023,
+        "z": 0.987
+      },
+      "materials": [
+        {
+          "material": "M_PhArmchair",
+          "textures": {
+            "A": "Assets/Art/Environment/Harrow/Props/T_PhArmchair_A.png",
+            "MS": "Assets/Art/Environment/Harrow/Props/T_PhArmchair_MS.png",
+            "N": "Assets/Art/Environment/Harrow/Props/T_PhArmchair_N.png"
+          },
+          "surface": "opaque"
+        },
+        {
+          "material": "M_PhArmchair_1",
+          "textures": {
+            "A": "Assets/Art/Environment/Harrow/Props/T_PhArmchair1_A.png",
+            "MS": "Assets/Art/Environment/Harrow/Props/T_PhArmchair1_MS.png",
+            "N": "Assets/Art/Environment/Harrow/Props/T_PhArmchair1_N.png"
+          },
+          "surface": "opaque"
+        }
+      ],
+      "texture_px": 2048,
+      "uvs": "source islands repacked, 45 self-overlapping faces split into own islands",
+      "texel_density_px_per_m": 655.7,
+      "description": "Danish-style wooden-framed armchair with black leather cushions"
+    },
+    {
+      "name": "SM_PhBasket",
+      "class": "harrow_prop",
+      "fbx": "Assets/Art/Environment/Harrow/Models/SM_PhBasket.fbx",
+      "source": "https://polyhaven.com/a/wicker_basket_01",
+      "placement": "surface",
+      "bbox_m": {
+        "x": 0.383,
+        "y": 0.117,
+        "z": 0.295
+      },
+      "materials": [
+        {
+          "material": "M_PhBasket",
+          "textures": {
+            "A": "Assets/Art/Environment/Harrow/Props/T_PhBasket_A.png",
+            "MS": "Assets/Art/Environment/Harrow/Props/T_PhBasket_MS.png",
+            "N": "Assets/Art/Environment/Harrow/Props/T_PhBasket_N.png"
+          },
+          "surface": "opaque"
+        }
+      ],
+      "texture_px": 1024,
+      "uvs": "source islands repacked, 74 self-overlapping faces split into own islands",
+      "texel_density_px_per_m": 546.3,
+      "description": "Shallow woven wicker basket"
+    },
+    {
+      "name": "SM_PhBoard",
+      "class": "harrow_prop",
+      "fbx": "Assets/Art/Environment/Harrow/Models/SM_PhBoard.fbx",
+      "source": "https://polyhaven.com/a/wooden_cutting_board",
+      "placement": "surface",
+      "bbox_m": {
+        "x": 0.45,
+        "y": 0.041,
+        "z": 0.247
+      },
+      "materials": [
+        {
+          "material": "M_PhBoard",
+          "textures": {
+            "A": "Assets/Art/Environment/Harrow/Props/T_PhBoard_A.png",
+            "MS": "Assets/Art/Environment/Harrow/Props/T_PhBoard_MS.png",
+            "N": "Assets/Art/Environment/Harrow/Props/T_PhBoard_N.png"
+          },
+          "surface": "opaque"
+        }
+      ],
+      "texture_px": 1024,
+      "uvs": "source islands repacked, 7 self-overlapping faces split into own islands",
+      "texel_density_px_per_m": 1776.7,
+      "description": "Worn wooden chopping board"
+    },
+    {
+      "name": "SM_PhBooks",
+      "class": "harrow_prop",
+      "fbx": "Assets/Art/Environment/Harrow/Models/SM_PhBooks.fbx",
+      "source": "https://polyhaven.com/a/book_encyclopedia_set_01",
+      "placement": "surface",
+      "bbox_m": {
+        "x": 0.551,
+        "y": 0.237,
+        "z": 0.163
+      },
+      "materials": [
+        {
+          "material": "M_PhBooks",
+          "textures": {
+            "A": "Assets/Art/Environment/Harrow/Props/T_PhBooks_A.png",
+            "MS": "Assets/Art/Environment/Harrow/Props/T_PhBooks_MS.png",
+            "N": "Assets/Art/Environment/Harrow/Props/T_PhBooks_N.png"
+          },
+          "surface": "opaque"
+        },
+        {
+          "material": "M_PhBooks_1",
+          "textures": {
+            "A": "Assets/Art/Environment/Harrow/Props/T_PhBooks1_A.png",
+            "MS": "Assets/Art/Environment/Harrow/Props/T_PhBooks1_MS.png",
+            "N": "Assets/Art/Environment/Harrow/Props/T_PhBooks1_N.png"
+          },
+          "surface": "opaque"
+        }
+      ],
+      "texture_px": 1024,
+      "uvs": "source islands repacked, 44 self-overlapping faces split into own islands",
+      "texel_density_px_per_m": 373.6,
+      "description": "A row of twelve leather-bound encyclopedia volumes"
+    },
+    {
+      "name": "SM_PhBowl",
+      "class": "harrow_prop",
+      "fbx": "Assets/Art/Environment/Harrow/Models/SM_PhBowl.fbx",
+      "source": "https://polyhaven.com/a/wooden_bowl_02",
+      "placement": "surface",
+      "bbox_m": {
+        "x": 0.248,
+        "y": 0.139,
+        "z": 0.237
+      },
+      "materials": [
+        {
+          "material": "M_PhBowl",
+          "textures": {
+            "A": "Assets/Art/Environment/Harrow/Props/T_PhBowl_A.png",
+            "MS": "Assets/Art/Environment/Harrow/Props/T_PhBowl_MS.png",
+            "N": "Assets/Art/Environment/Harrow/Props/T_PhBowl_N.png"
+          },
+          "surface": "opaque"
+        }
+      ],
+      "texture_px": 512,
+      "uvs": "source islands repacked, 18 self-overlapping faces split into own islands",
+      "texel_density_px_per_m": 887.9,
+      "description": "Turned wooden bowl, resized to a 25 cm fruit bowl"
+    },
+    {
+      "name": "SM_PhCandlestick",
+      "class": "harrow_prop",
+      "fbx": "Assets/Art/Environment/Harrow/Models/SM_PhCandlestick.fbx",
+      "source": "https://polyhaven.com/a/wooden_candlestick",
+      "placement": "surface",
+      "bbox_m": {
+        "x": 0.097,
+        "y": 0.22,
+        "z": 0.099
+      },
+      "materials": [
+        {
+          "material": "M_PhCandlestick",
+          "textures": {
+            "A": "Assets/Art/Environment/Harrow/Props/T_PhCandlestick_A.png",
+            "MS": "Assets/Art/Environment/Harrow/Props/T_PhCandlestick_MS.png",
+            "N": "Assets/Art/Environment/Harrow/Props/T_PhCandlestick_N.png"
+          },
+          "surface": "opaque"
+        }
+      ],
+      "texture_px": 512,
+      "uvs": "source islands repacked, 137 self-overlapping faces split into own islands",
+      "texel_density_px_per_m": 2038.0,
+      "description": "Turned wooden candlestick with a used candle"
+    },
+    {
+      "name": "SM_PhChest",
+      "class": "harrow_prop",
+      "fbx": "Assets/Art/Environment/Harrow/Models/SM_PhChest.fbx",
+      "source": "https://polyhaven.com/a/vintage_wooden_drawer_01",
+      "placement": "floor",
+      "bbox_m": {
+        "x": 0.806,
+        "y": 0.513,
+        "z": 0.473
+      },
+      "materials": [
+        {
+          "material": "M_PhChest",
+          "textures": {
+            "A": "Assets/Art/Environment/Harrow/Props/T_PhChest_A.png",
+            "MS": "Assets/Art/Environment/Harrow/Props/T_PhChest_MS.png",
+            "N": "Assets/Art/Environment/Harrow/Props/T_PhChest_N.png"
+          },
+          "surface": "opaque"
+        }
+      ],
+      "texture_px": 2048,
+      "uvs": "source islands repacked",
+      "texel_density_px_per_m": 556.7,
+      "description": "Low six-drawer wooden chest with brass cup handles, resized from 1.7 m to 0.8 m"
+    },
+    {
+      "name": "SM_PhCigarettes",
+      "class": "harrow_prop",
+      "fbx": "Assets/Art/Environment/Harrow/Models/SM_PhCigarettes.fbx",
+      "source": "https://polyhaven.com/a/cigarette_pack",
+      "placement": "surface",
+      "bbox_m": {
+        "x": 0.056,
+        "y": 0.103,
+        "z": 0.029
+      },
+      "materials": [
+        {
+          "material": "M_PhCigarettes",
+          "textures": {
+            "A": "Assets/Art/Environment/Harrow/Props/T_PhCigarettes_A.png",
+            "MS": "Assets/Art/Environment/Harrow/Props/T_PhCigarettes_MS.png",
+            "N": "Assets/Art/Environment/Harrow/Props/T_PhCigarettes_N.png"
+          },
+          "surface": "opaque"
+        }
+      ],
+      "texture_px": 512,
+      "uvs": "source islands repacked, 11 self-overlapping faces split into own islands",
+      "texel_density_px_per_m": 1417.6,
+      "description": "Opened packet of cigarettes"
+    },
+    {
+      "name": "SM_PhCoffeeTable",
+      "class": "harrow_prop",
+      "fbx": "Assets/Art/Environment/Harrow/Models/SM_PhCoffeeTable.fbx",
+      "source": "https://polyhaven.com/a/small_wooden_table_01",
+      "placement": "floor",
+      "bbox_m": {
+        "x": 0.916,
+        "y": 0.533,
+        "z": 0.44
+      },
+      "materials": [
+        {
+          "material": "M_PhCoffeeTable",
+          "textures": {
+            "A": "Assets/Art/Environment/Harrow/Props/T_PhCoffeeTable_A.png",
+            "MS": "Assets/Art/Environment/Harrow/Props/T_PhCoffeeTable_MS.png",
+            "N": "Assets/Art/Environment/Harrow/Props/T_PhCoffeeTable_N.png"
+          },
+          "surface": "opaque"
+        }
+      ],
+      "texture_px": 1024,
+      "uvs": "source UVs kept",
+      "texel_density_px_per_m": 687.4,
+      "description": "Plain low wooden table with a stretcher (the coffee table of the living room)"
+    },
+    {
+      "name": "SM_PhCushion",
+      "class": "harrow_prop",
+      "fbx": "Assets/Art/Environment/Harrow/Models/SM_PhCushion.fbx",
+      "source": "https://polyhaven.com/a/throw_pillows_01",
+      "placement": "surface",
+      "bbox_m": {
+        "x": 0.572,
+        "y": 0.45,
+        "z": 0.427
+      },
+      "materials": [
+        {
+          "material": "M_PhCushion",
+          "textures": {
+            "A": "Assets/Art/Environment/Harrow/Props/T_PhCushion_A.png",
+            "MS": "Assets/Art/Environment/Harrow/Props/T_PhCushion_MS.png",
+            "N": "Assets/Art/Environment/Harrow/Props/T_PhCushion_N.png"
+          },
+          "surface": "opaque"
+        }
+      ],
+      "texture_px": 1024,
+      "uvs": "source UVs kept",
+      "texel_density_px_per_m": 844.7,
+      "description": "One chevron-pattern throw cushion in orange, brown and cream"
+    },
+    {
+      "name": "SM_PhElephant",
+      "class": "harrow_prop",
+      "fbx": "Assets/Art/Environment/Harrow/Models/SM_PhElephant.fbx",
+      "source": "https://polyhaven.com/a/carved_wooden_elephant",
+      "placement": "surface",
+      "bbox_m": {
+        "x": 0.109,
+        "y": 0.096,
+        "z": 0.058
+      },
+      "materials": [
+        {
+          "material": "M_PhElephant",
+          "textures": {
+            "A": "Assets/Art/Environment/Harrow/Props/T_PhElephant_A.png",
+            "MS": "Assets/Art/Environment/Harrow/Props/T_PhElephant_MS.png",
+            "N": "Assets/Art/Environment/Harrow/Props/T_PhElephant_N.png"
+          },
+          "surface": "opaque"
+        }
+      ],
+      "texture_px": 512,
+      "uvs": "source islands repacked, 15 self-overlapping faces split into own islands",
+      "texel_density_px_per_m": 2465.7,
+      "description": "Small carved wooden elephant ornament"
+    },
+    {
+      "name": "SM_PhJug",
+      "class": "harrow_prop",
+      "fbx": "Assets/Art/Environment/Harrow/Models/SM_PhJug.fbx",
+      "source": "https://polyhaven.com/a/jug_01",
+      "placement": "surface",
+      "bbox_m": {
+        "x": 0.275,
+        "y": 0.211,
+        "z": 0.168
+      },
+      "materials": [
+        {
+          "material": "M_PhJug",
+          "textures": {
+            "A": "Assets/Art/Environment/Harrow/Props/T_PhJug_A.png",
+            "MS": "Assets/Art/Environment/Harrow/Props/T_PhJug_MS.png",
+            "N": "Assets/Art/Environment/Harrow/Props/T_PhJug_N.png"
+          },
+          "surface": "opaque"
+        }
+      ],
+      "texture_px": 1024,
+      "uvs": "source islands repacked, 102 self-overlapping faces split into own islands",
+      "texel_density_px_per_m": 1692.2,
+      "description": "White china jug with painted tulips"
+    },
+    {
+      "name": "SM_PhLighter",
+      "class": "harrow_prop",
+      "fbx": "Assets/Art/Environment/Harrow/Models/SM_PhLighter.fbx",
+      "source": "https://polyhaven.com/a/vintage_lighter",
+      "placement": "surface",
+      "bbox_m": {
+        "x": 0.08,
+        "y": 0.065,
+        "z": 0.014
+      },
+      "materials": [
+        {
+          "material": "M_PhLighter",
+          "textures": {
+            "A": "Assets/Art/Environment/Harrow/Props/T_PhLighter_A.png",
+            "MS": "Assets/Art/Environment/Harrow/Props/T_PhLighter_MS.png",
+            "N": "Assets/Art/Environment/Harrow/Props/T_PhLighter_N.png"
+          },
+          "surface": "opaque"
+        }
+      ],
+      "texture_px": 512,
+      "uvs": "source islands repacked, 36 self-overlapping faces split into own islands",
+      "texel_density_px_per_m": 3574.3,
+      "description": "Worn petrol lighter, lid open"
+    },
+    {
+      "name": "SM_PhMousetrap",
+      "class": "harrow_prop",
+      "fbx": "Assets/Art/Environment/Harrow/Models/SM_PhMousetrap.fbx",
+      "source": "https://polyhaven.com/a/mousetrap",
+      "placement": "floor",
+      "bbox_m": {
+        "x": 0.055,
+        "y": 0.018,
+        "z": 0.1
+      },
+      "materials": [
+        {
+          "material": "M_PhMousetrap",
+          "textures": {
+            "A": "Assets/Art/Environment/Harrow/Props/T_PhMousetrap_A.png",
+            "MS": "Assets/Art/Environment/Harrow/Props/T_PhMousetrap_MS.png",
+            "N": "Assets/Art/Environment/Harrow/Props/T_PhMousetrap_N.png"
+          },
+          "surface": "opaque"
+        }
+      ],
+      "texture_px": 512,
+      "uvs": "source islands repacked, 40 self-overlapping faces split into own islands",
+      "texel_density_px_per_m": 3347.6,
+      "description": "Wooden spring mousetrap"
+    },
+    {
+      "name": "SM_PhPhotoFrame",
+      "class": "harrow_prop",
+      "fbx": "Assets/Art/Environment/Harrow/Models/SM_PhPhotoFrame.fbx",
+      "source": "https://polyhaven.com/a/standing_picture_frame_01",
+      "placement": "surface",
+      "bbox_m": {
+        "x": 0.1,
+        "y": 0.25,
+        "z": 0.201
+      },
+      "materials": [
+        {
+          "material": "M_PhPhotoFrame",
+          "textures": {
+            "A": "Assets/Art/Environment/Harrow/Props/T_PhPhotoFrame_A.png",
+            "MS": "Assets/Art/Environment/Harrow/Props/T_PhPhotoFrame_MS.png",
+            "N": "Assets/Art/Environment/Harrow/Props/T_PhPhotoFrame_N.png"
+          },
+          "surface": "opaque"
+        },
+        {
+          "material": "M_PhPhotoFrame_1",
+          "textures": {
+            "A": "Assets/Art/Environment/Harrow/Props/T_PhPhotoFrame1_A.png",
+            "MS": "Assets/Art/Environment/Harrow/Props/T_PhPhotoFrame1_MS.png",
+            "N": "Assets/Art/Environment/Harrow/Props/T_PhPhotoFrame1_N.png"
+          },
+          "surface": "opaque"
+        }
+      ],
+      "texture_px": 512,
+      "uvs": "source islands repacked, 86 self-overlapping faces split into own islands",
+      "texel_density_px_per_m": 1101.2,
+      "description": "Standing black photo frame with a black-and-white photograph"
+    },
+    {
+      "name": "SM_PhPicture",
+      "class": "harrow_prop",
+      "fbx": "Assets/Art/Environment/Harrow/Models/SM_PhPicture.fbx",
+      "source": "https://polyhaven.com/a/fancy_picture_frame_01",
+      "placement": "wall",
+      "bbox_m": {
+        "x": 0.603,
+        "y": 0.464,
+        "z": 0.02
+      },
+      "materials": [
+        {
+          "material": "M_PhPicture",
+          "textures": {
+            "A": "Assets/Art/Environment/Harrow/Props/T_PhPicture_A.png",
+            "MS": "Assets/Art/Environment/Harrow/Props/T_PhPicture_MS.png",
+            "N": "Assets/Art/Environment/Harrow/Props/T_PhPicture_N.png"
+          },
+          "surface": "opaque"
+        },
+        {
+          "material": "M_PhPicture_1",
+          "textures": {
+            "A": "Assets/Art/Environment/Harrow/Props/T_PhPicture1_A.png",
+            "MS": "Assets/Art/Environment/Harrow/Props/T_PhPicture1_MS.png",
+            "N": "Assets/Art/Environment/Harrow/Props/T_PhPicture1_N.png"
+          },
+          "surface": "opaque"
+        }
+      ],
+      "texture_px": 1024,
+      "uvs": "source islands repacked",
+      "texel_density_px_per_m": 972.9,
+      "description": "Gilt-framed landscape painting (a reproduction over the sofa); back at +Z"
+    },
+    {
+      "name": "SM_PhSideboard",
+      "class": "harrow_prop",
+      "fbx": "Assets/Art/Environment/Harrow/Models/SM_PhSideboard.fbx",
+      "source": "https://polyhaven.com/a/modern_wooden_cabinet",
+      "placement": "floor",
+      "bbox_m": {
+        "x": 1.757,
+        "y": 0.68,
+        "z": 0.468
+      },
+      "materials": [
+        {
+          "material": "M_PhSideboard",
+          "textures": {
+            "A": "Assets/Art/Environment/Harrow/Props/T_PhSideboard_A.png",
+            "MS": "Assets/Art/Environment/Harrow/Props/T_PhSideboard_MS.png",
+            "N": "Assets/Art/Environment/Harrow/Props/T_PhSideboard_N.png"
+          },
+          "surface": "opaque"
+        }
+      ],
+      "texture_px": 2048,
+      "uvs": "source islands repacked, 599 self-overlapping faces split into own islands",
+      "texel_density_px_per_m": 246.5,
+      "description": "Low teak sideboard with slatted doors, resized from 2.44 m to 1.76 m long"
+    },
+    {
+      "name": "SM_PhSofa",
+      "class": "harrow_prop",
+      "fbx": "Assets/Art/Environment/Harrow/Models/SM_PhSofa.fbx",
+      "source": "https://polyhaven.com/a/sofa_02",
+      "placement": "floor",
+      "bbox_m": {
+        "x": 1.807,
+        "y": 0.709,
+        "z": 0.818
+      },
+      "materials": [
+        {
+          "material": "M_PhSofa",
+          "textures": {
+            "A": "Assets/Art/Environment/Harrow/Props/T_PhSofa_A.png",
+            "MS": "Assets/Art/Environment/Harrow/Props/T_PhSofa_MS.png",
+            "N": "Assets/Art/Environment/Harrow/Props/T_PhSofa_N.png"
+          },
+          "surface": "opaque"
+        }
+      ],
+      "texture_px": 2048,
+      "uvs": "source islands repacked, 10 self-overlapping faces split into own islands",
+      "texel_density_px_per_m": 661.9,
+      "description": "Buttoned black leather Chesterfield two-seat sofa"
+    },
+    {
+      "name": "SM_PhTV",
+      "class": "harrow_prop",
+      "fbx": "Assets/Art/Environment/Harrow/Models/SM_PhTV.fbx",
+      "source": "https://polyhaven.com/a/Television_01",
+      "placement": "surface",
+      "bbox_m": {
+        "x": 0.6,
+        "y": 0.457,
+        "z": 0.471
+      },
+      "materials": [
+        {
+          "material": "M_PhTV",
+          "textures": {
+            "A": "Assets/Art/Environment/Harrow/Props/T_PhTV_A.png",
+            "MS": "Assets/Art/Environment/Harrow/Props/T_PhTV_MS.png",
+            "N": "Assets/Art/Environment/Harrow/Props/T_PhTV_N.png"
+          },
+          "surface": "opaque"
+        }
+      ],
+      "texture_px": 1024,
+      "uvs": "source UVs kept",
+      "texel_density_px_per_m": 769.4,
+      "description": "Wood-cased portable colour television with a dial tuner"
+    },
+    {
+      "name": "SM_PhVase",
+      "class": "harrow_prop",
+      "fbx": "Assets/Art/Environment/Harrow/Models/SM_PhVase.fbx",
+      "source": "https://polyhaven.com/a/antique_ceramic_vase_01",
+      "placement": "surface",
+      "bbox_m": {
+        "x": 0.255,
+        "y": 0.44,
+        "z": 0.255
+      },
+      "materials": [
+        {
+          "material": "M_PhVase",
+          "textures": {
+            "A": "Assets/Art/Environment/Harrow/Props/T_PhVase_A.png",
+            "MS": "Assets/Art/Environment/Harrow/Props/T_PhVase_MS.png",
+            "N": "Assets/Art/Environment/Harrow/Props/T_PhVase_N.png"
+          },
+          "surface": "opaque"
+        }
+      ],
+      "texture_px": 1024,
+      "uvs": "source UVs kept",
+      "texel_density_px_per_m": 1064.4,
+      "description": "Blue-and-white ceramic vase"
+    },
+    {
+      "name": "SM_PhVaseWhite",
+      "class": "harrow_prop",
+      "fbx": "Assets/Art/Environment/Harrow/Models/SM_PhVaseWhite.fbx",
+      "source": "https://polyhaven.com/a/ceramic_vase_04",
+      "placement": "surface",
+      "bbox_m": {
+        "x": 0.181,
+        "y": 0.342,
+        "z": 0.181
+      },
+      "materials": [
+        {
+          "material": "M_PhVaseWhite",
+          "textures": {
+            "A": "Assets/Art/Environment/Harrow/Props/T_PhVaseWhite_A.png",
+            "MS": "Assets/Art/Environment/Harrow/Props/T_PhVaseWhite_MS.png",
+            "N": "Assets/Art/Environment/Harrow/Props/T_PhVaseWhite_N.png"
+          },
+          "surface": "opaque"
+        }
+      ],
+      "texture_px": 512,
+      "uvs": "source islands repacked, 95 self-overlapping faces split into own islands",
+      "texel_density_px_per_m": 795.8,
+      "description": "White glazed ceramic jug vase"
+    }
+  ]
+}

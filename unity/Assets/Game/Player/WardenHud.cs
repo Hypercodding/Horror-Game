@@ -29,6 +29,26 @@ namespace HollowLaws.Game.Player
         public Font font;
         public Sprite icDoorOpen, icDoorClosed, icCrouch, icStand, icSprint, icLock, icSettings;
 
+        /// <summary>When a map sets this (Harrow Court), a torch button sits over crouch: tap to switch your torch on or off
+        /// (owner 2026-10-17: "an option to use the flashlight... useful in dark areas"). Unset: the torch is always on.</summary>
+        public Light torch;
+        public Sprite icTorchOn, icTorchOff;
+        private Image _torchIcon;
+        private int _shownTorch = -1;
+        private float _torchIntensity = 16f;
+
+        public bool TorchOn => torch != null && torch.enabled && torch.intensity > 0.01f;
+
+        /// <summary>Switch the torch (intensity, so a light budget that enables lights cannot undo an "off").</summary>
+        public void ToggleTorch()
+        {
+            if (torch == null) return;
+            if (torch.intensity > 0.01f) _torchIntensity = torch.intensity;
+            else if (_torchIntensity < 0.01f) _torchIntensity = 16f;
+            if (TorchOn) torch.intensity = 0f;
+            else { torch.enabled = true; torch.intensity = _torchIntensity; }
+        }
+
         public bool SettingsOpen => _settings != null && _settings.activeSelf;
         public int InteractCount { get; private set; }
         /// <summary>The HUD canvas (other HUD parts attach here).</summary>
@@ -99,6 +119,14 @@ namespace HollowLaws.Game.Player
             _staminaAlpha = Mathf.MoveTowards(_staminaAlpha, st < 0.995f ? 1f : 0f, dt * 2f);
             _staminaGroup.alpha = _staminaAlpha;
             _staminaFill.anchorMax = new Vector2(st, 1f);
+
+            int lit = TorchOn ? 1 : 0;
+            if (_torchIcon != null && lit != _shownTorch)
+            {
+                _shownTorch = lit;
+                _torchIcon.sprite = lit == 1 ? icTorchOn : icTorchOff;
+                _torchIcon.color = lit == 1 ? Amber : Line;
+            }
 
             int crouch = warden.IsCrouching ? 1 : 0;
             if (crouch != _shownCrouch)
@@ -251,6 +279,12 @@ namespace HollowLaws.Game.Player
             // crouch (right thumb, low) and settings (top right)
             var crouch = RoundButton("Crouch", ControlsRoot, new Vector2(1, 0), new Vector2(-170, 170), 150, icCrouch, () => warden.ToggleCrouch());
             _crouchIcon = crouch.Find("Icon").GetComponent<Image>();
+            if (torch != null)
+            {
+                if (torch.intensity > 0.01f) _torchIntensity = torch.intensity;
+                var tb = RoundButton("Torch", ControlsRoot, new Vector2(1, 0), new Vector2(-170, 360), 120, TorchOn ? icTorchOn : icTorchOff, ToggleTorch);
+                _torchIcon = tb.Find("Icon").GetComponent<Image>();
+            }
             RoundButton("Settings", _canvas, new Vector2(1, 1), new Vector2(-80, -80), 96, icSettings, OpenSettings);
 
             // a tiny centre dot: where "looking at" is

@@ -150,7 +150,7 @@ namespace HollowLaws.Sim.Tests.Story
             Assert.Equal("outcome.unchanged", m.Outcome!.Id);
             var fired = m.Events.Where(e => e.Kind == "timeline").Select(e => (e.Actor, m.Scenario.MinuteAt(e.Tick))).ToList();
 
-            int n = 0;
+            int n = 0, offStage = 0;
             foreach (var c in Words.Clues)
             foreach (var f in c.Document!.Facts)
             {
@@ -165,10 +165,22 @@ namespace HollowLaws.Sim.Tests.Story
                     continue;
                 }
                 Assert.Contains(Def.People, p => p.Id == f.Person);
+                if (Enumerable.Range(from, to - from + 1).All(mi => m.Scenario.InJump(mi)))
+                {
+                    // the evening between Today and the Deadline is not played (D-24): such a fact is checked against the
+                    // schedule the night keeps off stage (the porter's eleven o'clock round starts at 23:00)
+                    var person = Def.People.Single(p => p.Id == f.Person);
+                    bool scheduled = person.Schedule.Any(e => StoryTime.Parse(e.From) <= to && StoryTime.Parse(e.To) > from
+                                                              && (e.Room == f.Room || (e.Route != null && e.Route.Contains(f.Room!))));
+                    Assert.True(scheduled != f.Absent, what + " (off stage, by the schedule)");
+                    offStage++;
+                    continue;
+                }
                 bool there = Enumerable.Range(from, to - from + 1).Any(mi => seen.Contains((f.Person!, f.Room!, mi)));
                 Assert.True(there != f.Absent, what + (f.Absent ? " was there" : " was not there"));
             }
             Assert.True(n >= 10, "the documents should pin the night down with times");
+            Assert.True(offStage <= 2, "most timed facts should be ones the sim plays, not the evening off stage");
         }
 
         // ---------------- people ----------------

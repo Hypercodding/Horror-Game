@@ -67,7 +67,7 @@ def test_unknown_person_and_clue(data):
 
 
 def test_schedules_must_not_overlap(data):
-    edit(data, lambda d: person(d, "person.irene_vale")["schedule"][1].update({"from": "21:20"}))
+    edit(data, lambda d: person(d, "person.irene_vale")["schedule"][1].update({"from": "15:30"}))
     assert any("overlap" in e for e in errors(data))
 
 
@@ -76,9 +76,29 @@ def test_fallback_outcome_must_be_last_and_unconditional(data):
     assert any("fallback" in e for e in errors(data))
 
 
-def test_today_must_run_into_the_deadline(data):
-    edit(data, lambda d: d["stages"]["deadline"].update({"from": "23:15"}))
-    assert any("today.to == deadline.from" in e for e in errors(data))
+def test_today_must_end_before_the_deadline_begins(data):
+    edit(data, lambda d: d["stages"]["deadline"].update({"from": "17:00"}))
+    assert any("today.to <= deadline.from" in e for e in errors(data))
+
+
+def test_case1_jumps_from_the_afternoon_to_the_night():
+    st = yaml.safe_load((ROOT / "data" / "scenarios" / CASE).read_text())["stages"]   # owner decision D-24
+    assert (st["today"]["from"], st["today"]["to"], st["deadline"]["from"]) == ("15:00", "18:00", "23:10")
+    assert (st["today"]["light"], st["deadline"]["light"], st["tomorrow"]["light"]) == ("afternoon", "night", "night")
+
+
+def test_schema_refuses_an_unknown_light(data):
+    edit(data, lambda d: d["stages"]["today"].update(light="teatime"))
+    assert any("teatime" in e for e in errors(data))
+
+
+def test_nothing_may_happen_inside_the_time_jump(data):
+    def f(d):
+        d["events"][0]["at"] = "20:00"                                   # Today ends 18:00, the Deadline starts 23:10
+        d["interventions"][0].update({"from": "19:00", "to": "21:00"})
+    edit(data, f)
+    errs = errors(data)
+    assert sum("inside the time jump" in e for e in errs) == 2
 
 
 def test_dialogue_has_two_or_three_choices(data):

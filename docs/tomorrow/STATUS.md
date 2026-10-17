@@ -10,6 +10,12 @@ Last updated: 2026-10-17, 08:10, after the overnight build. Read this file first
   - D-21: an AI never takes the seat of a player who left; that player is marked inactive.
   - D-22: one Matron, no scaling by team size.
   - D-23: build Tomorrow's Files; voice is text plus a radio-style sound, no actors yet.
+  - D-24: Today is in daylight. Done in the sim and data (2026-10-17): Today runs 15:00–18:00 (`light: afternoon`),
+    then a time jump to the Deadline, 23:10–23:40 at night (`light: night`). The death at 23:20 and Tomorrow are
+    unchanged. Every Today schedule, event, window and time-naming line moved to the afternoon. Unity reads
+    `StoryMatch.Light` and the `time_jump` event; see `docs/tomorrow/sim.md` "The clock and the time jump". The Unity
+    side (HUD strings, test driver times, lighting) still has to follow; run `scripts/sync_sim.sh` first.
+  - D-25: the people stay free (no paid character kits).
 - **Morning report page:** https://claude.ai/artifact/VpY6MYjNFwkEvmD9P9YHZw
 - **Earlier pages:**
   - Design document: https://claude.ai/artifact/B874aDPxg6ZFHsbAagTc7i
@@ -34,7 +40,7 @@ Last updated: 2026-10-17, 08:10, after the overnight build. Read this file first
 
 | Suite | Result |
 |---|---|
-| Sim | 288/288 |
+| Sim | 288/288 (305/305 after D-24: the jump, and every bot plan on the real Harrow Court map) |
 | Net | 88/88 |
 | pytest | 133 (123 + 10 Blender pipeline) |
 | Unity EditMode | 86/86 |

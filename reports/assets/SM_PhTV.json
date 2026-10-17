@@ -1,0 +1,26 @@
+{
+  "file": "/Users/latif/Documents/horror-game/builds/assets/SM_PhTV.blend",
+  "class": "harrow_prop",
+  "passed": true,
+  "errors": [],
+  "warnings": [
+    {
+      "rule": "lods",
+      "message": "LOD1 keeps 87% of LOD0 (target ~50%)"
+    }
+  ],
+  "stats": {
+    "triangles": {
+      "LOD0": 1842,
+      "LOD1": 1604,
+      "LOD2": 802
+    },
+    "texture": {
+      "SM_PhTV_LOD0[0]": "T_PhTV_A.png"
+    },
+    "texel_density_px_per_m": 769.4,
+    "provenance": "{\"tool\": \"blender/scripts/props/import_polyhaven.py (Blender 4.2.23 LTS headless)\", \"plan\": \"n/a\", \"licence\": \"CC0 1.0, Poly Haven (https://polyhaven.com/license; provenance/terms/PolyHaven_CC0.txt)\", \"prompt\": \"none (no AI generation; Poly Haven CC0 model)\", \"human_edits\": \"from Television_01: joined 1 meshes, origin at floor centre, Decimate Collapse 1918 -> 1842 triangles, custom normals replaced by smooth + 30 deg sharp edges, materials renamed for Unity\", \"source_asset\": \"https://polyhaven.com/a/Television_01\", \"source_authors\": {\"Gabriel Radi\\u0107\": \"All\"}, \"sources\": [\"https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/Television_01/Television_01_2k.gltf\", \"https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/Television_01/Television_01.bin\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/Television_01/Television_01_arm_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/Television_01/Television_01_diff_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/Television_01/Television_01_nor_gl_2k.jpg\"]}"
+  },
+  "seconds": 0.15,
+  "blender": "4.2.23 LTS"
+}

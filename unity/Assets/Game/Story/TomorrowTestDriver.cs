@@ -177,7 +177,7 @@ namespace HollowLaws.Game.Story
             if (m == null) { Finish(); yield break; }
             hud = stage.GetComponent<StoryHud>();
             yield return new WaitForSecondsRealtime(2.5f);
-            Check("the clock reads 21:00", hud.ClockText.Contains("21:0"), hud.ClockText);
+            Check("the clock reads 15:00", hud.ClockText.Contains("15:0"), hud.ClockText);
             yield return Shot("today_title");
             stage.TeleportTo("room.2b_living");
             yield return new WaitForSecondsRealtime(1.5f);
@@ -207,7 +207,7 @@ namespace HollowLaws.Game.Story
             yield return new WaitForSecondsRealtime(0.6f);
             Check("the hatch is locked", m.HasFlag("hatch_locked"), m.WhyNot(stage.LocalId, "intervention.lock_hatch") ?? "");
             yield return Shot("hatch_locked");
-            stage.RunUntil("22:57");
+            stage.RunUntil("17:57");
             stage.TeleportTo("room.laundry");
             yield return new WaitForSecondsRealtime(0.8f);
             string why = m.WhyNot(stage.LocalId, "intervention.swap_milk");

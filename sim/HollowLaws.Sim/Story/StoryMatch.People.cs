@@ -68,6 +68,51 @@ namespace HollowLaws.Sim.Story
             return null;
         }
 
+        /// <summary>
+        /// The time jump between Today and the Deadline (today.to before deadline.from): the evening passes off stage.
+        /// Conversations end; each person is put where their schedule has them at deadline.from (a room, or the room of a
+        /// route they are part-way round, by the minutes gone), or where a timeline move sent them. A person who is
+        /// hunting keeps hunting from where they are. The Wardens stay where they stood. Flags carry over unchanged, so
+        /// whatever was done in Today still holds at night. Nothing here is random.
+        /// </summary>
+        private void JumpToDeadline()
+        {
+            for (int i = Engagements.Count - 1; i >= 0; i--) EndEngagement(i, "time_jump");
+            int at = Scenario.DeadlineFrom;
+            foreach (var a in People)
+            {
+                var hunt = a.Def.Hunt;
+                if (hunt != null && Flags.Contains(hunt.While)) continue;
+                if (a.OverrideRoom != null) { if (!a.Offsite) Place(a, a.OverrideRoom); continue; }
+                var sched = a.Def.Schedule;
+                for (int i = 0; i < sched.Count; i++)
+                {
+                    var e = sched[i];
+                    int from = StoryTime.Parse(e.From), to = StoryTime.Parse(e.To);
+                    if (at < from || at >= to) continue;
+                    if (e.Room == "offsite") { a.Offsite = true; break; }
+                    if (e.Room != null) { a.Offsite = false; Place(a, e.Room); break; }
+                    var route = e.Route!;
+                    int step = Math.Min(route.Count - 1, (at - from) * route.Count / (to - from));
+                    a.Offsite = false;
+                    Place(a, route[step]);
+                    a.RouteEntry = i;
+                    a.RouteStep = step;
+                    break;
+                }
+            }
+            Emit("time_jump", "story", Scenario.Def.Stages.Today.To + " " + Scenario.Def.Stages.Deadline.From);
+        }
+
+        private void Place(PersonAgent a, string room)
+        {
+            a.Pos = Spot(a, room);
+            a.HasPath = false;
+            a.Path.Clear();
+            a.PathStep = 0;
+            a.RouteEntry = -1;
+        }
+
         private static bool Arrived(Vec2 p, Vec2 goal) => p.Floor == goal.Floor && Vec2.Distance(p, goal) < 0.35f;
 
         private Vec2 HuntGoal(PersonAgent a, HuntDef h)

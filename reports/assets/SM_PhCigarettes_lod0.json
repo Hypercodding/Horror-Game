@@ -1,0 +1,28 @@
+{
+  "file": "/Users/latif/Documents/horror-game/builds/assets/SM_PhCigarettes.blend",
+  "class": "harrow_prop",
+  "passed": true,
+  "errors": [],
+  "warnings": [
+    {
+      "rule": "lods",
+      "message": "LOD1 missing (run make_lods.py)"
+    },
+    {
+      "rule": "lods",
+      "message": "LOD2 missing (run make_lods.py)"
+    }
+  ],
+  "stats": {
+    "triangles": {
+      "LOD0": 484
+    },
+    "texture": {
+      "SM_PhCigarettes[0]": "T_PhCigarettes_A.png.001"
+    },
+    "texel_density_px_per_m": 1417.6,
+    "provenance": "{\"tool\": \"blender/scripts/props/import_polyhaven.py (Blender 4.2.23 LTS headless)\", \"plan\": \"n/a\", \"licence\": \"CC0 1.0, Poly Haven (https://polyhaven.com/license; provenance/terms/PolyHaven_CC0.txt)\", \"prompt\": \"none (no AI generation; Poly Haven CC0 model)\", \"human_edits\": \"from cigarette_pack: joined 4 meshes, origin at floor centre, Decimate Collapse 11956 -> 484 triangles, custom normals replaced by smooth + 30 deg sharp edges, materials renamed for Unity; new unique UVs (source islands repacked, 11 self-overlapping faces split into own islands), textures re-baked in Cycles from the full-res source mesh (decimation crossed UV borders)\", \"source_asset\": \"https://polyhaven.com/a/cigarette_pack\", \"source_authors\": {\"Ulrich B\\u00fcch\": \"All\"}, \"sources\": [\"https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/cigarette_pack/cigarette_pack_2k.gltf\", \"https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/cigarette_pack/cigarette_pack.bin\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/cigarette_pack/cigarette_pack_arm_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/cigarette_pack/cigarette_pack_diff_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/cigarette_pack/cigarette_pack_nor_gl_2k.jpg\"]}"
+  },
+  "seconds": 0.01,
+  "blender": "4.2.23 LTS"
+}

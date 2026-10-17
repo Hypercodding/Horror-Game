@@ -21,6 +21,7 @@ namespace HollowLaws.Game.Maps
         public static string Harrow(string state) => state == "today" ? HarrowToday : HarrowTomorrow;
 
         /// <summary>Addressable key of one level's section of Harrow Court (floor 0 = basement .. 5 = roof).</summary>
-        public static string HarrowLevel(string state, int floor) => (state == "today" ? HarrowToday : HarrowTomorrow) + "_l" + floor;
+        public static string HarrowLevel(string state, int floor) =>
+            (state == "today" ? HarrowToday : state == "tonight" ? HarrowToday + "_night" : HarrowTomorrow) + "_l" + floor;
     }
 }

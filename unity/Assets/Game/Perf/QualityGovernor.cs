@@ -112,13 +112,20 @@ namespace HollowLaws.Game.Perf
             Debug.Log("[Governor] " + LastAction);
         }
 
+        /// <summary>An Android emulator (the owner's review device) is never a performance test: its software-ish GPU runs at
+        /// 12-30 fps on any tier, and dropping the resolution made the picture soft and grainy (owner QA 2026-10-17). There
+        /// the governor still steps every other knob but keeps the tier's full render scale. -keepres forces the same.</summary>
+        public static bool KeepResolution =>
+            SystemInfo.deviceModel.Contains("sdk_gphone") || SystemInfo.deviceModel.Contains("Emulator") ||
+            System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-keepres") >= 0;
+
         /// <summary>Set every knob from the current ladder level (idempotent, so stepping up just re-applies).</summary>
         public void ApplyLevel()
         {
             int level = Logic.Level;
             if (_asset != null)
             {
-                int scaleSteps = Mathf.Min(level, 3);
+                int scaleSteps = KeepResolution ? 0 : Mathf.Min(level, 3);
                 _asset.renderScale = Mathf.Max(0.4f, _baseScale * (1f - 0.1f * scaleSteps));
                 _asset.additionalLightsShadowmapResolution = level > 5 ? Mathf.Max(256, _baseShadowRes / 2) : _baseShadowRes;
             }

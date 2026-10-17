@@ -96,13 +96,14 @@ def _check_case(d, report, laws, bodies, maps, directors) -> None:
     if s.get("victim") not in people:
         report.add(d, ["victim"], f"victim {s.get('victim')} is not one of the people")
 
-    # stage clock: Today runs straight into the Deadline
+    # stage clock: Today runs into the Deadline, or ends before it and the clock jumps (today.to < deadline.from: the
+    # hours between are not played, D-24)
     try:
         t0, t1, d0, d1 = (minutes(x) for x in (today.get("from"), today.get("to"), dead.get("from"), dead.get("to")))
     except (ValueError, AttributeError):
         return
-    if not t0 < t1 == d0 < d1:
-        report.add(d, ["stages"], "today.from < today.to == deadline.from < deadline.to must hold")
+    if not t0 < t1 <= d0 < d1:
+        report.add(d, ["stages"], "today.from < today.to <= deadline.from < deadline.to must hold")
     lo, hi = t0, d1
 
     def in_story(path, t):
@@ -114,6 +115,15 @@ def _check_case(d, report, laws, bodies, maps, directors) -> None:
         in_story(path + ["to"], b)
         if a is not None and b is not None and minutes(a) >= minutes(b):
             report.add(d, path, f"window {a}..{b} is empty")
+
+    def not_in_jump(path, a, b):
+        """An event, intervention or line wholly inside the time jump could never happen (schedules may sit there)."""
+        if t1 >= d0 or a is None:
+            return
+        x = minutes(a)
+        y = minutes(b) if b is not None else x + 1
+        if x >= t1 and y <= d0:
+            report.add(d, path, f"{a}..{b or a} lies inside the time jump {today.get('to')}..{dead.get('from')} and can never happen")
 
     # every flag tested somewhere must be set somewhere (catches typos that would silently never fire)
     set_flags: set[str] = set()
@@ -154,6 +164,8 @@ def _check_case(d, report, laws, bodies, maps, directors) -> None:
                 _room(d, report, maps, s, ["people", pi, "on_notice", ni, "rooms", ri], r)
         for di, dl in enumerate(p.get("dialogue", []) or []):
             window(["people", pi, "dialogue", di], dl.get("from"), dl.get("to"))
+            if dl.get("from") and dl.get("to"):
+                not_in_jump(["people", pi, "dialogue", di], dl["from"], dl["to"])
             tests(["people", pi, "dialogue", di], dl)
             for c in dl.get("choices", []) or []:
                 set_flags.update(c.get("sets", []) or [])
@@ -188,6 +200,7 @@ def _check_case(d, report, laws, bodies, maps, directors) -> None:
         in_story(["events", i, "at"], e.get("at"))
         if e.get("until"):
             window(["events", i], e.get("at"), e.get("until"))
+        not_in_jump(["events", i], e.get("at"), e.get("until"))
         person(["events", i, "actor"], e.get("actor"))
         person(["events", i, "witness"], e.get("witness"))
         if e.get("room"):
@@ -204,6 +217,8 @@ def _check_case(d, report, laws, bodies, maps, directors) -> None:
 
     for i, iv in enumerate(s.get("interventions", []) or []):
         window(["interventions", i], iv.get("from"), iv.get("to"))
+        if iv.get("from") and iv.get("to"):
+            not_in_jump(["interventions", i], iv["from"], iv["to"])
         person(["interventions", i, "person"], iv.get("person"))
         for k in ("requires_present", "blocked_if_present"):
             for j, pid in enumerate(iv.get(k, []) or []):

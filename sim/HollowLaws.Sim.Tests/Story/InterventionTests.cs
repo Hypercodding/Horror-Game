@@ -72,7 +72,7 @@ namespace HollowLaws.Sim.Tests.Story
         public void TooEarlyIsRefused()
         {
             var m = Human();
-            StoryFixture.HoldAt(m, "p1", StoryFixture.Center(m, "room.laundry"), "21:05");
+            StoryFixture.HoldAt(m, "p1", StoryFixture.Center(m, "room.laundry"), "15:05");
             Assert.False(m.Intervene("p1", "intervention.swap_milk"));
             Assert.Equal("too early", m.LastRefusal);
         }
@@ -81,7 +81,7 @@ namespace HollowLaws.Sim.Tests.Story
         public void WithoutTheClueYouDoNotKnowToDoIt()
         {
             var m = Human(new CaseProgress(StoryFixture.CaseId));
-            StoryFixture.HoldAt(m, "p1", StoryFixture.Center(m, "room.2_stair"), "21:05");
+            StoryFixture.HoldAt(m, "p1", StoryFixture.Center(m, "room.2_stair"), "15:05");
             Assert.False(m.Intervene("p1", "intervention.lock_hatch"));
             Assert.StartsWith("you don't know enough", m.LastRefusal);
         }
@@ -90,10 +90,10 @@ namespace HollowLaws.Sim.Tests.Story
         public void TheWrongRoomIsRefusedAndTheRightOneWorksOnce()
         {
             var m = Human();
-            StoryFixture.HoldAt(m, "p1", StoryFixture.Center(m, "room.2_corridor"), "21:05");
+            StoryFixture.HoldAt(m, "p1", StoryFixture.Center(m, "room.2_corridor"), "15:05");
             Assert.False(m.Intervene("p1", "intervention.lock_hatch"));
             Assert.Equal("not here", m.LastRefusal);
-            StoryFixture.HoldAt(m, "p1", StoryFixture.Center(m, "room.2_stair"), "21:06");
+            StoryFixture.HoldAt(m, "p1", StoryFixture.Center(m, "room.2_stair"), "15:06");
             Assert.True(m.Apply(new StoryCommand(StoryCommandKind.Intervene, "p1", "intervention.lock_hatch")));
             Assert.True(m.HasFlag("hatch_locked"));
             Assert.False(m.Intervene("p1", "intervention.lock_hatch"));
@@ -103,11 +103,11 @@ namespace HollowLaws.Sim.Tests.Story
         public void YouCannotSwapTheMilkUnderHarkersNose()
         {
             var m = Human();
-            StoryFixture.HoldAt(m, "p1", StoryFixture.Center(m, "room.laundry"), "22:50");
+            StoryFixture.HoldAt(m, "p1", StoryFixture.Center(m, "room.laundry"), "17:45");
             Assert.True(m.HasFlag("milk_poisoned"));
             Assert.False(m.Intervene("p1", "intervention.swap_milk"));
             Assert.Equal("Dennis Harker is right here", m.LastRefusal);
-            StoryFixture.HoldAt(m, "p1", StoryFixture.Center(m, "room.laundry"), "23:00");
+            StoryFixture.HoldAt(m, "p1", StoryFixture.Center(m, "room.laundry"), "17:59");
             Assert.True(m.Intervene("p1", "intervention.swap_milk"));
         }
 
@@ -145,10 +145,10 @@ namespace HollowLaws.Sim.Tests.Story
         public void IreneSeesYouLockingHerHatchAndTrustsYouLess()
         {
             var m = Human();
-            StoryFixture.RunUntil(m, "23:07");
+            StoryFixture.RunUntil(m, "23:10");                                       // the jump puts her in her kitchen
             var irene = m.Person("person.irene_vale");
             Assert.Equal("room.2b_kitchen", m.RoomIdOf(irene.Pos));
-            StoryFixture.HoldAt(m, "p1", StoryFixture.Center(m, "room.2b_kitchen"), "23:08");
+            StoryFixture.HoldAt(m, "p1", StoryFixture.Center(m, "room.2b_kitchen"), "23:11");
             Assert.Equal(-1, irene.Trust);                                           // noticed in her kitchen
             Assert.True(m.Intervene("p1", "intervention.lock_hatch"));
             Assert.Equal(-2, irene.Trust);                                           // and seen doing it
@@ -158,7 +158,7 @@ namespace HollowLaws.Sim.Tests.Story
         public void TakingTheSheetsPutsThemInYourHands()
         {
             var m = Human();
-            StoryFixture.HoldAt(m, "p1", StoryFixture.Center(m, "room.3d_darkroom"), "22:44");
+            StoryFixture.HoldAt(m, "p1", StoryFixture.Center(m, "room.3d_darkroom"), "17:36");      // Harker is down in the laundry
             Assert.True(m.Intervene("p1", "intervention.take_sheets"));
             Assert.True(m.PlayerById("p1")!.Carries("story.contact_sheets"));
             Assert.True(m.HasFlag("sheets_taken"));

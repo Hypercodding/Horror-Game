@@ -63,7 +63,7 @@ namespace HollowLaws.Game.Harrow
 
         private void Update()
         {
-            if (player == null || _busy || Time.unscaledTime < _next) return;
+            if (player == null || _busy || _reloading || Time.unscaledTime < _next) return;
             _next = Time.unscaledTime + 0.2f;
             var rt = HarrowRuntime.Instance;
             int floor = rt != null ? rt.FloorAt(player.position.y) : Mathf.Clamp(Mathf.FloorToInt((player.position.y + 0.5f) / 3f), 0, Levels - 1);
@@ -85,6 +85,29 @@ namespace HollowLaws.Game.Harrow
             }
         }
 
+        /// <summary>Swap every loaded level for the runtime's current variant (Today's time jump to night): hold the player,
+        /// unload all, and let Update stream the new set back in around them.</summary>
+        public void ReloadAll()
+        {
+            // QA 2026-10-17 (C1): Update must not see the old floors as loaded between unloads (it would set Ready and let
+            // go of the player over a floor about to vanish), nor load one while another unloads (one at a time on LOW)
+            _reloading = true;
+            Expect(PlayerFloor);
+            StartCoroutine(UnloadEverything());
+        }
+
+        private bool _reloading;
+
+        private IEnumerator UnloadEverything()
+        {
+            while (_busy) yield return null;
+            // far floors first, the player's own last: the floor under their feet goes only once nothing else is pending
+            for (int d = Levels; d >= 0; d--)
+                for (int f = 0; f < Levels; f++)
+                    if (_loaded[f] && Mathf.Abs(f - PlayerFloor) == d) yield return Unload(f);
+            _reloading = false;                       // Update streams the new set back in and sets Ready when it is all in
+        }
+
         /// <summary>Make sure a floor and its neighbours are in before a jump there (tests teleport the player).</summary>
         public void Expect(int floor)
         {
@@ -96,7 +119,7 @@ namespace HollowLaws.Game.Harrow
         private IEnumerator Load(int f)
         {
             _busy = true;
-            string key = MapKeys.HarrowLevel(HarrowRuntime.Instance != null ? HarrowRuntime.Instance.StateName : "tomorrow", f);
+            string key = MapKeys.HarrowLevel(HarrowRuntime.Instance != null ? HarrowRuntime.Instance.LevelVariant : "tomorrow", f);
             float t0 = Time.realtimeSinceStartup;
             var h = Addressables.LoadSceneAsync(key, LoadSceneMode.Additive);
             yield return h;

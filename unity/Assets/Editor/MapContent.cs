@@ -63,6 +63,9 @@ namespace HollowLaws.EditorTools
                 for (int f = 0; f < 6; f++)
                     yield return new Map { ScenePath = $"{folder}/Harrow_{state}_L{f}.unity", Key = MapKeys.HarrowLevel(state, f), Group = group, Dev = true, Streamed = true };
             }
+            // D-24: the Deadline's night levels (today's core stays loaded across the time jump)
+            for (int f = 0; f < 6; f++)
+                yield return new Map { ScenePath = $"Assets/Maps/Harrow/tonight/Harrow_tonight_L{f}.unity", Key = MapKeys.HarrowLevel("tonight", f), Group = "Map_Harrow", Dev = true, Streamed = true };
         }
 
         /// <summary>Idempotent: creates the Addressables settings, one group per map, the Boot scene, and sets the

@@ -1,0 +1,30 @@
+{
+  "file": "/Users/latif/Documents/horror-game/builds/assets/SM_PhElephant.blend",
+  "class": "harrow_prop",
+  "passed": true,
+  "errors": [],
+  "warnings": [
+    {
+      "rule": "lods",
+      "message": "LOD1 keeps 74% of LOD0 (target ~50%)"
+    },
+    {
+      "rule": "lods",
+      "message": "LOD2 keeps 100% of LOD1 (target ~50%)"
+    }
+  ],
+  "stats": {
+    "triangles": {
+      "LOD0": 872,
+      "LOD1": 648,
+      "LOD2": 646
+    },
+    "texture": {
+      "SM_PhElephant_LOD0[0]": "T_PhElephant_A.png.001"
+    },
+    "texel_density_px_per_m": 2465.7,
+    "provenance": "{\"tool\": \"blender/scripts/props/import_polyhaven.py (Blender 4.2.23 LTS headless)\", \"plan\": \"n/a\", \"licence\": \"CC0 1.0, Poly Haven (https://polyhaven.com/license; provenance/terms/PolyHaven_CC0.txt)\", \"prompt\": \"none (no AI generation; Poly Haven CC0 model)\", \"human_edits\": \"from carved_wooden_elephant: joined 1 meshes, origin at floor centre, Decimate Collapse 2752 -> 872 triangles, custom normals replaced by smooth + 30 deg sharp edges, materials renamed for Unity; new unique UVs (source islands repacked, 15 self-overlapping faces split into own islands), textures re-baked in Cycles from the source UVs (15 overlapping triangles)\", \"source_asset\": \"https://polyhaven.com/a/carved_wooden_elephant\", \"source_authors\": {\"Greg Zaal\": \"All\"}, \"sources\": [\"https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/carved_wooden_elephant/carved_wooden_elephant_2k.gltf\", \"https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/carved_wooden_elephant/carved_wooden_elephant.bin\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/carved_wooden_elephant/carved_wooden_elephant_diff_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/carved_wooden_elephant/carved_wooden_elephant_nor_gl_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/carved_wooden_elephant/carved_wooden_elephant_rough_2k.jpg\"]}"
+  },
+  "seconds": 0.07,
+  "blender": "4.2.23 LTS"
+}

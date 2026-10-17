@@ -110,13 +110,14 @@ dumbwaiter, chute, the void behind the bathtubs).
   someone climbs the stairs. Leave with what you have, or stay for the motive.
 - **Photograph** evidence (camera = the case board's photo slots). These photos *change* later (§4.4).
 
-### 4.2 Today (10–15 min) — *Thursday, 21:00 → 23:40, compressed*
-- The same building, alive: lights on, TVs, the piano at 22:00, the nurse leaving at 21:15, the baby crying at 22:30.
+### 4.2 Today (10–15 min) — *Thursday, 15:00 → 18:00 in daylight, compressed; then a jump to 23:10 (D-24)*
+- The same building, alive, in afternoon sun: TVs, the piano at 16:30, the nurse leaving at 15:20, the baby crying at
+  17:15. At 18:00 the clock jumps to the night's Deadline (§4.3); the evening is not played (docs/tomorrow/sim.md).
 - **People** (§7) follow schedules. You can talk (short choice lines), be noticed (Mrs Rook's peephole, the porter's
   rounds), and act (§4.3). Trust and suspicion are tracked per person.
 - **What really happens (authored truth):** Dennis Harker (3D) photographs everyone in the building. Irene recognised
-  your sister in his contact sheets and threatened to tell the police. At 22:50 he takes the Vales' **milk bottle** from
-  the laundry crate store, poisons it with darkroom chemicals, and returns it. At 23:15 Irene makes tea. At 23:20 she
+  your sister in his contact sheets and threatened to tell the police. At 17:39 he takes the Vales' **milk bottle** in
+  the laundry crate store, poisons it with darkroom chemicals, and returns it; it waits there until Irene pulls it up at 23:12. At 23:15 Irene makes tea. At 23:20 she
   collapses; Harker comes down through the dumbwaiter hatch to retrieve the photos, she wakes, and it ends with the
   knife. Martin arrives at 23:31, finds her, touches the knife — and is convicted.
 

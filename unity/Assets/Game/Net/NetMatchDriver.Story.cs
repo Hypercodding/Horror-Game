@@ -239,9 +239,22 @@ namespace HollowLaws.Net
 
         // ---------------------------------------------------------------- master
 
+        /// <summary>Set by the presentation while this phone's world is still streaming in (start, Today's time jump): the
+        /// master holds the story clock, so nobody is caught or loses a window while their screen is black (QA C2). It keeps
+        /// sending frames so guests do not take it for stalled.</summary>
+        public bool PauseStory { get; set; }
+        private double _lastPausedFrame;
+
         private void StoryMasterUpdate(float dt)
         {
             var m = Story!;
+            if (PauseStory && !m.Finished)
+            {
+                _accumulator = 0f;
+                _hasLocalInput = false;
+                if (_now - _lastPausedFrame >= 0.25) { _lastPausedFrame = _now; SendStoryFrame(NetTarget.Others); }
+                return;
+            }
             var local = LocalPlayerId != null ? SlotOfPlayer(LocalPlayerId) : null;
             if (local != null && _hasLocalInput && !_backgrounded)
             {

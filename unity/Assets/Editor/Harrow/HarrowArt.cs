@@ -79,10 +79,12 @@ namespace HollowLaws.EditorTools.Harrow
             {
                 string set = Path.GetFileNameWithoutExtension(albedoPath);
                 set = set.Substring(2, set.Length - 4);
+                if (set.StartsWith("Ph")) continue;            // the Poly Haven pieces: ScannedSets, from their manifest
                 var e = AssetDatabase.LoadAssetAtPath<Texture2D>($"{PropTextures}/T_{set}_E.png");
                 Make("M_" + set, set, lit, e, set == "HarrowGlass", set == "HarrowNumbers");
                 if (e != null) Make("M_" + set + "_Off", set, lit, null, false);
             }
+            ScannedSets(lit);
             AssetDatabase.SaveAssets();
             foreach (var path in AssetDatabase.FindAssets("t:Model", new[] { ModelFolder }).Select(AssetDatabase.GUIDToAssetPath))
             {
@@ -99,6 +101,75 @@ namespace HollowLaws.EditorTools.Harrow
                     }
                 if (changed) importer.SaveAndReimport();
             }
+        }
+
+        /// <summary>Manifest of the Poly Haven CC0 pieces (blender/scripts/props/import_polyhaven.py --manifest, driven by
+        /// scripts/harrow_ph_props.sh): every material slot of every SM_Ph* model with its maps.</summary>
+        public const string ScannedManifest = PropTextures + "/ph_props.json";
+
+#pragma warning disable 0649     // filled by JsonUtility
+        [System.Serializable] private class PhTex { public string A, N, MS, E; }
+        [System.Serializable] private class PhSlot { public string material; public PhTex textures; public string surface; public float[] base_color_rgba; }
+        [System.Serializable] private class PhProp { public string name; public PhSlot[] materials; }
+        [System.Serializable] private class PhManifest { public PhProp[] props; }
+#pragma warning restore 0649
+
+        /// <summary>The SM_Ph* models' materials, as tools/hl/scans.py converts Poly Haven maps: _A albedo (AO multiplied in),
+        /// _N OpenGL normal, _MS metallic in R and smoothness (1 - roughness) in A, _E emission. A slot with no albedo is
+        /// the source's glass: a flat transparent colour. Named as the FBX's slots, so the remap below finds them.</summary>
+        private static void ScannedSets(Shader lit)
+        {
+            var json = AssetDatabase.LoadAssetAtPath<TextAsset>(ScannedManifest);
+            if (json == null && File.Exists(ScannedManifest)) { AssetDatabase.ImportAsset(ScannedManifest); json = AssetDatabase.LoadAssetAtPath<TextAsset>(ScannedManifest); }
+            if (json == null) return;
+            var manifest = JsonUtility.FromJson<PhManifest>(json.text);
+            foreach (var prop in manifest.props ?? new PhProp[0])
+                foreach (var slot in prop.materials ?? new PhSlot[0])
+                {
+                    string path = $"{MaterialFolder}/{slot.material}.mat";
+                    var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+                    if (m == null) { m = new Material(lit) { name = slot.material }; AssetDatabase.CreateAsset(m, path); }
+                    m.shader = lit;
+                    Texture2D T(string p) => string.IsNullOrEmpty(p) ? null : AssetDatabase.LoadAssetAtPath<Texture2D>(p);
+                    var t = slot.textures ?? new PhTex();
+                    var a = T(t.A);
+                    m.SetTexture("_BaseMap", a);
+                    var rgba = slot.base_color_rgba != null && slot.base_color_rgba.Length == 4 ? slot.base_color_rgba : null;
+                    m.SetColor("_BaseColor", a == null && rgba != null ? new Color(rgba[0], rgba[1], rgba[2], rgba[3]) : Color.white);
+                    var n = T(t.N);
+                    m.SetTexture("_BumpMap", n);
+                    if (n != null) { m.SetFloat("_BumpScale", 1f); m.EnableKeyword("_NORMALMAP"); } else m.DisableKeyword("_NORMALMAP");
+                    var ms = T(t.MS);
+                    m.SetTexture("_MetallicGlossMap", ms);
+                    if (ms != null) { m.SetFloat("_Smoothness", 1f); m.EnableKeyword("_METALLICSPECGLOSSMAP"); }
+                    else { m.SetFloat("_Smoothness", a == null ? 0.9f : 0.3f); m.SetFloat("_Metallic", 0f); m.DisableKeyword("_METALLICSPECGLOSSMAP"); }
+                    var e = T(t.E);
+                    if (e != null)
+                    {
+                        m.SetTexture("_EmissionMap", e);
+                        m.SetColor("_EmissionColor", new Color(1f, 0.86f, 0.66f) * 1.6f);
+                        m.EnableKeyword("_EMISSION");
+                        m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.BakedEmissive;
+                    }
+                    else
+                    {
+                        m.DisableKeyword("_EMISSION");
+                        m.SetColor("_EmissionColor", Color.black);
+                        m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.EmissiveIsBlack;
+                    }
+                    bool glass = slot.surface == "transparent";
+                    m.SetFloat("_Surface", glass ? 1f : 0f);
+                    m.SetFloat("_Blend", 0f);
+                    m.SetFloat("_SrcBlend", glass ? (float)UnityEngine.Rendering.BlendMode.SrcAlpha : (float)UnityEngine.Rendering.BlendMode.One);
+                    m.SetFloat("_DstBlend", glass ? (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha : (float)UnityEngine.Rendering.BlendMode.Zero);
+                    m.SetFloat("_ZWrite", glass ? 0f : 1f);
+                    m.SetOverrideTag("RenderType", glass ? "Transparent" : "Opaque");
+                    if (glass) m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); else m.DisableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                    m.renderQueue = glass ? (int)UnityEngine.Rendering.RenderQueue.Transparent : -1;
+                    m.SetFloat("_EnvironmentReflections", 1f);
+                    m.enableInstancing = true;
+                    EditorUtility.SetDirty(m);
+                }
         }
 
         private static void Make(string matName, string set, Shader lit, Texture2D emission, bool glass, bool cutout = false)

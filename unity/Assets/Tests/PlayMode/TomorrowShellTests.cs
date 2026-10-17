@@ -223,7 +223,7 @@ namespace HollowLaws.Tests
             Assert.AreEqual(HollowLaws.Sim.Story.Stage.Today, st.Match.Stage);
             Assert.AreEqual(save.Clues.Count, st.Match.Progress.Clues.Count, "Today knows what Tomorrow found");
             yield return null;
-            StringAssert.Contains("21:0", st.GetComponent<StoryHud>().ClockText);
+            StringAssert.Contains("15:0", st.GetComponent<StoryHud>().ClockText);   // D-24: Today starts in the afternoon
             st.TeleportTo("room.2b_kitchen");
             st.Command(new StoryCommand(StoryCommandKind.Intervene, st.LocalId, "intervention.lock_hatch"));
             yield return new WaitForSeconds(0.2f);

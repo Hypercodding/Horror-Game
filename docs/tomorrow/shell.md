@@ -14,7 +14,7 @@ in `sim/HollowLaws.Sim/Story/`; the text lives in `data/scenarios/<case>_text.ya
 | Begin | `CaseFiles.Actions` | **BEGIN** waits until you answer the ringing phone. After that the Tomorrow stage loads. |
 | Tomorrow | Harrow Court, `map.harrow_tomorrow` (P2) | `StoryStage` installs itself. Clue markers and READ prompts are in the scene. Three key clues means "understood too much". **LEAVE THE SCENE** shows at the lobby. |
 | Home | the office | "What you brought back": the clues as cards, the truths they show, and the evidence pinned on the case board. The sister calls between stages (`when: after_tomorrow`, with a variant if you looked under the bed). |
-| Today → Deadline | Harrow Court, `map.harrow_today` | Story clock 21:00 → 23:40. Stand-in people, TALK and dialogue cards, intervention markers and prompts (or why not yet). At 23:10 the save point is written and the file can resume there. |
+| Today → Deadline | Harrow Court, `map.harrow_today` | Story clock 15:00 → 18:00 (afternoon), a jump, then 23:10 → 23:40 (night; D-24). Stand-in people, TALK and dialogue cards, intervention markers and prompts (or why not yet). At 23:10 the save point is written and the file can resume there. |
 | Home | the office | "The morning after": the paper for the outcome (headline, photo, caption, summary). The phone rings with the outcome's voicemail. The drawer offers **REPLAY FROM TODAY**. |
 
 The case is saved at the end of every stage, in `StorySaves` (PlayerPrefs, base64 of `CaseProgress` "HLC"). The phone's

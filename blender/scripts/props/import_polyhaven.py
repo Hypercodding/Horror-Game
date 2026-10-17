@@ -390,8 +390,9 @@ def bake_sets(obj, src_uv: str, sets: list[tuple[list[int], dict[str, Path]]], p
             slot.material = mat
         dims = high.dimensions
         scene.render.bake.use_selected_to_active = True
-        scene.render.bake.cage_extrusion = min(0.03, max(0.002, 0.015 * max(dims)))
-        scene.render.bake.max_ray_distance = 6 * scene.render.bake.cage_extrusion
+        # small pieces decimate proportionally further off their source: a relatively deeper cage (clutter, 2026-10-17)
+        scene.render.bake.cage_extrusion = min(0.03, max(0.003, (0.015 if max(dims) > 0.5 else 0.04) * max(dims)))
+        scene.render.bake.max_ray_distance = 8 * scene.render.bake.cage_extrusion
     dummy = bpy.data.images.new("hl_bake_dummy", 8, 8)
     results: dict[tuple[Path, str], np.ndarray] = {}     # (source file, pass) -> pixels; shared files bake once
     passes = {"A": "EMIT", "MS_RG": "EMIT", "MS_A": "EMIT", "E": "EMIT", "N": "NORMAL"}
@@ -511,7 +512,19 @@ def main():
     ap.add_argument("--max-tex", type=int, default=1024)
     ap.add_argument("--desc", default="")
     ap.add_argument("--placement", default="floor", help="floor | wall | ceiling | surface (manifest hint)")
+    ap.add_argument("--scale", default="", help="'s' or 'sx sy sz' (Blender axes): resize the source to fit a footprint")
+    ap.add_argument("--turn", type=float, default=0.0, help="degrees about the vertical: bring the source's front to -Y")
+    ap.add_argument("--drop-mat", default="", help="regex on source material names: delete those faces (e.g. frame glass)")
+    ap.add_argument("--tex-out", default="", help="texture folder (repo-relative); default unity/Assets/Art/Props/Textures")
+    ap.add_argument("--manifest", default="", help="manifest json (repo-relative); default unity/Assets/Art/Props/props.json")
     a = ap.parse_args(hl.script_args())
+    global TEX_OUT, MANIFEST
+    if a.tex_out:
+        TEX_OUT = ROOT / a.tex_out
+    if a.manifest:
+        MANIFEST = ROOT / a.manifest
+    TEX_OUT.mkdir(parents=True, exist_ok=True)
+    tex_asset = TEX_OUT.relative_to(ROOT / "unity").as_posix()      # Assets/Art/...
     if not re.match(r"^SM_[A-Z][A-Za-z0-9]*$", a.name):
         raise SystemExit("--name must look like SM_PascalCase")
     cfg = hl.load_config()
@@ -526,6 +539,31 @@ def main():
 
     obj, _, joined = import_and_join(gltf, a.select)
     obj.name = obj.data.name = a.name
+    dropped = 0
+    if a.drop_mat:
+        import bmesh
+        bm = bmesh.new()
+        bm.from_mesh(obj.data)
+        kill = [f for f in bm.faces if f.material_index < len(obj.material_slots) and obj.material_slots[f.material_index].material
+                and re.search(a.drop_mat, obj.material_slots[f.material_index].material.name)]
+        dropped = len(kill)
+        bmesh.ops.delete(bm, geom=kill, context="FACES")
+        bm.to_mesh(obj.data)
+        bm.free()
+        for i in reversed(range(len(obj.material_slots))):
+            if obj.material_slots[i].material and re.search(a.drop_mat, obj.material_slots[i].material.name):
+                obj.active_material_index = i
+                with bpy.context.temp_override(object=obj, active_object=obj):
+                    bpy.ops.object.material_slot_remove()
+    user_scale = None
+    if a.scale:
+        k = [float(v) for v in a.scale.split()]
+        user_scale = Vector(k * 3 if len(k) == 1 else k)
+        for v in obj.data.vertices:
+            v.co = Vector((v.co.x * user_scale.x, v.co.y * user_scale.y, v.co.z * user_scale.z))
+    if a.turn:
+        from mathutils import Matrix
+        obj.data.transform(Matrix.Rotation(math.radians(a.turn), 4, "Z"))
     size = floor_centre(obj)
     fix = unit_fix(size, info)
     if fix != 1.0:       # a few sources are authored in the wrong unit (steel_frame_shelves_01: decimetres)
@@ -610,7 +648,7 @@ def main():
         tex_paths += [p for p in fmaps.values() if p not in tex_paths]
         slots_out.append({
             "material": mat_name,
-            "textures": {k: f"Assets/Art/Props/Textures/{p.name}" for k, p in sorted(fmaps.items())},
+            "textures": {k: f"{tex_asset}/{p.name}" for k, p in sorted(fmaps.items())},
             "surface": "transparent" if glass else "opaque",
             **({"base_color_rgba": [round(c, 3) for c in (m.get("base_factor", [1, 1, 1, 1]) if m.get("base_factor_given") or not glass
                                                          else GLASS_RGBA)]} if "A" not in fmaps else {}),
@@ -632,6 +670,9 @@ def main():
     sources = sorted([files["url"]] + [v["url"] for v in files["include"].values()])
     edits = (f"from {a.id}" + (f" (objects matching '{a.select}')" if a.select else "") +
              f": joined {joined} meshes, " + (f"scaled x{fix:g} to Poly Haven's listed size, " if fix != 1.0 else "") +
+             (f"faces of materials matching '{a.drop_mat}' removed ({dropped}), " if a.drop_mat else "") +
+             (f"turned {a.turn:g} deg about the vertical (front to -Y), " if a.turn else "") +
+             (f"resized x({user_scale.x:g}, {user_scale.y:g}, {user_scale.z:g}) to fit its footprint, " if user_scale else "") +
              "origin at floor centre, " +
              (f"Decimate Collapse {before} -> {after} triangles" if after < before else f"{before} triangles kept") +
              ", custom normals replaced by smooth + 30 deg sharp edges, materials renamed for Unity"
@@ -643,7 +684,7 @@ def main():
     bpy.context.scene[cfg["provenance_property"]] = json.dumps(tag)
     tex_note = (f"from {a.id}: " + ("ORM AO channel empty in the source, not multiplied," if NO_AO else "ORM AO multiplied into albedo,") + f" roughness -> smoothness (MS), metallic from ORM B, 2k -> {px} px"
                 + (f"; re-baked (Cycles) onto new unique UVs ({uv_method})" if overlaps else ""))
-    write_provenance([{"asset": p.stem, "path": f"Assets/Art/Props/Textures/{p.name}", "date": today, **tag,
+    write_provenance([{"asset": p.stem, "path": f"{tex_asset}/{p.name}", "date": today, **tag,
                        "tool": TOOL + " (resize, AO multiply, roughness->smoothness)", "human_edits": tex_note,
                        "sources": [u for u in sources if not u.endswith(".bin") and not u.endswith(".gltf")],
                        "sha256": sha(p)} for p in tex_paths])
@@ -652,7 +693,7 @@ def main():
     out = BLEND_OUT / f"{a.name}.blend"
     bpy.ops.wm.save_as_mainfile(filepath=str(out))
     write_manifest({
-        "name": a.name, "class": a.cls, "fbx": f"Assets/Art/Props/{a.name}.fbx", "source": page,
+        "name": a.name, "class": a.cls, "fbx": f"Assets/Art/{cls['unity_folder']}/{a.name}.fbx", "source": page,
         "placement": a.placement,
         "bbox_m": {"x": round(size.x, 3), "y": round(size.z, 3), "z": round(size.y, 3)},
         "materials": slots_out, "texture_px": px, "uvs": uv_method, "texel_density_px_per_m": round(density, 1),

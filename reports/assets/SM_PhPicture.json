@@ -1,0 +1,27 @@
+{
+  "file": "/Users/latif/Documents/horror-game/builds/assets/SM_PhPicture.blend",
+  "class": "harrow_prop",
+  "passed": true,
+  "errors": [],
+  "warnings": [
+    {
+      "rule": "lods",
+      "message": "LOD2 keeps 67% of LOD1 (target ~50%)"
+    }
+  ],
+  "stats": {
+    "triangles": {
+      "LOD0": 938,
+      "LOD1": 468,
+      "LOD2": 314
+    },
+    "texture": {
+      "SM_PhPicture_LOD0[0]": "T_PhPicture_A.png.001",
+      "SM_PhPicture_LOD0[1]": "T_PhPicture1_A.png.001"
+    },
+    "texel_density_px_per_m": 972.9,
+    "provenance": "{\"tool\": \"blender/scripts/props/import_polyhaven.py (Blender 4.2.23 LTS headless)\", \"plan\": \"n/a\", \"licence\": \"CC0 1.0, Poly Haven (https://polyhaven.com/license; provenance/terms/PolyHaven_CC0.txt)\", \"prompt\": \"none (no AI generation; Poly Haven CC0 model)\", \"human_edits\": \"from fancy_picture_frame_01: joined 2 meshes, origin at floor centre, 938 triangles kept, custom normals replaced by smooth + 30 deg sharp edges, materials renamed for Unity; new unique UVs (source islands repacked), textures re-baked in Cycles from the source UVs (396 overlapping triangles)\", \"source_asset\": \"https://polyhaven.com/a/fancy_picture_frame_01\", \"source_authors\": {\"Rob Tuytel\": \"Scan & Painting\", \"Rico Cilliers\": \"modeling\"}, \"sources\": [\"https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/fancy_picture_frame_01/fancy_picture_frame_01_2k.gltf\", \"https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/fancy_picture_frame_01/fancy_picture_frame_01.bin\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/fancy_picture_frame_01/fancy_picture_frame_01_canvas_diff_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/fancy_picture_frame_01/fancy_picture_frame_01_canvas_nor_gl_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/fancy_picture_frame_01/fancy_picture_frame_01_canvas_rough_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/fancy_picture_frame_01/fancy_picture_frame_01_diff_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/fancy_picture_frame_01/fancy_picture_frame_01_nor_gl_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/fancy_picture_frame_01/fancy_picture_frame_01_rough_2k.jpg\"]}"
+  },
+  "seconds": 0.12,
+  "blender": "4.2.23 LTS"
+}

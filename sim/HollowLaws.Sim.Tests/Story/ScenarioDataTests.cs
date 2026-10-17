@@ -22,7 +22,7 @@ namespace HollowLaws.Sim.Tests.Story
             Assert.Equal(7, s.Def.People.Count);
             Assert.Equal(6, s.Def.Interventions.Count);
             Assert.True(s.Def.Clues.Count >= 10);
-            Assert.Contains(s.Def.Events, e => e.Id == "event.milk_poisoned" && e.At == "22:46" && e.Actor == "person.dennis_harker");
+            Assert.Contains(s.Def.Events, e => e.Id == "event.milk_poisoned" && e.At == "17:39" && e.Actor == "person.dennis_harker");
             Assert.Contains(s.Def.Events, e => e.Id == "event.martin_arrives" && e.At == "23:31");
         }
 
@@ -42,15 +42,48 @@ namespace HollowLaws.Sim.Tests.Story
         public void TheClockTurnsStoryTimeIntoWholeTicks()
         {
             var s = StoryFixture.Scenario;
-            Assert.Equal(130 * 100, s.TodayTicks);                       // 21:00 -> 23:10 at 100 ticks a minute
-            Assert.Equal(130 * 100 + 30 * 240, s.LivingTicks);           // then 23:10 -> 23:40 at 240
-            Assert.Equal(11000, s.TickAt("22:50"));
-            Assert.Equal(13000 + 5 * 240, s.TickAt("23:15"));
+            Assert.Equal(180 * 72, s.TodayTicks);                        // 15:00 -> 18:00 at 72 ticks a minute (10.8 min)
+            Assert.Equal(180 * 72 + 30 * 240, s.LivingTicks);            // then 23:10 -> 23:40 at 240
+            Assert.Equal(170 * 72, s.TickAt("17:50"));
+            Assert.Equal(12960 + 5 * 240, s.TickAt("23:15"));
             Assert.Equal(StoryTime.Parse("23:15"), s.MinuteAt(s.TickAt("23:15")));
             Assert.Equal(StoryTime.Parse("23:14"), s.MinuteAt(s.TickAt("23:15") - 1));
             Assert.Equal(Stage.Today, s.StageAt(s.TodayTicks - 1));
             Assert.Equal(Stage.Deadline, s.StageAt(s.TodayTicks));
             Assert.Equal(660 * 20, s.TomorrowTicks);
+        }
+
+        /// <summary>D-24: Today is the afternoon, then the clock jumps to the night's Deadline. The unplayed evening maps to
+        /// the Deadline's first tick, so nothing scheduled there can open, and the minute after 17:59 is 23:10.</summary>
+        [Fact]
+        public void TodayIsTheAfternoonThenTheClockJumpsToTheNight()
+        {
+            var s = StoryFixture.Scenario;
+            Assert.True(s.HasJump);
+            Assert.Equal(StoryTime.Parse("15:00"), s.TodayFrom);
+            Assert.Equal(StoryTime.Parse("18:00"), s.TodayTo);
+            Assert.Equal(StoryTime.Parse("23:10"), s.DeadlineFrom);
+            Assert.Equal(StoryTime.Parse("17:59"), s.MinuteAt(s.TodayTicks - 1));
+            Assert.Equal(StoryTime.Parse("23:10"), s.MinuteAt(s.TodayTicks));
+            foreach (var t in new[] { "18:00", "18:01", "20:00", "23:05", "23:10" }) Assert.Equal(s.TodayTicks, s.TickAt(t));
+            Assert.True(s.InJump(StoryTime.Parse("21:00")));
+            Assert.False(s.InJump(StoryTime.Parse("18:00")));
+            Assert.False(s.InJump(StoryTime.Parse("23:10")));
+            // the real-time length of Today is what it was at night (13,000 ticks = 10.8 min): within two seconds
+            Assert.InRange(s.TodayTicks, 13000 - 40, 13000 + 40);
+            Assert.Equal("afternoon", s.LightOf(Stage.Today));
+            Assert.Equal("night", s.LightOf(Stage.Deadline));
+            Assert.Equal("night", s.LightOf(Stage.Tomorrow));
+        }
+
+        [Fact]
+        public void TheLoaderRefusesAnythingThatCanOnlyHappenInsideTheJump()
+        {
+            var bad = Mutated(t => t.Replace("{id: event.baby_cries, at: \"17:15\"", "{id: event.baby_cries, at: \"20:30\"")
+                                    .Replace("light: afternoon", "light: teatime"));
+            var errors = ScenarioLoader.Check(StoryFixture.Content, bad, StoryFixture.MapId);
+            Assert.Contains(errors, e => e.Contains("event.baby_cries") && e.Contains("time jump"));
+            Assert.Contains(errors, e => e.Contains("teatime"));
         }
 
         [Fact]
@@ -107,7 +140,7 @@ namespace HollowLaws.Sim.Tests.Story
         [Fact]
         public void TheLoaderRefusesOverlappingSchedules()
         {
-            var bad = Mutated(t => t.Replace("{from: \"21:40\", to: \"22:10\", room: room.lobby}", "{from: \"21:30\", to: \"22:10\", room: room.lobby}"));
+            var bad = Mutated(t => t.Replace("{from: \"16:00\", to: \"16:45\", room: room.lobby}", "{from: \"15:30\", to: \"16:45\", room: room.lobby}"));
             Assert.Contains(ScenarioLoader.Check(StoryFixture.Content, bad, StoryFixture.MapId), e => e.Contains("person.irene_vale") && e.Contains("overlapping"));
         }
 

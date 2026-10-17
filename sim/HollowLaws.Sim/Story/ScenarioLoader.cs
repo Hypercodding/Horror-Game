@@ -80,8 +80,23 @@ namespace HollowLaws.Sim.Story
 
             int t0 = Time(s.Stages.Today.From, "today.from"), t1 = Time(s.Stages.Today.To, "today.to");
             int d0 = Time(s.Stages.Deadline.From, "deadline.from"), d1 = Time(s.Stages.Deadline.To, "deadline.to");
-            if (!(t0 < t1 && t1 == d0 && d0 < d1)) err.Add("stages: today.from < today.to == deadline.from < deadline.to must hold");
+            if (!(t0 < t1 && t1 <= d0 && d0 < d1)) err.Add("stages: today.from < today.to <= deadline.from < deadline.to must hold");
             if (s.Stages.Today.TicksPerMinute <= 0 || s.Stages.Deadline.TicksPerMinute <= 0) err.Add("stages: ticks_per_minute must be positive");
+            void Light(string? l, string where)
+            {
+                if (l != null && Array.IndexOf(StoryLight.All, l) < 0) err.Add($"{where}: unknown light {l} ({string.Join(", ", StoryLight.All)})");
+            }
+            Light(s.Stages.Today.Light, "today.light");
+            Light(s.Stages.Deadline.Light, "deadline.light");
+            Light(s.Stages.Tomorrow.Light, "tomorrow.light");
+            // The jump between Today and the Deadline (today.to < deadline.from) is not played: a window wholly inside it
+            // (an event, an intervention, a line) could never open. Schedules may sit there (the night's off-stage truth).
+            void Window(string? a, string? b, string where)
+            {
+                if (t1 >= d0 || a == null) return;
+                int x = Time(a, where), y = b != null ? Time(b, where) : x + 1;
+                if (x >= t1 && y <= d0) err.Add($"{where}: {a}..{b ?? a} lies inside the time jump {s.Stages.Today.To}..{s.Stages.Deadline.From} and can never happen");
+            }
 
             foreach (var c in s.Clues)
             {
@@ -109,6 +124,7 @@ namespace HollowLaws.Sim.Story
                 foreach (var d in p.Dialogue)
                 {
                     Time(d.From, d.Id); Time(d.To, d.Id);
+                    if (d.From != null && d.To != null) Window(d.From, d.To, d.Id);
                     if (d.Choices.Count < 2 || d.Choices.Count > 3) err.Add($"{d.Id}: 2 or 3 choices");
                 }
             }
@@ -116,6 +132,7 @@ namespace HollowLaws.Sim.Story
             {
                 int a = Time(e.At, e.Id), b = Time(e.Until, e.Id);
                 if (b >= 0 && b <= a) err.Add($"{e.Id}: until {e.Until} is not after at {e.At}");
+                Window(e.At, e.Until, e.Id);
                 Person(e.Actor, e.Id); Person(e.Witness, e.Id); Room(e.Room, e.Id);
                 if (e.Room != null && e.Actor == null) err.Add($"{e.Id}: room needs an actor");
                 foreach (var m in e.Moves) { Person(m.Person, e.Id); Room(m.From, e.Id); Room(m.To, e.Id); }
@@ -124,6 +141,7 @@ namespace HollowLaws.Sim.Story
             {
                 int a = Time(i.From, i.Id), b = Time(i.To, i.Id);
                 if (b <= a) err.Add($"{i.Id}: window {i.From}..{i.To} is empty");
+                Window(i.From, i.To, i.Id);
                 if (i.Kind != "act" && i.Kind != "engage") err.Add($"{i.Id}: kind {i.Kind}");
                 if (i.Kind == "act" && i.Rooms.Count == 0) err.Add($"{i.Id}: an act needs rooms");
                 if (i.Kind == "engage" && (i.Person == null || i.SetsWhile.Count == 0)) err.Add($"{i.Id}: an engage needs a person and sets_while");

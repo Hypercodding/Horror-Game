@@ -1,0 +1,22 @@
+{
+  "file": "/Users/latif/Documents/horror-game/builds/assets/SM_PhArmchair.blend",
+  "class": "harrow_prop",
+  "passed": true,
+  "errors": [],
+  "warnings": [],
+  "stats": {
+    "triangles": {
+      "LOD0": 5820,
+      "LOD1": 2910,
+      "LOD2": 1454
+    },
+    "texture": {
+      "SM_PhArmchair_LOD0[0]": "T_PhArmchair_A.png.001",
+      "SM_PhArmchair_LOD0[1]": "T_PhArmchair1_A.png.001"
+    },
+    "texel_density_px_per_m": 655.7,
+    "provenance": "{\"tool\": \"blender/scripts/props/import_polyhaven.py (Blender 4.2.23 LTS headless)\", \"plan\": \"n/a\", \"licence\": \"CC0 1.0, Poly Haven (https://polyhaven.com/license; provenance/terms/PolyHaven_CC0.txt)\", \"prompt\": \"none (no AI generation; Poly Haven CC0 model)\", \"human_edits\": \"from modern_arm_chair_01: joined 1 meshes, origin at floor centre, Decimate Collapse 8916 -> 5820 triangles, custom normals replaced by smooth + 30 deg sharp edges, materials renamed for Unity; new unique UVs (source islands repacked, 45 self-overlapping faces split into own islands), textures re-baked in Cycles from the source UVs (2663 overlapping triangles)\", \"source_asset\": \"https://polyhaven.com/a/modern_arm_chair_01\", \"source_authors\": {\"Vibrant Nordic\": \"All\"}, \"sources\": [\"https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/modern_arm_chair_01/modern_arm_chair_01_2k.gltf\", \"https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/modern_arm_chair_01/modern_arm_chair_01.bin\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/modern_arm_chair_01/modern_arm_chair_01_legs_arm_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/modern_arm_chair_01/modern_arm_chair_01_legs_diff_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/modern_arm_chair_01/modern_arm_chair_01_legs_nor_gl_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/modern_arm_chair_01/modern_arm_chair_01_pillow_arm_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/modern_arm_chair_01/modern_arm_chair_01_pillow_diff_2k.jpg\", \"https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/modern_arm_chair_01/modern_arm_chair_01_pillow_nor_gl_2k.jpg\"]}"
+  },
+  "seconds": 0.58,
+  "blender": "4.2.23 LTS"
+}
