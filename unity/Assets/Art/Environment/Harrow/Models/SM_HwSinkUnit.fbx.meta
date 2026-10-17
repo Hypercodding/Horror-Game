@@ -3,7 +3,12 @@ guid: 16e21ef6705984705b3fa2945cc97bba
 ModelImporter:
   serializedVersion: 24300
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_HwSinkUnit
+    second: {fileID: 2100000, guid: e180d6a5acec0421fb6b6b233a618a75, type: 2}
   materials:
     materialImportMode: 1
     materialName: 0

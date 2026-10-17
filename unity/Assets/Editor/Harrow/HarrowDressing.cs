@@ -158,6 +158,35 @@ namespace HollowLaws.EditorTools.Harrow
             }
             var go = mb.Emit($"WindowSky_L{floor}_{state}", parent, false, null);
             foreach (var r in go.GetComponentsInChildren<MeshRenderer>()) { r.shadowCastingMode = ShadowCastingMode.Off; r.receiveGI = ReceiveGI.LightProbes; }
+            // P6: the window itself: a painted timber frame with a mullion and a transom, an inside sill board, and old
+            // glass (grimy, faintly reflective) in the middle of the wall's thickness
+            var fr = new HarrowMesh();
+            var glass = new HarrowMesh();
+            const float W = HarrowGeometry.WindowW, H = HarrowGeometry.WindowTop - HarrowGeometry.Sill, f = 0.055f, d = 0.07f;
+            foreach (var w in shell.Windows)
+            {
+                var side = Vector3.Cross(Vector3.up, w.Out).normalized;
+                var c = w.Pos - w.Out * 0.12f;                                  // the frame's plane, inside the 0.3 m wall
+                Vector3 P(float u, float v, float n) => c + side * u + Vector3.up * v + w.Out * n;
+                void Bar(float u0, float v0, float u1, float v1, float n0, float n1, string m)
+                {
+                    var a = P(u0, v0, n0); var b = P(u1, v1, n1);
+                    fr.Box(m, Vector3.Min(a, b), Vector3.Max(a, b));
+                }
+                Bar(-W / 2, -H / 2, -W / 2 + f, H / 2, -d / 2, d / 2, "HarrowGloss");
+                Bar(W / 2 - f, -H / 2, W / 2, H / 2, -d / 2, d / 2, "HarrowGloss");
+                Bar(-W / 2, -H / 2, W / 2, -H / 2 + f, -d / 2, d / 2, "HarrowGloss");
+                Bar(-W / 2, H / 2 - f, W / 2, H / 2, -d / 2, d / 2, "HarrowGloss");
+                Bar(-0.022f, -H / 2, 0.022f, H / 2, -d / 2 + 0.01f, d / 2 - 0.01f, "HarrowGloss");          // mullion
+                Bar(-W / 2, 0.22f, W / 2, 0.26f, -d / 2 + 0.01f, d / 2 - 0.01f, "HarrowGloss");             // transom
+                Bar(-W / 2 - 0.04f, -H / 2 - 0.03f, W / 2 + 0.04f, -H / 2, -0.2f, 0.0f, "HarrowGloss");     // inside sill board
+                var g0 = P(-W / 2, -H / 2, 0f); var g1 = P(W / 2, -H / 2, 0f); var g2 = P(W / 2, H / 2, 0f); var g3 = P(-W / 2, H / 2, 0f);
+                glass.Quad("HarrowGlass", g0, g1, g2, g3, -w.Out);
+                glass.Quad("HarrowGlass", g0, g3, g2, g1, w.Out);
+            }
+            fr.Emit($"WindowFrames_L{floor}", parent, false, statics);
+            var gl = glass.Emit($"WindowGlass_L{floor}", parent, false, null);
+            if (gl != null) foreach (var r in gl.GetComponentsInChildren<MeshRenderer>()) { r.shadowCastingMode = ShadowCastingMode.Off; r.receiveGI = ReceiveGI.LightProbes; }
         }
 
         // ---------------------------------------------------------------- furniture
@@ -204,6 +233,8 @@ namespace HollowLaws.EditorTools.Harrow
             var mb = new HarrowMesh();
             var cols = new List<(Vector3 c, Vector3 s)>();
             float y0 = HarrowGeometry.Base(floor);
+            HarrowProps.Parent = parent;            // P6: real furniture in the blocks' footprints (HarrowProps)
+            HarrowProps.Statics = statics;
             foreach (var r in map.Rooms.Where(r => r.Floor == floor && !HarrowGeometry.IsCore(r) && !HarrowGeometry.IsShut(r)))
             {
                 var placed = new List<Rect>();
@@ -238,7 +269,7 @@ namespace HollowLaws.EditorTools.Harrow
         {
             var min = new Vector3(rect.xMin, y0, rect.yMin);
             var max = new Vector3(rect.xMax, y0 + it.H, rect.yMax);
-            mb.Box(it.Mat, min, max, bottom: false);
+            if (!HarrowProps.Dress(it.Name, r, rect, y0)) mb.Box(it.Mat, min, max, bottom: false);
             cols.Add(((min + max) / 2f, max - min));
             placed.Add(rect);
             Obstacles.Add((floor, rect, $"{it.Name} ({r.Id})"));
@@ -300,7 +331,17 @@ namespace HollowLaws.EditorTools.Harrow
             {
                 string level = state.Lights == "on" ? r.Def.Light : state.DimRooms.Contains(r.Id) ? "dim" : "dark";
                 if (r.Def.Kind == "stairs" && state.Lights == "on") level = "dim";
-                if (level == "dark" || HarrowGeometry.IsShut(r)) continue;
+                if (HarrowGeometry.IsShut(r)) continue;
+                if (level == "dark")
+                {
+                    // P6: the fitting is there, dead (where today a lamp burns)
+                    if (r.Def.Outdoor || r.Def.Light == "dark") continue;
+                    HarrowProps.Parent = parent; HarrowProps.Statics = statics;
+                    float cy = y0 + HarrowGeometry.Clear(r);
+                    var at = r.Def.Kind == "stairs" ? new Vector3(r.X + r.W / 2f, 0, r.Y + 0.7f) : new Vector3(r.X + r.W / 2f, 0, r.Y + r.D / 2f);
+                    HarrowProps.Fitting(r, at, cy, lit: false);
+                    continue;
+                }
                 var spots = new List<Vector2>();
                 bool along = r.W >= r.D;
                 float lenM = Mathf.Max(r.W, r.D);
@@ -321,19 +362,29 @@ namespace HollowLaws.EditorTools.Harrow
                     l.transform.position = new Vector3(s.x, hy, s.y);
                     l.type = LightType.Point;
                     l.color = Tungsten;
-                    l.intensity = state.Lights == "on" ? (level == "lit" ? 2.4f : 1.2f) : 0.6f;   // today alive; tomorrow a lamp left on
+                    l.intensity = state.Lights == "on" ? (level == "lit" ? 3.0f : 1.5f) : 0.6f;   // today alive; tomorrow a lamp left on
                     l.range = range;
                     l.shadows = LightShadows.Soft;
                     l.lightmapBakeType = LightmapBakeType.Baked;
-                    var bulb = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-                    Object.DestroyImmediate(bulb.GetComponent<Collider>());
-                    bulb.name = "Bulb";
-                    bulb.transform.SetParent(parent, false);
-                    bulb.transform.position = new Vector3(s.x, hy + 0.12f, s.y);
-                    bulb.transform.localScale = new Vector3(0.07f, 0.1f, 0.07f);
-                    bulb.GetComponent<MeshRenderer>().sharedMaterial = HarrowMesh.Mat(level == "lit" ? "HW_BulbLit" : "HW_BulbDim");
-                    bulb.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
-                    statics.Add(bulb);
+                    if (r.Def.Outdoor)
+                    {
+                        var bulb = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                        Object.DestroyImmediate(bulb.GetComponent<Collider>());
+                        bulb.name = "Bulb";
+                        bulb.transform.SetParent(parent, false);
+                        bulb.transform.position = new Vector3(s.x, hy + 0.12f, s.y);
+                        bulb.transform.localScale = new Vector3(0.07f, 0.1f, 0.07f);
+                        bulb.GetComponent<MeshRenderer>().sharedMaterial = HarrowMesh.Mat(level == "lit" ? "HW_BulbLit" : "HW_BulbDim");
+                        bulb.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
+                        statics.Add(bulb);
+                    }
+                    else
+                    {
+                        // P6: a real fitting round the lamp (opal flush light or enamel pendant), the lamp inside it
+                        HarrowProps.Parent = parent; HarrowProps.Statics = statics;
+                        HarrowProps.Fitting(r, new Vector3(s.x, 0, s.y), y0 + HarrowGeometry.Clear(r), lit: true);
+                        l.transform.position = new Vector3(s.x, y0 + HarrowGeometry.Clear(r) - 0.14f, s.y);
+                    }
                 }
             }
         }

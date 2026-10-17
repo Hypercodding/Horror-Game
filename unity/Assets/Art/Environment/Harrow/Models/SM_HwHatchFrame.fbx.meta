@@ -3,7 +3,12 @@ guid: 374bca6947d1a48a0a71ed7af419bcad
 ModelImporter:
   serializedVersion: 24300
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_HwHatchFrame
+    second: {fileID: 2100000, guid: c4dbaf21aae994f2ab6aaaee35dd8a22, type: 2}
   materials:
     materialImportMode: 1
     materialName: 0

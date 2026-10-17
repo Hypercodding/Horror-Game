@@ -3,7 +3,17 @@ guid: 0bed7f0419867407d9c440593b9a163b
 ModelImporter:
   serializedVersion: 24300
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_HarrowGlass
+    second: {fileID: 2100000, guid: e87d86a14d8fc4897b7452a7b10a4ce1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_HwCooker
+    second: {fileID: 2100000, guid: 7dfe826a439944e13bbef3e3aecf7a5e, type: 2}
   materials:
     materialImportMode: 1
     materialName: 0

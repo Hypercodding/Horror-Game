@@ -36,6 +36,9 @@ namespace HollowLaws.EditorTools.Harrow
         public static void Build(bool bake)
         {
             HarrowMesh.EnsureOwnMaterials();
+            HarrowArt.EnsureMaterials();        // P6: the golden surfaces and hero props
+            HarrowProps.BeginBuild();
+            HarrowScene.Forget();
             HarrowMesh.BeginBuild();
             HarrowDressing.BeginBuild();
             var content = SimContent.Load();
@@ -69,6 +72,7 @@ namespace HollowLaws.EditorTools.Harrow
                 HarrowGeometry.Build(map, f, true, root, statics);
                 HarrowDressing.Hatches(map, f, true, root, statics);
                 HarrowDressing.Lights(map, f, true, root, st, statics);
+                HarrowScene.Probes(map, f, true, root);
             }
             var runtime = new GameObject("HarrowRuntime").AddComponent<HarrowRuntime>();
             runtime.stateId = st.Id;
@@ -112,6 +116,8 @@ namespace HollowLaws.EditorTools.Harrow
             HarrowDressing.Furniture(map, f, root, statics);
             if (!collectObstacles) HarrowDressing.Obstacles.RemoveRange(before, HarrowDressing.Obstacles.Count - before);
             HarrowDressing.Lights(map, f, false, root, st, statics);
+            HarrowScene.Dress(map, f, state, root, statics);
+            HarrowScene.Probes(map, f, false, root);
             Atmosphere(state, false);
             MarkStatic(statics);
             string path = ScenePath(state, "L" + f);
@@ -171,7 +177,7 @@ namespace HollowLaws.EditorTools.Harrow
                 lightmapper = LightingSettings.Lightmapper.ProgressiveCPU,
                 bakedGI = true,
                 realtimeGI = false,
-                lightmapResolution = 5f,
+                lightmapResolution = 8f,          // P6: 8 texels/m (greybox 5): the skirting and units' contact shadows read
                 lightmapMaxSize = 1024,
                 directionalityMode = LightmapsMode.NonDirectional,
                 maxBounces = 2,
@@ -250,6 +256,60 @@ namespace HollowLaws.EditorTools.Harrow
                     }
                 }
                 Debug.Log("[Harrow] captured to " + dir);
+            }
+            catch (System.Exception e) { Debug.LogException(e); code = 1; }
+            EditorApplication.Exit(code);
+        }
+
+        /// <summary>P6 pictures: the greybox views (before_* in reports/screens/harrow_golden were taken from them) and closer
+        /// ones of 2B and the darkroom, both states, through the game's grade (post-processing on), to after_*.jpg.</summary>
+        public static void CaptureGoldenFromCommandLine()
+        {
+            int code = 0;
+            try
+            {
+                string dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "reports", "screens", "harrow_golden"));
+                Directory.CreateDirectory(dir);
+                var views = new (string name, int floor, Vector3 eye, Vector3 look)[]
+                {
+                    ("passage", 0, new Vector3(2f, 1.6f, 7.5f), new Vector3(20f, 1.2f, 7.5f)),
+                    ("lobby", 1, new Vector3(13f, 1.6f, 1.2f), new Vector3(13f, 1.4f, 8f)),
+                    ("corridor1", 2, new Vector3(24.5f, 1.6f, 7.5f), new Vector3(10f, 1.2f, 7.5f)),
+                    ("kitchen2b", 3, new Vector3(18.6f, 1.6f, 6.9f), new Vector3(15.8f, 1.0f, 10.6f)),
+                    ("darkroom3d", 4, new Vector3(20.4f, 1.6f, 5.0f), new Vector3(20.4f, 1.0f, 2.5f)),
+                    ("roof", 5, new Vector3(3f, 1.6f, 7.5f), new Vector3(20f, 1.2f, 7.5f)),
+                    ("stair", 1, new Vector3(12.2f, 1.6f, 7.2f), new Vector3(11.4f, 2.5f, 12f)),
+                    ("lift", 2, new Vector3(14.7f, 1.6f, 6.4f), new Vector3(14.7f, 1.6f, 9.5f)),
+                    ("kitchen2b_in", 3, new Vector3(18.9f, 1.62f, 8.7f), new Vector3(16.6f, 1.05f, 11.0f)),
+                    ("kitchen2b_hatch", 3, new Vector3(18.4f, 1.55f, 9.2f), new Vector3(15.5f, 0.9f, 10.8f)),
+                    ("hall2b", 3, new Vector3(20.4f, 1.6f, 8.7f), new Vector3(19.4f, 1.4f, 10.4f)),
+                    ("living2b", 3, new Vector3(22.1f, 1.6f, 8.8f), new Vector3(25.2f, 0.9f, 14.0f)),
+                    ("corridor2", 3, new Vector3(1.2f, 1.6f, 7.5f), new Vector3(20f, 1.3f, 7.5f)),
+                };
+                foreach (var state in States)
+                    for (int f = 0; f < 6; f++)
+                    {
+                        if (!views.Any(v => v.floor == f)) continue;
+                        EditorSceneManager.OpenScene(ScenePath(state, "Core"), OpenSceneMode.Single);
+                        EditorSceneManager.OpenScene(ScenePath(state, "L" + f), OpenSceneMode.Additive);
+                        if (f < 5) EditorSceneManager.OpenScene(ScenePath(state, "L" + (f + 1)), OpenSceneMode.Additive);
+                        var cam = new GameObject("CaptureCam").AddComponent<Camera>();
+                        cam.clearFlags = CameraClearFlags.SolidColor;
+                        cam.backgroundColor = Color.black;
+                        cam.GetUniversalAdditionalCameraData().renderPostProcessing = true;
+                        foreach (var c in Object.FindObjectsByType<Camera>(FindObjectsSortMode.None)) if (c != cam) c.enabled = false;
+                        cam.fieldOfView = 70f; cam.nearClipPlane = 0.05f; cam.farClipPlane = 60f;
+                        // the player's torch, from the eye, as in play (tomorrow is lit by little else)
+                        var torch = Object.FindObjectsByType<Light>(FindObjectsSortMode.None).FirstOrDefault(l => l.type == LightType.Spot);
+                        foreach (var v in views.Where(v => v.floor == f))
+                        {
+                            var off = new Vector3(0, f * HarrowGeometry.Storey, 0);
+                            cam.transform.SetPositionAndRotation(v.eye + off, Quaternion.LookRotation(v.look - v.eye));
+                            if (torch != null) torch.transform.SetPositionAndRotation(cam.transform.position + cam.transform.right * 0.25f - cam.transform.up * 0.2f, cam.transform.rotation);
+                            Shot(cam, Path.Combine(dir, $"after_{state}_L{f}_{v.name}.jpg"), 1280, 720);
+                        }
+                    }
+                Debug.Log("[Harrow] golden captures to " + dir);
             }
             catch (System.Exception e) { Debug.LogException(e); code = 1; }
             EditorApplication.Exit(code);

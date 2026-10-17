@@ -1,0 +1,30 @@
+{
+  "file": "/Users/latif/Documents/horror-game/builds/assets/SM_HwKitchenTable.blend",
+  "class": "harrow_prop",
+  "passed": true,
+  "errors": [],
+  "warnings": [
+    {
+      "rule": "lods",
+      "message": "LOD1 keeps 100% of LOD0 (target ~50%)"
+    },
+    {
+      "rule": "lods",
+      "message": "LOD2 keeps 100% of LOD1 (target ~50%)"
+    }
+  ],
+  "stats": {
+    "triangles": {
+      "LOD0": 462,
+      "LOD1": 462,
+      "LOD2": 462
+    },
+    "texture": {
+      "SM_HwKitchenTable_LOD0[0]": "T_HwKitchenTable_A.png"
+    },
+    "texel_density_px_per_m": 528.4,
+    "provenance": "{\"tool\": \"Blender 4.2 LTS (procedural, scripted by Claude: blender/scripts/harrow/props.py)\", \"plan\": \"n/a\", \"licence\": \"own work\", \"prompt\": \"none (no AI generation)\", \"human_edits\": \"Harrow Court hero prop (SM_HwKitchenTable, Tomorrow's Files P6): modelled to real 1960s dimensions; textures baked from procedural shading (own work)\"}"
+  },
+  "seconds": 0.03,
+  "blender": "4.2.23 LTS"
+}

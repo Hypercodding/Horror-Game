@@ -3,7 +3,12 @@ guid: 1e931dd9c37c94c808838302f4e5a97a
 ModelImporter:
   serializedVersion: 24300
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_HwSafelight
+    second: {fileID: 2100000, guid: 87f36b573a3bd46169814060193b2a7a, type: 2}
   materials:
     materialImportMode: 1
     materialName: 0

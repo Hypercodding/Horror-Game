@@ -1,0 +1,172 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using HollowLaws.Sim.World;
+using UnityEditor;
+using UnityEngine;
+
+namespace HollowLaws.EditorTools.Harrow
+{
+    /// <summary>
+    /// Harrow Court's golden surfaces (Tomorrow's Files P6): the URP Lit materials of the Harrow kit
+    /// (tools/hl/harrow_scans.py -> Assets/Art/Environment/Harrow/T_Harrow*_A/_N/_MS), and which surface each room's
+    /// walls and floor take. Wall sets tile once per storey in V (3 m), so their dado, damp and stains sit at the same
+    /// height on every level (HarrowMesh projects walls with V = world height / tile size).
+    /// </summary>
+    public static class HarrowArt
+    {
+        public const string TextureFolder = "Assets/Art/Environment/Harrow";
+        public const string MaterialFolder = "Assets/Art/Materials/Harrow";
+
+        /// <summary>Real tile size (metres) of each set: tools/hl/harrow_scans.py SETS.</summary>
+        public static readonly Dictionary<string, float> TileSize = new Dictionary<string, float>
+        {
+            ["HarrowWallHall"] = 3f, ["HarrowWallFlat"] = 3f, ["HarrowWallWet"] = 3f, ["HarrowWallBare"] = 3f,
+            ["HarrowLino"] = 2f, ["HarrowTerrazzo"] = 2f, ["HarrowParquet"] = 3.4f, ["HarrowKitchenLino"] = 1.99f,
+            ["HarrowStair"] = 3f, ["HarrowRail"] = 1f, ["HarrowGloss"] = 0.762f, ["HarrowBrick"] = 1f,
+        };
+
+        public static bool IsHarrow(string name) => name.StartsWith("Harrow");
+
+        public static Material Mat(string name) =>
+            AssetDatabase.LoadAssetAtPath<Material>($"{MaterialFolder}/M_{name}.mat") ?? throw new FileNotFoundException("Harrow material M_" + name + " (run HarrowArt.EnsureMaterials)");
+
+        /// <summary>Makes (or refreshes) M_Harrow* for every texture set: opaque URP Lit, normal and metallic/smoothness maps.</summary>
+        public static void EnsureMaterials()
+        {
+            Directory.CreateDirectory(MaterialFolder);
+            var lit = Shader.Find("Universal Render Pipeline/Lit") ?? throw new System.Exception("URP Lit shader not found");
+            foreach (var set in TileSize.Keys)
+            {
+                var albedo = AssetDatabase.LoadAssetAtPath<Texture2D>($"{TextureFolder}/T_{set}_A.png");
+                if (albedo == null) throw new FileNotFoundException($"{TextureFolder}/T_{set}_A.png (run tools/hl/harrow_scans.py)");
+                string path = $"{MaterialFolder}/M_{set}.mat";
+                var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+                if (m == null) { m = new Material(lit) { name = "M_" + set }; AssetDatabase.CreateAsset(m, path); }
+                m.shader = lit;
+                m.SetTexture("_BaseMap", albedo);
+                m.SetColor("_BaseColor", Color.white);
+                var n = AssetDatabase.LoadAssetAtPath<Texture2D>($"{TextureFolder}/T_{set}_N.png");
+                if (n != null) { m.SetTexture("_BumpMap", n); m.SetFloat("_BumpScale", 1f); m.EnableKeyword("_NORMALMAP"); }
+                var ms = AssetDatabase.LoadAssetAtPath<Texture2D>($"{TextureFolder}/T_{set}_MS.png");
+                if (ms != null) { m.SetTexture("_MetallicGlossMap", ms); m.SetFloat("_Smoothness", 1f); m.EnableKeyword("_METALLICSPECGLOSSMAP"); }
+                m.SetFloat("_EnvironmentReflections", 1f);
+                m.enableInstancing = true;
+                EditorUtility.SetDirty(m);
+            }
+            PropSets(lit);
+            AssetDatabase.SaveAssets();
+        }
+
+        public const string PropTextures = TextureFolder + "/Props";
+        public const string ModelFolder = TextureFolder + "/Models";
+
+        /// <summary>The hero props' atlases (blender/scripts/harrow/props.py): M_Hw* (lit fixtures also get an _Off twin
+        /// without emission), M_HarrowGlass (transparent); then every Harrow model's slots are pointed at them by name.</summary>
+        private static void PropSets(Shader lit)
+        {
+            foreach (var albedoPath in Directory.GetFiles(PropTextures, "T_*_A.png"))
+            {
+                string set = Path.GetFileNameWithoutExtension(albedoPath);
+                set = set.Substring(2, set.Length - 4);
+                var e = AssetDatabase.LoadAssetAtPath<Texture2D>($"{PropTextures}/T_{set}_E.png");
+                Make("M_" + set, set, lit, e, set == "HarrowGlass");
+                if (e != null) Make("M_" + set + "_Off", set, lit, null, false);
+            }
+            AssetDatabase.SaveAssets();
+            foreach (var path in AssetDatabase.FindAssets("t:Model", new[] { ModelFolder }).Select(AssetDatabase.GUIDToAssetPath))
+            {
+                var importer = (ModelImporter)AssetImporter.GetAtPath(path);
+                bool changed = false;
+                foreach (var r in AssetDatabase.LoadAllAssetsAtPath(path).OfType<Renderer>())
+                    foreach (var m in r.sharedMaterials)
+                    {
+                        if (m == null) continue;
+                        var mine = AssetDatabase.LoadAssetAtPath<Material>($"{MaterialFolder}/{m.name}.mat");
+                        if (mine == null || m == mine) continue;
+                        importer.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), m.name), mine);
+                        changed = true;
+                    }
+                if (changed) importer.SaveAndReimport();
+            }
+        }
+
+        private static void Make(string matName, string set, Shader lit, Texture2D emission, bool glass)
+        {
+            string path = $"{MaterialFolder}/{matName}.mat";
+            var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (m == null) { m = new Material(lit) { name = matName }; AssetDatabase.CreateAsset(m, path); }
+            m.shader = lit;
+            m.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"{PropTextures}/T_{set}_A.png"));
+            m.SetColor("_BaseColor", Color.white);
+            var n = AssetDatabase.LoadAssetAtPath<Texture2D>($"{PropTextures}/T_{set}_N.png");
+            if (n != null) { m.SetTexture("_BumpMap", n); m.EnableKeyword("_NORMALMAP"); }
+            var ms = AssetDatabase.LoadAssetAtPath<Texture2D>($"{PropTextures}/T_{set}_MS.png");
+            if (ms != null) { m.SetTexture("_MetallicGlossMap", ms); m.SetFloat("_Smoothness", 1f); m.EnableKeyword("_METALLICSPECGLOSSMAP"); }
+            if (emission != null)
+            {
+                m.SetTexture("_EmissionMap", emission);
+                m.SetColor("_EmissionColor", set.Contains("Safelight") ? new Color(1f, 0.1f, 0.05f) * 3f : new Color(1f, 0.86f, 0.66f) * 2.2f);
+                m.EnableKeyword("_EMISSION");
+                m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.BakedEmissive;
+            }
+            else
+            {
+                m.DisableKeyword("_EMISSION");
+                m.SetColor("_EmissionColor", Color.black);
+                m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.EmissiveIsBlack;
+            }
+            if (glass)
+            {
+                m.SetFloat("_Surface", 1f); m.SetFloat("_Blend", 0f);
+                m.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+                m.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+                m.SetFloat("_ZWrite", 0f);
+                m.SetOverrideTag("RenderType", "Transparent");
+                m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+            }
+            m.enableInstancing = true;
+            EditorUtility.SetDirty(m);
+        }
+
+        // ---------------------------------------------------------------- what each room is made of
+
+        private static string Kind(Room r)
+        {
+            string id = r.Id.Substring(5);
+            return id.Contains('_') ? id.Substring(id.LastIndexOf('_') + 1) : id;
+        }
+
+        /// <summary>The face of a wall seen from this room (null room: an outside face).</summary>
+        public static string WallMat(Room r)
+        {
+            if (r == null) return "HarrowBrick";
+            if (r.Def.Outdoor || r.Floor == 0 || r.Id.EndsWith("_riser") || r.Def.Kind == "lift" || r.Id == "room.lift_pit") return "HarrowWallBare";
+            if (r.Floor == 5 && r.Def.Kind != "stairs") return "HarrowWallBare";
+            if (r.Def.Kind == "corridor" || r.Def.Kind == "stairs" || r.Def.Kind == "entry" || r.Id == "room.lobby" || r.Id == "room.g_hall") return "HarrowWallHall";
+            string k = Kind(r);
+            if (k == "kitchen" || k == "bath" || k == "darkroom") return "HarrowWallWet";
+            return "HarrowWallFlat";
+        }
+
+        /// <summary>The floor finish of a room (replaces HarrowGeometry's greybox choice).</summary>
+        public static string FloorMat(Room r)
+        {
+            string id = r.Id;
+            if (r.Floor == 0 || r.Floor == 5 || id == "room.lift_pit") return "FloorConcrete";
+            if (id == "room.lobby" || id == "room.g_hall" || r.Def.Kind == "stairs") return "HarrowTerrazzo";
+            string k = Kind(r);
+            if (k == "kitchen") return "HarrowKitchenLino";
+            if (k == "bath" || k == "darkroom") return "FloorSmallTile";
+            if (k == "living" || k == "bedroom" || k == "box" || k == "lounge") return "HarrowParquet";
+            return "HarrowLino";
+        }
+
+        /// <summary>Skirting along this room's walls: indoor rooms above the basement (not the lift or shafts).</summary>
+        public static bool Skirted(Room r) => r != null && !r.Def.Outdoor && r.Floor >= 1 && r.Floor <= 4 && r.Def.Kind != "lift"
+                                              && !r.Id.EndsWith("_riser") && Kind(r) != "bath" && Kind(r) != "darkroom";
+
+        public const float SkirtH = 0.14f, SkirtT = 0.018f;
+    }
+}

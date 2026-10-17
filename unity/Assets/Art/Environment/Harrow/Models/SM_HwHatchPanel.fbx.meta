@@ -3,7 +3,12 @@ guid: 4b920187df481477b92f600d7d081117
 ModelImporter:
   serializedVersion: 24300
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_HwHatchPanel
+    second: {fileID: 2100000, guid: 36c469b7117f04d0392dff732fa3f52b, type: 2}
   materials:
     materialImportMode: 1
     materialName: 0

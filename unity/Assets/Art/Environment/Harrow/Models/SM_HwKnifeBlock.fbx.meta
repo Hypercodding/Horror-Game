@@ -3,7 +3,12 @@ guid: c1ce9c9a1ae2e434f89fef3c332eda73
 ModelImporter:
   serializedVersion: 24300
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_HwKnifeBlock
+    second: {fileID: 2100000, guid: 9ad6604f84bce4fb0a01cd17500ab0a5, type: 2}
   materials:
     materialImportMode: 1
     materialName: 0

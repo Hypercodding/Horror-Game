@@ -37,15 +37,7 @@ namespace HollowLaws.EditorTools.Harrow
         /// <summary>Clear height of a room (the ceiling under the next slab): flats 2.6 m, halls and the lobby 2.75 m.</summary>
         public static float Clear(Room r) => r.Def.Kind == "corridor" || r.Def.Kind == "entry" || r.Floor == 0 || r.Floor == 5 || r.Def.Kind == "stairs" ? 2.75f : 2.6f;
 
-        public static string FloorMat(Room r)
-        {
-            string id = r.Id;
-            if (r.Floor == 0 || r.Floor == 5 || id == "room.lift_pit") return "FloorConcrete";
-            if (id == "room.lobby" || id == "room.g_hall" || r.Def.Kind == "stairs") return "FloorTerrazzo";
-            if (id.EndsWith("_kitchen") || id.EndsWith("_bath") || id.EndsWith("_darkroom")) return "FloorSmallTile";
-            if (id.EndsWith("_living") || id.EndsWith("_bedroom") || id.EndsWith("_box") || id.EndsWith("_lounge")) return "FloorWood";
-            return "FloorLino";
-        }
+        public static string FloorMat(Room r) => HarrowArt.FloorMat(r);
 
         private struct Edge { public bool H; public float C, A, B; public Room R; public int Side; }
         private sealed class Gap { public float A, B, Bottom, Top; }
@@ -105,7 +97,10 @@ namespace HollowLaws.EditorTools.Harrow
                     float top = y0 + (outdoor ? ParapetH : Storey);
                     if (exterior) { if (s < Outer + 0.01f) s = 0f; if (e > max - Outer - 0.01f) e = max; }
                     var gaps = GapsOn(map, floor, h, c, s, e, plus, minus, exterior && !(plus.Count > 0 && minus.Count > 0), shell, c0, c1);
-                    Run(mb, h, c0, c1, s, e, y0, top, gaps, exterior ? "HW_Brick" : "Plaster", plus.Count > 0 && minus.Count > 0 ? "Plaster" : null, plus.Count > 0);
+                    // P6: each face takes the surface of the room it faces (HarrowArt); outside faces brick, voids bare block
+                    var faceHigh = plus.Count > 0 ? HarrowArt.WallMat(plus[0]) : exterior ? "HarrowBrick" : "HarrowWallBare";
+                    var faceLow = minus.Count > 0 ? HarrowArt.WallMat(minus[0]) : exterior ? "HarrowBrick" : "HarrowWallBare";
+                    Run(mb, h, c0, c1, s, e, y0, top, gaps, faceLow, faceHigh, minus.Count > 0 ? minus[0] : null, plus.Count > 0 ? plus[0] : null);
                 }
             }
         }
@@ -166,40 +161,48 @@ namespace HollowLaws.EditorTools.Harrow
         }
 
         /// <summary>A wall from s to e along a line, across c0..c1, from y0 to top, with gaps (box strips: real thickness,
-        /// reveals included). The outside face of an exterior wall is brick.</summary>
-        private static void Run(HarrowMesh mb, bool h, float c0, float c1, float s, float e, float y0, float top, List<Gap> gaps, string outerMat, string bothMat, bool roomOnPlus)
+        /// reveals included). The low face (c0) takes faceLow, the high face (c1) faceHigh; skirting runs along the foot of a
+        /// face whose room is skirted, stopping at every doorway.</summary>
+        private static void Run(HarrowMesh mb, bool h, float c0, float c1, float s, float e, float y0, float top, List<Gap> gaps, string faceLow, string faceHigh, Room low, Room high)
         {
             var xs = new List<float> { s, e };
             foreach (var g in gaps) { xs.Add(Mathf.Clamp(g.A, s, e)); xs.Add(Mathf.Clamp(g.B, s, e)); }
             xs = xs.Distinct().OrderBy(v => v).ToList();
-            string mat = bothMat ?? "Plaster";
             for (int i = 0; i + 1 < xs.Count; i++)
             {
                 float a = xs[i], b = xs[i + 1];
                 if (b - a < 0.005f) continue;
                 float m = (a + b) / 2f;
                 var g = gaps.FirstOrDefault(x => x.A < m && x.B > m);
-                if (g == null) Strip(mb, h, c0, c1, a, b, y0, top, mat, outerMat, roomOnPlus, bothMat != null);
+                if (g == null) Strip(mb, h, c0, c1, a, b, y0, top, faceLow, faceHigh, low, high, true);
                 else
                 {
-                    if (g.Bottom > y0 + 0.01f) Strip(mb, h, c0, c1, a, b, y0, g.Bottom, mat, outerMat, roomOnPlus, bothMat != null);
-                    if (g.Top < top - 0.01f) Strip(mb, h, c0, c1, a, b, g.Top, top, mat, outerMat, roomOnPlus, bothMat != null);
+                    if (g.Bottom > y0 + 0.01f) Strip(mb, h, c0, c1, a, b, y0, g.Bottom, faceLow, faceHigh, low, high, true);
+                    if (g.Top < top - 0.01f) Strip(mb, h, c0, c1, a, b, g.Top, top, faceLow, faceHigh, low, high, false);
                 }
             }
         }
 
-        private static void Strip(HarrowMesh mb, bool h, float c0, float c1, float a, float b, float yb, float yt, string mat, string outerMat, bool roomOnPlus, bool twoSided)
+        private static void Strip(HarrowMesh mb, bool h, float c0, float c1, float a, float b, float yb, float yt, string faceLow, string faceHigh, Room low, Room high, bool onFloor)
         {
             var min = h ? new Vector3(a, yb, c0) : new Vector3(c0, yb, a);
             var max = h ? new Vector3(b, yt, c1) : new Vector3(c1, yt, b);
-            if (twoSided || outerMat == "Plaster") { mb.Box(mat, min, max); return; }
-            // one room side: plaster inside, brick (outside walls) or plaster (core voids) on the far face
-            mb.Box(mat, min, max);
-            if (outerMat != "HW_Brick") return;
-            // a brick skin 1 cm proud of the outer face
-            const float k = 0.01f;
-            if (h) { if (roomOnPlus) mb.Box(outerMat, new Vector3(a, yb, c0 - k), new Vector3(b, yt, c0)); else mb.Box(outerMat, new Vector3(a, yb, c1), new Vector3(b, yt, c1 + k)); }
-            else { if (roomOnPlus) mb.Box(outerMat, new Vector3(c0 - k, yb, a), new Vector3(c0, yt, b)); else mb.Box(outerMat, new Vector3(c1, yb, a), new Vector3(c1 + k, yt, b)); }
+            // reveals, ends and the top take the inner (room) surface: the hall's paint wins in a doorway
+            string rest = faceHigh == "HarrowWallHall" || faceLow == "HarrowWallHall" ? "HarrowWallHall" : faceHigh != "HarrowBrick" ? faceHigh : faceLow;
+            if (h) mb.BoxSides(min, max, rest, rest, faceLow, faceHigh, rest);
+            else mb.BoxSides(min, max, faceLow, faceHigh, rest, rest, rest);
+            if (!onFloor) return;
+            const float t = HarrowArt.SkirtT, sh = HarrowArt.SkirtH;
+            if (HarrowArt.Skirted(high))
+            {
+                if (h) mb.Box("HarrowGloss", new Vector3(a, yb, c1), new Vector3(b, yb + sh, c1 + t), bottom: false);
+                else mb.Box("HarrowGloss", new Vector3(c1, yb, a), new Vector3(c1 + t, yb + sh, b), bottom: false);
+            }
+            if (HarrowArt.Skirted(low))
+            {
+                if (h) mb.Box("HarrowGloss", new Vector3(a, yb, c0 - t), new Vector3(b, yb + sh, c0), bottom: false);
+                else mb.Box("HarrowGloss", new Vector3(c0 - t, yb, a), new Vector3(c0, yb + sh, b), bottom: false);
+            }
         }
 
         // ---------------------------------------------------------------- floors and ceilings
@@ -210,7 +213,7 @@ namespace HollowLaws.EditorTools.Harrow
             foreach (var r in map.Rooms.Where(r => r.Floor == floor && IsCore(r) == core))
             {
                 bool slab = r.Def.Kind != "stairs" && r.Def.Kind != "lift" && !(floor == 5 && !core);
-                if (slab) floors.Box(FloorMat(r), new Vector3(r.X, y0 - Slab, r.Y), new Vector3(r.X + r.W, y0, r.Y + r.D));
+                if (slab) floors.Box(HarrowArt.FloorMat(r), new Vector3(r.X, y0 - Slab, r.Y), new Vector3(r.X + r.W, y0, r.Y + r.D));
                 bool ceiling = !r.Def.Outdoor && r.Def.Kind != "lift" && r.Id != "room.lift_pit" && (r.Def.Kind != "stairs" || floor == 5);
                 if (ceiling)
                 {
@@ -232,7 +235,7 @@ namespace HollowLaws.EditorTools.Harrow
                 foreach (var l in map.Def.Landings.Where(l => l.Floor == floor))
                 {
                     float yl = y0 + l.Height;
-                    floors.Box("FloorTerrazzo", new Vector3(l.Box[0], yl - Slab, l.Box[1]), new Vector3(l.Box[2], yl, l.Box[3]));
+                    floors.Box("HarrowTerrazzo", new Vector3(l.Box[0], yl - Slab, l.Box[1]), new Vector3(l.Box[2], yl, l.Box[3]));
                 }
         }
 
@@ -247,6 +250,23 @@ namespace HollowLaws.EditorTools.Harrow
         }
 
         // ---------------------------------------------------------------- the stair
+
+        /// <summary>A square rail of half-width h from a to b (a sloping box: four long faces and the ends).</summary>
+        private static void Rail(HarrowMesh mb, Vector3 a, Vector3 b, float h)
+        {
+            var dir = (b - a).normalized;
+            var side = Vector3.Cross(dir, Vector3.up).normalized;
+            var up = Vector3.Cross(side, dir).normalized;
+            Vector3 C(Vector3 o, int i) => o + side * (i == 0 || i == 3 ? -h : h) + up * (i < 2 ? -h : h);
+            for (int i = 0; i < 4; i++)
+            {
+                int j = (i + 1) % 4;
+                var n = (C(Vector3.zero, i) + C(Vector3.zero, j)).normalized;
+                mb.Quad("HarrowRail", C(a, i), C(a, j), C(b, j), C(b, i), n);
+            }
+            mb.Quad("HarrowRail", C(a, 0), C(a, 1), C(a, 2), C(a, 3), -dir);
+            mb.Quad("HarrowRail", C(b, 0), C(b, 1), C(b, 2), C(b, 3), dir);
+        }
 
         private static void Stair(WorldMap map, int floor, Transform parent, List<GameObject> statics)
         {
@@ -263,15 +283,28 @@ namespace HollowLaws.EditorTools.Harrow
                 {
                     float za = north ? z0 + run * i : z1 - run * (i + 1), zb = za + run;
                     float top = y0 + f.From + rise * (i + 1);
-                    mb.Box("PaintedWood", new Vector3(x0, top - rise - 0.12f, za), new Vector3(x1, top, zb), bottom: false);
+                    mb.Box("HarrowStair", new Vector3(x0, top - rise - 0.12f, za), new Vector3(x1, top, zb), bottom: false);
                 }
                 // the flight's soffit
                 float fy = y0 + f.From - 0.12f, hy = y0 + f.To - 0.12f;
                 Vector3 a = new Vector3(x0, fy, north ? z0 : z1), b = new Vector3(x1, fy, north ? z0 : z1), c = new Vector3(x1, hy, north ? z1 : z0), d = new Vector3(x0, hy, north ? z1 : z0);
-                mb.Quad("Plaster", a, b, c, d, Vector3.down);
+                mb.Quad("Ceiling", a, b, c, d, Vector3.down);
                 var foot = new Vector3((x0 + x1) / 2f, y0 + f.From, north ? z0 : z1);
                 var head = new Vector3((x0 + x1) / 2f, y0 + f.To, north ? z1 : z0);
                 ramps.Add((foot, head, x1 - x0));
+                // P6: painted steel handrails on both walls, 0.9 m over the pitch line, on brackets every metre
+                foreach (float rx in new[] { x0 + 0.07f, x1 - 0.07f })
+                {
+                    var a0 = new Vector3(rx, foot.y + 0.9f, foot.z); var a1 = new Vector3(rx, head.y + 0.9f, head.z);
+                    Rail(mb, a0, a1, 0.022f);
+                    int nb = Mathf.Max(2, Mathf.RoundToInt((a1 - a0).magnitude));
+                    float wallX = rx < (x0 + x1) / 2f ? x0 : x1;
+                    for (int k = 0; k <= nb; k++)
+                    {
+                        var p = Vector3.Lerp(a0, a1, (k + 0.5f) / (nb + 1));
+                        mb.Box("HarrowRail", new Vector3(Mathf.Min(wallX, p.x) - 0.006f, p.y - 0.07f, p.z - 0.006f), new Vector3(Mathf.Max(wallX, p.x) + 0.006f, p.y - 0.02f, p.z + 0.006f));
+                    }
+                }
             }
             // the spine between the flights, a full storey per floor (a rail on the roof), and the void's balustrade
             var spine = map.Def.Solids.FirstOrDefault(s => s.Floor == floor && s.Id.EndsWith("_stair_spine"));
@@ -287,7 +320,7 @@ namespace HollowLaws.EditorTools.Harrow
                 guards.Add((new Vector3(voidBox.Box[0], y0, voidBox.Box[1] - 0.05f), new Vector3(voidBox.Box[2], y0 + 1.0f, voidBox.Box[1])));
                 guards.Add((new Vector3(voidBox.Box[2] - 0.1f, y0, voidBox.Box[1]), new Vector3(voidBox.Box[2], y0 + 1.0f, flight.Box[3])));
             }
-            foreach (var (min, max) in guards) mb.Box("Plaster", min, max);
+            foreach (var (min, max) in guards) mb.Box("HarrowWallHall", min, max);
             var go = mb.Emit($"Stair_L{floor}", parent, false, statics);
             if (go == null) { go = new GameObject($"Stair_L{floor}"); go.transform.SetParent(parent, false); }
             // collision: smooth ramps (steps snag the controller), the guards as boxes

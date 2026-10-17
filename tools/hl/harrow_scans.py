@@ -123,8 +123,8 @@ def wall(name: str, a: np.ndarray, r: np.ndarray, n: np.ndarray, seed: int):
         rough = rough * (1 - is_dado) + (0.28 + 0.12 * mid) * is_dado
         # chips in the gloss where shoulders, trolleys and boots hit (the cream undercoat shows, then plaster)
         hit = ss(0.0, 0.05, h) * (1 - ss(0.45, 0.6, h)) * 0.8 + np.exp(-((h - 1.0) / 0.12) ** 2) * 0.6 + np.exp(-((h - top_dado) / 0.03) ** 2) * 0.8
-        chip = blot(px, 0.006, seed + 4, 0.92 - hit * 0.1, 0.02) * is_dado
-        under = paint(a, rgb("#9C9476"), 0.4)
+        chip = blot(px, 0.006, seed + 4, 0.95 - hit * 0.08, 0.02) * is_dado
+        under = paint(a, rgb("#4E5446"), 0.4)            # the older, paler green coat under the gloss
         col = col * (1 - chip[..., None]) + under * chip[..., None]
         rough = rough * (1 - chip) + 0.8 * chip
         paint_h += is_dado * (1 - chip) * 0.6
@@ -132,7 +132,7 @@ def wall(name: str, a: np.ndarray, r: np.ndarray, n: np.ndarray, seed: int):
         scuff = blot(px, 0.004, seed + 5, 0.72, 0.04, aniso=(0.25, 1.0)) * ss(0.02, 0.06, h) * (1 - ss(0.25, 0.4, h))
         col = col * (1 - 0.55 * scuff[..., None])
         # hands along the wall at 0.9-1.5 m above the dado: a greasy grey band in the cream
-        hands = blot(px, 0.05, seed + 6, 0.52, 0.2) * np.exp(-((h - 1.45) / 0.18) ** 2) * 0.35
+        hands = S.periodic_noise(px, 0.02, seed + 6) * np.exp(-((h - 1.4) / 0.22) ** 2) * 0.12   # a faint grey band, no shapes
         col = col * (1 - hands[..., None] * 0.35)
         rough = rough - hands * 0.15
         damp_top = 0.38
@@ -199,7 +199,7 @@ def floor(name: str, a: np.ndarray, r: np.ndarray, n: np.ndarray, seed: int):
     mid = S.periodic_noise(px, 0.035, seed + 1)[..., None]
     if name == "HarrowLino":
         # oxblood-brown lino, buffed every Friday: deep gloss in the clean, grey traffic haze and heel marks
-        a = S.desaturate(a, 0.25) * rgb("#8A5640") / max(lum(a).mean(), 1e-3) * 0.55
+        a = S.desaturate(a, 0.35) * rgb("#8E6250") / max(lum(a).mean(), 1e-3) * 0.7
         haze = np.clip((big - 0.45) * 1.8, 0, 1) * 0.5
         a = a * (1 - haze * 0.25) + rgb("#6E6458") * a.mean() * haze * 0.3
         heel = blot(px, 0.003, seed + 3, 0.75, 0.03, aniso=(1.0, 0.3))[..., None]

@@ -38,7 +38,7 @@ namespace HollowLaws.EditorTools.Harrow
         public void Quad(string mat, Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 n)
         {
             if (!_parts.TryGetValue(mat, out var p)) _parts[mat] = p = new Part();
-            float s = TexSize.TryGetValue(mat, out var ts) ? ts : 1f;
+            float s = TexSize.TryGetValue(mat, out var ts) ? ts : HarrowArt.TileSize.TryGetValue(mat, out var hs) ? hs : 1f;
             int i = p.V.Count;
             var an = new Vector3(Mathf.Abs(n.x), Mathf.Abs(n.y), Mathf.Abs(n.z));
             foreach (var v in new[] { a, b, c, d })
@@ -63,6 +63,20 @@ namespace HollowLaws.EditorTools.Harrow
             Quad(mat, new Vector3(x0, y0, z1), new Vector3(x1, y0, z1), new Vector3(x1, y1, z1), new Vector3(x0, y1, z1), Vector3.forward);
             Quad(mat, new Vector3(x0, y0, z0), new Vector3(x0, y0, z1), new Vector3(x0, y1, z1), new Vector3(x0, y1, z0), Vector3.left);
             Quad(mat, new Vector3(x1, y0, z0), new Vector3(x1, y1, z0), new Vector3(x1, y1, z1), new Vector3(x1, y0, z1), Vector3.right);
+        }
+
+        /// <summary>An axis-aligned box whose faces take materials by side: lowX/highX/lowZ/highZ (the walls' faces), rest
+        /// (top, bottom). A null side is left open.</summary>
+        public void BoxSides(Vector3 min, Vector3 max, string lowX, string highX, string lowZ, string highZ, string rest, bool bottom = true)
+        {
+            if (max.x - min.x < 0.001f || max.y - min.y < 0.001f || max.z - min.z < 0.001f) return;
+            float x0 = min.x, y0 = min.y, z0 = min.z, x1 = max.x, y1 = max.y, z1 = max.z;
+            if (rest != null) Quad(rest, new Vector3(x0, y1, z0), new Vector3(x0, y1, z1), new Vector3(x1, y1, z1), new Vector3(x1, y1, z0), Vector3.up);
+            if (rest != null && bottom) Quad(rest, new Vector3(x0, y0, z0), new Vector3(x1, y0, z0), new Vector3(x1, y0, z1), new Vector3(x0, y0, z1), Vector3.down);
+            if (lowZ != null) Quad(lowZ, new Vector3(x0, y0, z0), new Vector3(x0, y1, z0), new Vector3(x1, y1, z0), new Vector3(x1, y0, z0), Vector3.back);
+            if (highZ != null) Quad(highZ, new Vector3(x0, y0, z1), new Vector3(x1, y0, z1), new Vector3(x1, y1, z1), new Vector3(x0, y1, z1), Vector3.forward);
+            if (lowX != null) Quad(lowX, new Vector3(x0, y0, z0), new Vector3(x0, y0, z1), new Vector3(x0, y1, z1), new Vector3(x0, y1, z0), Vector3.left);
+            if (highX != null) Quad(highX, new Vector3(x1, y0, z0), new Vector3(x1, y1, z0), new Vector3(x1, y1, z1), new Vector3(x1, y0, z1), Vector3.right);
         }
 
         private static readonly Dictionary<string, Mesh> Saved = new Dictionary<string, Mesh>();
@@ -116,6 +130,7 @@ namespace HollowLaws.EditorTools.Harrow
         /// <summary>A kit material (M_Plaster...) or one of Harrow's own greybox colours (HW_...).</summary>
         public static Material Mat(string name)
         {
+            if (HarrowArt.IsHarrow(name)) return HarrowArt.Mat(name);
             if (!name.StartsWith("HW_"))
                 return AssetDatabase.LoadAssetAtPath<Material>($"{KitFolder}/M_{name}.mat") ?? throw new System.IO.FileNotFoundException("kit material M_" + name);
             return AssetDatabase.LoadAssetAtPath<Material>($"{OwnFolder}/{name}.mat") ?? throw new System.IO.FileNotFoundException("greybox material " + name);
@@ -133,8 +148,8 @@ namespace HollowLaws.EditorTools.Harrow
             Lit("HW_Brick", new Color(0.36f, 0.2f, 0.15f), 0.15f);
             Emissive("HW_BulbLit", new Color(1f, 0.78f, 0.55f), 6f);
             Emissive("HW_BulbDim", new Color(1f, 0.78f, 0.55f), 3f);
-            Unlit("HW_SkyToday", new Color(0.32f, 0.38f, 0.5f));
-            Unlit("HW_SkyTomorrow", new Color(0.035f, 0.045f, 0.07f));
+            Unlit("HW_SkyToday", new Color(0.13f, 0.15f, 0.2f));      // P6: a wet dusk, not a blue card
+            Unlit("HW_SkyTomorrow", new Color(0.022f, 0.026f, 0.036f));
             AssetDatabase.SaveAssets();
         }
 

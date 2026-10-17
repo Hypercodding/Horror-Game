@@ -1,0 +1,182 @@
+using System.Collections.Generic;
+using System.Linq;
+using HollowLaws.Game.Sim;
+using HollowLaws.Sim.Story;
+using HollowLaws.Sim.World;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace HollowLaws.EditorTools.Harrow
+{
+    /// <summary>
+    /// Harrow Court's story dressing and light probes (Tomorrow's Files P6): flat 2B's kitchen as the case needs it (the
+    /// kettle by the clock, the knife block one short, the tea service on the table, a pot on the cold cooker, the
+    /// dumbwaiter hatch's frame), the case's fixtures as real objects (the stopped clocks at 11:20, the ticking one in
+    /// Mrs Rook's hall, the hall mirrors, the darkroom safelight: data/scenarios/case1_kitchen_2b.yaml), and a light
+    /// probe grid in every open room so moving things (people, the Echo, props you pick up) take the baked light.
+    /// Positions are the data's; presentation only.
+    /// </summary>
+    public static class HarrowScene
+    {
+        private const string Case = "scenario.case1_kitchen_2b";
+
+        public static GameObject PutAt(string model, Vector3 pos, float yaw, Transform parent, List<GameObject> statics, string name = null)
+        {
+            var prefab = HarrowProps.Load(model);
+            if (prefab == null) { Debug.Log("[Harrow] no model " + model); return null; }
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, parent);
+            go.transform.SetPositionAndRotation(pos, Quaternion.Euler(0, yaw + (HarrowProps.FacesPlusZ(model) ? 180f : 0f), 0));
+            if (name != null) go.name = name;
+            statics?.Add(go);
+            return go;
+        }
+
+        /// <summary>Into the room from the wall nearest a point (as EchoKit.Inward).</summary>
+        private static Vector3 Inward(Room r, float x, float y)
+        {
+            float dW = x - r.X, dE = r.X + r.W - x, dS = y - r.Y, dN = r.Y + r.D - y;
+            float m = Mathf.Min(Mathf.Min(dW, dE), Mathf.Min(dS, dN));
+            return m == dN ? Vector3.back : m == dS ? Vector3.forward : m == dE ? Vector3.left : Vector3.right;
+        }
+
+        /// <summary>The point on the wall face nearest (x, y): partitions 0.07 m, the outside walls are built outward.</summary>
+        private static Vector3 OnWall(Room r, float x, float y, float height)
+        {
+            var inward = Inward(r, x, y);
+            float t = HarrowGeometry.Partition / 2f;
+            if (inward == Vector3.back) y = r.Y + r.D - t;
+            else if (inward == Vector3.forward) y = r.Y + t;
+            else if (inward == Vector3.left) x = r.X + r.W - t;
+            else x = r.X + t;
+            return new Vector3(x, HarrowGeometry.Base(r.Floor) + height, y);
+        }
+
+        public static void Dress(WorldMap map, int floor, string state, Transform parent, List<GameObject> statics)
+        {
+            HarrowProps.Parent = parent;
+            HarrowProps.Statics = statics;
+            bool tomorrow = state == "tomorrow";
+            if (floor == 3) Kitchen2B(map, tomorrow, parent, statics);
+            Fixtures(map, floor, tomorrow, parent, statics);
+        }
+
+        private static void Kitchen2B(WorldMap map, bool tomorrow, Transform parent, List<GameObject> statics)
+        {
+            var k = map.Room("room.2b_kitchen");
+            float y0 = HarrowGeometry.Base(k.Floor);
+            float work = y0 + 0.9f;
+            // on the worktop under the clock: the kettle (where its click comes from) and the knife block, one short
+            HarrowProps.Put("SM_Kettle", 18.7f, 10.92f, work, 200f);
+            HarrowProps.Put("SM_HwKnifeBlock", 18.25f, 11.08f, work, 180f + 12f);
+            // the pot left on the cold cooker
+            var cooker = statics.FirstOrDefault(g => g != null && g.name.StartsWith("SM_HwCooker") && Mathf.Abs(g.transform.position.y - y0) < 0.5f
+                                                    && k.Contains(new HollowLaws.Sim.Core.Vec2(g.transform.position.x, g.transform.position.z, k.Floor)));
+            if (cooker != null)
+            {
+                var top = cooker.transform.position + cooker.transform.rotation * new Vector3(0.12f, 0, 0.42f);
+                HarrowProps.Put("SM_EnamelPot", top.x, top.z, y0 + 0.935f, 30f);
+            }
+            // the tea service on the table (the almond cup is a clue the Story places)
+            var table = statics.FirstOrDefault(g => g != null && g.name.StartsWith("SM_HwKitchenTable") && Mathf.Abs(g.transform.position.y - y0) < 0.5f
+                                                   && k.Contains(new HollowLaws.Sim.Core.Vec2(g.transform.position.x, g.transform.position.z, k.Floor)));
+            if (table != null)
+            {
+                var c = table.GetComponentsInChildren<Renderer>().Select(rr => rr.bounds.center).FirstOrDefault();
+                HarrowProps.Put("SM_TeaSet", c.x, c.z, y0 + 0.742f, 15f, 0.6f);
+            }
+            // the dumbwaiter hatch's frame round the opening in the west wall (the hatch itself: HarrowDressing.Hatches)
+            foreach (var link in map.Links.Where(l => l.Kind == "dumbwaiter"))
+                foreach (var n in link.Nodes.Where(n => n.Room == k))
+                {
+                    var pos = OnWall(k, n.Pos.X, n.Pos.Y, 0.54f);
+                    PutAt("SM_HwHatchFrame", pos, HarrowProps.Yaw(Inward(k, n.Pos.X, n.Pos.Y)), parent, statics, "HatchFrame_2b_kitchen");
+                }
+        }
+
+        private static CaseDef _case;
+
+        private static void Fixtures(WorldMap map, int floor, bool tomorrow, Transform parent, List<GameObject> statics)
+        {
+            if (_case == null)
+            {
+                var content = SimContent.Load();
+                content.Scenarios.TryGetValue(Case, out _case);
+                if (_case == null) _case = content.Scenarios.Values.FirstOrDefault(c => c.Map == HarrowBuilder.MapId);
+                if (_case == null) { Debug.LogWarning("[Harrow] no case for the fixtures"); return; }
+            }
+            foreach (var f in _case.Stages.Tomorrow.Fixtures)
+            {
+                if (!map.TryRoom(f.Room, out var r) || r.Floor != floor) continue;
+                float x = f.Pos != null && f.Pos.Count >= 2 ? f.Pos[0] : r.X + r.W / 2f;
+                float y = f.Pos != null && f.Pos.Count >= 2 ? f.Pos[1] : r.Y + r.D - 0.1f;
+                var inward = Inward(r, x, y);
+                float yaw = HarrowProps.Yaw(inward);
+                string name = "FixtureArt_" + f.Id;
+                switch (f.Kind)
+                {
+                    case "clock":
+                        string nm = (f.Name ?? "").ToLowerInvariant();
+                        bool mantel = nm.Contains("mantel") || nm.Contains("carriage") || nm.Contains("piano");
+                        if (mantel)
+                        {
+                            var p = OnWall(r, x, y, 0f) + inward * 0.28f;
+                            var stand = HarrowProps.Put("SM_SideTable", p.x, p.z, p.y, yaw);
+                            float top = stand != null ? p.y + HarrowProps.LocalBounds("SM_SideTable").size.y : p.y + 0.55f;
+                            var c = HarrowProps.Put("SM_MantelClock", p.x, p.z, top, yaw, 1f, name);
+                        }
+                        else if (f.Ticking)
+                            PutAt("SM_WallClock", OnWall(r, x, y, 1.95f) + inward * 0.005f, yaw, parent, statics, name);
+                        else
+                            PutAt("SM_HwKitchenClock", OnWall(r, x, y, 2.06f), yaw, parent, statics, name);
+                        break;
+                    case "mirror":
+                        var mp = OnWall(r, x, y, 1.45f);
+                        var b = HarrowProps.Load("SM_Mirror") != null ? HarrowProps.LocalBounds("SM_Mirror") : new Bounds();
+                        HarrowProps.Put("SM_Mirror", mp.x + inward.x * b.extents.z, mp.z + inward.z * b.extents.z, mp.y - b.extents.y, yaw, 1f, name);
+                        break;
+                    case "safelight":
+                        var sp = OnWall(r, r.X + r.W / 2f, r.Y + r.D, 0.35f);
+                        var sl = PutAt("SM_HwSafelight", sp, HarrowProps.Yaw(Vector3.back), parent, statics, name);
+                        if (sl != null && tomorrow)
+                        {
+                            var off = AssetDatabase.LoadAssetAtPath<Material>($"{HarrowArt.MaterialFolder}/M_HwSafelight_Off.mat");
+                            if (off != null)
+                                foreach (var rr in sl.GetComponentsInChildren<MeshRenderer>())
+                                    rr.sharedMaterials = rr.sharedMaterials.Select(m => m != null && m.name == "M_HwSafelight" ? off : m).ToArray();
+                        }
+                        break;
+                }
+            }
+        }
+
+        public static void Forget() => _case = null;
+
+        // ---------------------------------------------------------------- light probes
+
+        /// <summary>A light probe grid over every open room of a section (about one per 1.4 m, at knee and head height and
+        /// under the ceiling); probes are in the level scenes, the core's in the core scene.</summary>
+        public static void Probes(WorldMap map, int floor, bool core, Transform parent)
+        {
+            var pts = new List<Vector3>();
+            float y0 = HarrowGeometry.Base(floor);
+            foreach (var r in map.Rooms.Where(r => r.Floor == floor && HarrowGeometry.IsCore(r) == core && !HarrowGeometry.IsShut(r)))
+            {
+                if (r.Def.Kind == "lift" || r.Id == "room.lift_pit") continue;
+                int nx = Mathf.Max(1, Mathf.RoundToInt((r.W - 0.6f) / 1.4f)), nz = Mathf.Max(1, Mathf.RoundToInt((r.D - 0.6f) / 1.4f));
+                float top = r.Def.Outdoor ? 2.4f : HarrowGeometry.Clear(r) - 0.3f;
+                for (int i = 0; i <= nx; i++)
+                    for (int j = 0; j <= nz; j++)
+                    {
+                        float x = r.X + 0.3f + (r.W - 0.6f) * i / nx, z = r.Y + 0.3f + (r.D - 0.6f) * j / nz;
+                        foreach (float h in new[] { 0.4f, 1.6f, top })
+                            pts.Add(new Vector3(x, y0 + h, z));
+                    }
+            }
+            if (pts.Count == 0) return;
+            var g = new GameObject($"LightProbes_L{floor}_{(core ? "Core" : "Level")}").AddComponent<LightProbeGroup>();
+            g.transform.SetParent(parent, false);
+            g.probePositions = pts.ToArray();
+        }
+    }
+}

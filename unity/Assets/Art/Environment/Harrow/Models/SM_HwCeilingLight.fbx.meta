@@ -3,7 +3,12 @@ guid: 135a49304d31245358ff6f3ce8ce8bb2
 ModelImporter:
   serializedVersion: 24300
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_HwCeilingLight
+    second: {fileID: 2100000, guid: abc3096aa388d4e6fbdab9b96a4e7f57, type: 2}
   materials:
     materialImportMode: 1
     materialName: 0
