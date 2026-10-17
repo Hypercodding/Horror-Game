@@ -55,11 +55,18 @@ namespace HollowLaws.Game.Office
         public DeskNewspaper PaperProp => _paper;
         public BoardEvidence Board => _board;
 
+        /// <summary>A call's or voicemail's line is shown (kind "call" or "voicemail"): OfficeCallAudio plays its sound (P7).</summary>
+        public event Action<string, CallLineDef> LineShown;
+        /// <summary>The call or voicemail ended (hung up, or its last line passed).</summary>
+        public event Action CallEnded;
+        private string _playingKind = "call";
+
         public static OfficeStory Attach(OfficeMenu menu)
         {
             var s = menu.gameObject.AddComponent<OfficeStory>();
             s._menu = menu;
             s.Build();
+            menu.gameObject.AddComponent<OfficeCallAudio>().story = s;
             return s;
         }
 
@@ -364,6 +371,7 @@ namespace HollowLaws.Game.Office
             StorySaves.SaveDesk(_log);
             if (_phone != null) _phone.Ring(RingingCall().HasValue);
             _playing = call.Call.Lines;
+            _playingKind = call.Call.Kind;
             _lineIndex = -1;
             _callView.gameObject.SetActive(true);
             _menu.Sound(_menu.click);
@@ -390,6 +398,7 @@ namespace HollowLaws.Game.Office
             {
                 _callView.gameObject.SetActive(false);
                 _playing = null;
+                CallEnded?.Invoke();
                 BuildPhone();
                 if (_drawerNote.Length > 0) { _drawerNote = ""; }
                 return;
@@ -398,6 +407,7 @@ namespace HollowLaws.Game.Office
             _callWho.text = string.IsNullOrEmpty(l.Who) ? "" : l.Who.ToUpperInvariant();
             _callLine.text = l.Text;
             _callHint.text = _lineIndex + 1 < _playing.Count ? "tap for more" : "tap to hang up";
+            LineShown?.Invoke(_playingKind, l);
         }
 
         // ---------------------------------------------------------------- the paper

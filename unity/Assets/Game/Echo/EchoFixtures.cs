@@ -24,6 +24,7 @@ namespace HollowLaws.Game.Echo
             public Fixture F;
             public Transform Root, Hand;
             public AudioSource Tick;
+            public bool WasTicking;
             public Light Red;
             public Renderer Bulb;
         }
@@ -71,7 +72,7 @@ namespace HollowLaws.Game.Echo
                     EchoKit.Part(PrimitiveType.Cube, root, new Vector3(0.03f, 0.0f, 0.02f), new Vector3(0.07f, 0.014f, 0.01f), _hands, "Hour").localRotation = Quaternion.Euler(0, 0, -10f);
                     p.Hand.localRotation = Quaternion.Euler(0, 0, -120f);                              // stopped at 11:20
                     p.Tick = root.gameObject.AddComponent<AudioSource>();
-                    p.Tick.clip = EchoSounds.Get("clock_tick");
+                    p.Tick.clip = HollowLaws.Game.Audio.Harrow.HarrowSounds.Get("clock_tick_wall") ?? EchoSounds.Get("clock_tick");   // a recorded wall clock (P7)
                     p.Tick.loop = true;
                     p.Tick.spatialBlend = 1f;
                     p.Tick.rolloffMode = AudioRolloffMode.Linear;
@@ -132,8 +133,14 @@ namespace HollowLaws.Game.Echo
                 if (p.F.Kind == "clock")
                 {
                     bool ticking = w.ClocksTicking.Contains(p.F.Id);
-                    if (ticking && !p.Tick.isPlaying && p.Tick.clip != null) p.Tick.Play();
-                    if (!ticking && p.Tick.isPlaying) p.Tick.Stop();
+                    if (ticking && !p.WasTicking && p.Tick.clip != null) { p.Tick.Stop(); p.Tick.Play(); }
+                    if (!ticking && p.WasTicking)
+                    {
+                        p.Tick.Stop();
+                        var down = HollowLaws.Game.Audio.Harrow.HarrowSounds.Get("clock_run_down");    // it runs down: the last ticks slow, the wheel spins free
+                        if (down != null) p.Tick.PlayOneShot(down, 0.9f);
+                    }
+                    p.WasTicking = ticking;
                     if (ticking) p.Hand.localRotation = Quaternion.Euler(0, 0, -120f - tock * 6f);
                 }
                 else if (p.F.Kind == "safelight")

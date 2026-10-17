@@ -36,7 +36,13 @@ namespace HollowLaws.Game.Office
             if (Ringing == on) return;
             Ringing = on;
             _since = 0f;
-            if (on) { source.clip = RingClip(); source.loop = true; source.Play(); }
+            if (on)
+            {
+                // the GPO bell (tools/hl/sfx_harrow.py, P7) when bundled; the synthesised tones otherwise
+                source.clip = HollowLaws.Game.Audio.Harrow.HarrowSounds.Get("ph_bell_ring") ?? RingClip();
+                source.loop = true;
+                source.Play();
+            }
             else
             {
                 source.Stop();
