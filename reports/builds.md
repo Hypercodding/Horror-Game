@@ -74,3 +74,9 @@
 | 2026-10-15 02:31 | Android (ARM64, IL2CPP) | test | 6000.3.26f1 | 845s | 400.9 MB | 38.6 MB | 362.3 MB | e9d3ae3 |
 | 2026-10-15 03:13 | Android (ARM64, IL2CPP) | test | 6000.3.26f1 | 392s | 400.8 MB | 38.6 MB | 362.2 MB | b4e99b8 |
 | 2026-10-15 03:40 | Android (ARM64, IL2CPP) | test | 6000.3.26f1 | 387s | 400.8 MB | 38.6 MB | 362.2 MB | b4e99b8 |
+| 2026-10-17 00:42 | Android (ARM64, IL2CPP) | test | 6000.3.26f1 | 381s | 609.1 MB | 44.8 MB | 564.3 MB | df5632b |
+| 2026-10-17 01:05 | Android (ARM64, IL2CPP) | test | 6000.3.26f1 | 510s | 609.3 MB | 44.8 MB | 564.5 MB | 9564ea6 |
+| 2026-10-17 01:16 | Android (ARM64, IL2CPP) | test | 6000.3.26f1 | 579s | 609.3 MB | 44.8 MB | 564.5 MB | 28301a5 |
+| 2026-10-17 01:37 | Android (ARM64, IL2CPP) | test | 6000.3.26f1 | 406s | 609.3 MB | 44.8 MB | 564.5 MB | 4314222 |
+| 2026-10-17 02:13 | Android (ARM64, IL2CPP) | test | 6000.3.26f1 | 901s | 609.9 MB | 45.4 MB | 564.5 MB | a1075b2 |
+| 2026-10-17 09:04 | Android (ARM64, IL2CPP) | test | 6000.3.26f1 | 411s | 793.5 MB | 124.7 MB | 668.7 MB | 8c9eb52 |

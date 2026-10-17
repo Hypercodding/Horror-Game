@@ -36,7 +36,8 @@ namespace HollowLaws.EditorTools.Harrow
                 bool h = Mathf.Abs(d.Def.Pos[1] - d.A.Y) < 0.05f || Mathf.Abs(d.Def.Pos[1] - (d.A.Y + d.A.D)) < 0.05f;
                 var pos = new Vector3(d.Def.Pos[0], y0, d.Def.Pos[1]);
                 float yaw = h ? 0f : 90f;
-                var frame = Kitted("SM_DoorFrame", pos, yaw, parent, statics);
+                // inside a flat: the clean white-gloss frame (same dimensions as the kit's); front doors keep the kit frame
+                var frame = Kitted(LeafFor(d).EndsWith("SM_HwRoomDoor") ? "Harrow/Models/SM_HwDoorFrame" : "SM_DoorFrame", pos, yaw, parent, statics);
                 frame.name = "Door_" + d.Id.Substring(5);
                 var hinge = new GameObject("DoorHinge").transform;
                 hinge.SetParent(frame.transform, false);
@@ -266,14 +267,47 @@ namespace HollowLaws.EditorTools.Harrow
             {
                 case "kitchen": return new[] { new Item("Counter", 2.0f, 0.6f, 0.9f, "PaintedWood"), new Item("Fridge", 0.6f, 0.6f, 1.6f, "Enamel"), new Item("Table", 0.9f, 0.8f, 0.75f, "PaintedWood") };
                 case "living":
-                    var l = new List<Item> { new Item("Sofa", 2.0f, 0.85f, 0.8f, "Fabric"), new Item("Sideboard", 1.4f, 0.45f, 0.8f, "PaintedWood"), new Item("TV", 0.7f, 0.45f, 0.6f, "CabinetSteel"), new Item("Armchair", 0.85f, 0.85f, 0.85f, "Fabric") };
+                {
+                    // the 1970s room (Today: a home people keep): the sofa group (sofa, coffee table, a print over it), the
+                    // sideboard with its lamp, the gas fire under the mirror, the television, the bookcase, the armchair, a
+                    // standard lamp, a rubber plant. TrySpot fills the walls north, east, south, west, so the order is per
+                    // flat orientation: tall pieces on inside walls, low ones under the windows (checked for every living
+                    // room against its doors and windows; HarrowProps still swaps a tall piece that meets a window).
+                    bool northOut = r.Y + r.D > HarrowGeometry.D - HarrowGeometry.Outer - 0.05f;
+                    bool eastOut = r.X + r.W > HarrowGeometry.W - HarrowGeometry.Outer - 0.05f;
+                    var pieces = new Dictionary<string, Item>
+                    {
+                        ["SofaSet"] = new Item("SofaSet", 2.0f, 1.65f, 0.9f, "Fabric"),
+                        ["Sideboard"] = new Item("Sideboard", 1.6f, 0.45f, 0.78f, "PaintedWood"),
+                        ["GasFire"] = new Item("GasFire", 1.4f, 0.4f, 1.05f, "PaintedWood"),
+                        ["TV"] = new Item("TV", 0.75f, 0.5f, 0.95f, "CabinetSteel"),
+                        ["Bookcase"] = new Item("Bookcase", 0.95f, 0.35f, 1.5f, "PaintedWood"),
+                        ["Armchair"] = new Item("Armchair", 0.86f, 0.86f, 0.87f, "Fabric"),
+                        ["StandardLamp"] = new Item("StandardLamp", 0.45f, 0.45f, 1.62f, "PaintedWood"),
+                        ["Plant"] = new Item("Plant", 0.5f, 0.5f, 1.15f, "Fabric"),
+                    };
+                    string order = northOut
+                        ? (eastOut ? "SofaSet Sideboard TV Armchair StandardLamp Plant GasFire Bookcase" : "SofaSet Sideboard GasFire Armchair TV Bookcase StandardLamp Plant")
+                        : (eastOut ? "SofaSet Sideboard Bookcase Armchair StandardLamp Plant GasFire TV" : "SofaSet Sideboard GasFire TV Bookcase Armchair StandardLamp Plant");
+                    var l = order.Split(' ').Select(n => pieces[n]).ToList();
                     if (id == "2a_living") l.Add(new Item("Piano", 1.5f, 0.6f, 1.25f, "PaintedWood"));
                     return l.ToArray();
-                case "bedroom": return new[] { new Item("Bed", 2.0f, 1.4f, 0.55f, "Fabric"), new Item("Chest", 0.8f, 0.45f, 0.9f, "PaintedWood") };
+                }
+                case "bedroom": return new[] { new Item("Bed", 2.0f, 1.4f, 0.55f, "Fabric"), new Item("Chest", 0.8f, 0.45f, 0.9f, "PaintedWood"),
+                                               new Item("DressingTable", 1.1f, 0.45f, 0.75f, "PaintedWood"), new Item("TableLamp", 0.45f, 0.4f, 0.5f, "PaintedWood") };
                 case "bath": return new[] { new Item("Basin", 0.5f, 0.4f, 0.85f, "Enamel") };
                 case "darkroom": return new[] { new Item("Bench", 1.6f, 0.6f, 0.9f, "PaintedWood"), new Item("Basin", 0.5f, 0.4f, 0.85f, "Enamel") };
-                case "hall": return new[] { new Item("Console", 0.8f, 0.3f, 0.8f, "PaintedWood") };
-                case "box": return new[] { new Item("Shelves", 1.2f, 0.4f, 1.8f, "PaintedWood") };
+                // a flat's hall: the telephone table in the one free corner (0.55 m between the doors' clearances); not the
+                // ground-floor public corridor (room.g_hall)
+                case "hall": return r.Def.Kind == "corridor" ? new Item[0] : new[] { new Item("Console", 0.55f, 0.34f, 0.76f, "PaintedWood") };
+                // box room: the low chest under the window, the bookcase on the inside wall
+                case "box":
+                {
+                    bool windowNorth = r.Y + r.D > HarrowGeometry.D - HarrowGeometry.Outer - 0.05f;
+                    var chest = new Item("Chest", 0.8f, 0.45f, 0.9f, "PaintedWood");
+                    var shelves = new Item("Shelves", 0.95f, 0.35f, 1.5f, "PaintedWood");
+                    return windowNorth ? new[] { chest, shelves } : new[] { shelves, chest };
+                }
                 case "lounge": return new[] { new Item("TV", 0.9f, 0.5f, 0.7f, "CabinetSteel"), new Item("Sofa", 2.0f, 0.85f, 0.8f, "Fabric"), new Item("CardTable", 0.9f, 0.9f, 0.75f, "PaintedWood"), new Item("CardTable", 0.9f, 0.9f, 0.75f, "PaintedWood"), new Item("Tree", 0.9f, 0.9f, 1.8f, "Fabric") };
                 case "lobby": return new[] { new Item("PortersDesk", 2.0f, 0.7f, 1.05f, "PaintedWood"), new Item("Mailboxes", 2.4f, 0.3f, 1.6f, "CabinetSteel"), new Item("Bench", 1.5f, 0.45f, 0.45f, "PaintedWood") };
                 case "boiler": return new[] { new Item("Boiler", 2.4f, 1.4f, 2.2f, "Rust"), new Item("ExpansionTank", 1.0f, 1.0f, 1.8f, "Rust"), new Item("CokeBin", 1.5f, 1.0f, 1.0f, "Rust") };
@@ -385,7 +419,7 @@ namespace HollowLaws.EditorTools.Harrow
 
         /// <summary>The room's lamps in this state: today by its light level (lit: one per ~14 m², dim: one weak),
         /// tomorrow dark but for the state's dim rooms. Baked (lightmaps), a bulb you can see; no realtime cost.</summary>
-        public static void Lights(WorldMap map, int floor, bool core, Transform parent, MapStateDef state, List<GameObject> statics)
+        public static void Lights(WorldMap map, int floor, bool core, Transform parent, MapStateDef state, List<GameObject> statics, bool lightsOnly = false)
         {
             float y0 = HarrowGeometry.Base(floor);
             foreach (var r in map.Rooms.Where(r => r.Floor == floor && HarrowGeometry.IsCore(r) == core && r.Def.Kind != "lift"))
@@ -395,6 +429,7 @@ namespace HollowLaws.EditorTools.Harrow
                 if (HarrowGeometry.IsShut(r)) continue;
                 if (level == "dark")
                 {
+                    if (lightsOnly) continue;
                     // P6: the fitting is there, dead (where today a lamp burns)
                     if (r.Def.Outdoor || r.Def.Light == "dark") continue;
                     HarrowProps.Parent = parent; HarrowProps.Statics = statics;
@@ -406,7 +441,7 @@ namespace HollowLaws.EditorTools.Harrow
                 var spots = new List<Vector2>();
                 bool along = r.W >= r.D;
                 float lenM = Mathf.Max(r.W, r.D);
-                int n = r.Def.Kind == "corridor" ? Mathf.Max(2, Mathf.RoundToInt(lenM / 6.5f)) : level == "lit" ? Mathf.Clamp(Mathf.RoundToInt(r.W * r.D / 14f), 1, 3) : 1;
+                int n = r.Def.Kind == "corridor" ? Mathf.Max(2, Mathf.RoundToInt(lenM / (state.Lights == "on" ? 4.5f : 6.5f))) : level == "lit" ? Mathf.Clamp(Mathf.RoundToInt(r.W * r.D / 14f), 1, 3) : 1;
                 if (level == "dim" && r.Def.Kind == "corridor" && state.Lights != "on") n = Mathf.Max(1, n / 2);   // tomorrow: one left on
                 for (int i = 0; i < n; i++)
                 {
@@ -414,7 +449,7 @@ namespace HollowLaws.EditorTools.Harrow
                     spots.Add(along ? new Vector2(r.X + r.W * t, r.Y + r.D / 2f) : new Vector2(r.X + r.W / 2f, r.Y + r.D * t));
                 }
                 if (r.Def.Kind == "stairs") spots = new List<Vector2> { new Vector2(r.X + r.W / 2f, r.Y + 0.7f) };   // over the floor's landing
-                float range = Mathf.Clamp(Mathf.Sqrt(r.W * r.D / n) * 1.4f, 3.5f, 7f);
+                float range = Mathf.Clamp(Mathf.Sqrt(r.W * r.D / n) * (state.Lights == "on" ? 2.0f : 1.4f), state.Lights == "on" ? 5f : 3.5f, 8f);
                 foreach (var s in spots)
                 {
                     float hy = y0 + (r.Def.Outdoor ? 2.4f : HarrowGeometry.Clear(r)) - 0.25f;
@@ -423,10 +458,18 @@ namespace HollowLaws.EditorTools.Harrow
                     l.transform.position = new Vector3(s.x, hy, s.y);
                     l.type = LightType.Point;
                     l.color = Tungsten;
-                    l.intensity = state.Lights == "on" ? (level == "lit" ? 3.0f : 1.5f) : 0.6f;   // today alive; tomorrow a lamp left on
+                    l.intensity = state.Lights == "on" ? (level == "lit" ? 4.5f : 3.0f) : 0.6f;   // today: lit homes and halls (owner 2026-10-17); tomorrow a lamp left on
                     l.range = range;
                     l.shadows = LightShadows.Soft;
                     l.lightmapBakeType = LightmapBakeType.Baked;
+                    if (lightsOnly)
+                    {
+                        // a level's lamp copied into the core's bake: the core walls a flat shares (lift, stair, corridor) get
+                        // that flat's light, or they bake black beside a lit room. No fitting (the level has it).
+                        l.name = "CoreBake_" + l.name;
+                        if (!r.Def.Outdoor) l.transform.position = new Vector3(s.x, y0 + HarrowGeometry.Clear(r) - (state.Lights == "on" ? 0.5f : 0.14f), s.y);
+                        continue;
+                    }
                     if (r.Def.Outdoor)
                     {
                         var bulb = GameObject.CreatePrimitive(PrimitiveType.Sphere);
@@ -444,7 +487,8 @@ namespace HollowLaws.EditorTools.Harrow
                         // P6: a real fitting round the lamp (opal flush light or enamel pendant), the lamp inside it
                         HarrowProps.Parent = parent; HarrowProps.Statics = statics;
                         HarrowProps.Fitting(r, new Vector3(s.x, 0, s.y), y0 + HarrowGeometry.Clear(r), lit: true);
-                        l.transform.position = new Vector3(s.x, y0 + HarrowGeometry.Clear(r) - 0.14f, s.y);
+                        // today the lamp's centre sits lower so the ceiling takes a broad wash, not a burnt disc round the fitting
+                        l.transform.position = new Vector3(s.x, y0 + HarrowGeometry.Clear(r) - (state.Lights == "on" ? 0.5f : 0.14f), s.y);
                     }
                 }
             }

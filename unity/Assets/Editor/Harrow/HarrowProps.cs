@@ -23,7 +23,16 @@ namespace HollowLaws.EditorTools.Harrow
         public static Transform Parent;
         public static List<GameObject> Statics;
 
-        public static void BeginBuild() { Cache.Clear(); BoundsCache.Clear(); }
+        /// <summary>Are the homes' lamps on in the state being built (MapStateDef.Lights == "on": Today's evening)? Set by the
+        /// builder before HarrowDressing.Furniture. On: the standard and table lamps glow and bring a baked warm point light;
+        /// off: their shades take the _Off material (no emission) and no light.</summary>
+        public static bool LightsOn = true;
+
+        public static void BeginBuild() { Cache.Clear(); BoundsCache.Clear(); Placed.Clear(); }
+
+        /// <summary>Every furniture model put this build: lit by the rooms' light probes, not lightmaps (owner QA 2026-10-17:
+        /// curtains, bookcases and wardrobes baked near-black against their walls and windows at the scenes' 8 texels/m).</summary>
+        public static readonly HashSet<GameObject> Placed = new HashSet<GameObject>();
 
         public static GameObject Load(string name)
         {
@@ -74,6 +83,7 @@ namespace HollowLaws.EditorTools.Harrow
             go.transform.localScale = Vector3.one * scale;
             if (objName != null) go.name = objName;
             Statics?.Add(go);
+            Placed.Add(go);
             return go;
         }
 
@@ -109,13 +119,22 @@ namespace HollowLaws.EditorTools.Harrow
                 case "Wardrobe": return Fit(Load("SM_HwWardrobe") != null ? "SM_HwWardrobe" : "SM_Wardrobe", rect, y0, inward);
                 case "Bath": return Fit("SM_Bathtub", rect, y0, inward);
                 case "Bed": return Bed(rect, y0, inward);
-                case "Sofa": return Fit("SM_Sofa", rect, y0, inward);
-                case "Armchair": return Fit("SM_Armchair", rect, y0, inward);
-                case "Sideboard": return Fit("SM_PaintedCabinet", rect, y0, inward);
-                case "TV": return Fit("SM_SideTable", rect, y0, inward);
+                // the 1970s set (Today: homes people keep). Each falls back to the kit model while its FBX is missing.
+                case "SofaSet": return SofaSet(r, rect, y0, inward);
+                case "Sofa": return Fit(Or("SM_HwSofa", "SM_Sofa"), rect, y0, inward);
+                case "Armchair": return Fit(Or("SM_HwArmchair", "SM_Armchair"), rect, y0, inward);
+                case "Sideboard": return Sideboard(rect, y0, inward);
+                case "TV": return Fit(Or("SM_HwTV", "SM_SideTable"), rect, y0, inward);
+                case "CoffeeTable": return Fit(Or("SM_HwCoffeeTable", "SM_SideTable"), rect, y0, inward);
+                case "StandardLamp": return Lamp(FitGo("SM_HwStandardLamp", rect, y0, inward), "SM_HwStandardLamp", StandardBulb);
+                case "Plant": return Fit("SM_HwPlant", rect, y0, inward);
+                case "GasFire": return GasFire(r, rect, y0, inward);
+                case "Bookcase": return Fit(Tall("SM_HwBookcase", r, rect, inward) ?? Or("SM_HwBookcase", "SM_WoodShelves"), rect, y0, inward);
+                case "Shelves": return Fit(Tall("SM_HwBookcase", r, rect, inward) ?? Or("SM_HwBookcase", "SM_WoodShelves"), rect, y0, inward);
+                case "DressingTable": return Fit(Or("SM_HwDressingTable", "SM_HwChest"), rect, y0, inward);
+                case "TableLamp": return BedsideLamp(rect, y0, inward);
                 case "Chest": return Fit(Load("SM_HwChest") != null ? "SM_HwChest" : "SM_Nightstand", rect, y0, inward);
-                case "Console": return Fit("SM_SideTable", rect, y0, inward);
-                case "Shelves": return Fit("SM_WoodShelves", rect, y0, inward);
+                case "Console": case "HallTable": return Fit(Or("SM_HwHallTable", "SM_SideTable"), rect, y0, inward);
                 case "PortersDesk": return Fit("SM_OfficeDesk", rect, y0, inward);
                 case "Mailboxes": return Fit("SM_HwMailboxes", rect, y0, inward);
                 case "Basin": return Fit("SM_HwBasin", rect, y0, inward);
@@ -127,6 +146,156 @@ namespace HollowLaws.EditorTools.Harrow
             }
         }
 
+        /// <summary>The own-work model when its FBX is there, else the kit's stand-in.</summary>
+        private static string Or(string model, string fallback) => Load(model) != null ? model : fallback;
+
+        /// <summary>A tall piece (bookcase, gas fire) never stands across a window: there the low teak chest takes its place.
+        /// Null when the tall one is fine.</summary>
+        private static string Tall(string model, Room r, Rect rect, Vector3 inward) =>
+            Load(model) != null && UnderWindow(r, rect, inward) && Load("SM_HwChest") != null ? "SM_HwChest" : null;
+
+        /// <summary>Does the footprint stand in front of one of the room's windows? HarrowGeometry puts them in the outside
+        /// walls of the rooms people live in on floors 1-4, one per ~3.2 m of the room's wall, evenly spaced.</summary>
+        public static bool UnderWindow(Room r, Rect rect, Vector3 inward)
+        {
+            if (r.Floor < 1 || r.Floor > 4) return false;
+            const float o = HarrowGeometry.Outer, eps = 0.05f, half = HarrowGeometry.WindowW / 2f + 0.05f;
+            bool alongX = Mathf.Abs(inward.z) > 0.5f;
+            float wall = inward == Vector3.back ? r.Y + r.D : inward == Vector3.forward ? r.Y : inward == Vector3.left ? r.X + r.W : r.X;
+            float far = alongX ? HarrowGeometry.D - o : HarrowGeometry.W - o;
+            if (Mathf.Abs(wall - o) > eps && Mathf.Abs(wall - far) > eps) return false;
+            float a0 = alongX ? r.X : r.Y, len = alongX ? r.W : r.D;
+            float lo = alongX ? rect.xMin : rect.yMin, hi = alongX ? rect.xMax : rect.yMax;
+            int n = len < 2f ? 1 : Mathf.Max(1, Mathf.FloorToInt(len / 3.2f));
+            for (int i = 0; i < n; i++)
+            {
+                float m = a0 + len * (i + 0.5f) / n;
+                if (hi > m - half && lo < m + half) return true;
+            }
+            return false;
+        }
+
+        /// <summary>The point on the room's wall face behind a footprint (partitions 0.14 m; the outside walls are built
+        /// outward, so every face is half a partition in), at the footprint's centre along the wall.</summary>
+        private static Vector3 WallPoint(Room r, Rect rect, Vector3 inward)
+        {
+            float t = HarrowGeometry.Partition / 2f;
+            float x = rect.center.x, z = rect.center.y;
+            if (inward == Vector3.back) z = r.Y + r.D - t;
+            else if (inward == Vector3.forward) z = r.Y + t;
+            else if (inward == Vector3.left) x = r.X + r.W - t;
+            else x = r.X + t;
+            return new Vector3(x, 0f, z);
+        }
+
+        /// <summary>A wall-hung model (picture, mirror) on the wall behind a footprint, its bottom at height h.</summary>
+        private static GameObject OnWall(string model, Room r, Rect rect, Vector3 inward, float y0, float h)
+        {
+            if (Load(model) == null) return null;
+            var p = WallPoint(r, rect, inward) + inward * (LocalBounds(model).size.z / 2f + 0.004f);
+            return Put(model, p.x, p.z, y0 + h, Yaw(inward));
+        }
+
+        /// <summary>The living room's three-piece group: the sofa against the wall, the coffee table 0.28 m in front of it, a
+        /// framed print over it. Footprint about 2.0 x 1.65 m (the walking gap between them belongs to the group).</summary>
+        private static bool SofaSet(Room r, Rect rect, float y0, Vector3 inward)
+        {
+            var sofa = FitGo(Or("SM_HwSofa", "SM_Sofa"), rect, y0, inward);
+            if (sofa == null) return false;
+            const string table = "SM_HwCoffeeTable";
+            float deep = Mathf.Abs(inward.x) > 0.5f ? rect.width : rect.height;
+            var c = new Vector3(rect.center.x, 0f, rect.center.y);
+            var back = c - inward * (deep / 2f);
+            if (Load(table) != null)
+            {
+                float sofaDepth = LocalBounds(sofa.name.StartsWith("SM_Hw") ? "SM_HwSofa" : "SM_Sofa").size.z * sofa.transform.localScale.x;
+                var tb = LocalBounds(table);
+                var p = back + inward * Mathf.Min(sofaDepth + 0.28f + tb.size.z / 2f, deep - tb.size.z / 2f);
+                Put(table, p.x, p.z, y0, Yaw(inward) + 180f);
+            }
+            OnWall("SM_HwPicture", r, rect, inward, y0, 1.32f);
+            return true;
+        }
+
+        /// <summary>The sideboard, a table lamp at its right-hand end.</summary>
+        private static bool Sideboard(Rect rect, float y0, Vector3 inward)
+        {
+            if (Load("SM_HwSideboard") == null) return Fit("SM_PaintedCabinet", rect, y0, inward);
+            var sb = FitGo("SM_HwSideboard", rect, y0, inward);
+            if (sb == null) return false;
+            OnTop(sb, "SM_HwSideboard", inward, 0.24f);
+            return true;
+        }
+
+        /// <summary>The bedside cabinet with the table lamp on it.</summary>
+        private static bool BedsideLamp(Rect rect, float y0, Vector3 inward)
+        {
+            var bs = FitGo(Or("SM_HwBedside", "SM_Nightstand"), rect, y0, inward);
+            if (bs == null) return false;
+            OnTop(bs, bs.name.StartsWith("SM_Hw") ? "SM_HwBedside" : "SM_Nightstand", inward, 0f);
+            return true;
+        }
+
+        /// <summary>A table lamp standing on a placed piece: `fromEnd` metres in from its right-hand end (0: centred), a
+        /// little back toward the wall.</summary>
+        private static void OnTop(GameObject under, string underModel, Vector3 inward, float fromEnd)
+        {
+            const string lamp = "SM_HwTableLamp";
+            if (Load(lamp) == null) return;
+            var b = under.GetComponentsInChildren<Renderer>().Select(rr => rr.bounds).Aggregate((a, c) => { a.Encapsulate(c); return a; });
+            float half = LocalBounds(underModel).size.x * under.transform.localScale.x / 2f;
+            var along = Quaternion.Euler(0, Yaw(inward), 0) * Vector3.right;
+            var p = new Vector3(b.center.x, 0f, b.center.z) + (fromEnd > 0f ? along * (half - fromEnd) : Vector3.zero) - inward * 0.04f;
+            Lamp(Put(lamp, p.x, p.z, b.max.y, Yaw(inward) + 25f), lamp, TableBulb);
+        }
+
+        /// <summary>Bulb heights above each lamp's foot (blender/scripts/harrow/props.py).</summary>
+        private const float StandardBulb = 1.42f, TableBulb = 0.37f;
+
+        private static readonly Color Tungsten = new Color(1f, 0.78f, 0.55f);
+
+        /// <summary>A placed lamp, lit or not (LightsOn): lit, a warm baked point light at the bulb (soft shadows) and the shade
+        /// glowing (M_Hw*, emissive, baked); off, the shade takes M_Hw*_Off. The lamp itself casts no shadow (its light is
+        /// inside the shade, as the ceiling fittings).</summary>
+        private static bool Lamp(GameObject go, string model, float bulbHeight)
+        {
+            if (go == null) return false;
+            string mat = "M_" + model.Substring(3);
+            foreach (var rr in go.GetComponentsInChildren<MeshRenderer>()) rr.shadowCastingMode = ShadowCastingMode.Off;
+            if (!LightsOn)
+            {
+                var off = AssetDatabase.LoadAssetAtPath<Material>($"{HarrowArt.MaterialFolder}/{mat}_Off.mat");
+                if (off != null)
+                    foreach (var rr in go.GetComponentsInChildren<MeshRenderer>())
+                        rr.sharedMaterials = rr.sharedMaterials.Select(m => m != null && m.name == mat ? off : m).ToArray();
+                return true;
+            }
+            var b = go.GetComponentsInChildren<Renderer>().Select(rr => rr.bounds).Aggregate((a, c) => { a.Encapsulate(c); return a; });
+            var l = new GameObject("LampLight_" + model.Substring(5)).AddComponent<Light>();
+            l.transform.SetParent(Parent, false);
+            l.transform.position = new Vector3(b.center.x, b.min.y + bulbHeight * go.transform.localScale.y, b.center.z);
+            l.type = LightType.Point;
+            l.color = Tungsten;
+            l.intensity = 2.5f;
+            l.range = 4f;
+            l.shadows = LightShadows.Soft;
+            l.lightmapBakeType = LightmapBakeType.Baked;
+            return true;
+        }
+
+        /// <summary>The gas fire and its surround flat on the wall (not the furniture's 0.1 m off it), the over-mantel mirror
+        /// above. A window behind it: the low chest instead.</summary>
+        private static bool GasFire(Room r, Rect rect, float y0, Vector3 inward)
+        {
+            const string fire = "SM_HwGasFire";
+            if (Load(fire) == null) return false;
+            if (UnderWindow(r, rect, inward)) return Fit(Or("SM_HwChest", "SM_Nightstand"), rect, y0, inward);
+            var p = WallPoint(r, rect, inward) + inward * (LocalBounds(fire).size.z / 2f + 0.004f);
+            Put(fire, p.x, p.z, y0, Yaw(inward));
+            OnWall("SM_HwMirror", r, rect, inward, y0, 1.2f);
+            return true;
+        }
+
         /// <summary>One model fitted into a footprint: back to the wall, never scaled up, scaled down to fit (not below 80 %);
         /// allowTurn tries it a quarter turn round too (a bed along the wall).</summary>
         private static bool Fit(string model, Rect rect, float y0, Vector3 inward, bool allowTurn = false) => FitGo(model, rect, y0, inward, allowTurn) != null;
@@ -134,7 +303,8 @@ namespace HollowLaws.EditorTools.Harrow
         /// <summary>The iron bedstead along the wall, made up: mattress, sheet, blanket, pillow at its head.</summary>
         private static bool Bed(Rect rect, float y0, Vector3 inward)
         {
-            var bed = FitGo("SM_IronBed", rect, y0, inward, allowTurn: true);
+            // SM_HwBed: the 1970s divan, the iron bed's footprint and spring height (BedSpringHeight), so the bedding lies the same
+            var bed = FitGo(Or("SM_HwBed", "SM_IronBed"), rect, y0, inward, allowTurn: true);
             if (bed == null) return false;
             if (Load("SM_HwBedding") != null)
             {

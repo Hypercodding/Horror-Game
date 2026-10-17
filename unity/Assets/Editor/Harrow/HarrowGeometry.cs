@@ -218,7 +218,7 @@ namespace HollowLaws.EditorTools.Harrow
                 if (ceiling)
                 {
                     float yc = y0 + Clear(r);
-                    ceilings.Quad("Ceiling", new Vector3(r.X, yc, r.Y), new Vector3(r.X + r.W, yc, r.Y), new Vector3(r.X + r.W, yc, r.Y + r.D), new Vector3(r.X, yc, r.Y + r.D), Vector3.down);
+                    ceilings.Quad(r.Floor == 0 ? "Ceiling" : "HarrowCeiling", new Vector3(r.X, yc, r.Y), new Vector3(r.X + r.W, yc, r.Y), new Vector3(r.X + r.W, yc, r.Y + r.D), new Vector3(r.X, yc, r.Y + r.D), Vector3.down);
                     // indoor rooms on the roof get a roof
                     if (floor == 5) floors.Box("FloorConcrete", new Vector3(r.X - 0.2f, y0 + Storey - Slab, r.Y - 0.2f), new Vector3(r.X + r.W + 0.2f, y0 + Storey, r.Y + r.D + 0.2f));
                 }

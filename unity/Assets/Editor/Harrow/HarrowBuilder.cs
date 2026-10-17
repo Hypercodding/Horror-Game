@@ -28,6 +28,14 @@ namespace HollowLaws.EditorTools.Harrow
         public const string Root = "Assets/Maps/Harrow";
         public static readonly string[] States = { "tomorrow", "today" };
 
+        /// <summary>The states this run builds and captures: both, or the one named by -harrowState (look iterations).</summary>
+        private static string[] Selected()
+        {
+            var args = System.Environment.GetCommandLineArgs();
+            int i = System.Array.IndexOf(args, "-harrowState");
+            return i >= 0 && i + 1 < args.Length ? States.Where(s => s == args[i + 1]).ToArray() : States;
+        }
+
         public static string ScenePath(string state, string section) => $"{Root}/{state}/Harrow_{state}_{section}.unity";
 
         [MenuItem("Hollow Laws/Maps/Build Harrow Court greybox")]
@@ -45,14 +53,14 @@ namespace HollowLaws.EditorTools.Harrow
             var map = new WorldMap(content.Maps[MapId]);
             HarrowGeometry.Storey = map.Def.StoreyHeightM;
             var scenes = new List<string>();
-            foreach (var state in States)
+            foreach (var state in Selected())
             {
                 var st = map.Def.States.First(s => s.Id == "state." + state);
                 Directory.CreateDirectory($"{Root}/{state}");
                 scenes.Add(BuildCore(map, st, state));
                 for (int f = 0; f < 6; f++) scenes.Add(BuildLevel(map, st, state, f, collectObstacles: state == States[0]));
             }
-            HarrowDressing.ExportObstacles();
+            if (Selected().Contains(States[0])) HarrowDressing.ExportObstacles();   // obstacles come from the first state's build
             AssetDatabase.SaveAssets();
             if (bake)
                 foreach (var path in scenes) Bake(path);
@@ -72,6 +80,7 @@ namespace HollowLaws.EditorTools.Harrow
                 HarrowGeometry.Build(map, f, true, root, statics);
                 HarrowDressing.Hatches(map, f, true, root, statics);
                 HarrowDressing.Lights(map, f, true, root, st, statics);
+                HarrowDressing.Lights(map, f, false, root, st, statics, lightsOnly: true);   // the flats' lamps on the shared walls
                 HarrowScene.Probes(map, f, true, root);
             }
             var runtime = new GameObject("HarrowRuntime").AddComponent<HarrowRuntime>();
@@ -81,9 +90,12 @@ namespace HollowLaws.EditorTools.Harrow
             var lobby = map.Room("room.lobby");
             warden.transform.SetPositionAndRotation(new Vector3(lobby.X + lobby.W / 2f, lobby.Floor * map.Def.StoreyHeightM + 0.05f, lobby.Y + 1.2f), Quaternion.identity);
             warden.GetComponentInChildren<Camera>().farClipPlane = 60f;
-            torch.intensity = state == "today" ? 8f : 16f; torch.range = 20f;
+            // owner review 2026-10-17: Today is an ordinary lit evening at home; nobody carries a torch round their own block
+            bool today = state == "today";
+            if (today) Object.DestroyImmediate(torch.gameObject);
+            else { torch.intensity = 16f; torch.range = 20f; }
             var budget = new GameObject("TierLightBudget").AddComponent<TierLightBudget>();
-            budget.flashlights = new[] { torch };
+            budget.flashlights = today ? new Light[0] : new[] { torch };
             budget.fogCards = new GameObject[0];
             budget.beams = new GameObject[0];
             var lift = HarrowLift.Build(map, root, warden.transform);
@@ -112,6 +124,7 @@ namespace HollowLaws.EditorTools.Harrow
             HarrowDressing.Hatches(map, f, false, root, statics);
             HarrowDressing.Exits(map, f, root, statics);
             HarrowDressing.Windows(shell, f, state, root, statics);
+            HarrowProps.LightsOn = st.Lights == "on";       // today the flats' lamps burn; tomorrow their shades are dark
             int before = HarrowDressing.Obstacles.Count;
             HarrowDressing.Furniture(map, f, root, statics);
             if (!collectObstacles) HarrowDressing.Obstacles.RemoveRange(before, HarrowDressing.Obstacles.Count - before);
@@ -132,17 +145,30 @@ namespace HollowLaws.EditorTools.Harrow
             {
                 GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.ContributeGI | StaticEditorFlags.BatchingStatic |
                     StaticEditorFlags.OccluderStatic | StaticEditorFlags.OccludeeStatic | StaticEditorFlags.ReflectionProbeStatic);
-                foreach (var r in go.GetComponentsInChildren<MeshRenderer>()) r.receiveGI = ReceiveGI.Lightmaps;
+                var gi = HarrowProps.Placed.Contains(go) ? ReceiveGI.LightProbes : ReceiveGI.Lightmaps;   // furniture: probes
+                foreach (var r in go.GetComponentsInChildren<MeshRenderer>()) r.receiveGI = gi;
             }
         }
 
-        /// <summary>Today: a lived-in evening (warm, low contrast). Tomorrow: night, almost black but for the torch and the
-        /// few lamps left on. Every scene carries the same ambient so each bakes the same; the core's volume grades it.</summary>
+        /// <summary>Today: a lived-in evening, every room lit as people light their homes (owner review 2026-10-17: "very
+        /// dark"; Today must read clearly so Tomorrow's dark is a contrast). Tomorrow: night, almost black but for the torch
+        /// and the few lamps left on. Every scene carries the same ambient so each bakes the same; the core's volume grades it.</summary>
         private static void Atmosphere(string state, bool withVolume)
         {
             bool today = state == "today";
-            RenderSettings.ambientMode = AmbientMode.Flat;
-            RenderSettings.ambientLight = today ? new Color(0.085f, 0.085f, 0.095f) : new Color(0.018f, 0.02f, 0.026f);
+            if (today)
+            {
+                // warm bounce from lit rooms: a soft trilight so no corner of a lit flat goes black
+                RenderSettings.ambientMode = AmbientMode.Trilight;
+                RenderSettings.ambientSkyColor = new Color(0.30f, 0.28f, 0.25f);
+                RenderSettings.ambientEquatorColor = new Color(0.26f, 0.23f, 0.19f);
+                RenderSettings.ambientGroundColor = new Color(0.16f, 0.13f, 0.10f);
+            }
+            else
+            {
+                RenderSettings.ambientMode = AmbientMode.Flat;
+                RenderSettings.ambientLight = new Color(0.018f, 0.02f, 0.026f);
+            }
             RenderSettings.skybox = null;
             RenderSettings.fog = !today;
             RenderSettings.fogMode = FogMode.ExponentialSquared;
@@ -156,9 +182,9 @@ namespace HollowLaws.EditorTools.Harrow
             var profile = ScriptableObject.CreateInstance<VolumeProfile>();
             AssetDatabase.CreateAsset(profile, profilePath);
             var tone = profile.Add<Tonemapping>(true); tone.mode.Override(TonemappingMode.ACES);
-            var adj = profile.Add<ColorAdjustments>(true); adj.postExposure.Override(today ? 0.6f : 1.1f); adj.saturation.Override(today ? -5f : -18f); adj.contrast.Override(8f);
-            var grain = profile.Add<FilmGrain>(true); grain.type.Override(FilmGrainLookup.Thin1); grain.intensity.Override(today ? 0.1f : 0.2f);
-            var vig = profile.Add<Vignette>(true); vig.intensity.Override(today ? 0.2f : 0.32f); vig.smoothness.Override(0.45f);
+            var adj = profile.Add<ColorAdjustments>(true); adj.postExposure.Override(today ? 0.35f : 1.1f); adj.saturation.Override(today ? 5f : -18f); adj.contrast.Override(today ? 4f : 8f);
+            var grain = profile.Add<FilmGrain>(true); grain.type.Override(FilmGrainLookup.Thin1); grain.intensity.Override(today ? 0.05f : 0.2f);
+            var vig = profile.Add<Vignette>(true); vig.intensity.Override(today ? 0.12f : 0.32f); vig.smoothness.Override(0.45f);
             var bloom = profile.Add<Bloom>(true); bloom.threshold.Override(0.9f); bloom.intensity.Override(0.3f); bloom.highQualityFiltering.Override(false);
             foreach (var c in profile.components) AssetDatabase.AddObjectToAsset(c, profile);
             EditorUtility.SetDirty(profile);
@@ -291,13 +317,16 @@ namespace HollowLaws.EditorTools.Harrow
                     ("darkroom3d_in", 4, new Vector3(21.4f, 1.6f, 2.2f), new Vector3(19.6f, 1.3f, 3.9f)),
                     ("bedroom2b", 3, new Vector3(18.7f, 1.6f, 11.6f), new Vector3(16.0f, 0.8f, 14.2f)),
                 };
-                foreach (var state in States)
+                foreach (var state in Selected())
                     for (int f = 0; f < 6; f++)
                     {
                         if (!views.Any(v => v.floor == f)) continue;
                         EditorSceneManager.OpenScene(ScenePath(state, "Core"), OpenSceneMode.Single);
                         EditorSceneManager.OpenScene(ScenePath(state, "L" + f), OpenSceneMode.Additive);
                         if (f < 5) EditorSceneManager.OpenScene(ScenePath(state, "L" + (f + 1)), OpenSceneMode.Additive);
+                        // in edit mode only the active scene's probes light things: make it the level (the flats' probes)
+                        UnityEngine.SceneManagement.SceneManager.SetActiveScene(UnityEngine.SceneManagement.SceneManager.GetSceneByPath(ScenePath(state, "L" + f)));
+                        LightProbes.Tetrahedralize();               // the levels' probes, as HarrowStreamer merges them in play
                         var cam = new GameObject("CaptureCam").AddComponent<Camera>();
                         cam.clearFlags = CameraClearFlags.SolidColor;
                         cam.backgroundColor = Color.black;

@@ -1,0 +1,34 @@
+{
+  "file": "/Users/latif/Documents/horror-game/builds/assets/SM_HwHallTable.blend",
+  "class": "harrow_prop",
+  "passed": true,
+  "errors": [],
+  "warnings": [
+    {
+      "rule": "lods",
+      "message": "LOD1 keeps 96% of LOD0 (target ~50%)"
+    },
+    {
+      "rule": "lods",
+      "message": "LOD2 keeps 100% of LOD1 (target ~50%)"
+    },
+    {
+      "rule": "pivot",
+      "message": "SM_HwHallTable_LOD0: origin is off-centre in X/Y"
+    }
+  ],
+  "stats": {
+    "triangles": {
+      "LOD0": 1490,
+      "LOD1": 1428,
+      "LOD2": 1422
+    },
+    "texture": {
+      "SM_HwHallTable_LOD0[0]": "T_HwHallTable_A.png"
+    },
+    "texel_density_px_per_m": 611.8,
+    "provenance": "{\"tool\": \"Blender 4.2 LTS (procedural, scripted by Claude: blender/scripts/harrow/props.py)\", \"plan\": \"n/a\", \"licence\": \"own work\", \"prompt\": \"none (no AI generation)\", \"human_edits\": \"Harrow Court hero prop (SM_HwHallTable, Tomorrow's Files P6): modelled to real 1970s dimensions; textures baked from procedural shading (own work)\"}"
+  },
+  "seconds": 0.04,
+  "blender": "4.2.23 LTS"
+}

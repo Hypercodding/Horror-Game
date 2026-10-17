@@ -311,6 +311,7 @@ namespace HollowLaws.Game.Office
         {
             _menu.ShowPanel("phone", _phonePanel, _menu.views != null ? (_menu.views.desk != null ? _menu.views.desk : _menu.views.home) : null);
             _callView.gameObject.SetActive(false);
+            _phoneBody.gameObject.SetActive(true);
             BuildPhone();
         }
 
@@ -374,6 +375,7 @@ namespace HollowLaws.Game.Office
             _playingKind = call.Call.Kind;
             _lineIndex = -1;
             _callView.gameObject.SetActive(true);
+            _phoneBody.gameObject.SetActive(false);    // the call alone on screen: no list under the subtitles (owner QA 2026-10-17)
             _menu.Sound(_menu.click);
             StopAllCoroutines();
             StartCoroutine(AutoAdvance());
@@ -397,6 +399,7 @@ namespace HollowLaws.Game.Office
             if (_lineIndex >= _playing.Count)
             {
                 _callView.gameObject.SetActive(false);
+                _phoneBody.gameObject.SetActive(true);
                 _playing = null;
                 CallEnded?.Invoke();
                 BuildPhone();

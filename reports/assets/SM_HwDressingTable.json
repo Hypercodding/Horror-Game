@@ -1,0 +1,30 @@
+{
+  "file": "/Users/latif/Documents/horror-game/builds/assets/SM_HwDressingTable.blend",
+  "class": "harrow_prop",
+  "passed": true,
+  "errors": [],
+  "warnings": [
+    {
+      "rule": "lods",
+      "message": "LOD1 keeps 93% of LOD0 (target ~50%)"
+    },
+    {
+      "rule": "pivot",
+      "message": "SM_HwDressingTable_LOD0: origin is off-centre in X/Y"
+    }
+  ],
+  "stats": {
+    "triangles": {
+      "LOD0": 2254,
+      "LOD1": 2092,
+      "LOD2": 1046
+    },
+    "texture": {
+      "SM_HwDressingTable_LOD0[0]": "T_HwDressingTable_A.png"
+    },
+    "texel_density_px_per_m": 324.0,
+    "provenance": "{\"tool\": \"Blender 4.2 LTS (procedural, scripted by Claude: blender/scripts/harrow/props.py)\", \"plan\": \"n/a\", \"licence\": \"own work\", \"prompt\": \"none (no AI generation)\", \"human_edits\": \"Harrow Court hero prop (SM_HwDressingTable, Tomorrow's Files P6): modelled to real 1970s dimensions; textures baked from procedural shading (own work)\"}"
+  },
+  "seconds": 0.05,
+  "blender": "4.2.23 LTS"
+}

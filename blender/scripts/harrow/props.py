@@ -28,6 +28,10 @@ TEX = G.ROOT / "unity/Assets/Art/Environment/Harrow/Props"
 
 # zones (shared by every prop; each prop's shader reads the ones it uses)
 ENAMEL, STEEL, CHROME, BLACK, LAMINATE, ALU, WOOD, PAINT, RUBBER, DIAL, HANDS, RED, BRASS, OPAL, FILTER, BAKELITE, GLASS, DOOR, DOORIN, FABRIC, RUG, PHOTO, TICKING, BLANKET, LINEN = range(25)
+# the 1970s living-room set (cared-for homes, not decay): teak, tweed, lamp shades, the television, the gas fire, books
+(TEAK, TWEED, SHADE, CERAMIC, SCREEN, TILE, RADIANT, BOOKA, BOOKB, BOOKC, BOOKD, BOOKE, PAGES, LEAF, SOIL, IVORY, MIRROR,
+ PRINT, GRILLE, MAGAZINE, SMOKED, CHROMEC, CREAM, GLOSSW, LINING, VELOUR) = range(25, 51)
+BOOKS = (BOOKA, BOOKB, BOOKC, BOOKD, BOOKE)
 
 # zone -> (colour, second colour, roughness, metallic, chip amount (paint off to the under colour), under colour)
 LOOK = {
@@ -48,15 +52,45 @@ LOOK = {
     FILTER: ("#4A0806", "#5C0B08", 0.2, 0.0, 0.0, "#4A0806"),
     BAKELITE: ("#2A1A12", "#3A2418", 0.3, 0.0, 0.1, "#5A3A28"),
     DOOR: ("#3E211B", "#4A2A22", 0.3, 0.0, 0.18, "#B8AC8E"),          # council front-door gloss, oxblood; cream undercoat in chips
-    DOORIN: ("#CFC6AE", "#C2B89E", 0.38, 0.0, 0.12, "#8C7A5C"),       # flats' inside doors: cream gloss gone yellow
-    FABRIC: ("#5E4A26", "#7A6232", 0.85, 0.0, 0.0, "#5E4A26"),        # mustard-brown curtain print, sun-faded at the edges
-    RUG: ("#3E1A17", "#4A221C", 0.95, 0.0, 0.0, "#3E1A17"),            # worn wool rug: red field, navy and cream borders
+    DOORIN: ("#E6E0D0", "#DED7C5", 0.28, 0.0, 0.0, "#E6E0D0"),        # flats' inside doors: clean warm-white gloss (kept)
+    FABRIC: ("#A4532A", "#B05E30", 0.85, 0.0, 0.0, "#A4532A"),        # lined 1970s curtain: burnt orange, mustard flowers
+    RUG: ("#93432A", "#A04C2E", 0.95, 0.0, 0.0, "#93432A"),            # wool rug: terracotta field, cream and navy borders
     PHOTO: ("#3A3632", "#8E8576", 0.35, 0.0, 0.0, "#3A3632"),         # a black-and-white photograph under glass
     TICKING: ("#B8AE96", "#A89E86", 0.9, 0.0, 0.0, "#B8AE96"),        # mattress ticking
     BLANKET: ("#4A3A30", "#5A4636", 0.95, 0.0, 0.0, "#4A3A30"),       # a brown wool blanket, a candlewick bedspread's worn twin
     LINEN: ("#CFC8B6", "#C2BAA6", 0.85, 0.0, 0.0, "#CFC8B6"),         # sheets and pillow, grey-white with age
+    # the 1970s set (no chips: polished, dusted, looked after)
+    TEAK: ("#8E5631", "#A7683C", 0.36, 0.0, 0.0, "#8E5631"),          # oiled teak / afrormosia veneer
+    TWEED: ("#6E6A32", "#7C773A", 0.92, 0.0, 0.0, "#6E6A32"),         # olive-gold wool tweed, oatmeal and brown flecks
+    SHADE: ("#DCC9A0", "#D2BD92", 0.9, 0.0, 0.0, "#DCC9A0"),          # oatmeal linen lampshade
+    CERAMIC: ("#B0571F", "#C2672A", 0.14, 0.0, 0.0, "#B0571F"),       # burnt-orange drip glaze
+    SCREEN: ("#232825", "#2A2F2C", 0.07, 0.0, 0.0, "#232825"),        # a switched-off CRT: dark grey-green glass
+    TILE: ("#A3825A", "#B9976C", 0.2, 0.0, 0.0, "#A3825A"),           # mottled brown-beige glazed fireplace tiles
+    RADIANT: ("#E4DACA", "#D8CDBB", 0.9, 0.0, 0.0, "#E4DACA"),        # gas-fire radiants (fireclay honeycomb)
+    BOOKA: ("#7C2622", "#8A2E28", 0.7, 0.0, 0.0, "#7C2622"),          # cloth bindings: oxblood
+    BOOKB: ("#25344E", "#2C3C58", 0.7, 0.0, 0.0, "#25344E"),          # navy
+    BOOKC: ("#34503A", "#3C5A42", 0.7, 0.0, 0.0, "#34503A"),          # bottle green
+    BOOKD: ("#C0963E", "#CCA24A", 0.6, 0.0, 0.0, "#C0963E"),          # mustard (paperbacks, the directory)
+    BOOKE: ("#CBB78E", "#D6C49C", 0.6, 0.0, 0.0, "#CBB78E"),          # cream / tan dust jackets
+    PAGES: ("#E2D8C0", "#D8CDB2", 0.8, 0.0, 0.0, "#E2D8C0"),
+    LEAF: ("#2F4F22", "#3E6229", 0.28, 0.0, 0.0, "#2F4F22"),          # rubber-plant leaves, polished
+    SOIL: ("#2E2219", "#3A2B1F", 0.95, 0.0, 0.0, "#2E2219"),
+    IVORY: ("#E3D7B8", "#DCCFAE", 0.22, 0.0, 0.0, "#E3D7B8"),         # ivory telephone plastic
+    MIRROR: ("#D4D4D0", "#DADAD6", 0.04, 1.0, 0.0, "#D4D4D0"),
+    PRINT: ("#E8B060", "#F2DCA0", 0.5, 0.0, 0.0, "#E8B060"),          # a 1970s landscape print (painted in the shader)
+    GRILLE: ("#3A2C22", "#46362A", 0.9, 0.0, 0.0, "#3A2C22"),         # speaker cloth, shade braid
+    MAGAZINE: ("#D8D0C0", "#C8C0B0", 0.3, 0.0, 0.0, "#D8D0C0"),      # glossy covers
+    SMOKED: ("#6E3A12", "#7E4618", 0.05, 0.0, 0.0, "#6E3A12"),        # amber smoked glass (ashtray, scent bottles)
+    CHROMEC: ("#C8C8C4", "#D2D2CE", 0.08, 1.0, 0.0, "#C8C8C4"),       # clean chrome / bright trim
+    CREAM: ("#E0D3B6", "#D8CBAE", 0.25, 0.0, 0.0, "#E0D3B6"),         # cream stove enamel (gas fire), clean
+    GLOSSW: ("#EEEAE0", "#E8E3D8", 0.2, 0.0, 0.0, "#EEEAE0"),         # white gloss joinery
+    LINING: ("#DCD2BA", "#D2C8AE", 0.9, 0.0, 0.0, "#DCD2BA"),         # curtain lining (cream cotton sateen)
+    VELOUR: ("#B3862E", "#C0923A", 0.75, 0.0, 0.0, "#B3862E"),        # mustard dralon velour (padded headboard)
 }
-GLOW = {OPAL: ("#FFE6C2", 1.0), FILTER: ("#FF1A0A", 1.0)}           # what lights up (emission map)
+GLOW = {OPAL: ("#FFE6C2", 1.0), FILTER: ("#FF1A0A", 1.0), SHADE: ("#FFD49A", 0.9)}   # what lights up (emission map)
+# kept homes: little grime in the recesses, none on the low parts (the old kit grime stays on the rest)
+CLEAN = {DOORIN, FABRIC, RUG, TEAK, TWEED, SHADE, CERAMIC, SCREEN, TILE, RADIANT, *BOOKS, PAGES, LEAF, IVORY, MIRROR, PRINT,
+         GRILLE, MAGAZINE, SMOKED, CHROMEC, CREAM, GLOSSW, LINING, VELOUR}
 
 
 def shader_for(zones):
@@ -90,24 +124,93 @@ def shader_for(zones):
             if k == WOOD:       # grain along X
                 grain = S.noise(40.0, S.scale3(0.15, 6.0, 6.0), 6.0, 0.6, 1.5)
                 base = S.mix(srgb(c0), srgb(c1), grain)
-            if k == FABRIC:     # a 1960s print: staggered ovals, woven, faded where the sun reaches the leading edge
-                motif = S.ss(0.32, 0.28, S.voronoi(14.0, S.scale3(1.0, 1.0, 0.7)))
-                base = S.mix(base, srgb("#2E2414"), S.mul(motif, 0.55))
+            if k == FABRIC:     # a 1970s print: big mustard flowers ringed in brown on burnt orange, a fine weave
+                # a staggered repeat (0.25 m) of six-petal flowers: petal radius 0.28 + 0.09 cos(6 theta) of the cell
+                v = S.mul(S.z, 4.0)
+                u = S.add(S.mul(S.x, 4.0), S.mul(S.m("FLOOR", v), 0.5))
+                dx, dz = S.m("SUBTRACT", S.m("FRACT", u), 0.5), S.m("SUBTRACT", S.m("FRACT", v), 0.5)
+                rr = S.m("SQRT", S.add(S.mul(dx, dx), S.mul(dz, dz)))
+                th = S.m("ARCTAN2", dz, dx)
+                rp = S.add(0.28, S.mul(S.m("COSINE", S.mul(th, 6.0)), 0.09))
+                d = S.m("SUBTRACT", rr, rp)
+                petal = S.ss(0.012, -0.012, d)
+                edge_l = S.mul(S.ss(-0.035, -0.015, d), S.ss(0.015, 0.0, d))
+                heart = S.ss(0.085, 0.07, rr)
+                base = S.mix(base, srgb("#C99A3E"), S.mul(petal, 0.92))
+                base = S.mix(base, srgb("#6A3A1C"), S.mul(edge_l, 0.6))
+                base = S.mix(base, srgb("#6A3A1C"), S.mul(heart, 0.9))
                 weave = S.noise(1200.0, None, 2.0, 0.5)
-                base = S.mix(base, srgb("#9A8A60"), S.add(S.mul(weave, 0.08), S.mul(S.ss(0.6, 0.9, S.noise(3.0)), 0.25)))
-            if k == RUG:        # field, two borders, a medallion; the pile worn to the weft down the middle
+                base = S.mix(base, srgb("#C07A48"), S.mul(weave, 0.1))
+            if k == LINING:     # cotton sateen lining, a fine weave
+                base = S.mix(base, srgb("#BFB49A"), S.mul(S.noise(900.0, None, 2.0, 0.5), 0.2))
+            if k == RUG:        # field, two borders, a medallion; a soft pile, lightly walked
                 ax, ay = S.m("ABSOLUTE", S.x), S.m("ABSOLUTE", S.y)
                 edge_d = S.m("MINIMUM", S.m("SUBTRACT", 0.7, ax), S.m("SUBTRACT", 1.0, ay))
                 band1 = S.mul(S.ss(0.05, 0.06, edge_d), S.ss(0.16, 0.15, edge_d))
                 band2 = S.mul(S.ss(0.19, 0.2, edge_d), S.ss(0.25, 0.24, edge_d))
                 medal = S.ss(0.36, 0.33, S.m("ADD", ax, S.mul(ay, 0.6)))
-                base = S.mix(base, srgb("#191C26"), S.mul(band1, 0.85))
-                base = S.mix(base, srgb("#6E6450"), S.mul(band2, 0.6))
-                base = S.mix(base, srgb("#191C26"), S.mul(medal, 0.6))
+                medal_in = S.ss(0.22, 0.2, S.m("ADD", ax, S.mul(ay, 0.6)))
+                base = S.mix(base, srgb("#CDB98E"), S.mul(band1, 0.9))
+                base = S.mix(base, srgb("#34405E"), S.mul(band2, 0.85))
+                base = S.mix(base, srgb("#34405E"), S.mul(medal, 0.8))
+                base = S.mix(base, srgb("#C49237"), S.mul(medal_in, 0.9))
                 pile = S.noise(300.0, None, 3.0, 0.6)
-                base = S.mix(base, srgb("#2A2018"), S.mul(pile, 0.3))
+                base = S.mix(base, srgb("#5A2A1A"), S.mul(pile, 0.15))
                 worn = S.mul(S.ss(0.55, 0.0, ax), S.ss(0.9, 0.1, ay), S.ss(0.25, 0.7, n1))
-                base = S.mix(base, srgb("#5E5446"), S.mul(worn, 0.55))
+                base = S.mix(base, srgb("#A87A5E"), S.mul(worn, 0.15))
+            if k == TEAK:       # straight grain along X, darker figure, an oiled sheen
+                grain = S.noise(40.0, S.scale3(0.15, 6.0, 6.0), 6.0, 0.6, 1.5)
+                base = S.mix(srgb(c0), srgb(c1), grain)
+                figure = S.ss(0.56, 0.62, S.noise(22.0, S.scale3(0.08, 3.0, 3.0), 3.0, 0.5, 4.0))
+                base = S.mix(base, srgb("#5E351B"), S.mul(figure, 0.4))
+                r_k = S.add(r_k, S.mul(figure, 0.1))
+            if k == TWEED:      # oatmeal and dark flecks in the weave
+                f1 = S.ss(0.68, 0.74, S.noise(1400.0, None, 2.0, 0.5))
+                f2 = S.ss(0.33, 0.27, S.noise(1100.0, S.scale3(1.0, 1.3, 0.8), 2.0, 0.5))
+                base = S.mix(base, srgb("#C8A97C"), S.mul(f1, 0.55))
+                base = S.mix(base, srgb("#3E2416"), S.mul(f2, 0.5))
+            if k == VELOUR:     # pile sheen: lighter where the nap lies one way
+                base = S.mix(base, srgb("#D8AE5A"), S.mul(S.ss(0.45, 0.75, S.noise(12.0, None, 3.0, 0.5)), 0.3))
+            if k == SHADE:      # linen weave, slubs
+                base = S.mix(base, srgb("#BBA67C"), S.mul(S.noise(700.0, S.scale3(1.0, 1.0, 0.3), 2.0, 0.5), 0.25))
+            if k == CERAMIC:    # drip glaze: dark runs down from the shoulder, paler on the swell
+                streak = S.noise(9.0, S.scale3(1.0, 1.0, 0.12), 3.0, 0.5)
+                base = S.mix(base, srgb("#5E2810"), S.mul(S.ss(0.45, 0.68, streak), 0.75))
+            if k == SCREEN:     # a faint grey-green phosphor bloom in the middle
+                base = S.mix(base, srgb("#3A423D"), S.mul(S.ss(0.6, 0.2, S.add(S.m("ABSOLUTE", S.x), S.m("ABSOLUTE", S.m("SUBTRACT", S.z, 0.69)))), 0.6))
+            if k == TILE:       # 6-inch tiles, grout lines on the front and the hearth
+                gx = S.ss(0.05, 0.12, S.m("ABSOLUTE", S.m("SINE", S.mul(S.x, math.pi / 0.152))))
+                gz = S.ss(0.05, 0.12, S.m("ABSOLUTE", S.m("SINE", S.mul(S.add(S.z, S.y), math.pi / 0.152))))
+                tile = S.mul(gx, gz)
+                base = S.mix(base, srgb("#6E4E30"), S.mul(S.ss(0.5, 0.75, S.noise(14.0, None, 3.0, 0.6)), 0.5))
+                base = S.mix(srgb("#8C8272"), base, tile)
+                r_k = S.add(S.mul(tile, 0.18), S.mul(S.inv(tile), 0.9))
+            if k == RADIANT:    # the honeycomb of burner holes
+                holes = S.ss(0.22, 0.12, S.voronoi(220.0, S.scale3(1.0, 0.0, 1.0)))
+                base = S.mix(base, srgb("#8A7C6C"), S.mul(holes, 0.6))
+            if k == PAGES:
+                base = S.mix(base, srgb("#B8AC90"), S.mul(S.noise(400.0, S.scale3(1.0, 1.0, 60.0), 2.0, 0.5), 0.3))
+            if k in BOOKS:      # cloth weave, a faded top edge
+                base = S.mix(base, srgb("#1E1A16"), S.mul(S.noise(600.0, None, 2.0, 0.5), 0.15))
+            if k == LEAF:
+                base = S.mix(base, srgb("#5A7A34"), S.mul(S.ss(0.55, 0.8, S.noise(25.0)), 0.3))
+            if k == PRINT:      # a sunset over hills (no one's painting): sky, sun, three ridges
+                x, z = S.x, S.z
+                h1 = S.add(0.215, S.mul(S.m("SINE", S.add(S.mul(x, 11.0), 0.5)), 0.022), S.mul(S.m("SINE", S.mul(x, 29.0)), 0.01))
+                h2 = S.add(0.165, S.mul(S.m("SINE", S.add(S.mul(x, 7.0), 2.0)), 0.03))
+                sky = S.mix(srgb("#D9773A"), srgb("#F2D79A"), S.ss(0.2, 0.37, z))
+                dx, dz = S.m("SUBTRACT", x, 0.08), S.m("SUBTRACT", z, 0.275)
+                sun = S.ss(0.0011, 0.0008, S.add(S.mul(dx, dx), S.mul(dz, dz)))
+                base = S.mix(sky, srgb("#FBEFD0"), sun)
+                base = S.mix(base, srgb("#7A5A3A"), S.ss(0.002, -0.002, S.m("SUBTRACT", z, h1)))
+                base = S.mix(base, srgb("#4A3E26"), S.ss(0.002, -0.002, S.m("SUBTRACT", z, h2)))
+                base = S.mix(base, srgb("#2E2A18"), S.ss(0.105, 0.1, z))
+            if k == GRILLE:
+                base = S.mix(base, srgb("#22180F"), S.mul(S.noise(900.0, None, 2.0, 0.5), 0.3))
+            if k == MAGAZINE:   # printed covers: blocks of colour, a masthead band
+                base = S.mix(base, S.voronoi(28.0, None, "F1", "Color"), 0.55)
+            if k == MIRROR:     # a faint smear
+                r_k = S.add(r_k, S.mul(S.ss(0.6, 0.8, S.noise(6.0)), 0.05))
             if k == PHOTO:      # a soft black-and-white figure group (no one you could name), silvered at the edges
                 blobs = S.ss(0.45, 0.6, S.noise(9.0, None, 2.0, 0.4))
                 base = S.mix(srgb("#C9C0AE"), srgb("#2A2622"), blobs)
@@ -123,8 +226,11 @@ def shader_for(zones):
                 base = S.mix(base, srgb(under), chip)
                 r_k = S.add(r_k, S.mul(chip, 0.3))
                 height = S.add(height, S.mul(S.mul(chip, zm), -0.5))
-            # grime in the recesses, more on the low parts (mop water, feet)
-            base = S.mix(base, srgb("#2E2A22"), S.mul(S.add(S.mul(cav, 0.55), S.mul(S.ss(0.15, 0.0, z), 0.25)), 0.8))
+            # grime in the recesses, more on the low parts (mop water, feet); kept homes only a little in the recesses
+            if k in CLEAN:
+                base = S.mix(base, srgb("#2E2A22"), S.mul(cav, 0.12))
+            else:
+                base = S.mix(base, srgb("#2E2A22"), S.mul(S.add(S.mul(cav, 0.55), S.mul(S.ss(0.15, 0.0, z), 0.25)), 0.8))
             col = base if first else S.mix(col, base, zm)
             rough = S.mul(zm, r_k) if first else S.add(rough, S.mul(zm, r_k))
             metal = S.mul(zm, mt) if first else S.add(metal, S.mul(zm, mt))
@@ -489,7 +595,7 @@ def flat_door(front=True):
 
 
 def curtain():
-    """One floor-length curtain panel, 0.75 m gathered on a rail: pleated folds deepest at the top, hanging slack at
+    """One floor-length lined curtain panel (burnt-orange 1970s print, cream lining), 0.75 m gathered on a rail: pleated folds deepest at the top, hanging slack at
     the hem. Back toward the wall (y = 0), origin at the hem."""
     import bmesh
     m = G.Mesh()
@@ -501,8 +607,9 @@ def curtain():
         z = 0.02 + H * t
         amp = 0.035 + 0.02 * t
         rows.append([(W * i / nx - W / 2, -0.06 - amp * (0.5 + 0.5 * math.sin(2 * math.pi * 7 * i / nx + 0.3 * math.sin(3 * t))), z) for i in range(nx + 1)])
-    # front and back sheets (both seen: from the room and through the glass)
+    # front and back sheets (both seen: from the room, and the cream lining through the glass)
     m.quad_strip(rows)
+    m.cur = LINING
     back = [[(x, y + 0.004, z) for (x, y, z) in r] for r in rows]
     fs = m.quad_strip(back)
     for f in fs:
@@ -510,11 +617,11 @@ def curtain():
     # the rail and its end finials
     m.cur = BRASS
     m.tube([(-W / 2 - 0.06, -0.07, H + 0.06), (W / 2 + 0.06, -0.07, H + 0.06)], 0.009, seg=10)
-    return m, [FABRIC, BRASS]
+    return m, [FABRIC, LINING, BRASS]
 
 
 def rug():
-    """A worn wool rug, 1.4 x 2.0 m, 8 mm pile, a fringe at the short ends. Centred on the origin."""
+    """A wool rug, 1.4 x 2.0 m (terracotta field, cream and navy borders, a mustard medallion), 8 mm pile, a fringe at the short ends. Centred on the origin."""
     m = G.Mesh()
     m.cur = RUG
     m.box((-0.7, -1.0, 0.0), (0.7, 1.0, 0.008), bevel=0.003)
@@ -655,6 +762,730 @@ def basin():
     return m, [ENAMEL, STEEL, CHROME]
 
 
+# ------------------------------------------------------------------ the 1970s living-room set (Today: homes people keep)
+
+def rrect(hx, hy, rc, n=2, side=2):
+    """A rounded rectangle (half sizes hx, hy, corner radius rc) as a CCW ring of (x, y): n segments per corner, `side`
+    extra points along each straight side (so every ring of a shape has the same count)."""
+    rc = max(0.002, min(rc, hx - 0.001, hy - 0.001))
+    cs = [(hx - rc, hy - rc, 0.0), (-(hx - rc), hy - rc, 90.0), (-(hx - rc), -(hy - rc), 180.0), (hx - rc, -(hy - rc), 270.0)]
+    pts = []
+    for i, (cx, cy, a0) in enumerate(cs):
+        for k in range(n + 1):
+            a = math.radians(a0 + 90.0 * k / n)
+            pts.append((cx + rc * math.cos(a), cy + rc * math.sin(a)))
+        nx, ny, na = cs[(i + 1) % 4]
+        e, b = pts[-1], (nx + rc * math.cos(math.radians(na)), ny + rc * math.sin(math.radians(na)))
+        for j in range(1, side + 1):
+            t = j / (side + 1)
+            pts.append((e[0] + (b[0] - e[0]) * t, e[1] + (b[1] - e[1]) * t))
+    return pts
+
+
+def cushion(m, w, d, t, rc, er, bulge=None, side_bulge=0.0, n=2, side=2):
+    """A soft block centred on the origin (w along X, d along Y, t thick along Z): rounded corners rc, edges rolled over
+    er, the top swelling by `bulge` (None: a flat slab, a table top) and the sides by side_bulge. Returns its faces."""
+    hx, hy = w / 2, d / 2
+
+    def ring(f, e, z):
+        return [(x * f, y * f, z) for (x, y) in rrect(hx - e, hy - e, rc - e, n, side)]
+    rings = [ring(1, er, -t / 2)]
+    for a in (45, 90):
+        r = math.radians(a)
+        rings.append(ring(1, er * (1 - math.sin(r)), -t / 2 + er * (1 - math.cos(r))))
+    if side_bulge:
+        rings.append(ring(1, -side_bulge, 0.0))
+    for a in (90, 45, 0):
+        r = math.radians(a)
+        rings.append(ring(1, er * (1 - math.sin(r)), t / 2 - er * (1 - math.cos(r))))
+    if bulge:
+        for f, b in ((0.8, 0.45), (0.5, 0.82), (0.18, 1.0)):
+            rings.append(ring(f, er, t / 2 + bulge * b))
+    return m.quad_strip(rings, closed=True, cap0=True, cap1=True)
+
+
+def mark(m):
+    """How many faces the mesh has now (see since)."""
+    return len(m.bm.faces)
+
+
+def since(m, n0):
+    """The faces made after mark(m) returned n0 (new faces are appended, nothing is deleted while building)."""
+    m.bm.faces.ensure_lookup_table()
+    return [m.bm.faces[i] for i in range(n0, len(m.bm.faces))]
+
+
+def leg(m, top, length, r_top, r_bot, splay_x=0.0, splay_y=0.0, seg=8, ferrule=None):
+    """A tapered round leg hanging from `top`, its foot kicked out by splay_x / splay_y degrees (toward +X / +Y); an
+    optional brass ferrule (zone) on the foot."""
+    fs = m.lathe([(r_bot, -length), (r_top, 0.0)], seg=seg, cap0=True)
+    if ferrule is not None:
+        keep = m.cur
+        m.cur = ferrule
+        fs += m.lathe([(r_bot * 1.08, -length), (r_bot * 1.12, -length + 0.03)], seg=seg, cap0=True)
+        m.cur = keep
+    rot = Matrix.Rotation(math.radians(splay_y), 3, "X") @ Matrix.Rotation(math.radians(-splay_x), 3, "Y")
+    m.move(fs, rot, top)
+    return fs
+
+
+def splayed_legs(m, xs, ys, top_z, r_top, r_bot, splay=7.0, seg=8, ferrule=BRASS):
+    """Four legs under a carcase at (+/-xs, ys[0] front / ys[1] back), each kicked out from the centre."""
+    yc = (ys[0] + ys[1]) / 2
+    for sx in (-1, 1):
+        for y in ys:
+            sy = 1 if y > yc else -1
+            L = top_z / (math.cos(math.radians(splay)) ** 2)
+            leg(m, (sx * xs, y, top_z), L, r_top, r_bot, sx * splay, sy * splay * 0.8, seg, ferrule)
+
+
+def sofa_like(seats, W):
+    """A 1970s three-piece-suite piece, W wide x 0.86 deep: a rust tweed body on short tapered teak legs with brass
+    ferrules, square arms capped in teak, loose bun-cushioned seats and leaning back cushions (one per seat), the
+    seams read from the crevices. Back on y = 0."""
+    m = G.Mesh()
+    D, L, AW = 0.86, 0.13, 0.16
+    SW = W - 2 * AW
+    m.cur = TWEED
+    m.box((-SW / 2 - 0.01, -D + 0.03, L), (SW / 2 + 0.01, -0.1, 0.31), bevel=0.02, segments=2, skip=("-z",))     # seat deck
+    m.box((-SW / 2 - 0.01, -0.21, L), (SW / 2 + 0.01, 0.0, 0.66), bevel=0.035, segments=3, skip=("-z",))     # back
+    for s in (-1, 1):
+        x0, x1 = sorted((s * W / 2, s * (W / 2 - AW)))
+        m.box((x0, -D, L), (x1, 0.0, 0.6), bevel=0.035, segments=3, skip=("-z",))
+        m.cur = TEAK
+        m.box((x0 - 0.006, -D - 0.012, 0.6), (x1 + 0.006, 0.004, 0.626), bevel=0.008, segments=2)
+        m.cur = TWEED
+    cw = SW / seats
+    for i in range(seats):
+        cx = -SW / 2 + cw * (i + 0.5)
+        fs = cushion(m, cw - 0.008, 0.66, 0.13, 0.06, 0.035, bulge=0.02, side_bulge=0.006)
+        m.move(fs, None, (cx, -D + 0.02 + 0.33, 0.31 + 0.065))
+        fs = cushion(m, cw - 0.008, 0.44, 0.16, 0.06, 0.045, bulge=0.026, side_bulge=0.006)
+        m.move(fs, Matrix.Rotation(math.radians(78), 3, "X"), (cx, -0.29, 0.44 + 0.215))
+    m.cur = TEAK
+    for sx in (-1, 1):
+        for y in (-D + 0.06, -0.06):
+            leg(m, (sx * (W / 2 - 0.06), y, L), L, 0.024, 0.016, sx * 4, (-4 if y < -0.4 else 4), 10, BRASS)
+    return m, [TWEED, TEAK, BRASS]
+
+
+def sofa():
+    return sofa_like(3, 2.0)
+
+
+def armchair():
+    return sofa_like(1, 0.86)
+
+
+def tv_rings(hx, hy, rc):
+    return rrect(hx, hy, rc, n=3, side=3)
+
+
+def television():
+    """A 1970s 22-inch colour set (about 1975): a teak-effect cabinet on four splayed legs with brass ferrules, a black
+    fascia, the domed tube face in a bright trim, a speaker grille and the channel push-buttons and knobs on the right,
+    a moulded back over the tube's neck, a set-top aerial. Back on y = 0."""
+    m = G.Mesh()
+    W, Z0, Z1, yF = 0.68, 0.44, 0.92, -0.44
+    m.cur = TEAK
+    m.box((-W / 2, yF, Z0), (W / 2, -0.15, Z1), bevel=0.016, segments=3)
+    m.cur = BAKELITE
+    m.box((-0.25, -0.16, Z0 + 0.05), (0.25, 0.0, Z1 - 0.06), bevel=0.03, segments=2)          # the back over the neck
+    m.cur = BLACK
+    m.box((-W / 2 + 0.022, yF - 0.006, Z0 + 0.022), (W / 2 - 0.022, yF + 0.01, Z1 - 0.022), bevel=0.005, segments=2)
+    # the tube: a trim ring, a black lip, then the domed face (built facing +Z, turned to face -Y)
+    hx, hy, rc, b = 0.215, 0.165, 0.045, 0.012
+    zc, xc = (Z0 + Z1) / 2, -0.07
+
+    def ring(hx_, hy_, rc_, z, f=1.0):
+        return [(x * f, y * f, z) for (x, y) in tv_rings(hx_, hy_, rc_)]
+    parts = []
+    m.cur = CHROMEC
+    parts += m.quad_strip([ring(hx + 0.028, hy + 0.028, rc + 0.028, 0.0), ring(hx + 0.012, hy + 0.012, rc + 0.012, 0.004)], closed=True)
+    m.cur = BLACK
+    parts += m.quad_strip([ring(hx + 0.012, hy + 0.012, rc + 0.012, 0.004), ring(hx, hy, rc, -0.002)], closed=True)
+    m.cur = SCREEN
+    parts += m.quad_strip([ring(hx, hy, rc, -0.002), ring(hx, hy, rc, b * 0.5, 0.75), ring(hx, hy, rc, b * 0.85, 0.45),
+                           ring(hx, hy, rc, b, 0.15)], closed=True, cap1=True)
+    m.move(parts, Matrix.Rotation(math.radians(90), 3, "X"), (xc, yF - 0.006, zc))
+    # the control strip on the right: grille with bright slats, push-buttons, two knobs
+    x0, x1 = 0.19, 0.31
+    m.cur = GRILLE
+    m.box((x0, yF - 0.009, 0.66), (x1, yF - 0.006, 0.88))
+    m.cur = CHROMEC
+    for k in range(8):
+        z = 0.67 + k * 0.027
+        m.box((x0, yF - 0.012, z), (x1, yF - 0.009, z + 0.006))
+    for i in range(2):
+        for j in range(3):
+            x = x0 + 0.03 + i * 0.06
+            z = 0.56 + j * 0.03
+            m.box((x - 0.022, yF - 0.02, z), (x + 0.022, yF - 0.006, z + 0.018), bevel=0.002)
+    m.cur = BAKELITE
+    for x in (x0 + 0.03, x0 + 0.09):
+        fs = m.lathe([(0.0, 0.0), (0.016, 0.0), (0.017, 0.004), (0.015, 0.018), (0.0, 0.02)], seg=14)
+        m.move(fs, Matrix.Rotation(math.radians(90), 3, "X"), (x, yF - 0.006, 0.505))
+    m.cur = CHROMEC
+    m.box((-0.05, yF - 0.009, Z0 + 0.03), (0.05, yF - 0.006, Z0 + 0.042))                     # the maker's badge strip
+    # legs
+    m.cur = TEAK
+    for sx in (-1, 1):
+        for y, sy in ((-0.39, -1), (-0.2, 1)):
+            leg(m, (sx * 0.27, y, Z0), Z0 / 0.985, 0.02, 0.012, sx * 8, sy * 5, 10, BRASS)
+    # a set-top aerial: a black base, two chrome rods in a V
+    m.cur = BLACK
+    m.lathe([(0.0, Z1), (0.05, Z1), (0.05, Z1 + 0.012), (0.035, Z1 + 0.025), (0.0, Z1 + 0.028)], seg=14, centre=(0.17, -0.27, 0))
+    m.cur = CHROMEC
+    for s in (-1, 1):
+        m.tube([(0.17, -0.27, Z1 + 0.026), (0.17 + s * 0.2, -0.24, Z1 + 0.36)], 0.0025, seg=5)
+    return m, [TEAK, BAKELITE, BLACK, CHROMEC, SCREEN, GRILLE, BRASS]
+
+
+def sideboard():
+    """A teak sideboard, 1.6 x 0.45 x 0.76 m on splayed tapered legs: three drawers with long lip pulls on the left, two
+    sliding doors with round brass finger pulls on the right, the top overhanging. Back on y = 0."""
+    m = G.Mesh()
+    W, D, H, L = 1.6, 0.45, 0.76, 0.2
+    m.cur = TEAK
+    m.box((-W / 2, -D + 0.02, L), (W / 2, 0.0, H - 0.025), bevel=0.004)
+    m.box((-W / 2 - 0.012, -D - 0.008, H - 0.025), (W / 2 + 0.012, 0.004, H), bevel=0.008, segments=2)
+    xa, xb = -W / 2 + 0.02, -W / 2 + 0.52
+    hh = (H - 0.025 - L - 0.03) / 3
+    for k in range(3):
+        z0 = L + 0.015 + k * hh
+        m.box((xa, -D, z0 + 0.003), (xb, -D + 0.02, z0 + hh - 0.003), bevel=0.003)
+        m.box((xa + 0.1, -D - 0.02, z0 + hh - 0.03), (xb - 0.1, -D, z0 + hh - 0.012), bevel=0.005, segments=2)
+    dx0, dx1 = xb + 0.02, W / 2 - 0.02
+    half = (dx1 - dx0) / 2
+    for i, (y0, y1) in enumerate(((-D + 0.002, -D + 0.02), (-D - 0.016, -D + 0.002))):
+        a = dx0 + i * (half - 0.015)
+        b = a + half + 0.015
+        m.cur = TEAK
+        m.box((a, y0, L + 0.018), (b, y1, H - 0.03), bevel=0.003)
+        m.cur = BRASS
+        px = a + 0.06 if i == 0 else b - 0.06
+        fs = m.lathe([(0.0, 0.0), (0.02, 0.0), (0.02, 0.003), (0.014, 0.004), (0.012, -0.001), (0.0, -0.001)], seg=16)
+        m.move(fs, Matrix.Rotation(math.radians(90), 3, "X"), (px, y0, (L + H) / 2))
+    m.cur = BLACK                                                                       # the plinth shadow gap
+    m.box((-W / 2 + 0.03, -D + 0.04, L - 0.02), (W / 2 - 0.03, -0.03, L))
+    m.cur = TEAK
+    splayed_legs(m, W / 2 - 0.07, (-D + 0.07, -0.07), L, 0.022, 0.013, splay=7.0)
+    return m, [TEAK, BRASS, BLACK]
+
+
+def coffee_table():
+    """A teak coffee table, 1.05 x 0.5 m, 0.42 high: a soft-cornered top, a magazine shelf, splayed legs; an amber
+    glass ashtray on top and the week's magazines underneath. Centred on the origin."""
+    m = G.Mesh()
+    W, D, H = 1.05, 0.5, 0.42
+    m.cur = TEAK
+    fs = cushion(m, W, D, 0.026, 0.09, 0.008)
+    m.move(fs, None, (0, 0, H - 0.013))
+    fs = cushion(m, W - 0.16, D - 0.12, 0.018, 0.05, 0.005)
+    m.move(fs, None, (0, 0, 0.13))
+    splayed_legs(m, W / 2 - 0.1, (-D / 2 + 0.07, D / 2 - 0.07), H - 0.026, 0.02, 0.013, splay=8.0)
+    m.cur = SMOKED
+    m.lathe([(0.0, H), (0.065, H), (0.07, H + 0.01), (0.068, H + 0.032), (0.055, H + 0.034), (0.05, H + 0.014), (0.0, H + 0.014)],
+            seg=20, centre=(0.3, -0.07, 0))
+    m.cur = MAGAZINE
+    for k, (x, y, a) in enumerate(((-0.15, 0.0, 8.0), (-0.13, 0.01, -5.0), (0.12, -0.02, 20.0))):
+        fs = m.box((-0.105, -0.148, 0.0), (0.105, 0.148, 0.006))
+        m.move(fs, Matrix.Rotation(math.radians(a + 90), 3, "Z"), (x, y, 0.139 + 0.006 * (k if k < 2 else 0)))
+    fs = m.box((-0.105, -0.148, 0.0), (0.105, 0.148, 0.005))
+    m.move(fs, Matrix.Rotation(math.radians(-12), 3, "Z"), (-0.25, 0.04, H))
+    return m, [TEAK, SMOKED, MAGAZINE]
+
+
+def shade(m, r_bot, r_top, z0, z1, holder_z, seg=32):
+    """A tapered drum lampshade, outside and lining, a braid at both rims, its ring fitting on the lamp holder."""
+    m.cur = SHADE
+    zm = (z0 + z1) / 2
+    rm = (r_bot + r_top) / 2
+    m.lathe([(r_bot, z0), (rm, zm), (r_top, z1)], seg=seg)
+    m.lathe([(r_top - 0.002, z1), (rm - 0.002, zm), (r_bot - 0.002, z0)], seg=seg)
+    m.cur = GRILLE
+    m.lathe([(r_bot + 0.003, z0 - 0.001), (r_bot + 0.0015, z0 + 0.012)], seg=seg)
+    m.lathe([(r_top + 0.0015, z1 - 0.012), (r_top + 0.003, z1 + 0.001)], seg=seg)
+    m.cur = BRASS                                                       # the fitting: three struts to the bottom ring
+    for k in range(3):
+        a = 2 * math.pi * k / 3 + 0.4
+        m.tube([(0.02 * math.cos(a), 0.02 * math.sin(a), holder_z), (r_bot * math.cos(a), r_bot * math.sin(a), z0 + 0.006)], 0.0018, seg=4)
+
+
+def bulb(m, z, r=0.03):
+    m.cur = OPAL
+    m.lathe([(0.0, z - r * 1.4), (r * 0.5, z - r * 1.3), (r, z - r * 0.6), (r, z), (r * 0.7, z + r * 0.7), (0.0, z + r)], seg=14)
+
+
+def standard_lamp():
+    """A standard lamp (1970s): a turned teak column on a round teak base, a brass switch collar and lamp holder, a pearl
+    bulb in a tapered oatmeal drum shade (lit or off: M_HwStandardLamp / _Off). 1.62 m. Centred."""
+    m = G.Mesh()
+    m.cur = TEAK
+    m.lathe([(0.0, 0.0), (0.17, 0.0), (0.172, 0.014), (0.162, 0.03), (0.12, 0.042), (0.05, 0.052), (0.036, 0.07), (0.03, 0.09)], seg=28)
+    m.lathe([(0.03, 0.09), (0.024, 0.14), (0.02, 0.6), (0.028, 0.64), (0.028, 0.67), (0.019, 0.71), (0.016, 1.2), (0.02, 1.22)], seg=12)
+    m.cur = BRASS
+    m.lathe([(0.02, 1.22), (0.024, 1.23), (0.024, 1.27), (0.014, 1.28), (0.014, 1.36), (0.018, 1.37), (0.0, 1.38)], seg=12)
+    bulb(m, 1.42)
+    shade(m, 0.23, 0.155, 1.3, 1.62, 1.355)
+    return m, [TEAK, BRASS, OPAL, SHADE, GRILLE]
+
+
+def table_lamp():
+    """A table lamp: a burnt-orange glazed gourd base, brass neck, pearl bulb, oatmeal drum shade (lit or off). 0.53 m."""
+    m = G.Mesh()
+    m.cur = CERAMIC
+    m.lathe([(0.0, 0.0), (0.068, 0.0), (0.074, 0.008), (0.094, 0.05), (0.1, 0.1), (0.09, 0.16), (0.062, 0.205), (0.032, 0.24),
+             (0.022, 0.255), (0.0, 0.258)], seg=24)
+    m.cur = BRASS
+    m.lathe([(0.012, 0.25), (0.012, 0.29), (0.016, 0.292), (0.016, 0.33), (0.0, 0.335)], seg=10)
+    bulb(m, 0.37, 0.026)
+    shade(m, 0.16, 0.12, 0.29, 0.53, 0.325, seg=28)
+    return m, [CERAMIC, BRASS, OPAL, SHADE, GRILLE]
+
+
+def bookcase():
+    """A teak bookcase, 0.9 x 0.3 x 1.5 m: a cupboard with two doors below, three open shelves of books (cloth bindings,
+    paperbacks, a leaning one, a lying stack), a glazed vase and a brass carriage clock. Back on y = 0."""
+    import numpy as _np
+    rng = _np.random.default_rng(1975)
+    m = G.Mesh()
+    W, D, H, t = 0.9, 0.3, 1.5, 0.018
+    m.cur = TEAK
+    for s in (-1, 1):
+        x0, x1 = sorted((s * W / 2, s * (W / 2 - t)))
+        m.box((x0, -D, 0.0), (x1, 0.0, H), bevel=0.003)
+    m.box((-W / 2 + t, -D + 0.03, 0.0), (W / 2 - t, -0.01, 0.06))
+    m.box((-W / 2 + t, -0.008, 0.06), (W / 2 - t, 0.0, H - t))
+    m.box((-W / 2 - 0.006, -D - 0.008, H - t), (W / 2 + 0.006, 0.0, H), bevel=0.005, segments=2)
+    shelves = (0.06, 0.5, 0.84, 1.18)
+    for z in shelves:
+        m.box((-W / 2 + t, -D + 0.005, z), (W / 2 - t, -0.008, z + t))
+    for i in (0, 1):
+        a, b = (-W / 2 + t + 0.002, -0.002) if i == 0 else (0.002, W / 2 - t - 0.002)
+        m.box((a, -D - 0.016, 0.078), (b, -D + 0.002, 0.498), bevel=0.003)
+        m.cur = BRASS
+        fs = m.lathe([(0.0, 0.0), (0.011, 0.0), (0.012, 0.012), (0.008, 0.02), (0.0, 0.021)], seg=10)
+        m.move(fs, Matrix.Rotation(math.radians(90), 3, "X"), ((b - 0.04) if i == 0 else (a + 0.04), -D - 0.016, 0.42))
+        m.cur = TEAK
+
+    def book(x, z0, th, h, dp, zone, band):
+        m.cur = zone
+        y0 = -D + 0.02 + rng.uniform(0.0, 0.025)
+        m.box((x, y0, z0), (x + th, min(y0 + dp, -0.01), z0 + h))
+        if band:
+            m.cur = BRASS if rng.random() < 0.5 else PAGES
+            for zz in (z0 + h * 0.8, z0 + h * 0.15):
+                m.box((x + 0.002, y0 - 0.0008, zz), (x + th - 0.002, y0, zz + 0.01))
+
+    x_lo, x_hi = -W / 2 + t + 0.004, W / 2 - t - 0.004
+    for bay, z0 in enumerate((0.5 + t, 0.84 + t, 1.18 + t)):
+        clear = (0.322, 0.322, H - t - z0)[bay]
+        x = x_lo
+        end = x_hi if bay < 2 else 0.02
+        last_h = 0.2
+        while True:
+            th = float(rng.uniform(0.016, 0.045))
+            h = float(rng.uniform(0.17, min(0.29, clear - 0.025)))
+            if x + th > end - (0.07 if bay == 1 else 0.0):
+                break
+            book(x, z0, th, h, float(rng.uniform(0.14, 0.21)), BOOKS[int(rng.integers(0, 5))], rng.random() < 0.4)
+            x += th + (0.004 if rng.random() < 0.2 else 0.0005)
+            last_h = h
+        if bay == 1:            # one leaning into the gap
+            th, h = 0.03, 0.25
+            m.cur = BOOKC
+            fs = m.box((0.0, -D + 0.03, 0.0), (th, -D + 0.22, h))
+            c = min(last_h, 0.9 * h)
+            m.move(fs, Matrix.Rotation(math.radians(-20), 3, "Y"), (x + c * math.tan(math.radians(20)) + 0.002, 0, z0))
+    # top shelf, right: a lying stack, a vase, a carriage clock
+    z0 = 1.18 + t
+    for k, (w_, th, zone) in enumerate(((0.24, 0.035, BOOKB), (0.22, 0.03, BOOKE), (0.2, 0.025, BOOKA))):
+        m.cur = zone
+        zz = z0 + sum((0.035, 0.03, 0.025)[:k])
+        m.box((0.05, -D + 0.04, zz), (0.05 + w_, -D + 0.04 + 0.16, zz + th))
+    m.cur = CERAMIC
+    m.lathe([(0.0, 0.0), (0.035, 0.0), (0.05, 0.04), (0.045, 0.1), (0.022, 0.15), (0.018, 0.2), (0.024, 0.215), (0.0, 0.215)],
+            seg=18, centre=(0.35, -0.14, z0))
+    m.cur = BRASS
+    m.box((0.12, -D + 0.05, z0 + 0.09), (0.22, -D + 0.12, z0 + 0.21), bevel=0.006, segments=2)
+    m.tube([(0.14, -D + 0.085, z0 + 0.21), (0.17, -D + 0.085, z0 + 0.24), (0.2, -D + 0.085, z0 + 0.21)], 0.003, seg=5)
+    m.cur = DIAL
+    m.box((0.135, -D + 0.047, z0 + 0.11), (0.205, -D + 0.05, z0 + 0.18))
+    return m, [TEAK, BRASS, *BOOKS, PAGES, CERAMIC, DIAL]
+
+
+def gas_fire():
+    """The living room's gas fire (about 1972): a tiled surround and raised hearth in mottled brown 6-inch tiles framed
+    in teak with a teak mantel shelf; the fire a cream-enamel cabinet with five fireclay radiants behind a chrome guard,
+    a louvred canopy and its control knobs; a carriage clock and two glazed ornaments on the mantel. Back on y = 0."""
+    m = G.Mesh()
+    m.cur = TILE
+    m.box((-0.64, -0.36, 0.0), (0.64, 0.0, 0.045), bevel=0.006, segments=2)
+    for s in (-1, 1):
+        x0, x1 = sorted((s * 0.57, s * 0.3))
+        m.box((x0, -0.07, 0.045), (x1, 0.0, 1.0))
+    m.box((-0.3, -0.07, 0.66), (0.3, 0.0, 1.0))
+    m.cur = BLACK
+    m.face([(-0.3, -0.004, 0.045), (0.3, -0.004, 0.045), (0.3, -0.004, 0.66), (-0.3, -0.004, 0.66)], normal=(0, -1, 0))
+    m.face([(-0.3, -0.07, 0.66), (0.3, -0.07, 0.66), (0.3, 0.0, 0.66), (-0.3, 0.0, 0.66)], normal=(0, 0, -1))
+    for s in (-1, 1):
+        m.face([(s * 0.3, -0.07, 0.045), (s * 0.3, 0.0, 0.045), (s * 0.3, 0.0, 0.66), (s * 0.3, -0.07, 0.66)], normal=(-s, 0, 0))
+    m.cur = TEAK
+    for s in (-1, 1):
+        x0, x1 = sorted((s * 0.57, s * 0.6))
+        m.box((x0, -0.085, 0.045), (x1, 0.0, 1.0), bevel=0.004)
+    m.box((-0.6, -0.085, 0.97), (0.6, 0.0, 1.0), bevel=0.004)
+    m.box((-0.68, -0.19, 1.0), (0.68, 0.0, 1.045), bevel=0.01, segments=2)
+    # the fire
+    m.cur = CREAM
+    m.box((-0.26, -0.25, 0.05), (0.26, -0.02, 0.62), bevel=0.012, segments=2)
+    m.cur = BLACK
+    m.box((-0.21, -0.252, 0.11), (0.21, -0.24, 0.44))
+    m.cur = RADIANT
+    for k in range(5):
+        x = -0.16 + 0.08 * k
+        m.box((x - 0.033, -0.262, 0.125), (x + 0.033, -0.245, 0.42), bevel=0.008, segments=2)
+    m.cur = CHROMEC
+    for k in range(11):
+        x = -0.2 + 0.04 * k
+        m.tube([(x, -0.282, 0.11), (x, -0.282, 0.44)], 0.0022, seg=5)
+    for z in (0.112, 0.276, 0.438):
+        m.tube([(-0.205, -0.282, z), (0.205, -0.282, z)], 0.003, seg=5)
+    m.cur = BLACK
+    m.box((-0.21, -0.253, 0.46), (0.21, -0.24, 0.6))
+    m.cur = CHROMEC
+    for k in range(5):
+        z = 0.47 + k * 0.026
+        fs = m.box((-0.205, -0.012, -0.004), (0.205, 0.012, 0.004))
+        m.move(fs, Matrix.Rotation(math.radians(-25), 3, "X"), (0, -0.262, z + 0.006))
+    m.cur = BAKELITE
+    for x in (0.12, 0.2):
+        m.lathe([(0.0, 0.62), (0.018, 0.62), (0.019, 0.63), (0.016, 0.645), (0.0, 0.648)], seg=14, centre=(x, -0.2, 0))
+    m.box((-0.27, -0.27, 0.045), (0.27, -0.01, 0.075), bevel=0.006)
+    # the mantel: carriage clock, two glazed ornaments
+    m.cur = BRASS
+    zt = 1.045
+    m.box((-0.06, -0.13, zt), (0.06, -0.06, zt + 0.13), bevel=0.006, segments=2)
+    m.tube([(-0.035, -0.095, zt + 0.13), (0.0, -0.095, zt + 0.16), (0.035, -0.095, zt + 0.13)], 0.003, seg=5)
+    m.cur = DIAL
+    m.box((-0.04, -0.132, zt + 0.03), (0.04, -0.129, zt + 0.1))
+    m.cur = CERAMIC
+    for x in (-0.45, 0.45):
+        m.lathe([(0.0, zt), (0.04, zt), (0.05, zt + 0.05), (0.04, zt + 0.12), (0.02, zt + 0.17), (0.026, zt + 0.19), (0.0, zt + 0.19)],
+                seg=16, centre=(x, -0.1, 0))
+    return m, [TILE, BLACK, TEAK, CREAM, RADIANT, CHROMEC, BAKELITE, BRASS, DIAL, CERAMIC]
+
+
+def framed(m, hx, hy, rc, frame, depth, zone_frame, zone_face, n=3, side=3):
+    """A moulded frame round a rounded-rect face (mirror glass, a print), built facing +Z on the origin. Returns faces."""
+    def ring(a, b, r, z):
+        return [(x, y, z) for (x, y) in rrect(a, b, r, n, side)]
+    out = []
+    m.cur = zone_frame
+    out += m.quad_strip([ring(hx + frame, hy + frame, rc + frame, 0.0), ring(hx + frame, hy + frame, rc + frame, depth * 0.7),
+                         ring(hx + frame * 0.75, hy + frame * 0.75, rc + frame * 0.75, depth),
+                         ring(hx + frame * 0.3, hy + frame * 0.3, rc + frame * 0.3, depth * 0.85),
+                         ring(hx, hy, rc, depth * 0.45)], closed=True)
+    m.cur = zone_face
+    out += m.quad_strip([ring(hx, hy, rc, depth * 0.45), ring(hx * 0.5, hy * 0.5, rc * 0.5, depth * 0.45)], closed=True, cap1=True)
+    return out
+
+
+def mirror():
+    """An over-mantel mirror, 0.9 x 0.55 m: a soft-cornered moulded teak frame, silvered glass. Back on the wall,
+    origin at the bottom."""
+    m = G.Mesh()
+    hx, hy = 0.42, 0.245
+    fs = framed(m, hx, hy, 0.06, 0.035, 0.03, TEAK, MIRROR)
+    m.move(fs, Matrix.Rotation(math.radians(90), 3, "X"), (0, 0, hy + 0.035))
+    return m, [TEAK, MIRROR]
+
+
+def picture():
+    """A framed 1970s print, 0.56 x 0.44 m: a sunset over hills behind glass, a cream mount in a slim teak frame with a
+    gilt slip. Back on the wall (y = 0), origin at the bottom."""
+    m = G.Mesh()
+    w, h, f = 0.56, 0.44, 0.03
+    m.cur = TEAK
+    for lo, hi in (((-w / 2, -0.024, 0.0), (w / 2, 0.0, f)), ((-w / 2, -0.024, h - f), (w / 2, 0.0, h)),
+                   ((-w / 2, -0.024, 0.0), (-w / 2 + f, 0.0, h)), ((w / 2 - f, -0.024, 0.0), (w / 2, 0.0, h))):
+        m.box(lo, hi, bevel=0.004, segments=2)
+    m.cur = BRASS
+    i = f
+    for lo, hi in (((-w / 2 + i, -0.018, i), (w / 2 - i, -0.012, i + 0.006)), ((-w / 2 + i, -0.018, h - i - 0.006), (w / 2 - i, -0.012, h - i)),
+                   ((-w / 2 + i, -0.018, i), (-w / 2 + i + 0.006, -0.012, h - i)), ((w / 2 - i - 0.006, -0.018, i), (w / 2 - i, -0.012, h - i))):
+        m.box(lo, hi)
+    m.cur = DIAL
+    m.box((-w / 2 + f, -0.012, f), (w / 2 - f, -0.008, h - f))
+    m.cur = PRINT
+    m.box((-0.2, -0.0124, 0.075), (0.2, -0.012, 0.365))
+    m.slot, m.cur = 1, GLASS
+    m.face([(-w / 2 + f, -0.019, f), (w / 2 - f, -0.019, f), (w / 2 - f, -0.019, h - f), (-w / 2 + f, -0.019, h - f)], normal=(0, -1, 0))
+    m.slot = 0
+    return m, [TEAK, BRASS, DIAL, PRINT]
+
+
+def plant():
+    """A rubber plant (Ficus elastica) in a burnt-orange glazed pot: two stems, broad glossy leaves spiralling up, the
+    young ones small and upright at the tips. 1.15 m. Centred."""
+    import numpy as _np
+    rng = _np.random.default_rng(1974)
+    m = G.Mesh()
+    m.cur = CERAMIC
+    m.lathe([(0.0, 0.0), (0.1, 0.0), (0.106, 0.01), (0.13, 0.22), (0.142, 0.235), (0.14, 0.248), (0.126, 0.248), (0.12, 0.236)], seg=24)
+    m.cur = SOIL
+    m.lathe([(0.121, 0.215), (0.06, 0.218), (0.0, 0.22)], seg=24)
+    m.cur = LEAF
+    stems = [[(0.0, 0.0, 0.215), (0.01, 0.0, 0.5), (0.03, 0.02, 0.8), (0.04, 0.03, 1.02)],
+             [(-0.02, 0.01, 0.215), (-0.05, 0.0, 0.45), (-0.1, -0.03, 0.66), (-0.12, -0.04, 0.78)]]
+    for path in stems:
+        m.tube(path, 0.008, seg=6)
+    for si, path in enumerate(stems):
+        P = [_np.array(p) for p in path]
+        nleaf = 13 if si == 0 else 9
+        for k in range(nleaf):
+            t = 0.12 + 0.88 * k / (nleaf - 1)
+            seg_f = t * (len(P) - 1)
+            i0 = min(int(seg_f), len(P) - 2)
+            q = P[i0] + (P[i0 + 1] - P[i0]) * (seg_f - i0)
+            young = t > 0.85
+            Lf = (0.15 if young else 0.3 - 0.07 * t) * float(rng.uniform(0.9, 1.1))
+            Wf = Lf * 0.55
+            tilt = math.radians(60 if young else 32 - 22 * (1 - t))
+            phi = math.radians(137.5 * k + si * 60 + float(rng.uniform(-12, 12)))
+            stations = (0.0, 0.12, 0.3, 0.5, 0.7, 0.86, 1.0)
+            L_, M_, R_ = [], [], []
+            for u in stations:
+                half = Wf * 0.5 * max(0.03, math.sin(math.pi * min(0.97, max(0.03, u ** 0.85))) ** 0.6)
+                droop = -0.22 * Lf * u * u * (0.3 if young else 1.0)
+                fold = 0.008 * math.sin(math.pi * u)
+                x = 0.02 + u * Lf
+                L_.append((x, -half, droop))
+                M_.append((x, 0.0, droop + fold))
+                R_.append((x, half, droop))
+            rot = Matrix.Rotation(phi, 3, "Z") @ Matrix.Rotation(-tilt, 3, "Y")
+            from mathutils import Vector as _V
+            T = lambda p: tuple(rot @ _V(p) + _V(tuple(q)))
+            up = rot @ _V((0, 0, 1))
+            for a, b in ((L_, M_), (M_, R_)):
+                for j in range(len(stations) - 1):
+                    quad = [T(a[j]), T(a[j + 1]), T(b[j + 1]), T(b[j])]
+                    m.face(quad, normal=tuple(up))
+                    off = [tuple(_np.array(p) - _np.array(tuple(up)) * 0.0012) for p in quad]
+                    m.face(off, normal=tuple(-up))
+            m.tube([tuple(q), T((0.025, 0.0, 0.0))], 0.003, seg=4)
+    return m, [CERAMIC, SOIL, LEAF]
+
+
+def phone(m, x0, y0, z0):
+    """A GPO 746 dial telephone in ivory (on the hall table): the sloped body, the dial, the handset on its rests and its
+    cord. Built at (x0, y0, z0)."""
+    start = mark(m)
+    m.cur = IVORY
+    prof = [(0.11, 0.0), (0.115, 0.04), (0.11, 0.09), (0.08, 0.105), (0.0, 0.1), (-0.06, 0.085), (-0.1, 0.05), (-0.115, 0.02),
+            (-0.11, 0.0)]
+    m.extrude(prof, (0.0, 0.0, 0.0), (0, 1, 0), (0, 0, 1), -0.09, 0.09)
+    # the dial on the sloping front
+    ang = math.atan2(0.035, 0.04)
+    fs = []
+    m.cur = DIAL
+    fs += m.lathe([(0.043, 0.0), (0.04, 0.002), (0.0, 0.002)], seg=24)
+    m.cur = BLACK
+    for k in range(10):
+        a = math.radians(60 + 30 * k)
+        fs += m.lathe([(0.006, 0.002), (0.0055, 0.0035), (0.0, 0.0035)], seg=8, centre=(0.029 * math.cos(a), 0.029 * math.sin(a), 0))
+    m.cur = CHROMEC
+    fs += m.box((0.03, -0.036, 0.002), (0.036, -0.03, 0.008))
+    m.cur = IVORY
+    fs += m.lathe([(0.015, 0.002), (0.013, 0.005), (0.0, 0.005)], seg=14)
+    m.move(fs, Matrix.Rotation(ang, 3, "X"), (0.0, -0.08, 0.0675))
+    # the handset across the top, its two cups resting on the body
+    m.cur = IVORY
+    m.tube([(-0.1, 0.03, 0.128), (-0.065, 0.03, 0.143), (0.065, 0.03, 0.143), (0.1, 0.03, 0.128)], 0.015, seg=8)
+    for x in (-0.095, 0.095):
+        m.lathe([(0.0, 0.092), (0.026, 0.092), (0.03, 0.104), (0.026, 0.122), (0.014, 0.134)], seg=14, centre=(x, 0.03, 0))
+    # the curly cord, from the handset's end down to the body's side
+    pts = []
+    from mathutils import Vector as _V
+    c0, c1, c2, c3 = _V((-0.1, 0.03, 0.1)), _V((-0.17, 0.0, 0.06)), _V((-0.16, 0.07, 0.01)), _V((-0.09, 0.07, 0.03))
+    N = 70
+    for i in range(N + 1):
+        t = i / N
+        b = c0 * (1 - t) ** 3 + c1 * 3 * t * (1 - t) ** 2 + c2 * 3 * t * t * (1 - t) + c3 * t ** 3
+        pts.append(tuple(b))
+    m.tube(pts[::5], 0.0035, seg=6)        # (a smooth cord: a coiled one folds onto itself in the unique-UV unwrap)
+    m.move(since(m, start), None, (x0, y0, z0))
+
+
+def hall_table():
+    """A teak telephone table, 0.56 x 0.32 x 0.76 m (it fits a council hall's corner): a drawer with a brass knob, a shelf holding the telephone directories,
+    splayed legs; the ivory dial telephone on top. Back on y = 0."""
+    m = G.Mesh()
+    W, D, H = 0.56, 0.32, 0.76
+    m.cur = TEAK
+    m.box((-W / 2, -D, H - 0.024), (W / 2, 0.0, H), bevel=0.006, segments=2)
+    m.box((-W / 2 + 0.03, -D + 0.03, H - 0.13), (W / 2 - 0.03, -0.02, H - 0.024))
+    m.box((-0.18, -D + 0.012, H - 0.118), (0.18, -D + 0.03, H - 0.034), bevel=0.003)
+    fs = cushion(m, W - 0.12, D - 0.08, 0.016, 0.03, 0.004)
+    m.move(fs, None, (0, -D / 2 - 0.005, 0.2))
+    splayed_legs(m, W / 2 - 0.06, (-D + 0.06, -0.05), H - 0.024, 0.018, 0.012, splay=6.0)
+    m.cur = BRASS
+    fs = m.lathe([(0.0, 0.0), (0.012, 0.0), (0.013, 0.012), (0.009, 0.02), (0.0, 0.021)], seg=10)
+    m.move(fs, Matrix.Rotation(math.radians(90), 3, "X"), (0.0, -D + 0.012, H - 0.076))
+    for k, (zone, th) in enumerate(((BOOKD, 0.045), (PAGES, 0.035))):
+        m.cur = zone
+        zz = 0.208 + (0.045 if k else 0.0)
+        fs = m.box((-0.11, -0.15, 0.0), (0.11, 0.15, th))
+        m.move(fs, Matrix.Rotation(math.radians(90 + (4 if k else -3)), 3, "Z"), (-0.03, -D / 2 - 0.005, zz))
+    phone(m, 0.1, -0.15, H)
+    return m, [TEAK, BRASS, BOOKD, PAGES, IVORY, DIAL, BLACK, CHROMEC]
+
+
+def dressing_table():
+    """A teak dressing table, 1.1 x 0.45 x 0.74 m: two pedestals of three drawers round a kneehole drawer, short splayed
+    legs, a soft-cornered mirror swung between two uprights; a lace doily with two scent bottles, a jewellery box. Back
+    on y = 0."""
+    m = G.Mesh()
+    W, D, H, L = 1.1, 0.45, 0.74, 0.12
+    m.cur = TEAK
+    m.box((-W / 2 - 0.01, -D - 0.008, H - 0.025), (W / 2 + 0.01, 0.004, H), bevel=0.008, segments=2)
+    for s in (-1, 1):
+        x0, x1 = sorted((s * W / 2, s * 0.17))
+        m.box((x0, -D + 0.02, L), (x1, 0.0, H - 0.025), bevel=0.004)
+        hh = (H - 0.025 - L - 0.02) / 3
+        for k in range(3):
+            z0 = L + 0.01 + k * hh
+            m.cur = TEAK
+            m.box((x0 + 0.012, -D, z0 + 0.003), (x1 - 0.012, -D + 0.02, z0 + hh - 0.003), bevel=0.003)
+            m.cur = BRASS
+            cx = (x0 + x1) / 2
+            m.box((cx - 0.05, -D - 0.016, z0 + hh / 2 - 0.006), (cx + 0.05, -D, z0 + hh / 2 + 0.006), bevel=0.003)
+        m.cur = TEAK
+        legs_x = (x0 + 0.05, x1 - 0.05)
+        for lx in legs_x:
+            for y, sy in ((-D + 0.06, -1), (-0.06, 1)):
+                leg(m, (lx, y, L), L / 0.99, 0.018, 0.012, (lx > 0) * 6 - (lx < 0) * 6, sy * 5, 8, BRASS)
+    m.box((-0.17, -0.06, H - 0.14), (0.17, 0.0, H - 0.025))                                     # kneehole back rail
+    m.box((-0.165, -D, H - 0.14), (0.165, -D + 0.02, H - 0.028), bevel=0.003)                  # kneehole drawer
+    m.cur = BRASS
+    m.box((-0.05, -D - 0.016, H - 0.09), (0.05, -D, H - 0.078), bevel=0.003)
+    # the mirror between two uprights
+    m.cur = TEAK
+    for s in (-1, 1):
+        m.box((s * 0.36 - 0.018, -0.07, H), (s * 0.36 + 0.018, -0.035, H + 0.62), bevel=0.006, segments=2)
+        m.cur = BRASS
+        fs = m.lathe([(0.0, 0.0), (0.014, 0.0), (0.014, 0.012), (0.0, 0.016)], seg=10)
+        m.move(fs, Matrix.Rotation(math.radians(90 * s), 3, "Y"), (s * 0.378, -0.052, H + 0.4))
+        m.cur = TEAK
+    fs = framed(m, 0.31, 0.25, 0.08, 0.025, 0.022, TEAK, MIRROR)
+    m.move(fs, Matrix.Rotation(math.radians(86), 3, "X"), (0, -0.05, H + 0.4))
+    # on the top
+    zt = H
+    m.cur = LINEN
+    m.lathe([(0.14, zt + 0.0005), (0.13, zt + 0.0015), (0.0, zt + 0.0015)], seg=24, centre=(-0.3, -0.24, 0))
+    m.cur = SMOKED
+    for dx, dy, hgt in ((-0.33, -0.22, 0.12), (-0.25, -0.27, 0.09)):
+        m.lathe([(0.0, zt), (0.03, zt), (0.032, zt + hgt * 0.7), (0.012, zt + hgt * 0.8), (0.01, zt + hgt), (0.0, zt + hgt)],
+                seg=14, centre=(dx, dy, 0))
+        m.cur = BRASS
+        m.lathe([(0.012, zt + hgt), (0.014, zt + hgt + 0.025), (0.0, zt + hgt + 0.03)], seg=10, centre=(dx, dy, 0))
+        m.cur = SMOKED
+    m.cur = TEAK
+    m.box((0.2, -0.3, zt), (0.38, -0.18, zt + 0.08), bevel=0.006, segments=2)
+    m.cur = BRASS
+    m.box((0.28, -0.302, zt + 0.05), (0.3, -0.298, zt + 0.07))
+    return m, [TEAK, BRASS, MIRROR, LINEN, SMOKED]
+
+
+def bedside():
+    """A teak bedside cabinet, 0.42 x 0.36 x 0.5 m on splayed legs: a drawer over an open shelf with a paperback. Back
+    on y = 0."""
+    m = G.Mesh()
+    W, D, H, L = 0.42, 0.36, 0.5, 0.13
+    m.cur = TEAK
+    m.box((-W / 2 - 0.006, -D - 0.006, H - 0.022), (W / 2 + 0.006, 0.004, H), bevel=0.006, segments=2)
+    for s in (-1, 1):
+        x0, x1 = sorted((s * W / 2, s * (W / 2 - 0.016)))
+        m.box((x0, -D, L), (x1, 0.0, H - 0.022))
+    m.box((-W / 2 + 0.016, -D + 0.01, L), (W / 2 - 0.016, 0.0, L + 0.016))
+    m.box((-W / 2 + 0.016, -0.012, L), (W / 2 - 0.016, 0.0, H - 0.022))
+    m.box((-W / 2 + 0.016, -D + 0.01, H - 0.15), (W / 2 - 0.016, -0.012, H - 0.134))
+    m.box((-W / 2 + 0.018, -D - 0.004, H - 0.132), (W / 2 - 0.018, -D + 0.014, H - 0.026), bevel=0.003)
+    m.cur = BRASS
+    m.box((-0.045, -D - 0.018, H - 0.085), (0.045, -D - 0.004, H - 0.073), bevel=0.003)
+    m.cur = BOOKD
+    m.box((-0.12, -D + 0.05, L + 0.016), (0.06, -D + 0.16, L + 0.036))
+    m.cur = TEAK
+    splayed_legs(m, W / 2 - 0.045, (-D + 0.045, -0.045), L, 0.016, 0.011, splay=6.0)
+    return m, [TEAK, BRASS, BOOKD]
+
+
+def bed():
+    """A 1970s single divan bed (3 ft, the iron bed's footprint: 0.91 x 2.0 m, the mattress resting at 0.5 m so
+    SM_HwBedding lies on it as on the iron bed): an olive tweed divan base on recessed teak feet, a teak headboard with a
+    buttoned mustard velour panel at the +Y (pillow) end. Centred on the origin."""
+    m = G.Mesh()
+    W, L, Z = 0.912, 2.0, 0.5
+    m.cur = TWEED
+    m.box((-W / 2 + 0.005, -L / 2, 0.08), (W / 2 - 0.005, L / 2 - 0.05, Z), bevel=0.025, segments=3, skip=("-z",))
+    m.cur = BLACK
+    m.box((-W / 2 + 0.06, -L / 2 + 0.06, 0.0), (W / 2 - 0.06, L / 2 - 0.11, 0.08))          # recessed plinth (shadow)
+    m.cur = TEAK
+    for x in (-W / 2 + 0.1, W / 2 - 0.1):
+        for y in (-L / 2 + 0.1, L / 2 - 0.15):
+            m.lathe([(0.0, 0.0), (0.022, 0.0), (0.026, 0.08), (0.0, 0.08)], seg=10, centre=(x, y, 0))
+    # the headboard: teak frame, padded panel, a rounded cap
+    y0, y1 = L / 2 - 0.045, L / 2
+    for s in (-1, 1):
+        x0, x1 = sorted((s * W / 2, s * (W / 2 - 0.05)))
+        m.box((x0, y0, 0.0), (x1, y1, 1.02), bevel=0.006, segments=2)
+    m.box((-W / 2 + 0.05, y0, Z - 0.05), (W / 2 - 0.05, y1, Z + 0.06), bevel=0.004)
+    m.box((-W / 2 - 0.01, y0 - 0.01, 1.02), (W / 2 + 0.01, y1 + 0.005, 1.05), bevel=0.012, segments=2)
+    m.cur = VELOUR
+    fs = cushion(m, W - 0.1, 1.02 - Z - 0.06, 0.05, 0.03, 0.02, bulge=0.014)
+    for bx in (-0.25, 0.0, 0.25):                                               # buttons
+        fs += m.lathe([(0.012, 0.031), (0.009, 0.038), (0.0, 0.04)], seg=8, centre=(bx, 0.0, 0.0))
+    m.move(fs, Matrix.Rotation(math.radians(90), 3, "X"), (0, y0 - 0.004, (1.02 + Z + 0.06) / 2))
+    return m, [TWEED, BLACK, TEAK, VELOUR]
+
+
+def door_frame():
+    """The flats' inside door frame and architraves, the same as the kit's SM_DoorFrame (opening 1.0 x 2.2 m in a 0.2 m
+    wall, lining faces at x = +/-0.494, architraves to +/-0.6, plinth blocks) so the builder hangs the leaves unchanged,
+    in clean white gloss with a brass strike plate (homes' joinery is kept painted, not the ward's peeling green)."""
+    m = G.Mesh()
+    m.cur = GLOSSW
+    hy = 0.1
+    m.face([(-0.494, -hy, 0.0), (-0.494, hy, 0.0), (-0.494, hy, 2.194), (-0.494, -hy, 2.194)], normal=(1, 0, 0))
+    m.face([(0.494, hy, 0.0), (0.494, -hy, 0.0), (0.494, -hy, 2.194), (0.494, hy, 2.194)], normal=(-1, 0, 0))
+    m.face([(-0.494, -hy, 2.194), (-0.494, hy, 2.194), (0.494, hy, 2.194), (0.494, -hy, 2.194)], normal=(0, 0, -1))
+    m.box((0.481, 0.026, 0.0), (0.4945, 0.07, 2.181), bevel=0.0025, segments=2)
+    m.box((-0.4945, 0.026, 2.181), (0.4945, 0.07, 2.1945), bevel=0.0025, segments=2)
+    arch = [(0.0, 0.0), (0.0, 0.013), (0.0015, 0.0175), (0.005, 0.0205), (0.010, 0.022), (0.03, 0.0218), (0.055, 0.0205),
+            (0.075, 0.0185), (0.088, 0.0165), (0.096, 0.0135), (0.101, 0.0095), (0.104, 0.005), (0.106, 0.0)]
+    Wa = arch[-1][0]
+    for s in (-1, 1):
+        for side in (-1, 1):
+            for (w0, t0), (w1, t1) in zip(arch, arch[1:]):
+                x0, x1 = side * (0.494 + w0), side * (0.494 + w1)
+                y0, y1 = s * (hy + t0), s * (hy + t1)
+                nw, nt = -(t1 - t0), (w1 - w0)
+                m.face([(x0, y0, 0.17), (x1, y1, 0.17), (x1, y1, 2.194 + w1), (x0, y0, 2.194 + w0)], normal=(side * nw, s * nt, 0))
+        for (w0, t0), (w1, t1) in zip(arch, arch[1:]):
+            y0, y1 = s * (hy + t0), s * (hy + t1)
+            nw, nt = -(t1 - t0), (w1 - w0)
+            m.face([(-(0.494 + w0), y0, 2.194 + w0), (0.494 + w0, y0, 2.194 + w0), (0.494 + w1, y1, 2.194 + w1), (-(0.494 + w1), y1, 2.194 + w1)],
+                   normal=(0, s * nt, nw))
+        for side in (-1, 1):
+            xa, xb = sorted((side * 0.489, side * (0.494 + Wa + 0.006)))
+            ya, yb = sorted((s * hy, s * (hy + 0.038)))
+            m.box((xa, ya, 0.0), (xb, yb, 0.19), bevel=0.004, segments=2, skip=("-z",))
+    m.cur = BRASS
+    m.box((0.4925, -0.016, 0.97), (0.4942, 0.016, 1.09), bevel=0.0004)
+    return m, [GLOSSW, BRASS]
+
+
 PROPS = {
     "SM_HwSinkUnit": sink_unit, "SM_HwBaseUnit": base_unit, "SM_HwWallUnit": wall_unit, "SM_HwCooker": cooker,
     "SM_HwSafelight": safelight, "SM_HwKnifeBlock": knife_block, "SM_HwHatchFrame": hatch_frame,
@@ -663,8 +1494,18 @@ PROPS = {
     "SM_HwCurtain": curtain, "SM_HwRug": rug, "SM_HwPhotoFrame": photo_frame,
     "SM_HwWardrobe": wardrobe, "SM_HwChest": chest, "SM_HwBedding": bedding,
     "SM_HwMailboxes": mailboxes, "SM_HwBasin": basin,
+    # the 1970s set (Today's homes)
+    "SM_HwSofa": sofa, "SM_HwArmchair": armchair, "SM_HwTV": television, "SM_HwSideboard": sideboard,
+    "SM_HwCoffeeTable": coffee_table, "SM_HwStandardLamp": standard_lamp, "SM_HwTableLamp": table_lamp,
+    "SM_HwBookcase": bookcase, "SM_HwGasFire": gas_fire, "SM_HwPicture": picture, "SM_HwMirror": mirror,
+    "SM_HwPlant": plant, "SM_HwHallTable": hall_table, "SM_HwDressingTable": dressing_table, "SM_HwBedside": bedside,
+    "SM_HwDoorFrame": door_frame, "SM_HwBed": bed,
 }
-SIZES = {"SM_HwPhotoFrame": 512, "SM_HwKnifeBlock": 512, "SM_HwHatchPanel": 512, "SM_HwKitchenClock": 512, "SM_HwCeilingLight": 512, "SM_HwSafelight": 512}
+SIZES = {"SM_HwPhotoFrame": 512, "SM_HwKnifeBlock": 512, "SM_HwHatchPanel": 512, "SM_HwKitchenClock": 512, "SM_HwCeilingLight": 512, "SM_HwSafelight": 512,
+         "SM_HwPicture": 512, "SM_HwMirror": 512, "SM_HwTableLamp": 512, "SM_HwBedside": 512}
+SEVENTIES = ["SM_HwSofa", "SM_HwArmchair", "SM_HwTV", "SM_HwSideboard", "SM_HwCoffeeTable", "SM_HwStandardLamp", "SM_HwTableLamp",
+             "SM_HwBookcase", "SM_HwGasFire", "SM_HwPicture", "SM_HwMirror", "SM_HwPlant", "SM_HwHallTable",
+             "SM_HwDressingTable", "SM_HwBedside", "SM_HwDoorFrame", "SM_HwBed"]
 
 
 def glass_texture(tex_dir, size=256):
@@ -687,8 +1528,8 @@ def glass_texture(tex_dir, size=256):
 def provenance(name):
     return {"tool": "Blender 4.2 LTS (procedural, scripted by Claude: blender/scripts/harrow/props.py)", "plan": "n/a",
             "licence": "own work", "prompt": "none (no AI generation)",
-            "human_edits": f"Harrow Court hero prop ({name}, Tomorrow's Files P6): modelled to real 1960s dimensions; "
-                           "textures baked from procedural shading (own work)"}
+            "human_edits": f"Harrow Court hero prop ({name}, Tomorrow's Files P6): modelled to real "
+                           f"{'1970s' if name in SEVENTIES else '1960s'} dimensions; textures baked from procedural shading (own work)"}
 
 
 def build(name, bake, out):

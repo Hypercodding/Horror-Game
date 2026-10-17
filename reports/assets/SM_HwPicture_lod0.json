@@ -1,0 +1,33 @@
+{
+  "file": "/Users/latif/Documents/horror-game/builds/assets/SM_HwPicture.blend",
+  "class": "harrow_prop",
+  "passed": true,
+  "errors": [],
+  "warnings": [
+    {
+      "rule": "lods",
+      "message": "LOD1 missing (run make_lods.py)"
+    },
+    {
+      "rule": "lods",
+      "message": "LOD2 missing (run make_lods.py)"
+    },
+    {
+      "rule": "pivot",
+      "message": "SM_HwPicture_LOD0: origin is off-centre in X/Y"
+    }
+  ],
+  "stats": {
+    "triangles": {
+      "LOD0": 442
+    },
+    "texture": {
+      "SM_HwPicture_LOD0[0]": "T_HwPicture_A.png",
+      "SM_HwPicture_LOD0[1]": "T_HarrowGlass_A.png"
+    },
+    "texel_density_px_per_m": 421.4,
+    "provenance": "{\"tool\": \"Blender 4.2 LTS (procedural, scripted by Claude: blender/scripts/harrow/props.py)\", \"plan\": \"n/a\", \"licence\": \"own work\", \"prompt\": \"none (no AI generation)\", \"human_edits\": \"Harrow Court hero prop (SM_HwPicture, Tomorrow's Files P6): modelled to real 1970s dimensions; textures baked from procedural shading (own work)\"}"
+  },
+  "seconds": 0.01,
+  "blender": "4.2.23 LTS"
+}

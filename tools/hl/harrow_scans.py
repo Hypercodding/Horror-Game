@@ -22,16 +22,25 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+from tools.hl import harrow_papers as P
 from tools.hl import scans as S
 
 ROOT = S.ROOT
 OUT = ROOT / "unity/Assets/Art/Environment/Harrow"
 STOREY = 3.0
 
+# How tired each wall is (1 = the full P6 ageing: rising damp, soot, stains). Owner review 2026-10-17: Today is homes
+# people keep and a block the porter keeps, so the flats are clean and the halls only worn; the basement stays tired.
+WEAR = {"HarrowWallHall": 0.35, "HarrowWallWet": 0.2, "HarrowWallFlat": 0.08, "HarrowWallPaperB": 0.08,
+        "HarrowWallPaint": 0.08, "HarrowWallBare": 1.0}
+
 # set -> (poly haven id, px, tile size in metres (u, v), kind)
 SETS = {
     "HarrowWallHall": ("plastered_wall_04", 2048, (3.0, 3.0), "wall"),        # corridors, stair, lobby: cream over a green gloss dado
-    "HarrowWallFlat": ("decrepit_wallpaper", 2048, (3.0, 3.0), "wall"),       # flats' rooms: old wallpaper, damp blooms
+    "HarrowWallFlat": ("plastered_wall_04", 2048, (3.0, 3.0), "wall"),        # flats' rooms: 1970s geometric paper (harrow_papers)
+    "HarrowWallPaperB": ("plastered_wall_04", 2048, (3.0, 3.0), "wall"),      # flats' rooms: sage regency stripe
+    "HarrowWallPaint": ("plastered_wall_04", 1024, (3.0, 3.0), "wall"),       # flats' rooms: plain magnolia emulsion
+    "HarrowCeiling": ("plastered_wall_04", 1024, (3.0, 3.0), "ceiling"),      # every indoor ceiling: white emulsion
     "HarrowWallWet": ("plastered_wall_04", 2048, (3.0, 3.0), "wall"),         # kitchens, bathrooms: gloss eau-de-nil, grease, mould
     "HarrowWallBare": ("concrete_wall_008", 1024, (3.0, 3.0), "wall"),        # basement and roof structures: limewashed block, damp
     "HarrowLino": ("linoleum_brown", 2048, (2.0, 2.0), "floor"),              # polished corridor and hall lino
@@ -111,8 +120,8 @@ def wall(name: str, a: np.ndarray, r: np.ndarray, n: np.ndarray, seed: int):
     paint_h = np.zeros((px, px), np.float32)                            # paint layer height (for the normal relief)
 
     if name == "HarrowWallHall":
-        upper = rgb("#BDAE8A")                      # magnolia gone to nicotine
-        dado = rgb("#2C3A30")                       # municipal green gloss
+        upper = rgb("#D6CBAE")                      # magnolia, a little yellowed
+        dado = rgb("#3E5444")                       # municipal green gloss
         line = rgb("#3A2A1E")                       # the brown line painted along the dado's top
         top_dado = 1.2 + (fine - 0.5) * 0.004
         is_dado = (h < top_dado).astype(np.float32)
@@ -123,51 +132,43 @@ def wall(name: str, a: np.ndarray, r: np.ndarray, n: np.ndarray, seed: int):
         rough = rough * (1 - is_dado) + (0.28 + 0.12 * mid) * is_dado
         # chips in the gloss where shoulders, trolleys and boots hit (the cream undercoat shows, then plaster)
         hit = ss(0.0, 0.05, h) * (1 - ss(0.45, 0.6, h)) * 0.8 + np.exp(-((h - 1.0) / 0.12) ** 2) * 0.6 + np.exp(-((h - top_dado) / 0.03) ** 2) * 0.8
-        chip = blot(px, 0.006, seed + 4, 0.95 - hit * 0.08, 0.02) * is_dado
+        chip = blot(px, 0.006, seed + 4, 0.97 - hit * 0.04, 0.02) * is_dado
         under = paint(a, rgb("#4E5446"), 0.4)            # the older, paler green coat under the gloss
         col = col * (1 - chip[..., None]) + under * chip[..., None]
         rough = rough * (1 - chip) + 0.8 * chip
         paint_h += is_dado * (1 - chip) * 0.6
         # scuffs: dark rubber marks along the bottom of the dado
         scuff = blot(px, 0.004, seed + 5, 0.72, 0.04, aniso=(0.25, 1.0)) * ss(0.02, 0.06, h) * (1 - ss(0.25, 0.4, h))
-        col = col * (1 - 0.55 * scuff[..., None])
+        col = col * (1 - 0.3 * scuff[..., None])
         # hands along the wall at 0.9-1.5 m above the dado: a greasy grey band in the cream
         hands = S.periodic_noise(px, 0.02, seed + 6) * np.exp(-((h - 1.4) / 0.22) ** 2) * 0.12   # a faint grey band, no shapes
-        col = col * (1 - hands[..., None] * 0.35)
+        col = col * (1 - hands[..., None] * 0.15)
         rough = rough - hands * 0.15
         damp_top = 0.38
     elif name == "HarrowWallWet":
-        colour = rgb("#AEB8A0")                     # eau-de-nil gloss, kitchens and bathrooms
+        colour = rgb("#C2CCB2")                     # eau-de-nil gloss, kitchens and bathrooms
         col = paint(a, colour, 0.25)
         rough = 0.38 + 0.14 * mid
         # grease and steam: darker and yellower toward the ceiling, streaked down
-        grease = ss(1.6, 2.6, h) * (0.45 + 0.55 * big) * 0.45 + ss(0.6, 0.85, streak) * ss(1.3, 2.4, h) * 0.3
+        grease = (ss(1.6, 2.6, h) * (0.45 + 0.55 * big) * 0.45 + ss(0.6, 0.85, streak) * ss(1.3, 2.4, h) * 0.3) * WEAR[name]
         col = col * (1 - grease[..., None] * 0.35) + rgb("#7A6A3E") * grease[..., None] * 0.18
         rough = rough + grease * 0.25
         # black mould spotting in the top band and the lower corners' damp
-        mould = blot(px, 0.003, seed + 7, 0.66, 0.05) * blot(px, 0.1, seed + 8, 0.55, 0.15) * ss(2.0, 2.55, h)
+        mould = blot(px, 0.003, seed + 7, 0.66, 0.05) * blot(px, 0.1, seed + 8, 0.55, 0.15) * ss(2.0, 2.55, h) * WEAR[name]
         col = col * (1 - mould[..., None] * 0.35)
-        chip = blot(px, 0.005, seed + 4, 0.88, 0.02) * (0.4 + 0.6 * ss(0.0, 0.3, 1.2 - np.abs(h - 1.0)))
+        chip = blot(px, 0.005, seed + 4, 0.88, 0.02) * (0.4 + 0.6 * ss(0.0, 0.3, 1.2 - np.abs(h - 1.0))) * WEAR[name] * 2
         col = col * (1 - chip[..., None]) + paint(a, rgb("#C9C2A8"), 0.5) * chip[..., None]
         rough = rough * (1 - chip) + 0.8 * chip
         paint_h += (1 - chip) * 0.5
         damp_top = 0.32
-    elif name == "HarrowWallFlat":
-        # the scan is old paper already: warm it toward a 1960s cream ground, keep its stains and seams
-        col = S.desaturate(a, 0.35) * rgb("#E2D6B8") * 1.08
-        rough = 0.82 + 0.1 * fine
-        # paper lifting at the seams (every 0.53 m, a roll's width): a light edge and a shadow
-        u = (np.arange(px, dtype=np.float32) + 0.5) / px * 3.0
-        seam = np.exp(-(((u % 0.53) - 0.0) / 0.004) ** 2)[None, :] + np.exp(-(((u % 0.53) - 0.53) / 0.004) ** 2)[None, :]
-        lift = seam * blot(px, 0.06, seed + 9, 0.6, 0.15)
-        col = col * (1 - 0.25 * lift[..., None])
-        paint_h += lift * 0.5
-        # brown water stains with tide lines, blooming down from the ceiling and out of the corners
-        bloom = blot(px, 0.12, seed + 10, 0.58 - 0.18 * ss(1.8, 2.6, h), 0.06) * ss(1.2, 2.5, h)
-        col = col * (1 - bloom[..., None] * 0.1) + rgb("#8A6A3A") * (bloom * 0.06)[..., None]
-        tide = rim(bloom, 9)
-        col = col * (1 - tide[..., None] * 0.18)
-        damp_top = 0.42
+    elif name in P.PAPERS:
+        # printed paper (or emulsion) on the scan's fine grain only: the scan's blotches are filtered out
+        col, ink = P.PAPERS[name](px, P.grain(a), seed)
+        rough = 0.78 + 0.08 * fine - ink * 0.15
+        seam = P.seams(px, 0.5 if name != "HarrowWallPaperB" else 0.75)
+        col = col * (1 - 0.06 * seam[..., None])
+        paint_h += ink + seam * 0.15
+        damp_top = 0.3
     else:                                           # HarrowWallBare: limewashed block, the basement and roof rooms
         col = paint(a, rgb("#A8A496"), 0.55)
         rough = np.clip(r * 0.6 + 0.35, 0, 1)
@@ -180,12 +181,14 @@ def wall(name: str, a: np.ndarray, r: np.ndarray, n: np.ndarray, seed: int):
     damp = 1 - ss(edge - 0.06, edge, h)
     tide = np.exp(-((h - edge) / 0.02) ** 2) * (0.3 + 0.4 * mid)
     salt = blot(px, 0.01, seed + 12, 0.68, 0.18) * damp * ss(0.05, 0.2, edge - h)
+    w = WEAR[name]
+    damp, tide, salt = damp * w, tide * w, salt * w
     col = col * (1 - damp[..., None] * 0.15) * (1 - tide[..., None] * 0.25)
     col = col + rgb("#5A4426") * (tide * 0.06)[..., None] + rgb("#E6E2D6") * (salt * 0.1)[..., None]
     rough = rough * (1 - damp) + (rough * 0.85 + 0.15) * damp
     paint_h -= salt * 0.4                            # paint blistered off by the salts
     # dust and soot under the ceiling (2.45-2.75 m) and dirt run-down below it
-    soot = ss(2.35, 2.7, h) * (0.4 + 0.6 * big) * 0.25 + ss(0.62, 0.8, streak) * ss(1.5, 2.6, h) * 0.12
+    soot = (ss(2.35, 2.7, h) * (0.4 + 0.6 * big) * 0.25 + ss(0.62, 0.8, streak) * ss(1.5, 2.6, h) * 0.12) * w
     col = col * (1 - soot[..., None] * 0.4)
     n = relief(n, np.clip(paint_h, -1, 1), 2.0)
     return np.clip(col, 0, 1), np.clip(rough, 0.04, 1), n
@@ -252,11 +255,14 @@ def trim(name: str, a: np.ndarray, r: np.ndarray, n: np.ndarray, seed: int):
         a = S.tint(a, (0.16, 0.25, 0.2), 0.55) * 0.75
         r = np.clip(r * 0.8, 0.12, 1)
     elif name == "HarrowGloss":
-        # skirting and architrave gloss: dark brown over the scan's peeling layers (they show as the cream underneath)
+        # skirting, architraves and window frames: white gloss kept up by the tenants (owner review 2026-10-17), the
+        # scan's grain as brush marks only, a few small knocks showing the older brown coat
         l = lum(a)[..., None]
-        top = l < np.quantile(l, 0.62)
-        a = np.where(top, rgb("#3B2A20") * (0.75 + 0.5 * l / (l.mean() + 1e-3)), S.desaturate(a, 0.5) * rgb("#D8CBA8") * 1.1)
-        r = np.where(top[..., 0], 0.3 + r * 0.2, r)
+        rel = np.clip(l / (l.mean() + 1e-3), 0.8, 1.2)
+        knock = l > np.quantile(l, 0.985)
+        a = np.where(knock, rgb("#6A4A34"), rgb("#E9E4D6") * (0.94 + 0.06 * rel))
+        r = np.where(knock[..., 0], 0.6, 0.22 + 0.06 * (rel[..., 0] - 1))
+        n = n * 0.15 + np.array([0.5, 0.5, 1.0], np.float32) * 0.85      # fresh gloss levels the old flaking
     return np.clip(a, 0, 1), np.clip(r, 0.04, 1), n
 
 
@@ -272,13 +278,18 @@ def build(name: str, out: Path):
     seed = sum(map(ord, name))
     if kind == "wall":
         a, r, n = wall(name, a, r, n, seed)
+    elif kind == "ceiling":
+        a, h = P.ceiling(px, P.grain(a), seed)
+        r = np.full(r.shape, 0.9, np.float32)
+        n = relief(np.broadcast_to(np.array([0.5, 0.5, 1.0], np.float32), n.shape).copy(), h, 1.5)
     elif kind == "floor":
         a, r, n = floor(name, a, r, n, seed)
     else:
         a, r, n = trim(name, a, r, n, seed)
     if "ao" in maps:
         ao = S.load(maps["ao"][0], px, "L")[..., None]
-        a = a * (0.4 + 0.6 * ao)
+        clean = name in P.PAPERS or kind == "ceiling"        # a smooth papered or painted face: only a trace of the scan's AO
+        a = a * ((0.9 + 0.1 * ao) if clean else (0.4 + 0.6 * ao))
     out.mkdir(parents=True, exist_ok=True)
     S.save(a, out / f"T_{name}_A.png")
     S.save(n, out / f"T_{name}_N.png")
@@ -287,7 +298,8 @@ def build(name: str, out: Path):
     S.save(ms, out / f"T_{name}_MS.png", "RGBA")
     note = (f"from {asset}: resized to {px} for a {size[0]:.2f} x {size[1]:.2f} m tile, AO multiplied into albedo; painted and aged by "
             f"script for Harrow Court ({kind}: " + {"wall": "paint colours, dado, chips, rising damp, stains by height in the storey",
-                                                   "floor": "recolour, wear, grime, stains", "trim": "repaint, wear"}[kind] + ")")
+                                                   "floor": "recolour, wear, grime, stains", "trim": "repaint, wear",
+                                                   "ceiling": "fine grain only, white emulsion"}[kind] + ")")
     if out.resolve() == OUT.resolve():              # provenance only for what ships (a scratch --out is a preview)
         for m in ("A", "N", "MS"):
             p = out / f"T_{name}_{m}.png"

@@ -24,6 +24,16 @@ namespace HollowLaws.EditorTools.Harrow
             ["HarrowWallHall"] = 3f, ["HarrowWallFlat"] = 3f, ["HarrowWallWet"] = 3f, ["HarrowWallBare"] = 3f,
             ["HarrowLino"] = 2f, ["HarrowTerrazzo"] = 2f, ["HarrowParquet"] = 3.4f, ["HarrowKitchenLino"] = 1.99f,
             ["HarrowStair"] = 3f, ["HarrowRail"] = 1f, ["HarrowGloss"] = 0.762f, ["HarrowBrick"] = 1f,
+            ["HarrowWallPaperB"] = 3f, ["HarrowWallPaint"] = 3f, ["HarrowCeiling"] = 3f,
+        };
+
+        /// <summary>Each flat's own choice of paper for its dry rooms (owner review 2026-10-17: homes, not a ward). 2B, the
+        /// case's flat, has the geometric; the others vary so no two neighbours match.</summary>
+        private static readonly Dictionary<string, string> FlatPaper = new Dictionary<string, string>
+        {
+            ["2b"] = "HarrowWallFlat", ["2a"] = "HarrowWallPaperB", ["2d"] = "HarrowWallPaint",
+            ["1a"] = "HarrowWallPaperB", ["1b"] = "HarrowWallFlat", ["1c"] = "HarrowWallPaint",
+            ["g1"] = "HarrowWallPaperB", ["3d"] = "HarrowWallPaint",
         };
 
         public static bool IsHarrow(string name) => name.StartsWith("Harrow");
@@ -154,7 +164,9 @@ namespace HollowLaws.EditorTools.Harrow
             if (r.Def.Kind == "corridor" || r.Def.Kind == "stairs" || r.Def.Kind == "entry" || r.Id == "room.lobby" || r.Id == "room.g_hall") return "HarrowWallHall";
             string k = Kind(r);
             if (k == "kitchen" || k == "bath" || k == "darkroom") return "HarrowWallWet";
-            return "HarrowWallFlat";
+            string id = r.Id.Substring(5);
+            string flat = id.Contains('_') ? id.Substring(0, id.IndexOf('_')) : id;
+            return FlatPaper.TryGetValue(flat, out var paper) ? paper : "HarrowWallPaint";
         }
 
         /// <summary>The floor finish of a room (replaces HarrowGeometry's greybox choice).</summary>

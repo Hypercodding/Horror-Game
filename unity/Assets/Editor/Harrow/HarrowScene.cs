@@ -29,6 +29,7 @@ namespace HollowLaws.EditorTools.Harrow
             go.transform.SetPositionAndRotation(pos, Quaternion.Euler(0, yaw + (HarrowProps.FacesPlusZ(model) ? 180f : 0f), 0));
             if (name != null) go.name = name;
             statics?.Add(go);
+            if (model == "SM_HwCurtain") HarrowProps.Placed.Add(go);     // cloth hanging in a window bay: probe-lit, as the furniture
             return go;
         }
 
@@ -220,10 +221,12 @@ namespace HollowLaws.EditorTools.Harrow
         public static void Probes(WorldMap map, int floor, bool core, Transform parent)
         {
             var pts = new List<Vector3>();
+            var air = new List<Rect>();
             float y0 = HarrowGeometry.Base(floor);
             foreach (var r in map.Rooms.Where(r => r.Floor == floor && HarrowGeometry.IsCore(r) == core && !HarrowGeometry.IsShut(r)))
             {
                 if (r.Def.Kind == "lift" || r.Id == "room.lift_pit") continue;
+                air.Add(new Rect(r.X + 0.15f, r.Y + 0.15f, r.W - 0.3f, r.D - 0.3f));
                 int nx = Mathf.Max(1, Mathf.RoundToInt((r.W - 0.6f) / 1.4f)), nz = Mathf.Max(1, Mathf.RoundToInt((r.D - 0.6f) / 1.4f));
                 float top = r.Def.Outdoor ? 2.4f : HarrowGeometry.Clear(r) - 0.3f;
                 for (int i = 0; i <= nx; i++)
@@ -234,6 +237,20 @@ namespace HollowLaws.EditorTools.Harrow
                             pts.Add(new Vector3(x, y0 + h, z));
                     }
             }
+            // a probe inside a wardrobe, bookcase or curtain fold reads black and darkens whatever samples it (owner QA
+            // 2026-10-17): keep only probes in the room's air, plus a ring of probes just in front of each tall piece
+            var solids = HarrowProps.Placed.Where(go => go != null)
+                .SelectMany(go => go.GetComponentsInChildren<Renderer>()).Select(r => r.bounds).ToList();
+            bool Inside(Vector3 p) => solids.Any(b => { var e = b; e.Expand(0.1f); return e.Contains(p); });
+            var front = new List<Vector3>();
+            foreach (var b in solids.Where(b => b.size.y > 0.9f))
+                foreach (var d in new[] { Vector3.forward, Vector3.back, Vector3.left, Vector3.right })
+                {
+                    var q = b.center + Vector3.Scale(d, b.extents + Vector3.one * 0.25f);
+                    foreach (float h in new[] { 0.5f, 1.4f })
+                        front.Add(new Vector3(q.x, b.min.y + h, q.z));
+                }
+            pts = pts.Where(p => !Inside(p)).Concat(front.Where(p => !Inside(p) && air.Any(a => a.Contains(new Vector2(p.x, p.z))))).ToList();
             if (pts.Count == 0) return;
             var g = new GameObject($"LightProbes_L{floor}_{(core ? "Core" : "Level")}").AddComponent<LightProbeGroup>();
             g.transform.SetParent(parent, false);

@@ -230,7 +230,8 @@ namespace HollowLaws.Game.Story
             var f = HudLayout.Current;
             HudLayout.Apply(_clockCard, HudLayout.FitTop(f, HudLayout.RibbonY, 74f, 360f, Rect.zero), f);
             HudLayout.Apply(_objCard, HudLayout.FitTop(f, HudLayout.RibbonY + 98f, 92f, 900f, Rect.zero), f);
-            HudLayout.Apply(_toastCard, HudLayout.FitBottom(f, HudLayout.ReviveY + 110f, 64f, 900f), f);
+            // the bottom-centre strip between the stick and the crouch button: never under the interaction prompt (owner QA 2026-10-17)
+            HudLayout.Apply(_toastCard, HudLayout.FitBottom(f, 64f, 64f, 900f), f);
             if (m.Minute != _clockMinute || _shownClock == null)
             {
                 _clockMinute = m.Minute;

@@ -36,7 +36,16 @@ namespace HollowLaws.Game.Harrow
 
         public bool IsLoaded(int floor) => floor >= 0 && floor < Levels && _loaded[floor];
 
-        private void Awake() => Instance = this;
+        private void Awake()
+        {
+            Instance = this;
+            // a streamed level brings its own light probes; Unity only uses them once they are merged into the loaded set.
+            // Without this, people, the Echo and the furniture in a flat were lit by the core's corridor probes (owner QA
+            // 2026-10-17: furniture and curtains near-black in lit rooms). Async: no hitch on the main thread.
+            LightProbes.needsRetetrahedralization += Retetrahedralize;
+        }
+
+        private static void Retetrahedralize() => LightProbes.TetrahedralizeAsync();
 
         private void Start()
         {
@@ -127,6 +136,7 @@ namespace HollowLaws.Game.Harrow
 
         private void OnDestroy()
         {
+            LightProbes.needsRetetrahedralization -= Retetrahedralize;
             if (Instance == this) Instance = null;
             // the core is leaving (SceneFlow unloads it): take the level sections with it, or they would stay behind
             for (int f = 0; f < Levels; f++)

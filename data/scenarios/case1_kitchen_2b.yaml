@@ -608,6 +608,7 @@ people:
     home: room.1a_hall
     start_room: room.1a_hall
     trust: -1
+    speed: 0.45            # an elderly pace near the motion-capture walk (feet slid at 1.4 m/s, owner QA 2026-10-17)
     awareness: {sight_m: 6, hear_m: 9, peephole: room.1_corridor}
     schedule:
       - {from: "21:00", to: "23:40", room: room.1a_hall}
@@ -664,6 +665,7 @@ people:
     home: room.2a_living
     start_room: room.2a_living
     trust: 0
+    speed: 0.45            # an elderly pace near the motion-capture walk (feet slid at 1.4 m/s, owner QA 2026-10-17)
     awareness: {sight_m: 6, hear_m: 5}
     schedule:
       - {from: "21:00", to: "23:40", room: room.2a_living}

@@ -127,9 +127,9 @@ namespace HollowLaws.Game.Story
             var view = HollowLaws.Game.People.PeopleCatalog.Spawn(id, transform, 7919 * (index + 3) + 11);
             if (view == null) return Make("Person_" + id, color, 1.72f, label);
             view.gameObject.name = "Person_" + id;
-            var b = Make("Tag_" + id, color, 1.72f, label);
-            foreach (var r in b.Root.GetComponentsInChildren<MeshRenderer>())             // only the name tag stays
-                if (r.GetComponent<TextMesh>() == null) Destroy(r.gameObject);
+            // a real person wears no caption (owner QA 2026-10-17: the tag floated over the task card); TALK names them
+            var b = Make("Anchor_" + id, color, 1.72f, null);
+            foreach (var r in b.Root.GetComponentsInChildren<MeshRenderer>()) Destroy(r.gameObject);
             b.View = view;
             return b;
         }
