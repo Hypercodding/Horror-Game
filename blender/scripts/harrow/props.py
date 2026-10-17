@@ -27,7 +27,7 @@ import gold as G  # noqa: E402
 TEX = G.ROOT / "unity/Assets/Art/Environment/Harrow/Props"
 
 # zones (shared by every prop; each prop's shader reads the ones it uses)
-ENAMEL, STEEL, CHROME, BLACK, LAMINATE, ALU, WOOD, PAINT, RUBBER, DIAL, HANDS, RED, BRASS, OPAL, FILTER, BAKELITE, GLASS = range(17)
+ENAMEL, STEEL, CHROME, BLACK, LAMINATE, ALU, WOOD, PAINT, RUBBER, DIAL, HANDS, RED, BRASS, OPAL, FILTER, BAKELITE, GLASS, DOOR, DOORIN, FABRIC, RUG, PHOTO = range(22)
 
 # zone -> (colour, second colour, roughness, metallic, chip amount (paint off to the under colour), under colour)
 LOOK = {
@@ -47,6 +47,11 @@ LOOK = {
     OPAL: ("#E7E1D3", "#DCD5C4", 0.25, 0.0, 0.0, "#E7E1D3"),
     FILTER: ("#4A0806", "#5C0B08", 0.2, 0.0, 0.0, "#4A0806"),
     BAKELITE: ("#2A1A12", "#3A2418", 0.3, 0.0, 0.1, "#5A3A28"),
+    DOOR: ("#3E211B", "#4A2A22", 0.3, 0.0, 0.18, "#B8AC8E"),          # council front-door gloss, oxblood; cream undercoat in chips
+    DOORIN: ("#CFC6AE", "#C2B89E", 0.38, 0.0, 0.12, "#8C7A5C"),       # flats' inside doors: cream gloss gone yellow
+    FABRIC: ("#5E4A26", "#7A6232", 0.85, 0.0, 0.0, "#5E4A26"),        # mustard-brown curtain print, sun-faded at the edges
+    RUG: ("#5A1E1A", "#6E2A22", 0.9, 0.0, 0.0, "#5A1E1A"),            # worn wool rug: red field, navy and cream borders
+    PHOTO: ("#3A3632", "#8E8576", 0.35, 0.0, 0.0, "#3A3632"),         # a black-and-white photograph under glass
 }
 GLOW = {OPAL: ("#FFE6C2", 1.0), FILTER: ("#FF1A0A", 1.0)}           # what lights up (emission map)
 
@@ -82,6 +87,26 @@ def shader_for(zones):
             if k == WOOD:       # grain along X
                 grain = S.noise(40.0, S.scale3(0.15, 6.0, 6.0), 6.0, 0.6, 1.5)
                 base = S.mix(srgb(c0), srgb(c1), grain)
+            if k == FABRIC:     # a 1960s print: staggered ovals, woven, faded where the sun reaches the leading edge
+                motif = S.ss(0.32, 0.28, S.voronoi(14.0, S.scale3(1.0, 1.0, 0.7)))
+                base = S.mix(base, srgb("#2E2414"), S.mul(motif, 0.55))
+                weave = S.noise(1200.0, None, 2.0, 0.5)
+                base = S.mix(base, srgb("#9A8A60"), S.add(S.mul(weave, 0.08), S.mul(S.ss(0.6, 0.9, S.noise(3.0)), 0.25)))
+            if k == RUG:        # field, two borders, a medallion; the pile worn to the weft down the middle
+                ax, ay = S.m("ABSOLUTE", S.x), S.m("ABSOLUTE", S.y)
+                edge_d = S.m("MINIMUM", S.m("SUBTRACT", 0.7, ax), S.m("SUBTRACT", 1.0, ay))
+                band1 = S.mul(S.ss(0.05, 0.06, edge_d), S.ss(0.16, 0.15, edge_d))
+                band2 = S.mul(S.ss(0.19, 0.2, edge_d), S.ss(0.25, 0.24, edge_d))
+                medal = S.ss(0.36, 0.33, S.m("ADD", ax, S.mul(ay, 0.6)))
+                base = S.mix(base, srgb("#1E2438"), band1)
+                base = S.mix(base, srgb("#B9AA88"), S.mul(band2, 0.8))
+                base = S.mix(base, srgb("#1E2438"), S.mul(medal, 0.7))
+                worn = S.mul(S.ss(0.5, 0.0, ax), S.ss(0.8, 0.2, ay), S.ss(0.3, 0.7, n1))
+                base = S.mix(base, srgb("#8F8370"), S.mul(worn, 0.45))
+            if k == PHOTO:      # a soft black-and-white figure group (no one you could name), silvered at the edges
+                blobs = S.ss(0.45, 0.6, S.noise(9.0, None, 2.0, 0.4))
+                base = S.mix(srgb("#C9C0AE"), srgb("#2A2622"), blobs)
+                base = S.mix(base, srgb("#6E6A60"), S.mul(S.noise(30.0), 0.25))
             if chip_amt > 0:
                 wear = S.add(S.mul(edge, 0.7), S.mul(S.ss(0.12, 0.0, z), 0.3))
                 chip = S.mul(S.ss(0.66, 0.7, S.add(S.mul(n1, 0.85), S.mul(wear, chip_amt * 1.6))), 1.0)
@@ -408,13 +433,116 @@ def kitchen_table():
     return m, [LAMINATE, ALU, ENAMEL, CHROME, RUBBER]
 
 
+def flat_door(front=True):
+    """A flat's door leaf, same axes as the kit's SM_DoorLeaf (hinge on the origin, the leaf toward +X, 0.974 x 2.17 m,
+    45 mm, both faces at y = +/-0.0225) so DoorView hangs it unchanged. Flush ply faces with a planted bead making two
+    panels. The front door: brass letter plate at 1.0 m, a peephole at 1.5 m, a Yale night latch above a brass knob, on
+    both faces (inside: the latch's case). Inside doors: a brass knob only."""
+    m = G.Mesh()
+    X0, X1, Z0, Z1, T = 0.003, 0.977, 0.006, 2.176, 0.0225
+    zone = DOOR if front else DOORIN
+    m.cur = zone
+    m.box((X0, -T, Z0), (X1, T, Z1), bevel=0.003)
+    for s in (-1, 1):
+        for (a, b) in ((0.12, 0.85), (0.98, 2.04)):            # two planted-bead panels
+            x0, x1 = 0.12, 0.857
+            for lo, hi in (((x0, a), (x1, a + 0.018)), ((x0, b - 0.018), (x1, b)), ((x0, a), (x0 + 0.018, b)), ((x1 - 0.018, a), (x1, b))):
+                y0, y1 = (T, T + 0.007) if s > 0 else (-T - 0.007, -T)
+                m.box((lo[0], y0, lo[1]), (hi[0], y1, hi[1]), bevel=0.002)
+        y = T if s > 0 else -T
+        m.cur = BRASS
+        # knob on a rose (60 mm backset from the latch edge)
+        kx = X1 - 0.065
+        fs = m.lathe([(0.0, 0.0), (0.028, 0.0), (0.029, 0.004), (0.012, 0.008), (0.009, 0.03), (0.024, 0.045), (0.026, 0.06), (0.018, 0.07), (0.0, 0.072)], seg=16)
+        m.move(fs, Matrix.Rotation(math.radians(-90 if s > 0 else 90), 3, "X"), (kx, y, 0.98))
+        if front:
+            # letter plate with its flap
+            m.box((0.37, y if s > 0 else y - 0.006, 1.02), (0.63, y + 0.006 if s > 0 else y, 1.075), bevel=0.002)
+            m.cur = BLACK
+            m.box((0.39, y + (0.0062 if s > 0 else -0.0068), 1.035), (0.61, y + (0.0068 if s > 0 else -0.0062), 1.06))
+            m.cur = BRASS
+            # peephole: a brass ring with a dark lens
+            fs = m.lathe([(0.0, 0.0), (0.011, 0.0), (0.011, 0.004), (0.006, 0.006), (0.0, 0.006)], seg=12)
+            m.move(fs, Matrix.Rotation(math.radians(-90 if s > 0 else 90), 3, "X"), (0.49, y, 1.52))
+            m.cur = BLACK
+            fs = m.lathe([(0.0, 0.0061), (0.0055, 0.0061)], seg=12)
+            m.move(fs, Matrix.Rotation(math.radians(-90 if s > 0 else 90), 3, "X"), (0.49, y, 1.52))
+            # Yale night latch: the cylinder outside, the case inside
+            m.cur = BRASS
+            if s < 0:
+                fs = m.lathe([(0.0, 0.0), (0.017, 0.0), (0.016, 0.01), (0.0, 0.012)], seg=14)
+                m.move(fs, Matrix.Rotation(math.radians(90), 3, "X"), (kx, y, 1.32))
+            else:
+                m.box((kx - 0.045, y, 1.27), (kx + 0.03, y + 0.028, 1.37), bevel=0.003)
+        m.cur = zone
+    return m, [zone, BRASS, BLACK]
+
+
+def curtain():
+    """One floor-length curtain panel, 0.75 m gathered on a rail: pleated folds deepest at the top, hanging slack at
+    the hem. Back toward the wall (y = 0), origin at the hem."""
+    import bmesh
+    m = G.Mesh()
+    m.cur = FABRIC
+    nx, nz, W, H = 48, 18, 0.75, 2.38
+    rows = []
+    for j in range(nz + 1):
+        t = j / nz
+        z = 0.02 + H * t
+        amp = 0.035 + 0.02 * t
+        rows.append([(W * i / nx - W / 2, -0.06 - amp * (0.5 + 0.5 * math.sin(2 * math.pi * 7 * i / nx + 0.3 * math.sin(3 * t))), z) for i in range(nx + 1)])
+    # front and back sheets (both seen: from the room and through the glass)
+    m.quad_strip(rows)
+    back = [[(x, y + 0.004, z) for (x, y, z) in r] for r in rows]
+    fs = m.quad_strip(back)
+    for f in fs:
+        f.normal_flip()
+    # the rail and its end finials
+    m.cur = BRASS
+    m.tube([(-W / 2 - 0.06, -0.07, H + 0.06), (W / 2 + 0.06, -0.07, H + 0.06)], 0.009, seg=10)
+    return m, [FABRIC, BRASS]
+
+
+def rug():
+    """A worn wool rug, 1.4 x 2.0 m, 8 mm pile, a fringe at the short ends. Centred on the origin."""
+    m = G.Mesh()
+    m.cur = RUG
+    m.box((-0.7, -1.0, 0.0), (0.7, 1.0, 0.008), bevel=0.003)
+    m.cur = DIAL
+    for sy in (-1, 1):
+        for i in range(28):
+            x = -0.68 + i * 0.05
+            m.box((x - 0.006, sy * 1.0 - (0.04 if sy < 0 else 0), 0.0), (x + 0.006, sy * 1.0 + (0.04 if sy > 0 else 0), 0.003))
+    return m, [RUG, DIAL]
+
+
+def photo_frame():
+    """A framed black-and-white photograph for a wall, 0.3 x 0.4 m: a dark stained moulding, a cream mount, glass.
+    Back on the wall (y = 0), origin at the bottom."""
+    m = G.Mesh()
+    m.cur = WOOD
+    w, h, f = 0.3, 0.4, 0.025
+    for lo, hi in (((-w / 2, -0.02, 0.0), (w / 2, 0.0, f)), ((-w / 2, -0.02, h - f), (w / 2, 0.0, h)),
+                   ((-w / 2, -0.02, 0.0), (-w / 2 + f, 0.0, h)), ((w / 2 - f, -0.02, 0.0), (w / 2, 0.0, h))):
+        m.box(lo, hi, bevel=0.003)
+    m.cur = DIAL
+    m.box((-w / 2 + f, -0.012, f), (w / 2 - f, -0.006, h - f))
+    m.cur = PHOTO
+    m.box((-0.07, -0.0125, 0.1), (0.07, -0.012, 0.3))
+    m.slot, m.cur = 1, GLASS
+    m.face([(-w / 2 + f, -0.016, f), (w / 2 - f, -0.016, f), (w / 2 - f, -0.016, h - f), (-w / 2 + f, -0.016, h - f)], normal=(0, -1, 0))
+    m.slot = 0
+    return m, [WOOD, DIAL, PHOTO]
+
+
 PROPS = {
     "SM_HwSinkUnit": sink_unit, "SM_HwBaseUnit": base_unit, "SM_HwWallUnit": wall_unit, "SM_HwCooker": cooker,
     "SM_HwSafelight": safelight, "SM_HwKnifeBlock": knife_block, "SM_HwHatchFrame": hatch_frame,
     "SM_HwHatchPanel": hatch_panel, "SM_HwKitchenClock": kitchen_clock, "SM_HwCeilingLight": ceiling_light,
-    "SM_HwKitchenTable": kitchen_table,
+    "SM_HwKitchenTable": kitchen_table, "SM_HwFlatDoor": lambda: flat_door(True), "SM_HwRoomDoor": lambda: flat_door(False),
+    "SM_HwCurtain": curtain, "SM_HwRug": rug, "SM_HwPhotoFrame": photo_frame,
 }
-SIZES = {"SM_HwKnifeBlock": 512, "SM_HwHatchPanel": 512, "SM_HwKitchenClock": 512, "SM_HwCeilingLight": 512, "SM_HwSafelight": 512}
+SIZES = {"SM_HwPhotoFrame": 512, "SM_HwKnifeBlock": 512, "SM_HwHatchPanel": 512, "SM_HwKitchenClock": 512, "SM_HwCeilingLight": 512, "SM_HwSafelight": 512}
 
 
 def glass_texture(tex_dir, size=256):

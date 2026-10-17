@@ -47,15 +47,67 @@ namespace HollowLaws.EditorTools.Harrow
                 view.startAngle = taped ? 35f : 0f;
                 view.openAngle = 100f;
                 hinge.localRotation = Quaternion.Euler(0, view.startAngle, 0);
-                var leaf = Kitted("SM_DoorLeaf", Vector3.zero, 0f, hinge, null, collider: false);
+                var leaf = Kitted(LeafFor(d), Vector3.zero, 0f, hinge, null, collider: false);
                 leaf.transform.localPosition = Vector3.zero;
                 leaf.transform.localRotation = Quaternion.identity;
                 var box = leaf.AddComponent<BoxCollider>();
                 box.center = new Vector3(-0.49f, 1.09f, 0f);
                 box.size = new Vector3(0.98f, 2.18f, 0.07f);
                 hinge.gameObject.AddComponent<SimDoorTag>().doorId = d.Id;
+                Numbers(d, leaf.transform, h);
                 if (taped) Tape(pos, yaw, parent, statics);
             }
+        }
+
+        /// <summary>P6: the flat's number in cast brass letters on its front door's corridor face, at 1.62 m (the leaf's
+        /// child, so it swings with it).</summary>
+        private static void Numbers(Door d, Transform leaf, bool h)
+        {
+            if (!LeafFor(d).EndsWith("SM_HwFlatDoor")) return;
+            var flatRoom = d.A.Def.Kind == "corridor" || d.A.Def.Kind == "entry" || d.A.Id == "room.lobby" || d.A.Id == "room.g_hall" ? d.B : d.A;
+            var publicRoom = flatRoom == d.A ? d.B : d.A;
+            string id = flatRoom.Id.Substring(5);
+            string label = (id.Contains('_') ? id.Substring(0, id.IndexOf('_')) : id).ToUpperInvariant();
+            const string glyphs = "0123ABCDG";
+            // which face of the leaf looks at the corridor: the leaf's local +z is world +z (h) or +x (turned 90)
+            var pc = publicRoom.Center;
+            float side = h ? Mathf.Sign(pc.Y - d.Def.Pos[1]) : Mathf.Sign(pc.X - d.Def.Pos[0]);
+            var mb = new HarrowMesh();
+            const float gh = 0.075f, gw = 0.06f;
+            float z = side * 0.0245f;
+            var n = new Vector3(0, 0, side);
+            // t runs left to right as the corridor sees the face; the viewer's right is local -x on the +z face
+            float X(float t) => -0.49f + (side > 0 ? -t : t);
+            for (int i = 0; i < label.Length; i++)
+            {
+                int k = glyphs.IndexOf(label[i]);
+                if (k < 0) continue;
+                float u0 = k / 16f, u1 = (k + 1) / 16f;
+                float t0 = -gw * label.Length / 2f + gw * i, t1 = t0 + gw;
+                mb.QuadUV("HarrowNumbers", new Vector3(X(t0), 1.62f - gh / 2, z), new Vector3(X(t1), 1.62f - gh / 2, z), new Vector3(X(t1), 1.62f + gh / 2, z), new Vector3(X(t0), 1.62f + gh / 2, z), n,
+                    new Vector2(u0, 0), new Vector2(u1, 0), new Vector2(u1, 1), new Vector2(u0, 1));
+            }
+            var go = mb.Emit("Numbers_" + d.Id.Substring(5), leaf, false, null);
+            if (go != null) foreach (var r in go.GetComponentsInChildren<MeshRenderer>()) r.shadowCastingMode = ShadowCastingMode.Off;
+        }
+
+        /// <summary>P6: a flat's front door (corridor or lobby to a flat) is the council front door (letter plate, peephole,
+        /// Yale latch); a door between two rooms of one flat the flat's cream inside door; anything else the kit's leaf.</summary>
+        private static string LeafFor(Door d)
+        {
+            string Flat(Room r)
+            {
+                var id = r.Id.Substring(5);
+                var head = id.Contains('_') ? id.Substring(0, id.IndexOf('_')) : id;          // 2b_kitchen -> 2b, 2c -> 2c, g1_hall -> g1
+                bool flat = head.Length == 2 && ((char.IsDigit(head[0]) && char.IsLetter(head[1])) || (head[0] == 'g' && char.IsDigit(head[1])));
+                return flat ? head : null;
+            }
+            bool Public(Room r) => r.Def.Kind == "corridor" || r.Def.Kind == "entry" || r.Id == "room.lobby" || r.Id == "room.g_hall";
+            string fa = Flat(d.A), fb = Flat(d.B);
+            string model = null;
+            if ((fa != null && Public(d.B)) || (fb != null && Public(d.A))) model = "Harrow/Models/SM_HwFlatDoor";
+            else if (fa != null && fa == fb) model = "Harrow/Models/SM_HwRoomDoor";
+            return model != null && AssetDatabase.LoadAssetAtPath<GameObject>(Kit + model + ".fbx") != null ? model : "SM_DoorLeaf";
         }
 
         /// <summary>Police tape across a doorway (tomorrow, 2B): two yellow bands in an X, no collider (you duck under).</summary>
@@ -63,10 +115,19 @@ namespace HollowLaws.EditorTools.Harrow
         {
             var mb = new HarrowMesh();
             var rot = Quaternion.Euler(0, yaw, 0);
+            bool printed = AssetDatabase.LoadAssetAtPath<Material>($"{HarrowArt.MaterialFolder}/M_HarrowTape.mat") != null;
             foreach (var (a, b) in new[] { (new Vector3(-0.5f, 0.6f, -0.12f), new Vector3(0.5f, 1.7f, -0.12f)), (new Vector3(-0.5f, 1.6f, -0.13f), new Vector3(0.5f, 0.8f, -0.13f)) })
             {
                 var dir = (b - a).normalized;
                 var up = Vector3.Cross(Vector3.forward, dir).normalized * 0.04f;
+                if (printed)
+                {
+                    // P6: the printed tape (POLICE LINE DO NOT CROSS), 1.7 m of print per texture tile, read from both sides
+                    float u = (b - a).magnitude / 1.7f;
+                    mb.QuadUV("HarrowTape", pos + rot * (a - up), pos + rot * (a + up), pos + rot * (b + up), pos + rot * (b - up), rot * Vector3.back,
+                        new Vector2(0, 0), new Vector2(0, 1), new Vector2(u, 1), new Vector2(u, 0));
+                    continue;
+                }
                 mb.Quad("HW_Tape", pos + rot * (a - up), pos + rot * (a + up), pos + rot * (b + up), pos + rot * (b - up), rot * Vector3.back);
                 mb.Quad("HW_Tape", pos + rot * (a - up), pos + rot * (b - up), pos + rot * (b + up), pos + rot * (a + up), rot * Vector3.forward);
             }

@@ -1,0 +1,32 @@
+{
+  "file": "/Users/latif/Documents/horror-game/builds/assets/SM_HwRoomDoor.blend",
+  "class": "harrow_prop",
+  "passed": true,
+  "errors": [],
+  "warnings": [
+    {
+      "rule": "lods",
+      "message": "LOD1 missing (run make_lods.py)"
+    },
+    {
+      "rule": "lods",
+      "message": "LOD2 missing (run make_lods.py)"
+    },
+    {
+      "rule": "pivot",
+      "message": "SM_HwRoomDoor_LOD0: origin is off-centre in X/Y"
+    }
+  ],
+  "stats": {
+    "triangles": {
+      "LOD0": 1132
+    },
+    "texture": {
+      "SM_HwRoomDoor_LOD0[0]": "T_HwRoomDoor_A.png"
+    },
+    "texel_density_px_per_m": 323.1,
+    "provenance": "{\"tool\": \"Blender 4.2 LTS (procedural, scripted by Claude: blender/scripts/harrow/props.py)\", \"plan\": \"n/a\", \"licence\": \"own work\", \"prompt\": \"none (no AI generation)\", \"human_edits\": \"Harrow Court hero prop (SM_HwRoomDoor, Tomorrow's Files P6): modelled to real 1960s dimensions; textures baked from procedural shading (own work)\"}"
+  },
+  "seconds": 0.04,
+  "blender": "4.2.23 LTS"
+}

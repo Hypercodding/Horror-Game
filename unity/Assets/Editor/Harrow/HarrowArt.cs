@@ -70,7 +70,7 @@ namespace HollowLaws.EditorTools.Harrow
                 string set = Path.GetFileNameWithoutExtension(albedoPath);
                 set = set.Substring(2, set.Length - 4);
                 var e = AssetDatabase.LoadAssetAtPath<Texture2D>($"{PropTextures}/T_{set}_E.png");
-                Make("M_" + set, set, lit, e, set == "HarrowGlass");
+                Make("M_" + set, set, lit, e, set == "HarrowGlass", set == "HarrowNumbers");
                 if (e != null) Make("M_" + set + "_Off", set, lit, null, false);
             }
             AssetDatabase.SaveAssets();
@@ -91,7 +91,7 @@ namespace HollowLaws.EditorTools.Harrow
             }
         }
 
-        private static void Make(string matName, string set, Shader lit, Texture2D emission, bool glass)
+        private static void Make(string matName, string set, Shader lit, Texture2D emission, bool glass, bool cutout = false)
         {
             string path = $"{MaterialFolder}/{matName}.mat";
             var m = AssetDatabase.LoadAssetAtPath<Material>(path);
@@ -126,6 +126,13 @@ namespace HollowLaws.EditorTools.Harrow
                 m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
                 m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
             }
+            if (cutout)
+            {
+                m.SetFloat("_AlphaClip", 1f); m.SetFloat("_Cutoff", 0.5f); m.EnableKeyword("_ALPHATEST_ON");
+                m.SetOverrideTag("RenderType", "TransparentCutout");
+                m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest;
+            }
+            if (set == "HarrowTape") m.SetFloat("_Cull", 0f);
             m.enableInstancing = true;
             EditorUtility.SetDirty(m);
         }

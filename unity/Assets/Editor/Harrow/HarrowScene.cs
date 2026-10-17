@@ -52,13 +52,56 @@ namespace HollowLaws.EditorTools.Harrow
             return new Vector3(x, HarrowGeometry.Base(r.Floor) + height, y);
         }
 
-        public static void Dress(WorldMap map, int floor, string state, Transform parent, List<GameObject> statics)
+        public static void Dress(WorldMap map, int floor, string state, Transform parent, List<GameObject> statics, HarrowGeometry.Shell shell = null)
         {
             HarrowProps.Parent = parent;
             HarrowProps.Statics = statics;
             bool tomorrow = state == "tomorrow";
             if (floor == 3) Kitchen2B(map, tomorrow, parent, statics);
             Fixtures(map, floor, tomorrow, parent, statics);
+            if (shell != null) Curtains(map, shell, parent, statics);
+            Living(map, floor, parent, statics);
+        }
+
+        private static string Kind(Room r) { var id = r.Id.Substring(5); return id.Contains('_') ? id.Substring(id.LastIndexOf('_') + 1) : id; }
+
+        /// <summary>A pair of floor-length curtains at every living-room and bedroom window, drawn back to the sides.</summary>
+        private static void Curtains(WorldMap map, HarrowGeometry.Shell shell, Transform parent, List<GameObject> statics)
+        {
+            foreach (var w in shell.Windows)
+            {
+                if (!map.TryRoom(w.RoomId, out var r)) continue;
+                string k = Kind(r);
+                if (k != "living" && k != "bedroom" && k != "lounge") continue;
+                var inside = w.Pos - w.Out * HarrowGeometry.Outer;
+                var side = Vector3.Cross(Vector3.up, w.Out).normalized;
+                float yaw = HarrowProps.Yaw(-w.Out);
+                foreach (int sgn in new[] { -1, 1 })
+                {
+                    var p = inside + side * (0.62f * sgn);
+                    p.y = HarrowGeometry.Base(r.Floor);
+                    PutAt("SM_HwCurtain", p, yaw, parent, statics);
+                }
+            }
+        }
+
+        /// <summary>Living rooms: a worn rug in the middle, two family photographs on an inside wall.</summary>
+        private static void Living(WorldMap map, int floor, Transform parent, List<GameObject> statics)
+        {
+            foreach (var r in map.Rooms.Where(r => r.Floor == floor && !HarrowGeometry.IsShut(r) && !HarrowGeometry.IsCore(r)))
+            {
+                string k = Kind(r);
+                if (k != "living" && k != "lounge") continue;
+                float y0 = HarrowGeometry.Base(r.Floor);
+                var c = r.Center;
+                HarrowProps.Put("SM_HwRug", c.X, c.Y, y0, r.D > r.W ? 0f : 90f);
+                // photographs on the wall facing the corridor side (the flat's inside wall), at 1.5 m
+                bool northInside = r.Y + r.D < HarrowGeometry.D - HarrowGeometry.Outer - 0.05f;
+                float wy = northInside ? r.Y + r.D - HarrowGeometry.Partition / 2f : r.Y + HarrowGeometry.Partition / 2f;
+                var inward = northInside ? Vector3.back : Vector3.forward;
+                foreach (var (dx, h) in new[] { (-0.25f, 1.45f), (0.22f, 1.55f) })
+                    PutAt("SM_HwPhotoFrame", new Vector3(c.X + dx, y0 + h, wy), HarrowProps.Yaw(inward), parent, statics);
+            }
         }
 
         private static void Kitchen2B(WorldMap map, bool tomorrow, Transform parent, List<GameObject> statics)
@@ -123,21 +166,22 @@ namespace HollowLaws.EditorTools.Harrow
                             var p = OnWall(r, x, y, 0f) + inward * 0.28f;
                             var stand = HarrowProps.Put("SM_SideTable", p.x, p.z, p.y, yaw);
                             float top = stand != null ? p.y + HarrowProps.LocalBounds("SM_SideTable").size.y : p.y + 0.55f;
-                            var c = HarrowProps.Put("SM_MantelClock", p.x, p.z, top, yaw, 1f, name);
+                            Tag(HarrowProps.Put("SM_MantelClock", p.x, p.z, top, yaw, 1f, name), f.Id, null);
                         }
                         else if (f.Ticking)
-                            PutAt("SM_WallClock", OnWall(r, x, y, 1.95f) + inward * 0.005f, yaw, parent, statics, name);
+                            Tag(PutAt("SM_WallClock", OnWall(r, x, y, 1.95f) + inward * 0.005f, yaw, parent, statics, name), f.Id, null);
                         else
-                            PutAt("SM_HwKitchenClock", OnWall(r, x, y, 2.06f), yaw, parent, statics, name);
+                            Tag(PutAt("SM_HwKitchenClock", OnWall(r, x, y, 2.06f), yaw, parent, statics, name), f.Id, null);
                         break;
                     case "mirror":
                         var mp = OnWall(r, x, y, 1.45f);
                         var b = HarrowProps.Load("SM_Mirror") != null ? HarrowProps.LocalBounds("SM_Mirror") : new Bounds();
-                        HarrowProps.Put("SM_Mirror", mp.x + inward.x * b.extents.z, mp.z + inward.z * b.extents.z, mp.y - b.extents.y, yaw, 1f, name);
+                        Tag(HarrowProps.Put("SM_Mirror", mp.x + inward.x * b.extents.z, mp.z + inward.z * b.extents.z, mp.y - b.extents.y, yaw, 1f, name), f.Id, null);
                         break;
                     case "safelight":
                         var sp = OnWall(r, r.X + r.W / 2f, r.Y + r.D, 0.35f);
                         var sl = PutAt("SM_HwSafelight", sp, HarrowProps.Yaw(Vector3.back), parent, statics, name);
+                        Tag(sl, f.Id, "M_HwSafelight");
                         if (sl != null && tomorrow)
                         {
                             var off = AssetDatabase.LoadAssetAtPath<Material>($"{HarrowArt.MaterialFolder}/M_HwSafelight_Off.mat");
@@ -147,6 +191,20 @@ namespace HollowLaws.EditorTools.Harrow
                         }
                         break;
                 }
+            }
+        }
+
+        /// <summary>Tags a fixture's object for EchoFixtures (Game/Harrow/FixtureArt): its renderers, lit and dark materials.</summary>
+        private static void Tag(GameObject go, string id, string litMat)
+        {
+            if (go == null) return;
+            var fa = go.AddComponent<HollowLaws.Game.Harrow.FixtureArt>();
+            fa.fixtureId = id;
+            fa.renderers = go.GetComponentsInChildren<Renderer>();
+            if (litMat != null)
+            {
+                fa.lit = AssetDatabase.LoadAssetAtPath<Material>($"{HarrowArt.MaterialFolder}/{litMat}.mat");
+                fa.dark = AssetDatabase.LoadAssetAtPath<Material>($"{HarrowArt.MaterialFolder}/{litMat}_Off.mat");
             }
         }
 

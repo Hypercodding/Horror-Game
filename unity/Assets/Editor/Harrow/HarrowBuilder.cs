@@ -116,7 +116,7 @@ namespace HollowLaws.EditorTools.Harrow
             HarrowDressing.Furniture(map, f, root, statics);
             if (!collectObstacles) HarrowDressing.Obstacles.RemoveRange(before, HarrowDressing.Obstacles.Count - before);
             HarrowDressing.Lights(map, f, false, root, st, statics);
-            HarrowScene.Dress(map, f, state, root, statics);
+            HarrowScene.Dress(map, f, state, root, statics, shell);
             HarrowScene.Probes(map, f, false, root);
             Atmosphere(state, false);
             MarkStatic(statics);

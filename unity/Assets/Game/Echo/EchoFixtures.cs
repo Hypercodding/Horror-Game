@@ -27,6 +27,29 @@ namespace HollowLaws.Game.Echo
             public bool WasTicking;
             public Light Red;
             public Renderer Bulb;
+            public HollowLaws.Game.Harrow.FixtureArt Art;
+            public string ArtName;
+        }
+
+        private float _nextArtScan;
+
+        /// <summary>Levels stream in after Start: every 2 s, a fixture still showing its stand-in looks for its real object
+        /// (FixtureArt_&lt;id&gt;) and, found, drops the stand-in meshes (the logic parts stay).</summary>
+        private void ResolveArt(WorldState w)
+        {
+            if (Time.unscaledTime < _nextArtScan) return;
+            _nextArtScan = Time.unscaledTime + 2f;
+            foreach (var p in _props)
+            {
+                if (p.Art != null) continue;
+                var go = GameObject.Find(p.ArtName);
+                if (go == null) continue;
+                p.Art = go.GetComponent<HollowLaws.Game.Harrow.FixtureArt>();
+                if (p.Art == null) continue;
+                foreach (var part in p.Root.GetComponentsInChildren<MeshRenderer>(true)) Destroy(part.gameObject);
+                p.Bulb = null;
+                if (p.F.Kind == "safelight") p.Art.SetLit(w.SafelightsOn.Contains(p.F.Id));
+            }
         }
 
         private readonly List<Prop> _props = new List<Prop>();
@@ -59,17 +82,24 @@ namespace HollowLaws.Game.Echo
             root.SetParent(transform, false);
             var p = new Prop { F = f, Root = root };
             float y0 = r.Floor * stage.Storey;
+            // P6: the scene has the real object (FixtureArt_<id>): keep only the logic parts here, no stand-in meshes
+            p.ArtName = "FixtureArt_" + f.Id;
+            p.Art = HollowLaws.Game.Harrow.FixtureArt.Find(f.Id);
+            bool art = p.Art != null;
             switch (f.Kind)
             {
                 case "clock":
                     root.position = new Vector3(f.Pos.X, y0 + 1.95f, f.Pos.Y) + inward * 0.12f;
                     root.rotation = Quaternion.LookRotation(inward, Vector3.up);
-                    EchoKit.Part(PrimitiveType.Cylinder, root, Vector3.zero, new Vector3(0.32f, 0.015f, 0.32f), _face, "Face").localRotation = Quaternion.Euler(90, 0, 0);
+                    if (!art) EchoKit.Part(PrimitiveType.Cylinder, root, Vector3.zero, new Vector3(0.32f, 0.015f, 0.32f), _face, "Face").localRotation = Quaternion.Euler(90, 0, 0);
                     p.Hand = new GameObject("Hands").transform;
                     p.Hand.SetParent(root, false);
                     p.Hand.localPosition = new Vector3(0, 0, 0.02f);
-                    EchoKit.Part(PrimitiveType.Cube, p.Hand, new Vector3(0, 0.06f, 0), new Vector3(0.012f, 0.12f, 0.01f), _hands, "Minute");
-                    EchoKit.Part(PrimitiveType.Cube, root, new Vector3(0.03f, 0.0f, 0.02f), new Vector3(0.07f, 0.014f, 0.01f), _hands, "Hour").localRotation = Quaternion.Euler(0, 0, -10f);
+                    if (!art)
+                    {
+                        EchoKit.Part(PrimitiveType.Cube, p.Hand, new Vector3(0, 0.06f, 0), new Vector3(0.012f, 0.12f, 0.01f), _hands, "Minute");
+                        EchoKit.Part(PrimitiveType.Cube, root, new Vector3(0.03f, 0.0f, 0.02f), new Vector3(0.07f, 0.014f, 0.01f), _hands, "Hour").localRotation = Quaternion.Euler(0, 0, -10f);
+                    }
                     p.Hand.localRotation = Quaternion.Euler(0, 0, -120f);                              // stopped at 11:20
                     p.Tick = root.gameObject.AddComponent<AudioSource>();
                     p.Tick.clip = HollowLaws.Game.Audio.Harrow.HarrowSounds.Get("clock_tick_wall") ?? EchoSounds.Get("clock_tick");   // a recorded wall clock (P7)
@@ -83,12 +113,15 @@ namespace HollowLaws.Game.Echo
                 case "mirror":
                     root.position = new Vector3(f.Pos.X, y0 + 1.45f, f.Pos.Y) + inward * 0.1f;
                     root.rotation = Quaternion.LookRotation(inward, Vector3.up);
-                    EchoKit.Part(PrimitiveType.Cube, root, Vector3.zero, new Vector3(0.55f, 0.9f, 0.02f), _glass, "Glass");
-                    EchoKit.Part(PrimitiveType.Cube, root, new Vector3(0, 0, -0.012f), new Vector3(0.62f, 0.97f, 0.02f), _hands, "Frame");
+                    if (!art)
+                    {
+                        EchoKit.Part(PrimitiveType.Cube, root, Vector3.zero, new Vector3(0.55f, 0.9f, 0.02f), _glass, "Glass");
+                        EchoKit.Part(PrimitiveType.Cube, root, new Vector3(0, 0, -0.012f), new Vector3(0.62f, 0.97f, 0.02f), _hands, "Frame");
+                    }
                     break;
                 case "safelight":
                     root.position = new Vector3(f.Pos.X, y0 + 2.2f, f.Pos.Y);
-                    p.Bulb = EchoKit.Part(PrimitiveType.Sphere, root, Vector3.zero, Vector3.one * 0.12f, _redOff, "Bulb_Safelight").GetComponent<Renderer>();
+                    if (!art) p.Bulb = EchoKit.Part(PrimitiveType.Sphere, root, Vector3.zero, Vector3.one * 0.12f, _redOff, "Bulb_Safelight").GetComponent<Renderer>();
                     p.Red = new GameObject("Red").AddComponent<Light>();
                     p.Red.transform.SetParent(root, false);
                     p.Red.type = LightType.Point;
@@ -127,6 +160,7 @@ namespace HollowLaws.Game.Echo
             var m = stage.Match?.Tomorrow;
             if (m == null) return;
             var w = m.World;
+            ResolveArt(w);
             float tock = Mathf.Floor(Time.time);
             foreach (var p in _props)
             {
@@ -146,7 +180,12 @@ namespace HollowLaws.Game.Echo
                 else if (p.F.Kind == "safelight")
                 {
                     bool on = w.SafelightsOn.Contains(p.F.Id);
-                    if (p.Red.enabled != on) { p.Red.enabled = on; p.Bulb.sharedMaterial = on ? _redOn : _redOff; }
+                    if (p.Red.enabled != on)
+                    {
+                        p.Red.enabled = on;
+                        if (p.Bulb != null) p.Bulb.sharedMaterial = on ? _redOn : _redOff;
+                        if (p.Art != null) p.Art.SetLit(on);
+                    }
                 }
             }
             // the prompt: the nearest stopped clock within reach, or the darkroom's safelight while off

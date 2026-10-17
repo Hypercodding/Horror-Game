@@ -52,6 +52,17 @@ namespace HollowLaws.EditorTools.Harrow
             else p.T.AddRange(new[] { i, i + 2, i + 1, i, i + 3, i + 2 });
         }
 
+        /// <summary>One face with its own UVs (printed things: the tape, the door numbers).</summary>
+        public void QuadUV(string mat, Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 n, Vector2 ua, Vector2 ub, Vector2 uc, Vector2 ud)
+        {
+            if (!_parts.TryGetValue(mat, out var p)) _parts[mat] = p = new Part();
+            int i = p.V.Count;
+            p.V.AddRange(new[] { a, b, c, d }); p.N.AddRange(new[] { n, n, n, n }); p.UV.AddRange(new[] { ua, ub, uc, ud });
+            bool asGiven = Vector3.Dot(Vector3.Cross(b - a, c - a), n) > 0f;
+            if (asGiven) p.T.AddRange(new[] { i, i + 1, i + 2, i, i + 2, i + 3 });
+            else p.T.AddRange(new[] { i, i + 2, i + 1, i, i + 3, i + 2 });
+        }
+
         /// <summary>An axis-aligned box (all six faces unless told otherwise).</summary>
         public void Box(string mat, Vector3 min, Vector3 max, bool bottom = true, bool top = true)
         {
