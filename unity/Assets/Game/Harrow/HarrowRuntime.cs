@@ -21,6 +21,9 @@ namespace HollowLaws.Game.Harrow
         [Tooltip("The core's global grade, and the grade of the Deadline's night (state.today only; D-24).")]
         public Volume volume;
         public VolumeProfile nightProfile;
+        [Tooltip("Today's core: the street by day and by night (the jump swaps them), and the night sky.")]
+        public GameObject outsideDay, outsideNight;
+        public Material nightSky;
 
         public static HarrowRuntime Instance { get; private set; }
 
@@ -35,6 +38,9 @@ namespace HollowLaws.Game.Harrow
             if (stateId != "state.today" || LevelVariant == "tonight") return false;
             LevelVariant = "tonight";
             if (volume != null && nightProfile != null) volume.sharedProfile = nightProfile;
+            if (outsideDay != null) outsideDay.SetActive(false);
+            if (outsideNight != null) outsideNight.SetActive(true);
+            if (nightSky != null) RenderSettings.skybox = nightSky;
             // QA H6: the core's settings were the afternoon's (cool sky ambient): the night's warm lamp-lit fill instead
             RenderSettings.ambientMode = AmbientMode.Trilight;
             RenderSettings.ambientSkyColor = new Color(0.30f, 0.28f, 0.25f);

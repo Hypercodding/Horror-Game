@@ -22,6 +22,10 @@ namespace HollowLaws.Game.Harrow
         public Transform carGate;
         [Tooltip("Per stop, bottom to top: the landing gate leaf and its blocking collider.")]
         public Transform[] landingGates;
+        [Tooltip("Per stop: the steel landing doors' slow and fast leaves (two-speed: the fast one travels twice as far).")]
+        public Transform[] landingSlow, landingFast;
+        public float leafWidth = 0.565f;
+        private Vector3[] _slowRest, _fastRest;
         public Collider[] landingBlocks;
         [Tooltip("Per stop: the point in front of the landing gate (outside the shaft).")]
         public Vector3[] callSpots;
@@ -56,6 +60,8 @@ namespace HollowLaws.Game.Harrow
                     if (callButtons[i] != null) callButtons[i].onUse = () => CallTo(stop);
                 }
             _lastY = _car.HeightM;
+            if (landingSlow != null) { _slowRest = new Vector3[landingSlow.Length]; for (int i = 0; i < landingSlow.Length; i++) if (landingSlow[i] != null) _slowRest[i] = landingSlow[i].localPosition; }
+            if (landingFast != null) { _fastRest = new Vector3[landingFast.Length]; for (int i = 0; i < landingFast.Length; i++) if (landingFast[i] != null) _fastRest[i] = landingFast[i].localPosition; }
             Place();
         }
 
@@ -110,6 +116,8 @@ namespace HollowLaws.Game.Harrow
             {
                 float o = i == at ? open : 0f;
                 if (landingGates[i] != null) landingGates[i].localPosition = new Vector3(-slide * o, landingGates[i].localPosition.y, landingGates[i].localPosition.z);
+                if (_slowRest != null && i < landingSlow.Length && landingSlow[i] != null) landingSlow[i].localPosition = _slowRest[i] + Vector3.left * (leafWidth * o);
+                if (_fastRest != null && i < landingFast.Length && landingFast[i] != null) landingFast[i].localPosition = _fastRest[i] + Vector3.left * (2f * leafWidth * o);
                 if (landingBlocks[i] != null) landingBlocks[i].enabled = o < 0.95f;
             }
             // the landing button: standing at a gate calls the car there

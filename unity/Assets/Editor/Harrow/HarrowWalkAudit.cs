@@ -58,7 +58,7 @@ namespace HollowLaws.EditorTools.Harrow
                 // the player's own body must not block its checks
                 foreach (var cc in Object.FindObjectsByType<CharacterController>(FindObjectsSortMode.None)) cc.enabled = false;
                 var cam = new GameObject("WalkCam").AddComponent<Camera>();
-                cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = Color.magenta;
+                cam.clearFlags = CameraClearFlags.Skybox;
                 cam.GetUniversalAdditionalCameraData().renderPostProcessing = true;
                 foreach (var c in Object.FindObjectsByType<Camera>(FindObjectsSortMode.None)) if (c != cam) c.enabled = false;
                 cam.fieldOfView = 75f; cam.nearClipPlane = 0.05f; cam.farClipPlane = 40f;

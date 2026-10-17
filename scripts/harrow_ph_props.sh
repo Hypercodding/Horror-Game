@@ -43,6 +43,8 @@ SM_PhPhotoFrame|standing_picture_frame_01|512|700|-|-|glass|180|surface|Standing
 SM_PhCandlestick|wooden_candlestick|512|2000|-|-|-|-|surface|Turned wooden candlestick with a used candle
 SM_PhBasket|wicker_basket_01|1024|2800|-|-|-|-|surface|Shallow woven wicker basket
 SM_PhMousetrap|mousetrap|512|600|-|-|-|-|floor|Wooden spring mousetrap
+SM_PhStepladder|wooden_ladder_02|1024|3000|-|-|-|-|floor|Old wooden folding step-ladder (1B under renovation, round 3)
+SM_PhStool|painted_wooden_stool|1024|700|-|-|-|-|floor|Small worn painted wooden stool (Mrs Rook stands on it at her peephole, round 3)
 EOF
 )
 

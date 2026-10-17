@@ -578,6 +578,60 @@
       "description": "Buttoned black leather Chesterfield two-seat sofa"
     },
     {
+      "name": "SM_PhStepladder",
+      "class": "harrow_prop",
+      "fbx": "Assets/Art/Environment/Harrow/Models/SM_PhStepladder.fbx",
+      "source": "https://polyhaven.com/a/wooden_ladder_02",
+      "placement": "floor",
+      "bbox_m": {
+        "x": 0.99,
+        "y": 1.722,
+        "z": 0.618
+      },
+      "materials": [
+        {
+          "material": "M_PhStepladder",
+          "textures": {
+            "A": "Assets/Art/Environment/Harrow/Props/T_PhStepladder_A.png",
+            "MS": "Assets/Art/Environment/Harrow/Props/T_PhStepladder_MS.png",
+            "N": "Assets/Art/Environment/Harrow/Props/T_PhStepladder_N.png"
+          },
+          "surface": "opaque"
+        }
+      ],
+      "texture_px": 1024,
+      "uvs": "source UVs kept",
+      "texel_density_px_per_m": 455.4,
+      "description": "Old wooden folding step-ladder (1B under renovation, round 3)"
+    },
+    {
+      "name": "SM_PhStool",
+      "class": "harrow_prop",
+      "fbx": "Assets/Art/Environment/Harrow/Models/SM_PhStool.fbx",
+      "source": "https://polyhaven.com/a/painted_wooden_stool",
+      "placement": "floor",
+      "bbox_m": {
+        "x": 0.385,
+        "y": 0.579,
+        "z": 0.406
+      },
+      "materials": [
+        {
+          "material": "M_PhStool",
+          "textures": {
+            "A": "Assets/Art/Environment/Harrow/Props/T_PhStool_A.png",
+            "MS": "Assets/Art/Environment/Harrow/Props/T_PhStool_MS.png",
+            "N": "Assets/Art/Environment/Harrow/Props/T_PhStool_N.png"
+          },
+          "surface": "opaque"
+        }
+      ],
+      "texture_px": 1024,
+      "uvs": "source UVs kept",
+      "texel_density_px_per_m": 865.5,
+      "description": "Small worn painted wooden stool (Mrs Rook stands on it at her peephole, round 3)"
+    },
+    {
       "name": "SM_PhTV",
       "class": "harrow_prop",
       "fbx": "Assets/Art/Environment/Harrow/Models/SM_PhTV.fbx",

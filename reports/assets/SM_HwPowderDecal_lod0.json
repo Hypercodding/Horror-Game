@@ -1,0 +1,19 @@
+{
+  "file": "/Users/latif/Documents/horror-game/builds/assets/SM_HwPowderDecal.blend",
+  "class": "harrow_prop",
+  "passed": true,
+  "errors": [],
+  "warnings": [],
+  "stats": {
+    "triangles": {
+      "LOD0": 2
+    },
+    "texture": {
+      "SM_HwPowderDecal_LOD0[0]": "T_HwPowderDecal_A.png"
+    },
+    "texel_density_px_per_m": 2558.2,
+    "provenance": "{\"tool\": \"Blender 4.2 LTS (procedural, scripted by Claude: blender/scripts/harrow/fixtures.py, fx_*.py)\", \"plan\": \"n/a\", \"licence\": \"own work\", \"prompt\": \"none (no AI generation)\", \"human_edits\": \"Harrow Court round-3 fixture (SM_HwPowderDecal, owner audit 2026-10-17): modelled to real 1960s-70s dimensions; textures baked from procedural shading (own work)\"}"
+  },
+  "seconds": 0.04,
+  "blender": "4.2.23 LTS"
+}

@@ -58,8 +58,7 @@ namespace HollowLaws.EditorTools.Harrow
                     var torch = Object.FindObjectsByType<Light>(FindObjectsSortMode.None).FirstOrDefault(l => l.type == LightType.Spot && l.name.Contains("Flashlight"));
                     if (torch != null) torch.enabled = look == "tomorrow";
                     var cam = new GameObject("AuditCam").AddComponent<Camera>();
-                    cam.clearFlags = CameraClearFlags.SolidColor;
-                    cam.backgroundColor = Color.magenta;                     // a hole in the world shows as magenta
+                    cam.clearFlags = CameraClearFlags.Skybox;                  // the game's own sky (round 3); holes now show as sky
                     cam.GetUniversalAdditionalCameraData().renderPostProcessing = true;
                     foreach (var c in Object.FindObjectsByType<Camera>(FindObjectsSortMode.None)) if (c != cam) c.enabled = false;
                     cam.fieldOfView = 80f; cam.nearClipPlane = 0.05f; cam.farClipPlane = 60f;

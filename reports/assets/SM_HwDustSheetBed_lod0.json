@@ -1,0 +1,32 @@
+{
+  "file": "/Users/latif/Documents/horror-game/builds/assets/SM_HwDustSheetBed.blend",
+  "class": "harrow_prop",
+  "passed": true,
+  "errors": [],
+  "warnings": [
+    {
+      "rule": "lods",
+      "message": "LOD1 missing (run make_lods.py)"
+    },
+    {
+      "rule": "lods",
+      "message": "LOD2 missing (run make_lods.py)"
+    },
+    {
+      "rule": "pivot",
+      "message": "SM_HwDustSheetBed_LOD0: origin is off-centre in X/Y"
+    }
+  ],
+  "stats": {
+    "triangles": {
+      "LOD0": 5738
+    },
+    "texture": {
+      "SM_HwDustSheetBed_LOD0[0]": "T_HwDustSheetBed_A.png"
+    },
+    "texel_density_px_per_m": 265.2,
+    "provenance": "{\"tool\": \"Blender 4.2 LTS (procedural, scripted by Claude: blender/scripts/harrow/fixtures.py, fx_*.py)\", \"plan\": \"n/a\", \"licence\": \"own work\", \"prompt\": \"none (no AI generation)\", \"human_edits\": \"Harrow Court round-3 fixture (SM_HwDustSheetBed, owner audit 2026-10-17): modelled to real 1960s-70s dimensions; textures baked from procedural shading (own work)\"}"
+  },
+  "seconds": 0.18,
+  "blender": "4.2.23 LTS"
+}

@@ -221,7 +221,8 @@ namespace HollowLaws.EditorTools.Harrow
                 mb.Quad(mat, c - side - up, c + side - up, c + side + up, c - side + up, -w.Out);
             }
             // by day the sky takes part in the bake (it is the rooms' main light); it casts no shadow, so the sun gets in
-            var go = mb.Emit($"WindowSky_L{floor}_{state}", parent, false, Daylight ? statics : null);
+            // round 3: the street (HarrowFixtures.Outside) and the sky are outside now: no painted sky card in the window
+            GameObject go = null;
             foreach (var w in shell.Windows)
                 {
                     if (!Daylight && state == "today") continue;
@@ -240,7 +241,7 @@ namespace HollowLaws.EditorTools.Harrow
                     sky.range = 8f;
                     sky.lightmapBakeType = LightmapBakeType.Baked;
                 }
-            foreach (var r in go.GetComponentsInChildren<MeshRenderer>()) { r.shadowCastingMode = ShadowCastingMode.Off; r.receiveGI = ReceiveGI.LightProbes; }
+            if (go != null) foreach (var r in go.GetComponentsInChildren<MeshRenderer>()) { r.shadowCastingMode = ShadowCastingMode.Off; r.receiveGI = ReceiveGI.LightProbes; }
             // P6: the window itself: a painted timber frame with a mullion and a transom, an inside sill board, and old
             // glass (grimy, faintly reflective) in the middle of the wall's thickness
             var fr = new HarrowMesh();

@@ -32,7 +32,7 @@ STOREY = 3.0
 # How tired each wall is (1 = the full P6 ageing: rising damp, soot, stains). Owner review 2026-10-17: Today is homes
 # people keep and a block the porter keeps, so the flats are clean and the halls only worn; the basement stays tired.
 WEAR = {"HarrowWallHall": 0.35, "HarrowWallWet": 0.2, "HarrowWallFlat": 0.08, "HarrowWallPaperB": 0.08,
-        "HarrowWallPaint": 0.08, "HarrowWallBare": 1.0}
+        "HarrowWallPaint": 0.08, "HarrowWallBare": 1.0, "HarrowWallTiled": 0.12, "HarrowWallStripped": 0.6}
 
 # set -> (poly haven id, px, tile size in metres (u, v), kind)
 SETS = {
@@ -51,6 +51,12 @@ SETS = {
     "HarrowRail": ("green_metal_rust", 1024, (1.0, 1.0), "trim"),             # painted steel: balusters, brackets, lift gate
     "HarrowGloss": ("wood_peeling_paint_weathered", 1024, (0.762, 0.762), "trim"),  # skirting, dado rail, architraves
     "HarrowBrick": ("red_brick_03", 1024, (1.0, 1.0), "floor"),               # the outside walls (soot and run-off by script)
+    # round 3 (owner audit 2026-10-17)
+    "HarrowWallTiled": ("plastered_wall_04", 2048, (3.0, 3.0), "wall"),       # bathrooms: white 6-inch tiles to 1.2 m, gloss above
+    "HarrowWallStripped": ("plastered_wall_04", 2048, (3.0, 3.0), "wall"),    # 1B: pink plaster, the old paper scraped half off
+    "HarrowAsphalt": ("asphalt_02", 1024, (3.0, 3.0), "floor"),               # the street outside
+    "HarrowPavement": ("concrete_pavement", 1024, (1.8, 1.8), "floor"),       # the pavement: 2 x 3 ft concrete flags
+    "HarrowSlate": ("grey_roof_tiles", 1024, (3.0, 3.0), "floor"),             # the terraces' slate roofs across the street
 }
 
 
@@ -161,6 +167,14 @@ def wall(name: str, a: np.ndarray, r: np.ndarray, n: np.ndarray, seed: int):
         rough = rough * (1 - chip) + 0.8 * chip
         paint_h += (1 - chip) * 0.5
         damp_top = 0.32
+    elif name == "HarrowWallTiled":
+        col, rough, tile_h = tiles(a, px, h, mid, fine, seed)
+        paint_h += tile_h
+        damp_top = 0.2
+    elif name == "HarrowWallStripped":
+        col, rough, strip_h = stripped(a, px, h, big, mid, fine, streak, seed)
+        paint_h += strip_h
+        damp_top = 0.45
     elif name in P.PAPERS:
         # printed paper (or emulsion) on the scan's fine grain only: the scan's blotches are filtered out
         col, ink = P.PAPERS[name](px, P.grain(a), seed)
@@ -192,6 +206,73 @@ def wall(name: str, a: np.ndarray, r: np.ndarray, n: np.ndarray, seed: int):
     col = col * (1 - soot[..., None] * 0.4)
     n = relief(n, np.clip(paint_h, -1, 1), 2.0)
     return np.clip(col, 0, 1), np.clip(rough, 0.04, 1), n
+
+
+def tiles(a: np.ndarray, px: int, h: np.ndarray, mid: np.ndarray, fine: np.ndarray, seed: int):
+    """A 1970s council bathroom: white glazed 150 mm tiles in a grid to 1.2 m (8 courses, 20 across the 3 m repeat),
+    the top course in avocado, grey-beige grout; eau-de-nil gloss paint above. Each tile its own shade and a slight tilt
+    (the light catches them unevenly), a few crazed. Returns (albedo, roughness, height)."""
+    T = 0.15
+    u = np.broadcast_to(((np.arange(px, dtype=np.float32) + 0.5) / px * STOREY)[None, :], (px, px))
+    hh = np.asarray(h, np.float32)
+    ci, ri = np.floor(u / T).astype(np.int32), np.floor(hh / T).astype(np.int32)
+    fu, fv = u / T - ci, hh / T - ri
+    rng = np.random.default_rng(seed)
+    shade = rng.normal(0.0, 0.018, (64, 64)).astype(np.float32)
+    tilt = rng.normal(0.0, 0.5, (64, 64, 2)).astype(np.float32)
+    craze = rng.random((64, 64)) > 0.9
+    k_c, k_r = ci % 64, ri % 64
+    g = 0.016                                                   # grout: about 2.5 mm each side
+    edge = np.minimum(np.minimum(fu, 1 - fu), np.minimum(fv, 1 - fv))
+    grout = 1 - ss(g * 0.6, g * 1.4, edge)
+    bevel = ss(g, g * 3.5, edge)                                # the glaze rolls over the tile's edge
+    tiled = (hh < 8 * T).astype(np.float32)
+    white = np.array([0.93, 0.925, 0.9], np.float32) * (1 + shade[k_r, k_c])[..., None]
+    avocado = (ri == 7)[..., None] * 1.0
+    body = white * (1 - avocado) + rgb("#7C844C") * (1 + shade[k_r, k_c])[..., None] * avocado
+    body = body * (0.97 + 0.03 * fine[..., None])
+    cr = craze[k_r, k_c] * ss(0.62, 0.66, S.periodic_noise(px, 0.004, seed + 30)) * 0.25
+    body = body * (1 - cr[..., None] * 0.25)
+    gcol = rgb("#B3AA98") * (0.9 + 0.2 * mid[..., None])
+    tile_col = body * (1 - grout[..., None]) + gcol * grout[..., None]
+    tile_rough = 0.07 + 0.04 * mid + grout * 0.8 + cr * 0.3
+    # the gloss above
+    paint_col = paint(a, rgb("#C2CCB2"), 0.25)
+    paint_rough = 0.38 + 0.14 * mid
+    col = tile_col * tiled[..., None] + paint_col * (1 - tiled[..., None])
+    rough = tile_rough * tiled + paint_rough * (1 - tiled)
+    # height: tiles stand 6 mm proud of the plaster; grout sits back; each tile a hair tilted
+    tilt_h = (tilt[k_r, k_c, 0] * (fu - 0.5) + tilt[k_r, k_c, 1] * (fv - 0.5)) * 0.06
+    height = tiled * (bevel * 0.8 + tilt_h * bevel) + (1 - tiled) * 0.5
+    return col, rough, height
+
+
+def stripped(a: np.ndarray, px: int, h: np.ndarray, big, mid, fine, streak, seed: int):
+    """1B mid-renovation: the 1964 paper steamed and scraped off the pink gypsum plaster. Torn islands of the old
+    geometric paper with the cream lining paper round their edges, scraper gouges, white filler over the cracks, a
+    pencilled plumb line for the new paper. Returns (albedo, roughness, height)."""
+    hh = np.broadcast_to(np.asarray(h, np.float32), (px, px))
+    plaster = paint(a, rgb("#CDA48C"), 0.35) * (0.95 + 0.1 * big[..., None])
+    wet = blot(px, 0.15, seed + 40, 0.58, 0.2) * 0.5                        # still damp from the steamer
+    plaster = plaster * (1 - wet[..., None] * 0.12)
+    tear = S.periodic_noise(px, 0.004, seed + 41)
+    # paper survives most along the skirting and under the ceiling (hard to reach), in islands elsewhere
+    keep = S.periodic_noise(px, 0.08, seed + 42) * 0.7 + (ss(0.4, 0.05, hh) + ss(2.3, 2.6, hh)) * 0.45
+    paper = ss(0.6, 0.62, keep + (tear - 0.5) * 0.08)
+    lining = ss(0.52, 0.54, keep + (tear - 0.5) * 0.1) * (1 - paper)
+    pa, ink = P.paper_a(px, P.grain(a), seed)
+    col = plaster * (1 - lining[..., None]) + rgb("#D7CDB4") * (0.95 + 0.05 * fine[..., None]) * lining[..., None]
+    col = col * (1 - paper[..., None]) + pa * 0.92 * paper[..., None]
+    gouge = blot(px, 0.004, seed + 43, 0.8, 0.05, aniso=(5.0, 1.0)) * (1 - paper)
+    col = col * (1 - gouge[..., None] * 0.25)
+    filler = blot(px, 0.03, seed + 44, 0.82, 0.04) * blot(px, 0.006, seed + 45, 0.5, 0.2)
+    col = col * (1 - filler[..., None]) + rgb("#E6E2D8") * filler[..., None]
+    u = (np.arange(px, dtype=np.float32) + 0.5) / px * STOREY
+    plumb = (np.abs(u - 1.13) < 0.0012)[None, :] * (ss(0.3, 0.35, hh) * ss(2.45, 2.4, hh))
+    col = col * (1 - plumb[..., None] * 0.35)
+    rough = 0.88 - 0.1 * paper - 0.15 * filler
+    height = paper * 0.35 + lining * 0.2 - gouge * 0.3 + filler * 0.1
+    return np.clip(col, 0, 1), rough, height
 
 
 # ------------------------------------------------------------------ floors and trims
@@ -238,6 +319,21 @@ def floor(name: str, a: np.ndarray, r: np.ndarray, n: np.ndarray, seed: int):
         stain = blot(px, 0.12, seed + 6, 0.62, 0.12)[..., None]
         a = a * (1 - stain * 0.08)
         r = np.clip(r * 0.85 + 0.1, 0.1, 1)
+    elif name == "HarrowAsphalt":
+        # a wet northern street: dark grey, tar-patched, a little oil sheen along the wheel lines
+        a = S.desaturate(a, 0.5) * 0.85
+        patch = blot(px, 0.15, seed + 8, 0.7, 0.05)[..., None]
+        a = a * (1 - patch * 0.08)
+        r = np.clip(r * 0.9 - patch[..., 0] * 0.1, 0.25, 1)
+    elif name == "HarrowSlate":
+        # Welsh slate gone dark with the port's soot, a little moss in the laps
+        a = S.desaturate(a, 0.6) * 0.75
+    elif name == "HarrowPavement":
+        # concrete flags, grey, the joints dark with dirt, a stain or two
+        a = S.desaturate(a, 0.55) * 0.92
+        grime = np.clip((big - 0.5) * 1.2, 0, 1) * 0.2
+        a = a * (1 - grime)
+        r = np.clip(r * 0.9 + 0.05, 0.3, 1)
     elif name == "HarrowBrick":
         # soot from the port's chimneys, white lime run-off under the floor bands
         a = S.desaturate(a, 0.15) * 0.82

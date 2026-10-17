@@ -64,7 +64,8 @@ namespace HollowLaws.Game.Audio.Harrow
         /// <summary>For tests and the device check.</summary>
         public string Bed { get; private set; } = "";
         public string Zone { get; private set; } = "";
-        public int PlayingBeds { get { int n = 0; if (_beds != null) foreach (var v in _beds) if (v.Src.isPlaying) n++; return n; } }
+        /// <summary>Bed layers wanted and playing (a layer fading out after a room change is not counted: it lasts ~1 s).</summary>
+        public int PlayingBeds { get { int n = 0; if (_beds != null) foreach (var v in _beds) if (v.Src.isPlaying && v.Keep) n++; return n; } }
         public int PlayingLoops { get { int n = 0; if (_loops != null) foreach (var v in _loops) if (v.Src.isPlaying) n++; return n; } }
         public int ShotsPlayed { get; private set; }
         public float Duck => _duck;

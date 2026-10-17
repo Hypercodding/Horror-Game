@@ -16,6 +16,9 @@ namespace HollowLaws.EditorTools.Harrow
     {
         public const float CarW = 1.3f, CarD = 1.6f, CarH = 2.2f, GateW = 1.1f;
 
+        /// <summary>Tomorrow: the lift is jammed; its landing doors carry an OUT OF ORDER card.</summary>
+        public static bool OutOfOrder;
+
         public static LiftView Build(WorldMap map, Transform parent, Transform player)
         {
             var link = map.Link("link.lift");
@@ -79,6 +82,8 @@ namespace HollowLaws.EditorTools.Harrow
             var blocks = new List<Collider>();
             var calls = new List<Vector3>();
             var callButtons = new List<DoorView>();
+            var slow = new List<Transform>();
+            var fast = new List<Transform>();
             foreach (var s in link.Stops)
             {
                 var gate = map.Door(s.Def.Gate);
@@ -86,7 +91,14 @@ namespace HollowLaws.EditorTools.Harrow
                 var root = new GameObject("LandingGate_" + s.Id.Substring(5)).transform;
                 root.SetParent(view.transform, false);
                 root.position = new Vector3(gate.Def.Pos[0], y, gate.Def.Pos[1] + 0.12f);
-                gates.Add(Lattice("Leaf", root, Vector3.zero, GateW, HarrowGeometry.DoorH));
+                // round 3: solid 1960s steel landing doors (two-speed) where the model exists; else the old lattice gate.
+                // A shaft you can see into read as a cell and showed half a car (owner play test 2026-10-17)
+                if (HarrowProps.Load("SM_HwLiftDoorLeaf") != null)
+                {
+                    var set = HarrowFixtures.LandingDoors(map, s.Def.Gate, view.transform, null, OutOfOrder);
+                    gates.Add(null); slow.Add(set.LeafA); fast.Add(set.LeafB);
+                }
+                else { gates.Add(Lattice("Leaf", root, Vector3.zero, GateW, HarrowGeometry.DoorH)); slow.Add(null); fast.Add(null); }
                 var bl = new GameObject("Block").AddComponent<BoxCollider>();
                 bl.transform.SetParent(root, false);
                 bl.center = new Vector3(0, HarrowGeometry.DoorH / 2f, 0); bl.size = new Vector3(GateW, HarrowGeometry.DoorH, 0.08f);
@@ -107,6 +119,8 @@ namespace HollowLaws.EditorTools.Harrow
                 cp.Emit("LiftCallPlate", ch, false, null);
             }
             view.landingGates = gates.ToArray();
+            view.landingSlow = slow.ToArray();
+            view.landingFast = fast.ToArray();
             view.landingBlocks = blocks.ToArray();
             view.callSpots = calls.ToArray();
             view.callButtons = callButtons.ToArray();

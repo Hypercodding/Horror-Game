@@ -117,6 +117,7 @@ namespace HollowLaws.EditorTools.Harrow
         /// <summary>Dresses one furniture footprint. False when there is no model for it (the caller keeps the block).</summary>
         public static bool Dress(string item, Room r, Rect rect, float y0)
         {
+            if (HarrowFixtures.Dress(item, r, rect, y0)) return true;    // round 3: bath, basin, plant, laundry, 1B, piano
             string kind = r.Id.Substring(5);
             kind = kind.Contains('_') ? kind.Substring(kind.LastIndexOf('_') + 1) : kind;
             var inward = Inward(r, rect);

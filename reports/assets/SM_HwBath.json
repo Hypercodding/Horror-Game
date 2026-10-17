@@ -1,0 +1,30 @@
+{
+  "file": "/Users/latif/Documents/horror-game/builds/assets/SM_HwBath.blend",
+  "class": "harrow_prop",
+  "passed": true,
+  "errors": [],
+  "warnings": [
+    {
+      "rule": "lods",
+      "message": "LOD1 keeps 90% of LOD0 (target ~50%)"
+    },
+    {
+      "rule": "pivot",
+      "message": "SM_HwBath_LOD0: origin is off-centre in X/Y"
+    }
+  ],
+  "stats": {
+    "triangles": {
+      "LOD0": 1852,
+      "LOD1": 1664,
+      "LOD2": 832
+    },
+    "texture": {
+      "SM_HwBath_LOD0[0]": "T_HwBath_A.png"
+    },
+    "texel_density_px_per_m": 380.2,
+    "provenance": "{\"tool\": \"Blender 4.2 LTS (procedural, scripted by Claude: blender/scripts/harrow/fixtures.py, fx_*.py)\", \"plan\": \"n/a\", \"licence\": \"own work\", \"prompt\": \"none (no AI generation)\", \"human_edits\": \"Harrow Court round-3 fixture (SM_HwBath, owner audit 2026-10-17): modelled to real 1960s-70s dimensions; textures baked from procedural shading (own work)\"}"
+  },
+  "seconds": 0.06,
+  "blender": "4.2.23 LTS"
+}

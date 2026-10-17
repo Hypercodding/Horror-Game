@@ -193,6 +193,10 @@ namespace HollowLaws.Game.Story
             yield return WaitFor(() => hud.WaitShown, 5f);
             Check("the WAIT button shows in Today", hud.WaitShown && hud.WaitAllowed, hud.WaitCaption + " " + (m.WhyNotWait(stage.LocalId) ?? ""));
             yield return Shot("today_wait");
+            // from a quiet spot: in the lobby the porter notices you at once, and a notice rightly ends a wait
+            stage.TeleportTo("room.1_corridor");
+            yield return WaitForStreamer();
+            yield return new WaitForSecondsRealtime(1f);
             int waitFrom = m.Minute;
             hud.RequestWait("+30");
             yield return WaitFor(() => m.Events.Exists(e => e.Kind == "wait_end"), 5f);

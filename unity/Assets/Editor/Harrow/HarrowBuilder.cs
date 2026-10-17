@@ -45,6 +45,7 @@ namespace HollowLaws.EditorTools.Harrow
         {
             HarrowMesh.EnsureOwnMaterials();
             HarrowArt.EnsureMaterials();        // P6: the golden surfaces and hero props
+            HarrowFixtures.EnsureMaterials();   // round 3: fixtures, tiles, the street, the skies
             TuneMaterials();
             HarrowProps.BeginBuild();
             HarrowFurnish.BeginBuild();
@@ -130,7 +131,20 @@ namespace HollowLaws.EditorTools.Harrow
             if (today) torch.intensity = 0f;
             budget.fogCards = new GameObject[0];
             budget.beams = new GameObject[0];
+            HarrowLift.OutOfOrder = state == "tomorrow";
             var lift = HarrowLift.Build(map, root, warden.transform);
+            // round 3: the world outside every window and over the roof (owner: "windows are very fake, it should be a
+            // view of outside"). Today's core carries the afternoon and the night street; the jump swaps them
+            warden.GetComponentInChildren<Camera>().clearFlags = CameraClearFlags.Skybox;
+            var outside = HarrowFixtures.Outside(root, night: state != "today");
+            if (state == "today")
+            {
+                var outsideNight = HarrowFixtures.Outside(root, night: true);
+                outsideNight.SetActive(false);
+                runtime.outsideDay = outside;
+                runtime.outsideNight = outsideNight;
+                runtime.nightSky = HarrowFixtures.SkyMaterial(true);
+            }
             var streamer = new GameObject("HarrowStreamer").AddComponent<HarrowStreamer>();
             streamer.player = warden.transform;
             var test = new GameObject("HarrowWalkTest").AddComponent<HarrowWalkTest>();
@@ -160,11 +174,14 @@ namespace HollowLaws.EditorTools.Harrow
             HarrowDressing.Windows(shell, f, state, root, statics);
             HarrowProps.LightsOn = state == "tonight";      // D-24: the table and standard lamps burn at night at home only
             HarrowDressing.Furniture(map, f, root, statics);
+            Fixtures(map, f, state, root, statics);
             HarrowDressing.Lights(map, f, false, root, st, statics);
             // the corridor's and stair's lamps copied into this floor's bake too, so floors and walls lit from both sides of
             // a doorway match where the two scenes meet (owner play test: a lighter patch of carpet by the lift)
             HarrowDressing.Lights(map, f, true, root, st, statics, lightsOnly: true);
             HarrowScene.Dress(map, f, state, root, statics, shell);
+            if (state == "tomorrow" && f == map.Room("room.2b_kitchen").Floor)
+                HarrowFixtures.CrimeScene(map.Room("room.2b_kitchen"), HarrowGeometry.Base(f), root, statics);   // audit C2
             KeepInside(f);
             // final footprints: clear blocked doorways, then collision and the sim's obstacles from where pieces stand
             var obstacles = HarrowFurnish.Finish(map, f, root);
@@ -235,7 +252,35 @@ namespace HollowLaws.EditorTools.Harrow
                 probe.center = new Vector3(0f, h / 2f - 1.5f, 0f);
                 probe.boxProjection = true;
                 probe.resolution = 64;
+                // LDR cubemaps: HDR ones are compressed to formats the emulator (and many cheap phones) cannot decode, which
+                // rendered as a magenta tint over every surface (owner, emulator 2026-10-17: "why is it pink")
+                probe.hdr = false;
                 probe.importance = 1;
+            }
+        }
+
+        /// <summary>Round 3 (owner audit C4, C5, H3, H4, P8): what each room is for, in it. Called after the catalogue
+        /// furniture and before the walk-safe pass (HarrowFurnish), which also clears doorways of these.</summary>
+        private static void Fixtures(WorldMap map, int f, string state, Transform root, List<GameObject> statics)
+        {
+            bool lit = state != "tomorrow";
+            float y0 = HarrowGeometry.Base(f);
+            HarrowProps.Parent = root; HarrowProps.Statics = statics;
+            foreach (var r in map.Rooms.Where(r => r.Floor == f && !HarrowGeometry.IsCore(r) && !HarrowGeometry.IsShut(r)))
+            {
+                string id = r.Id.Substring(5);
+                string k = id.Contains('_') ? id.Substring(id.LastIndexOf('_') + 1) : id;
+                HarrowProps.CurrentRoom = r;
+                if (k == "bath") HarrowFixtures.Bathroom(r, y0, root, statics);
+                if (k == "kitchen" && !id.StartsWith("1b_")) HarrowFixtures.KitchenSink(r, y0, root, statics);
+                if (r.Id == "room.laundry") HarrowFixtures.Laundry(r, y0, root, statics, lit);
+                if (r.Id == "room.boiler" || r.Id == "room.b_pumps" || r.Id == "room.storage_cages" || r.Id == "room.bin_store" || r.Id == "room.b_passage")
+                    HarrowFixtures.Plant(r, y0, root, statics, lit);
+                if (r.Id == "room.3d_darkroom") HarrowFixtures.Darkroom(r, y0, root, statics);
+                if (id.StartsWith("1b_")) HarrowFixtures.Renovation(r, y0, root, statics);
+                if (id.StartsWith("1a_") || id.StartsWith("2b_") || id.StartsWith("3d_") || r.Id == "room.lobby")
+                    HarrowFixtures.Household(r, y0, root, statics);
+                HarrowProps.CurrentRoom = null;
             }
         }
 
@@ -306,7 +351,7 @@ namespace HollowLaws.EditorTools.Harrow
                 RenderSettings.ambientEquatorColor = new Color(0.035f, 0.038f, 0.045f);
                 RenderSettings.ambientGroundColor = new Color(0.015f, 0.015f, 0.018f);
             }
-            RenderSettings.skybox = null;
+            RenderSettings.skybox = HarrowFixtures.SkyMaterial(night: !day);
             RenderSettings.fog = !day && !tonight;
             RenderSettings.fogMode = FogMode.ExponentialSquared;
             RenderSettings.fogColor = new Color(0.015f, 0.018f, 0.02f);
@@ -484,8 +529,7 @@ namespace HollowLaws.EditorTools.Harrow
                         UnityEngine.SceneManagement.SceneManager.SetActiveScene(UnityEngine.SceneManagement.SceneManager.GetSceneByPath(ScenePath(state, "L" + f)));
                         LightProbes.Tetrahedralize();               // the levels' probes, as HarrowStreamer merges them in play
                         var cam = new GameObject("CaptureCam").AddComponent<Camera>();
-                        cam.clearFlags = CameraClearFlags.SolidColor;
-                        cam.backgroundColor = Color.black;
+                        cam.clearFlags = CameraClearFlags.Skybox;
                         cam.GetUniversalAdditionalCameraData().renderPostProcessing = true;
                         foreach (var c in Object.FindObjectsByType<Camera>(FindObjectsSortMode.None)) if (c != cam) c.enabled = false;
                         cam.fieldOfView = 70f; cam.nearClipPlane = 0.05f; cam.farClipPlane = 60f;

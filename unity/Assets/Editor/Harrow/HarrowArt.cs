@@ -25,6 +25,7 @@ namespace HollowLaws.EditorTools.Harrow
             ["HarrowLino"] = 2f, ["HarrowTerrazzo"] = 2f, ["HarrowParquet"] = 3.4f, ["HarrowKitchenLino"] = 1.99f,
             ["HarrowStair"] = 3f, ["HarrowRail"] = 1f, ["HarrowGloss"] = 0.762f, ["HarrowBrick"] = 1f,
             ["HarrowWallPaperB"] = 3f, ["HarrowWallPaint"] = 3f, ["HarrowCeiling"] = 3f,
+            ["HarrowWallTiled"] = 3f, ["HarrowWallStripped"] = 3f,
         };
 
         /// <summary>Each flat's own choice of paper for its dry rooms (owner review 2026-10-17: homes, not a ward). 2B, the
@@ -81,7 +82,7 @@ namespace HollowLaws.EditorTools.Harrow
                 set = set.Substring(2, set.Length - 4);
                 if (set.StartsWith("Ph")) continue;            // the Poly Haven pieces: ScannedSets, from their manifest
                 var e = AssetDatabase.LoadAssetAtPath<Texture2D>($"{PropTextures}/T_{set}_E.png");
-                Make("M_" + set, set, lit, e, set == "HarrowGlass", set == "HarrowNumbers");
+                Make("M_" + set, set, lit, e, set == "HarrowGlass" || Blended.Contains(set), set == "HarrowNumbers" || CutOut.Contains(set));
                 if (e != null) Make("M_" + set + "_Off", set, lit, null, false);
             }
             ScannedSets(lit);
@@ -102,6 +103,11 @@ namespace HollowLaws.EditorTools.Harrow
                 if (changed) importer.SaveAndReimport();
             }
         }
+
+        /// <summary>Round-3 props whose atlas carries alpha (blender/scripts/harrow/fx_*.py, baked ALPHA): the fingerprint
+        /// powder is blended over the worktop (a decal), the crochet doily is cut out.</summary>
+        private static readonly HashSet<string> Blended = new HashSet<string> { "HwPowderDecal" };
+        private static readonly HashSet<string> CutOut = new HashSet<string> { "HwDoily" };
 
         /// <summary>Manifest of the Poly Haven CC0 pieces (blender/scripts/props/import_polyhaven.py --manifest, driven by
         /// scripts/harrow_ph_props.sh): every material slot of every SM_Ph* model with its maps.</summary>
@@ -213,7 +219,7 @@ namespace HollowLaws.EditorTools.Harrow
                 m.SetOverrideTag("RenderType", "TransparentCutout");
                 m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest;
             }
-            if (set == "HarrowTape") m.SetFloat("_Cull", 0f);
+            if (set == "HarrowTape" || set.StartsWith("HwDustSheet")) m.SetFloat("_Cull", 0f);    // cloth seen from both sides
             m.enableInstancing = true;
             EditorUtility.SetDirty(m);
         }
@@ -234,7 +240,9 @@ namespace HollowLaws.EditorTools.Harrow
             if (r.Floor == 5 && r.Def.Kind != "stairs") return "HarrowWallBare";
             if (r.Def.Kind == "corridor" || r.Def.Kind == "stairs" || r.Def.Kind == "entry" || r.Id == "room.lobby" || r.Id == "room.g_hall") return "HarrowWallHall";
             string k = Kind(r);
-            if (k == "kitchen" || k == "bath" || k == "darkroom") return "HarrowWallWet";
+            if (k == "bath") return "HarrowWallTiled";                       // white tiles to 1.2 m, gloss above
+            if (r.Id.StartsWith("room.1b_") && k != "kitchen") return "HarrowWallStripped";   // 1B, being redecorated
+            if (k == "kitchen" || k == "darkroom") return "HarrowWallWet";
             string id = r.Id.Substring(5);
             string flat = id.Contains('_') ? id.Substring(0, id.IndexOf('_')) : id;
             return FlatPaper.TryGetValue(flat, out var paper) ? paper : "HarrowWallPaint";
