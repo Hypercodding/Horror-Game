@@ -60,7 +60,7 @@ def shapes(co, o, is_body, cards=False):
             ang = close * wu
             q = rot_about_x(p, e_c, ang)
             p = np.where((wu > 0)[:, None], q, p)
-            wl = front * ss(ez - 0.011, ez - 0.0045, z) * (1 - ss(ez - 0.0045, ez - 0.002, z)) * lat
+            wl = front * ss(ez - 0.0085, ez - 0.0048, z) * (1 - ss(ez - 0.0048, ez - 0.0028, z)) * lat
             p[:, 2] += lower_up * C.SCALE * wl
         return p
 
@@ -68,18 +68,16 @@ def shapes(co, o, is_body, cards=False):
     out["Blink"] = lids(math.radians(50.0), 0.0018)
 
     def brows(inner_up, outer_up, together):
+        """Brows up (inner/outer ends) and drawn together; smooth across the glabella (no seam at the midline)."""
         d = np.zeros((len(co), 3))
-        for ex, ey, ez in C.EYES:
-            side = np.sign(ex)
-            u = np.clip((ax - 0.008) / 0.05, 0, 1)                 # 0 at the inner end, 1 at the tail
-            region = face * (np.sign(x) == side) * g(z, 1.594, 0.012) * (1 - ss(0.062, 0.072, ax)) * ss(0.002, 0.008, ax)
-            region *= (1 - ss(1.615, 1.64, z)) * (y < -0.07)
-            lift = inner_up * (1 - u) + outer_up * u
-            d[:, 2] += region * lift
-            d[:, 0] -= region * together * side * (1 - u) * g(ax, 0.02, 0.02)
-        # the forehead skin moves with the brows (less higher up)
-        fore = face * ss(1.60, 1.61, z) * (1 - ss(1.62, 1.66, z)) * (ax < 0.06)
-        d[:, 2] += fore * (inner_up * 0.5) * g(ax, 0.01, 0.03)
+        u = np.clip((ax - 0.010) / 0.048, 0, 1)                     # 0 at the inner end, 1 at the tail
+        region = face * g(z, 1.594, 0.014) * (1 - ss(0.060, 0.074, ax)) * (y < -0.065)
+        region *= (1 - ss(1.620, 1.650, z)) * ss(1.570, 1.582, z)
+        lift = inner_up * (1 - u) ** 1.3 + outer_up * u
+        d[:, 2] += region * lift
+        d[:, 0] -= region * together * np.sign(x) * ss(0.0, 0.012, ax) * (1 - u)
+        fore = face * ss(1.60, 1.612, z) * (1 - ss(1.625, 1.665, z)) * (ax < 0.065)
+        d[:, 2] += fore * inner_up * 0.45 * g(ax, 0.0, 0.035)
         return d
 
     def mouth(corner_down, stretch, open_, press):

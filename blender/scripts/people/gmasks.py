@@ -149,7 +149,7 @@ def top_masks(o, n, style, hem):
     t, _ = K.arm_t(o)
     torso = ~arm
     front = (torso & (y < -0.03)).astype(float)
-    neck_ring = torso & (z > 1.375 + 0.045 * ss(-0.07, 0.07, y) - 0.003)       # the collar ring and the neckline
+    neck_ring = torso & (z > 1.375 + 0.045 * ss(-0.07, 0.07, y) - 0.003) & (np.hypot(x, y - 0.006) < 0.085)   # the collar ring
     m = _zero(len(o))
     cuff = arm * ss(0.88, 0.93, t)
     if style in ("blouse_cardigan", "shirt_cardigan"):

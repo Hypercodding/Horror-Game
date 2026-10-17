@@ -204,6 +204,11 @@ def skirt(collider):
         for i in range(N):
             bm.faces.new((vr[j][i], vr[j][(i + 1) % N], vr[j + 1][(i + 1) % N], vr[j + 1][i]))
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    # an open tube: make sure the faces look outward (away from the legs), not in
+    bm.normal_update()
+    out_ = sum((f.normal.x * (f.calc_center_median().x) + f.normal.y * (f.calc_center_median().y - cy)) for f in bm.faces)
+    if out_ < 0:
+        bmesh.ops.reverse_faces(bm, faces=bm.faces)
     me = bpy.data.meshes.new("GEO-Warden_legs")
     bm.to_mesh(me)
     bm.free()
@@ -440,7 +445,7 @@ def glasses(collider, thick):
     pts = np.array([v.co[:] for v in collider.data.vertices])
     parts = []
     lenses = []
-    rim_r = 0.0016 if not thick else 0.0024
+    rim_r = 0.0011 if not thick else 0.0019
     for e in eyes:
         side = 1 if e.x > 0 else -1
         # the cornea's front: the most forward skin point near the eye (the lids), plus the gap
@@ -482,7 +487,7 @@ def glasses(collider, thick):
         p2 = Vector((side * (xs - 0.003), q2.y, q2.z))
         p3 = Vector((side * (xs - 0.007), q3.y, q3.z))
         path = [hinge.lerp(p1, t) for t in np.linspace(0, 1, 7)] + [p2, p3]
-        parts.append(tube(path, 0.0013, 6, "temple"))
+        parts.append(tube(path, 0.0010, 6, "temple"))
     # bridge
     l, r_ = eyes if eyes[0].x > 0 else eyes[::-1]
     yb = min(l.y, r_.y) - 0.018
@@ -661,7 +666,7 @@ def skirt_folds(h, hem_z):
     ang = np.arctan2(o[:, 0], -(o[:, 1] - 0.0))
     f = np.clip((0.9 - o[:, 2]) / (0.9 - hem_z), 0, 1)
     nz = np.array([noise.noise(Vector(p * 6.0)) for p in o])
-    d = 0.006 * f ** 1.3 * np.sin(ang * 9 + 1.5 * nz) + 0.0015 * np.sin(ang * 23 + 3 * nz) * f
+    d = 0.0035 * f ** 1.3 * np.sin(ang * 9 + 1.5 * nz) + 0.001 * np.sin(ang * 23 + 3 * nz) * f
     me.vertices.foreach_set("co", (co + nr * (d * C.SCALE)[:, None]).ravel())
     me.update()
 
@@ -713,7 +718,7 @@ def main():
     # highs
     high_of(t, "jacket")
     if skirt_like:
-        h = plain_high(lg, 2, 0.0025)
+        h = plain_high(lg, 2, 0.0)          # one surface: a shell's inner side turned the bake's flutes inside out
         skirt_folds(h, LEGS[P.LEGS]["hem"])
     else:
         high_of(lg, "trousers")

@@ -135,8 +135,8 @@ def decimate(o, target, group=None, factor=1.0):
         apply_mods(o)
 
 
-def socket_cup(src, name, scale=1.07):
-    """A cup behind an eyeball (its back 3/5, 7 % larger, facing inward): closes the eye socket so no corner of the
+def socket_cup(src, name, scale=1.04):
+    """A cup behind an eyeball (all but its front cap, 4 % larger, facing inward): closes the eye socket so no corner of the
     opening shows the inside of the head; the eye material paints it a dark wet red (hl_eyeuv r >= 1)."""
     o = link(bpy.data.objects.new(name, src.data.copy()))
     o.matrix_world = src.matrix_world.copy()
@@ -148,7 +148,7 @@ def socket_cup(src, name, scale=1.07):
     bm = bmesh.new()
     bm.from_mesh(me)
     bm.verts.ensure_lookup_table()
-    bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.y < c[1] - 0.2 * r], context="VERTS")
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.y < c[1] - 0.55 * r], context="VERTS")
     bmesh.ops.reverse_faces(bm, faces=bm.faces)
     bm.to_mesh(me)
     bm.free()
@@ -231,6 +231,33 @@ facew = np.where((ob[:, 2] > 1.42) & (ob[:, 1] < -0.02), 0.0, np.where(ob[:, 2] 
 gk = body.vertex_groups.new(name="keep_face")
 for i, wv in enumerate(facew):
     gk.add([i], float(wv), "REPLACE")
+EYE_SPHERES = []
+for e in eyes:
+    pe = co_np(e.data)
+    ce = pe.mean(0)
+    EYE_SPHERES.append((ce, float(np.linalg.norm(pe - ce, axis=1).max())))
+
+
+def snap_lids(me, gap=0.0004, reach=0.0035):
+    """The lid margins hug the eyeball (a real lid lies on it): skin vertices in front of an eye and within `reach`
+    of its surface are put `gap` off it, so no corner of the opening shows the dark behind the eye."""
+    p = co_np(me)
+    moved = 0
+    for ce, r in EYE_SPHERES:
+        d = p - ce
+        dist = np.linalg.norm(d, axis=1)
+        sel = (dist < r + reach) & (d[:, 1] < 0.004)
+        if sel.any():
+            k = np.clip((r + reach - dist[sel]) / reach, 0, 1)            # nearest: fully on, farther: blended
+            target = ce + d[sel] / dist[sel, None] * (r + gap)
+            p[sel] = p[sel] + (target - p[sel]) * k[:, None]
+            moved += int(sel.sum())
+    me.vertices.foreach_set("co", p.ravel())
+    me.update()
+    return moved
+
+
+P.log("game_mesh", f"lids on the eyes: {snap_lids(body.data)} vertices")
 for e in eyes:
     decimate(e, 480)
 cups = []

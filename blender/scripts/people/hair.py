@@ -480,8 +480,8 @@ elif STYLE == "bob70":
         return phi * rng.uniform(0.97, 1.0), min(el, -0.2) - rng.uniform(0.1, 0.2), z_nape + rng.uniform(-0.004, 0.01)
 
     roots = [r[0] for r in ROOTS] + list(MID)
-    for el in np.linspace(0.45, 1.45, 12):                      # along the part line, both sides
-        for side_off in (-0.004, 0.004):
+    for el in np.linspace(0.15, 1.5, 20):                       # along the part line, both sides, from the hairline
+        for side_off in (-0.0025, 0.0025):
             d = unit(np.array([part_x + side_off - HC[0], -math.cos(el), math.sin(el)]))
             roots.append(HC + d * surface(d))
     for p in roots:

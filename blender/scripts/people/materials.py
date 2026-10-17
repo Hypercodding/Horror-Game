@@ -530,7 +530,8 @@ def acc_material(piece):
         r = 0.28
         h = s.mul(s.noise(200.0, 2), 0.05)
         lum = sum(srgb(c)) / 3
-        metal = 1.0 if (piece == "watch" or lum > 0.12) else 0.0      # gilt or steel rims; dark ones are acetate
+        # gilt or steel rims (half metal: the game has no sky to reflect, a full metal reads black); dark ones acetate
+        metal = 0.55 if (piece == "watch" or lum > 0.12) else 0.0
         if metal == 0.0:
             r = 0.22
     elif piece == "camera":
