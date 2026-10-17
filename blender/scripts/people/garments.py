@@ -63,7 +63,7 @@ TOPS = {
     "shirt_vest":    dict(hem=0.905, cuff=0.955, arm_r=0.039, out=0.004, ease=0.006, collar=0.030, clear=0.0055, drop=0.045),
     "blouse_cardigan": dict(hem=0.845, cuff=0.950, arm_r=0.040, out=0.004, ease=0.008, collar=0.026, clear=0.0060, drop=0.045),
     "shirt_cardigan": dict(hem=0.835, cuff=0.950, arm_r=0.042, out=0.005, ease=0.010, collar=0.030, clear=0.0060, drop=0.045),
-    "housecoat":     dict(hem=0.905, cuff=0.935, arm_r=0.045, out=0.006, ease=0.012, collar=0.022, clear=0.0070, drop=0.040),
+    "housecoat":     dict(hem=0.905, cuff=0.935, arm_r=0.045, out=0.006, ease=0.012, collar=0.015, clear=0.0070, drop=0.040),
     "jumper":        dict(hem=0.860, cuff=0.950, arm_r=0.041, out=0.005, ease=0.009, collar=0.0, clear=0.0060, drop=0.030),
 }
 LEGS = {
@@ -369,7 +369,9 @@ def cap(collider, kind):
                 q = q + d * 0.006 + horiz * (0.018 + 0.016 * front) * bulge + Vector((0, -1, 0)) * 0.030 * front * C.smoothstep(0.2, 0.8, t)
                 q0z = skull(d).z
                 flat = top_z + 0.016 - 0.040 * front ** 1.5 - 0.004 * back
-                q.z = max(min(q.z + 0.004 * t, flat), q0z + 0.011)        # never into the (haired) scalp
+                q.z = min(q.z + 0.004 * t, flat)
+                if t > 0.25:
+                    q.z = max(q.z, q0z + 0.011 * C.smoothstep(0.25, 0.5, t))   # never into the (haired) scalp
             else:
                 # a porter's cap: a 40 mm band upright round the head, the crown flaring out to a wide flat top
                 # (higher at the front), then the flat top in to the middle
@@ -467,7 +469,7 @@ def glasses(collider, thick):
         lo = link(bpy.data.objects.new("lens", me))
         if thick:
             s = lo.modifiers.new("t", "SOLIDIFY")
-            s.thickness = 0.003
+            s.thickness = 0.0016
             WC.apply_all(lo)
         lenses.append(lo)
         # temple: from the rim's outer edge back to above the ear, then down behind it
@@ -581,34 +583,39 @@ def curlers(collider):
     polys = [list(p.vertices) for p in collider.data.polygons]
     bvh = BVHTree.FromPolygons(pts, polys)
     objs = []
-    placed = []
-    # rows from the forehead back, angles round the skull
-    for pitch in np.radians([-10, 5, 20, 35, 50, 65, 80, 95, 110, 125]):
-        nrow = 3 if pitch < math.radians(60) else 6
-        for k in range(nrow):
-            yaw = (k - (nrow - 1) / 2) * math.radians(28 if pitch < math.radians(60) else 34)
-            d = Vector((math.sin(yaw), -math.cos(pitch) * math.cos(yaw), math.sin(pitch) * math.cos(yaw) + 0.25)).normalized()
-            hit = bvh.ray_cast(c + d * 0.25, -d, 0.3)
-            if hit[0] is None:
-                continue
-            p, n = hit[0], hit[1]
-            import masks as K
-            if float(K._hair_np(np.array([C.unplace(p)[:]]))[0]) < 0.85:     # only where the hair is
-                continue
-            if any((p - q).length < 0.026 for q in placed):
-                continue
-            placed.append(p)
-            centre = p + n * 0.013
-            if abs(yaw) < math.radians(20):                 # the centre panel: rolled back, the axis across the head
-                axis = Vector((1, 0, 0))
-                axis = (axis - n * axis.dot(n)).normalized()
-            else:                                            # the sides: rolled down, the axis runs front to back
-                axis = n.cross(Vector((0, 0, 1))).normalized()
-            bpy.ops.mesh.primitive_cylinder_add(vertices=12, radius=0.0105, depth=0.048, location=centre)
-            cyl = bpy.context.active_object
-            cyl.rotation_euler = axis.to_track_quat("Z", "Y").to_euler()
-            bpy.ops.object.transform_apply(rotation=True)
-            objs.append(cyl)
+    import masks as K
+
+    def put(d, axis_kind):
+        """A curler where direction d (from the skull centre) meets the skin, 13 mm out (on the set hair)."""
+        d = d.normalized()
+        hit = bvh.ray_cast(c + d * 0.25, -d, 0.3)
+        if hit[0] is None:
+            return
+        p, n = hit[0], hit[1]
+        if float(K._hair_np(np.array([C.unplace(p)[:]]))[0]) < 0.7:
+            return
+        if axis_kind == "across":
+            axis = Vector((1, 0, 0))
+        else:
+            axis = n.cross(Vector((0, 0, 1)))
+        axis = (axis - n * axis.dot(n)).normalized()
+        bpy.ops.mesh.primitive_cylinder_add(vertices=14, radius=0.0105, depth=0.050, location=p + n * 0.0125)
+        cyl = bpy.context.active_object
+        cyl.rotation_euler = axis.to_track_quat("Z", "Y").to_euler()
+        bpy.ops.object.transform_apply(rotation=True)
+        objs.append(cyl)
+
+    def dir_of(yaw, pitch):
+        """yaw round the head from the front (+ = the person's left), pitch up from the horizontal."""
+        return Vector((math.sin(yaw) * math.cos(pitch), -math.cos(yaw) * math.cos(pitch), math.sin(pitch)))
+    # the centre panel: a row of curlers rolled back from the forehead over the crown to the nape
+    for pitch in np.radians([30, 48, 64, 80, 96, 112, 128]):
+        put(dir_of(0.0, pitch), "across")
+    # each side: two columns rolled down, from the temple back
+    for side in (1, -1):
+        for yaw0, pitches in ((0.62, (14, 34, 54)), (1.15, (6, 26, 46)), (1.75, (8, 28, 48))):
+            for pitch in np.radians(pitches):
+                put(dir_of(side * yaw0, pitch), "down")
     o = join(objs, "GEO-Warden_curlers")
     for p in o.data.polygons:
         p.use_smooth = True

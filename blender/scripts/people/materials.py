@@ -285,7 +285,7 @@ def eye():
     limb = s.ramp(r, [(0.36, (0, 0, 0)), (0.42, (1, 1, 1))])                               # dark limbal ring
     ir = s.mix("MULTIPLY", ir, srgb("#3A2E28"), s.mul(s.sep(limb)[0], 0.7))
     # sclera: warm toward the corners, faint veins
-    sc = s.ramp(r, [(0.45, srgb(sclera)), (0.8, srgb(sclera)), (0.96, srgb("#C8A496")), (0.995, srgb("#4A2622"))])   # the socket behind: dark wet red
+    sc = s.ramp(r, [(0.45, srgb(sclera)), (0.8, srgb(sclera)), (0.96, srgb("#C8A496")), (0.995, srgb("#8A4844"))])   # the socket behind: wet conjunctiva red
     vein = s.ramp(s.voronoi(14.0, feature="DISTANCE_TO_EDGE"), [(0.0, (1, 1, 1)), (0.03, (0, 0, 0))])
     sc = s.mix("MIX", sc, srgb("#B86A62"), s.mul(s.mul(s.math("SUBTRACT", 1.0, s.sep(vein)[0]), s.sep(s.ramp(r, [(0.55, (0, 0, 0)), (0.95, (1, 1, 1))]))[0]), 0.35))
     col = s.mix("MIX", sc, ir, s.sep(s.ramp(r, [(0.43, (1, 1, 1)), (0.47, (0, 0, 0))]))[0])
@@ -298,19 +298,19 @@ def eye():
 # ---------------------------------------------------------------- fabrics (colour socket, height socket, roughness)
 def knit(s, c, cable=False, wear=0.3, rib=None):
     x, y, z = s.sep(s.co)
-    stitch = s.wave(260.0, "X", profile="SAW")                             # columns of V loops
-    vrow = s.wave(380.0, "Z", profile="SIN")
-    h = s.add(s.mul(stitch, 0.4), s.mul(vrow, 0.25))
+    stitch = s.wave(110.0, "X", profile="SIN")                             # knit columns (coarse: a 1024 atlas
+    vrow = s.wave(160.0, "Z", profile="SIN")                               # cannot hold the real gauge without moire)
+    h = s.add(s.mul(stitch, 0.12), s.mul(vrow, 0.05))
     if cable:
         # cable panels: ropes twisting up the front and sleeves (bands in x, a twist by z)
         tw = s.wave(30.0, "X", profile="SIN", coord=s.combine(s.add(x, s.mul(s.math("SINE", s.mul(z, 160.0)), 0.004)), y, z))
         h = s.add(h, s.mul(tw, 0.6))
     if rib is not None:
-        ribs = s.wave(320.0, "X", profile="SIN")
+        ribs = s.wave(120.0, "X", profile="SIN")
         h = s.add(s.mul(h, s.math("SUBTRACT", 1.0, rib)), s.mul(s.mul(ribs, 0.9), rib))
     pill = s.mul(s.ramp(s.noise(250.0, 2), [(0.6, (0, 0, 0)), (0.75, (1, 1, 1))]), wear)
     base = s.ramp(s.noise(6.0, 5), [(0.3, tuple(v * 0.88 for v in srgb(c))), (0.6, srgb(c)), (0.85, tuple(min(1, v * 1.08) for v in srgb(c)))])
-    col = s.mix("MULTIPLY", base, s.ramp(h, [(0.0, (0.82, 0.82, 0.82)), (1.0, (1, 1, 1))]), 1.0)
+    col = s.mix("MULTIPLY", base, s.ramp(h, [(0.0, (0.9, 0.9, 0.9)), (0.4, (1, 1, 1))]), 1.0)
     col = s.mix("MIX", col, tuple(min(1, v * 1.25 + 0.03) for v in srgb(c)), s.mul(s.sep(pill)[0], 0.4))
     return col, s.add(h, s.sep(pill)[0]), 0.95
 
@@ -319,7 +319,7 @@ def weave(s, c, scale=520.0, rough=0.85, diag=False, pattern=None, c2=None, c3=N
     x, y, z = s.sep(s.co)
     w = s.wave(scale, "DIAGONAL" if diag else "X", profile="SIN")
     w2 = s.wave(scale * 0.9, "Z", profile="SIN")
-    h = s.add(s.mul(w, 0.3), s.mul(w2, 0.2))
+    h = s.add(s.mul(w, 0.03), s.mul(w2, 0.02))                            # a hint only: finer than a texel
     base = s.ramp(s.noise(5.0, 5), [(0.3, tuple(v * 0.92 for v in srgb(c))), (0.7, srgb(c))])
     if pattern == "check" and c2:
         a = s.wave(22.0, "X", profile="SIN")
@@ -348,20 +348,20 @@ def tweed(s, c, rough=0.95):
     base = s.mix("MIX", base, srgb("#8A6A4A"), s.mul(s.sep(fleck)[0], 0.45))
     fleck2 = s.ramp(s.noise(260.0, 1, coord=s.vec("ADD", s.co, (3.3, 1.1, 0.7))), [(0.75, (0, 0, 0)), (0.8, (1, 1, 1))])
     base = s.mix("MIX", base, srgb("#3A4A3A"), s.mul(s.sep(fleck2)[0], 0.35))
-    return base, s.add(s.mul(hb, 0.25), s.mul(s.noise(400.0, 2), 0.3)), rough
+    return base, s.add(s.mul(hb, 0.04), s.mul(s.noise(150.0, 2), 0.08)), rough
 
 
 def melton(s, c, rough=0.9):
     base = s.ramp(s.noise(4.0, 6), [(0.3, tuple(v * 0.85 for v in srgb(c))), (0.55, srgb(c)), (0.8, tuple(min(1, v * 1.1) for v in srgb(c)))])
-    felt = s.noise(500.0, 3, 0.7)
-    return base, s.mul(felt, 0.25), rough
+    felt = s.noise(150.0, 3, 0.7)
+    return base, s.mul(felt, 0.08), rough
 
 
 def floral(s, base_c, c2, c3):
     """A small all-over floral print: blooms (third colour) with pale centres, sprigs of leaves (second)."""
-    cells = s.voronoi(48.0, out="Distance")
-    bloom = s.ramp(s.add(cells, s.mul(s.noise(160.0, 2), 0.15)), [(0.16, (1, 1, 1)), (0.22, (0, 0, 0))])
-    leaf = s.ramp(s.voronoi(48.0, coord=s.vec("ADD", s.co, (0.007, 0.0, 0.006))), [(0.08, (1, 1, 1)), (0.12, (0, 0, 0))])
+    cells = s.voronoi(32.0, out="Distance")
+    bloom = s.ramp(s.add(cells, s.mul(s.noise(160.0, 2), 0.18)), [(0.24, (1, 1, 1)), (0.30, (0, 0, 0))])
+    leaf = s.ramp(s.voronoi(32.0, coord=s.vec("ADD", s.co, (0.011, 0.0, 0.009))), [(0.12, (1, 1, 1)), (0.17, (0, 0, 0))])
     col = s.ramp(s.noise(5.0, 4), [(0.3, tuple(v * 0.9 for v in srgb(base_c))), (0.7, srgb(base_c))])
     col = s.mix("MIX", col, srgb(c2), s.mul(s.sep(leaf)[0], 0.7))
     col = s.mix("MIX", col, srgb(c3), s.sep(bloom)[0])

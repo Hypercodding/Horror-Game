@@ -543,10 +543,10 @@ if MOUSTACHE:
     def must_flow(q, nrm):
         side = 1.0 if q[0] > HC[0] else -1.0
         return unit(tangent(np.array([0.35 * side, -0.1, -1.0]), nrm))
-    for k in poisson(P, 0.0032, 13):
-        line = walk(P[k], must_flow, rng.uniform(0.007, 0.010), 3, 0.0004, 0.0015)
+    for k in poisson(P, 0.0022, 13):
+        line = walk(P[k], must_flow, rng.uniform(0.006, 0.009), 3, 0.0002, 0.0009)
         if line is not None:
-            add(line, rng.uniform(0.006, 0.008), 0.005, "beard", int(rng.integers(2, 6)), (rng.uniform(0.6, 0.7), VC),
+            add(line, rng.uniform(0.0035, 0.0045), 0.003, "beard", int(rng.integers(2, 6)), (rng.uniform(0.6, 0.7), VC),
                 rng.uniform(-0.1, 0.1))
 
 # brows: fine short cards along the brow, inner hairs upward, the rest outward along the arch

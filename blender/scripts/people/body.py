@@ -89,7 +89,7 @@ def morph(co, n, o):
         d -= a * face * 0.0035 * g(z, 1.513, 0.016) * g(ax, 0.050, 0.012)                       # hollow cheeks
         d += a * face * 0.0018 * g(z, 1.520, 0.010) * g(ax, 0.029, 0.007) * (y < -0.1)          # the cheek over the fold
         v[:, 2] -= a * face * 0.0022 * g(z, 1.595, 0.008) * g(ax, 0.052, 0.012)                 # outer brows droop
-        d -= a * face * 0.0013 * g(z, 1.5005, 0.006) * g(ax, 0.0, 0.025) * (y < -0.12)         # thinner lips
+        d -= a * face * 0.0008 * g(z, 1.5005, 0.006) * g(ax, 0.0, 0.025) * (y < -0.12)         # thinner lips
         v[:, 2] -= a * face * 0.0018 * g(z, 1.498, 0.006) * g(ax, 0.034, 0.006)                 # mouth corners down
         nose = face * g(x, 0.0, 0.014) * K.ss(1.515, 1.55, z) * (y < -0.13)
         v[:, 1] -= a * 0.0022 * nose                                                           # the nose keeps growing
@@ -123,7 +123,8 @@ def morph(co, n, o):
     if k:
         lip = face * g(z, 1.5005, 0.008) * g(ax, 0.0, 0.022) * (y < -0.125)
         d += k * 0.0016 * lip
-        v[:, 2] += k * 0.0012 * lip * np.tanh((z - 1.5005) / 0.003)                             # taller when fuller
+        if k > 0:
+            v[:, 2] += k * 0.0012 * lip * np.tanh((z - 1.5005) / 0.003)                         # taller when fuller
     k = F["jaw"]
     if k:
         j = face * g(z, 1.455, 0.02) * K.ss(0.03, 0.055, ax) * (1 - K.ss(0.07, 0.08, ax))

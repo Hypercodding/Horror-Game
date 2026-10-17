@@ -297,7 +297,7 @@ def acc_masks(o, n, piece):
         # the peak (lower, in front) is the second material: tweed peak for a flat cap, black patent for a porter's
         m["hl_l2"] = ((z < 1.632) & (y < -0.07)).astype(float)
         m["hl_seam"] += band(np.abs(np.angle(np.exp(1j * (np.arctan2(x, -y) * 4)))), 0.0, 0.02, 0.01) * (z > 1.66)
-        badge = (np.abs(x) < 0.012) * (z > 1.635) * (z < 1.66) * (y < -0.07)
+        badge = (np.abs(x) < 0.008) * (z > 1.648) * (z < 1.665) * (y < -0.07)
         m["hl_metal"] = badge.astype(float)
         m["hl_btn"] = badge * 0.6
         m["hl_l3"] = ((z > 1.612) & (z < 1.645)).astype(float) * (y > -0.2)

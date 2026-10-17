@@ -42,5 +42,5 @@ accessories:
   - {kind: hair_net, colour: "#5E4A3C"}
   - {kind: curlers, colour: "#D89AA6"}
   - {kind: wedding_ring, colour: "#C9A55A"}
-gait: {style: elderly, stoop_deg: 16, arm_swing: 0.35, head_tilt: -6}
+gait: {style: elderly, stoop_deg: 11, arm_swing: 0.35, head_tilt: -4}
 faces: [neutral, worried, afraid]

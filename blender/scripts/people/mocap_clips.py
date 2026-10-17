@@ -3,7 +3,8 @@ Database, mocap.cs.cmu.edu; terms: provenance/terms/CMU_mocap_terms.txt). Every 
 cmu_takes.sha256 (scripts/fetch_cmu.sh fetches both lists).
 
 The Wardens' takes (warden/mocap_clips.py) with both arms captured (nobody here carries a torch), plus:
-  137_32 "Old Man Wait", 137_33 "Old Man Walk", 142_07 "Elderlyman"   -> the elderly idle, walk and slow walk
+  137_33 "Old Man Walk", 142_07 "Elderlyman"                     -> the elderly walk and slow walk (137_32 "Old Man
+         Wait" was tried for the idle: the actor leans on something, bent double; the standing idle + the stoop reads better)
   114_05 "Sitting in chair"                                        -> Sit (Irene at the kitchen table)
   18_08  "conversation - explain with hand gestures"               -> Talk (standing in dialogue)
   91_10  "SlowWalk" (the porter's measured round), 91_22 "CasualQuickWalk" (a brisk walk)
@@ -36,7 +37,6 @@ STYLE = {
     "brisk": {"Walk": dict(trial="91_22", kind="cycle", t0=4.2, t1=6.9, strides=1)},
     "patrol": {"WalkCareful": dict(trial="91_10", kind="cycle", t0=4.0, t1=11.0, strides=1)},
     "elderly": {
-        "Idle": dict(trial="137_32", kind="idle", t0=5.0, t1=12.5, loop_s=6.0),
         "WalkCareful": dict(trial="142_07", kind="cycle", t0=3.0, t1=12.0, strides=1),
         "Walk": dict(trial="137_33", kind="cycle", t0=3.0, t1=12.0, strides=1),
         "Jog": None, "Run": None,
@@ -47,7 +47,7 @@ EXTRA = {
     "sit_chair": ("Sit", dict(trial="114_05", kind="idle", t0=1.0, t1=12.5, loop_s=6.0)),
 }
 # the takes these use, beyond the Wardens' (cmu_takes.sha256)
-TAKES = ("137_32", "137_33", "142_07", "114_05", "18_08", "91_10", "91_22")
+TAKES = ("137_33", "142_07", "114_05", "18_08", "91_10", "91_22")
 
 
 def specs(gait: dict):

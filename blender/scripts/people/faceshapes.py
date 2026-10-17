@@ -124,12 +124,7 @@ def add_shapes(o, everything=False):
     co = np.empty(n * 3)
     me.vertices.foreach_get("co", co)
     co = co.reshape(-1, 3)
-    if "hl_orig" in me.attributes and not everything:
-        orig = np.empty(n * 3, dtype=np.float32)
-        me.attributes["hl_orig"].data.foreach_get("vector", orig)
-        orig = orig.reshape(-1, 3).astype(np.float64)
-    else:
-        orig = C.unplace_np(co)
+    orig = C.unplace_np(co)             # from the rest positions (attributes do not survive joins and collapses intact)
     mat_body = [i for i, m in enumerate(me.materials) if m and m.name.endswith("_Body")]
     pm = np.zeros(n, bool)
     if everything:
@@ -138,11 +133,32 @@ def add_shapes(o, everything=False):
         for poly in me.polygons:
             if poly.material_index == mat_body[0]:
                 pm[list(poly.vertices)] = True
-    # the eyeballs never move: only the skin (eyeball vertices sit inside the eye's sphere)
+    # the eyeballs (and the socket cups behind them) never move: every loose part lying wholly within 2 cm of an eye
+    parent = list(range(n))
+
+    def find(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+    for e in me.edges:
+        a, b = find(e.vertices[0]), find(e.vertices[1])
+        if a != b:
+            parent[a] = b
+    roots = np.array([find(i) for i in range(n)])
+    near = np.zeros(n, bool)
     for e in C.EYES:
-        c = np.array(C.place(e))
-        pm &= np.linalg.norm(co - c, axis=1) > 0.0118 * C.SCALE
+        near |= np.linalg.norm(co - np.array(C.place(e)), axis=1) < 0.02
+    for r in (np.unique(roots[near]) if not everything else []):      # (hair: the lashes are small parts there too)
+        part = roots == r
+        if near[part].all():
+            pm &= ~part
     keys = shapes(co, orig, pm, cards=everything)
+    for name in keys:                   # nothing on a face moves more than 9 mm (a guard against a stray region)
+        d = keys[name] - co
+        m = np.linalg.norm(d, axis=1)
+        far = m > 0.009
+        keys[name][far] = co[far] + d[far] / m[far, None] * 0.009
     if o.data.shape_keys is None:
         o.shape_key_add(name="Basis", from_mix=False)
     moved = {}
