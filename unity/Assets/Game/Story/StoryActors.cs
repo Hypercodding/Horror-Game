@@ -7,7 +7,8 @@ using UnityEngine;
 namespace HollowLaws.Game.Story
 {
     /// <summary>
-    /// Placeholder people for the mode shell (P3; the real characters are P5): a stand-in body per person of Today, driven
+    /// People for the mode shell: each person of Today as their real body (P5: PeopleCatalog -> PersonView) or, with no look
+    /// yet, a stand-in, driven
     /// only by the story's person agents (position, facing, offsite), with a name tag; the other Wardens online; and in
     /// Tomorrow a dark shape where the sim's Echo is (P4 replaces it). Presentation only: it reads the sim, never writes it.
     /// </summary>
@@ -22,6 +23,8 @@ namespace HollowLaws.Game.Story
             public Vector3 Target;
             public float Yaw;
             public bool Placed;
+            /// <summary>The person's real body (P5, PeopleCatalog), when the person has a look; else the capsule.</summary>
+            public HollowLaws.Game.People.PersonView View;
         }
 
         private readonly Dictionary<string, Body> _people = new Dictionary<string, Body>();
@@ -91,10 +94,11 @@ namespace HollowLaws.Game.Story
                 {
                     if (!_people.TryGetValue(a.Id, out var b))
                     {
-                        b = Make("Person_" + a.Id, RoleColor(a.Def.Role), 1.72f, a.Def.Name);
+                        b = MakePerson(a.Id, RoleColor(a.Def.Role), a.Def.Name, a.Index);
                         _people[a.Id] = b;
                     }
-                    Drive(b, !a.Offsite, a.Pos, a.Facing, k);
+                    if (b.View != null) DrivePerson(b, !a.Offsite, a.Pos, a.Facing);
+                    else Drive(b, !a.Offsite, a.Pos, a.Facing, k);
                 }
             }
             else foreach (var b in _people.Values) b.Root.gameObject.SetActive(false);
@@ -115,6 +119,35 @@ namespace HollowLaws.Game.Story
                 Drive(_echo, e.State != HollowLaws.Sim.Model.EntityState.Dormant, e.Pos, e.Facing, k);
             }
             else if (_echo != null) _echo.Root.gameObject.SetActive(false);
+        }
+
+        /// <summary>A person of Today: their real body when they have a look (PeopleCatalog), else the stand-in.</summary>
+        private Body MakePerson(string id, Color color, string label, int index)
+        {
+            var view = HollowLaws.Game.People.PeopleCatalog.Spawn(id, transform, 7919 * (index + 3) + 11);
+            if (view == null) return Make("Person_" + id, color, 1.72f, label);
+            view.gameObject.name = "Person_" + id;
+            var b = Make("Tag_" + id, color, 1.72f, label);
+            foreach (var r in b.Root.GetComponentsInChildren<MeshRenderer>())             // only the name tag stays
+                if (r.GetComponent<TextMesh>() == null) Destroy(r.gameObject);
+            b.View = view;
+            return b;
+        }
+
+        /// <summary>The real body walks itself (TeammateLocomotion via PersonView) after the sim's position; the tag rides it.</summary>
+        private void DrivePerson(Body b, bool show, Vec2 pos, float facing)
+        {
+            var go = b.View.gameObject;
+            if (go.activeSelf != show) { go.SetActive(show); b.Root.gameObject.SetActive(show); }
+            if (!show) { b.Placed = false; return; }
+            b.Target = stage.ToUnity(pos);
+            b.Yaw = HollowLaws.Game.Sim.SimSpace.FacingToYaw(facing);
+            if (!b.Placed) { b.View.Place(b.Target, b.Yaw); b.Placed = true; }
+            var cam = stage.playerCamera;
+            Vector3? eye = cam != null ? cam.transform.position : (Vector3?)null;
+            b.View.Drive(b.Target, b.Yaw, -1, eye, Time.deltaTime);
+            b.Root.SetPositionAndRotation(b.View.transform.position, b.View.transform.rotation);
+            if (b.Tag != null) TagVisibility(b);
         }
 
         private void Warden(string id, int index, bool present, Vec2 pos, float facing, float k)

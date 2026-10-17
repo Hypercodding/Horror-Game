@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bc91d6e16667a4f3d81491ce19cd8314, type: 3}
+  m_Name: PeopleCatalog
+  m_EditorClassIdentifier: HollowLaws.Game::HollowLaws.Game.People.PeopleCatalog
+  people:
+  - person: person.ade_okafor
+    tag: Ade
+    prefab: {fileID: 1395026091340524959, guid: 17b4c2ba6855a4e998145d212a852f0e, type: 3}
+  - person: person.dennis_harker
+    tag: Dennis
+    prefab: {fileID: 9217120524758796484, guid: 28002ebfa33d4418497a428fa35056a5, type: 3}
+  - person: person.dorothy_rook
+    tag: Dorothy
+    prefab: {fileID: 3981093075273529062, guid: fe7ac2587830a45fea647a1774c008b7, type: 3}
+  - person: person.irene_vale
+    tag: Irene
+    prefab: {fileID: 4292070806039737723, guid: fd38931c07d2c4b0786b4b9d71546dba, type: 3}
+  - person: person.leonard_hurst
+    tag: Leonard
+    prefab: {fileID: 7297074914428076442, guid: 1d6ee9cb020fe4d73901a4f065abd2a7, type: 3}
+  - person: person.martin_vale
+    tag: Martin
+    prefab: {fileID: 5346382736351394618, guid: 250a3ed93d6184206a4d40a9dff1fb4c, type: 3}
