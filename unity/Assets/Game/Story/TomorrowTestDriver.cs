@@ -126,6 +126,9 @@ namespace HollowLaws.Game.Story
             yield return new WaitForSecondsRealtime(2.5f);
             var hud = stage.GetComponent<StoryHud>();
             Check("the title card shows TOMORROW", hud != null && hud.TitleText == "TOMORROW");
+            yield return WaitForStreamer();                       // the stage opens under black until its floors are in
+            yield return WaitFor(() => hud.TitleShowing, 6f);
+            Check("the building is in before the title", HollowLaws.Game.Harrow.HarrowStreamer.Instance == null || HollowLaws.Game.Harrow.HarrowStreamer.Instance.Ready);
             yield return Shot("tomorrow_title");
             stage.Invulnerable(true);
             var m = stage.Match;
@@ -188,6 +191,9 @@ namespace HollowLaws.Game.Story
             hud = stage.GetComponent<StoryHud>();
             yield return new WaitForSecondsRealtime(2.5f);
             Check("the clock reads 15:00", hud.ClockText.Contains("15:0"), hud.ClockText);
+            yield return WaitForStreamer();
+            yield return WaitFor(() => hud.TitleShowing, 6f);
+            Check("Today opens on the lobby, not the bare core", HollowLaws.Game.Harrow.HarrowStreamer.Instance == null || HollowLaws.Game.Harrow.HarrowStreamer.Instance.Ready);
             yield return Shot("today_title");
             // WAIT (D-24 audit): solo, one ask runs the clock on at once (it may stop early if someone sees you)
             yield return WaitFor(() => hud.WaitShown, 5f);

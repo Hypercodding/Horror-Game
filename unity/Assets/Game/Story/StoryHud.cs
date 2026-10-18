@@ -36,7 +36,7 @@ namespace HollowLaws.Game.Story
         private float _jumpUntil;
         private HollowLaws.Game.Office.LeaveCaseDialog _leaveDialog;
         private System.Func<bool> _backCard;
-        private Text _jumpSub;
+        private Text _jumpSub, _jumpHead;
         private Text _titleText, _titleSub, _clock, _objective, _next, _toast;
         private RectTransform _clockCard, _objCard, _toastCard;
         private float _titleUntil, _toastUntil;
@@ -133,6 +133,14 @@ namespace HollowLaws.Game.Story
             Build();
             stage.EventRaised += OnEvent;
             var m = stage.Match;
+            // a stage opens under plain black until its floors are in (emulator QA 2026-10-18: Today's title faded up over
+            // the bare stair core, the street and residents standing in the air while the levels streamed)
+            if (HollowLaws.Game.Harrow.HarrowStreamer.Instance != null && !HollowLaws.Game.Harrow.HarrowStreamer.Instance.Ready)
+            {
+                _jumpHead.text = ""; _jumpSub.text = "";
+                _jump.alpha = 1f;
+                _jumpUntil = Time.unscaledTime + 0.3f;
+            }
             ShowTitle(m);
         }
 
@@ -232,7 +240,7 @@ namespace HollowLaws.Game.Story
             var jump = Ui.Img("TimeJump", _canvas, null, Color.black, stretch: true);
             _jump = jump.gameObject.AddComponent<CanvasGroup>();
             _jump.blocksRaycasts = true;                  // QA H7: nothing under the black card can be tapped
-            var jh = Ui.Label("Head", jump, font, "THAT NIGHT", 64, TextAnchor.MiddleCenter, Paper);
+            var jh = _jumpHead = Ui.Label("Head", jump, font, "THAT NIGHT", 64, TextAnchor.MiddleCenter, Paper);
             Ui.Anchor((RectTransform)jh.transform, new Vector2(0.5f, 0.5f), new Vector2(0, 40), new Vector2(1600, 90));
             _jumpSub = Ui.Label("Sub", jump, font, "", 32, TextAnchor.MiddleCenter, WardenHud.Amber);
             var js = _jumpSub;
@@ -412,7 +420,9 @@ namespace HollowLaws.Game.Story
             if (!ReferenceEquals(_obj, _shownObjective)) { _shownObjective = _obj; _objective.text = _obj; }
             if (!ReferenceEquals(_nextLine, _shownNext)) { _shownNext = _nextLine; _next.text = _nextLine; }
 
-            _title.alpha = Mathf.MoveTowards(_title.alpha, Time.unscaledTime < _titleUntil ? 1f : 0f, Time.unscaledDeltaTime * 1.2f);
+            // the title waits for the black card to lift, so the two never print over each other (shot 21: THE DEADLINE on THAT NIGHT)
+            if (_jump.alpha > 0.05f && _titleUntil > Time.unscaledTime) _titleUntil = Mathf.Max(_titleUntil, Time.unscaledTime + 4f);
+            _title.alpha = _jump.alpha > 0.05f ? 0f : Mathf.MoveTowards(_title.alpha, Time.unscaledTime < _titleUntil ? 1f : 0f, Time.unscaledDeltaTime * 1.2f);
             CardUp = CardOpen;
             // a resumed save or a guest joining after the jump never sees time_jump: follow the sim's light (idempotent)
             if (m.Light == "night" && HollowLaws.Game.Harrow.HarrowRuntime.Instance != null && HollowLaws.Game.Harrow.HarrowRuntime.Instance.GoNight())
@@ -835,6 +845,7 @@ namespace HollowLaws.Game.Story
                 case "time_jump":
                     // "18:00 23:10": the card says where the clock lands (QA H8: no hard-coded hours)
                     var hop = (e.Detail ?? "").Split(' ');
+                    _jumpHead.text = "THAT NIGHT";
                     _jumpSub.text = (hop.Length > 1 ? hop[1] : m.Clock) + "  ·  the Deadline";
                     _jumpUntil = Time.unscaledTime + 3f;          // cut to black now; hold at least 3 s
                     _jump.alpha = 1f;
