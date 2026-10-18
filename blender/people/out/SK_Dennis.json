@@ -4,28 +4,31 @@
   "look": "look.dennis_harker",
   "height_m": 1.787,
   "triangles": {
-    "SK_Dennis_LOD0": 20573,
-    "SK_Dennis_LOD1": 10286,
-    "SK_Dennis_LOD2": 5142,
-    "SK_Dennis_Hair_LOD0": 4121,
-    "SK_Dennis_Hair_LOD1": 2493,
-    "SK_Dennis_Hair_LOD2": 987
+    "SK_Dennis_LOD0": 20824,
+    "SK_Dennis_LOD1": 10411,
+    "SK_Dennis_LOD2": 5206,
+    "SK_Dennis_Hair_LOD0": 4019,
+    "SK_Dennis_Hair_LOD1": 2441,
+    "SK_Dennis_Hair_LOD2": 991
   },
   "blend_shapes": [
     "Blink",
     "Worried",
-    "Afraid"
+    "Afraid",
+    "Talk"
   ],
   "blend_shape_vertices": {
     "SK_Dennis_LOD0": {
-      "Blink": 173,
-      "Worried": 726,
-      "Afraid": 1121
+      "Blink": 174,
+      "Talk": 609,
+      "Worried": 1133,
+      "Afraid": 1166
     },
     "SK_Dennis_LOD1": {
-      "Blink": 60,
-      "Worried": 211,
-      "Afraid": 349
+      "Blink": 56,
+      "Talk": 203,
+      "Worried": 354,
+      "Afraid": 372
     }
   },
   "bones": [
@@ -62,8 +65,8 @@
   ],
   "hair": {
     "cards": {
-      "brow": 30,
-      "crop": 481,
+      "brow": 20,
+      "crop": 470,
       "lash": 16
     },
     "atlas": "T_Dennis_Hair_A/_N/_MS 1024 (drawn at 2048)",

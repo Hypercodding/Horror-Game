@@ -15,7 +15,9 @@ namespace HollowLaws.Game.People
     ///  * Dialogue focus (<see cref="Focus"/>): they stop looking about, turn to face the player (a captured turn on
     ///    the spot when it is far round), look them in the eye, and hold a talking idle while they speak.
     ///  * The face: blinks at human intervals (now and then a double blink), and eases between Neutral, Worried and
-    ///    Afraid (blend shapes on the body LODs and on the brow/lash cards).
+    ///    Afraid (blend shapes on the body LODs and on the brow/lash cards). While they speak (<see cref="SetTalking"/>)
+    ///    the mouth moves in syllables on the Talk shape: opens and closes 3-6 times a second, with short pauses
+    ///    between phrases, never quite shut mid-phrase (a deterministic per-person rhythm, not lip sync).
     /// Zero managed allocations per frame (cached renderers and shape indices, no LINQ, no boxing).
     /// </summary>
     public sealed class PersonView : MonoBehaviour
@@ -31,11 +33,12 @@ namespace HollowLaws.Game.People
         private Animator _anim;
         private TeammateLocomotion _loco;
         private SkinnedMeshRenderer[] _skins;
-        private int[] _blink, _worried, _afraid;
+        private int[] _blink, _worried, _afraid, _talk;
         private bool _bound, _focused, _talking, _sitting;
         private Vector3 _focusAt;
         private PersonFace _face;
         private float _worriedW, _afraidW, _blinkT = -1f, _nextBlink = 2f, _blinkW;
+        private float _talkW, _sylT, _sylLen = 0.2f, _sylPeak = 70f, _phraseLeft = 2f, _pause;
         private bool _double;
         private uint _rng = 0x9E3779B9u;
 
@@ -46,6 +49,7 @@ namespace HollowLaws.Game.People
         public float BlinkWeight => _blinkW;
         public float WorriedWeight => _worriedW;
         public float AfraidWeight => _afraidW;
+        public float TalkWeight => _talkW;
         public bool HasFace => _skins != null && _skins.Length > 0;
 
         /// <summary>Make the body ready (once). seed: a per-person number so nobody blinks or idles in step.</summary>
@@ -69,7 +73,7 @@ namespace HollowLaws.Game.People
             int n = 0;
             foreach (var s in all) if (s.sharedMesh != null && s.sharedMesh.GetBlendShapeIndex("Blink") >= 0) n++;
             _skins = new SkinnedMeshRenderer[n];
-            _blink = new int[n]; _worried = new int[n]; _afraid = new int[n];
+            _blink = new int[n]; _worried = new int[n]; _afraid = new int[n]; _talk = new int[n];
             n = 0;
             foreach (var s in all)
             {
@@ -80,6 +84,7 @@ namespace HollowLaws.Game.People
                 _blink[n] = b;
                 _worried[n] = s.sharedMesh.GetBlendShapeIndex("Worried");
                 _afraid[n] = s.sharedMesh.GetBlendShapeIndex("Afraid");
+                _talk[n] = s.sharedMesh.GetBlendShapeIndex("Talk");
                 n++;
             }
         }
@@ -136,7 +141,35 @@ namespace HollowLaws.Game.People
 
         public void SetFace(PersonFace face) => _face = face;
 
-        /// <summary>While their line is on screen: the conversation idle (hand gestures) instead of standing still.</summary>
+        /// <summary>The Talk weight this frame: syllables (an open-close of 0.17-0.3 s each, peak 45-90) in phrases of
+        /// 1-3 s with 0.25-0.6 s pauses while talking; eases shut when not.</summary>
+        private float Mouth(float dt)
+        {
+            float target = 0f;
+            if (_talking)
+            {
+                if (_pause > 0f) _pause -= dt;
+                else
+                {
+                    _sylT += dt;
+                    _phraseLeft -= dt;
+                    if (_sylT >= _sylLen)
+                    {
+                        _sylT = 0f;
+                        _sylLen = 0.17f + 0.13f * R();
+                        _sylPeak = 45f + 45f * R();
+                        if (_phraseLeft <= 0f) { _pause = 0.25f + 0.35f * R(); _phraseLeft = 1f + 2f * R(); }
+                    }
+                    float u = _sylT / _sylLen;
+                    target = 12f + (_sylPeak - 12f) * Mathf.Sin(u * Mathf.PI);
+                }
+            }
+            _talkW = Mathf.Lerp(_talkW, target, 1f - Mathf.Exp(-dt / 0.045f));
+            return _talkW;
+        }
+
+        /// <summary>While their line is on screen: the conversation idle (hand gestures) instead of standing still,
+        /// and the mouth moving (Talk).</summary>
         public void SetTalking(bool talking) => _talking = talking;
 
         /// <summary>Seated (a chair or the kitchen table must be where the sim has them).</summary>
@@ -169,6 +202,7 @@ namespace HollowLaws.Game.People
                     else { _blinkT = -1f; _nextBlink = 2f + 4f * R(); }
                 }
             }
+            float mouth = Mouth(dt);
             float k = 1f - Mathf.Exp(-dt / 0.18f);
             _worriedW = Mathf.Lerp(_worriedW, _face == PersonFace.Worried ? 100f : 0f, k);
             _afraidW = Mathf.Lerp(_afraidW, _face == PersonFace.Afraid ? 100f : 0f, k);
@@ -181,6 +215,7 @@ namespace HollowLaws.Game.People
                 s.SetBlendShapeWeight(_blink[i], blink);
                 if (_worried[i] >= 0) s.SetBlendShapeWeight(_worried[i], _worriedW);
                 if (_afraid[i] >= 0) s.SetBlendShapeWeight(_afraid[i], _afraidW);
+                if (_talk[i] >= 0) s.SetBlendShapeWeight(_talk[i], mouth);
             }
         }
     }

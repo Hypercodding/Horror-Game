@@ -14,7 +14,7 @@ namespace HollowLaws.EditorTools
 {
     /// <summary>
     /// Captures of the Tomorrow's Files people (PeopleSetup prefabs) for judging them against real people:
-    ///   portrait_*   head and shoulders at 0.8 m (a 85 mm look) under a warm key, a fill and a rim: neutral, worried,
+    ///   portrait_*   head and shoulders at 0.8 m (a 85 mm look) under a warm key, a fill and a rim: neutral, talk, worried,
     ///                afraid, mid-blink, three-quarter and profile
     ///   dialogue_*   what the player sees in a conversation: eye height 1.62 m, 1.1 m away, the game's 68 deg lens,
     ///                the person in the talking idle
@@ -64,13 +64,14 @@ namespace HollowLaws.EditorTools
             foreach (var smr in who.GetComponentsInChildren<SkinnedMeshRenderer>()) smr.forceMatrixRecalculationPerRender = true;
         }
 
-        private static void Face(GameObject who, float blink, float worried, float afraid)
+        private static void Face(GameObject who, float blink, float worried, float afraid, float talk = 0f)
         {
             foreach (var smr in who.GetComponentsInChildren<SkinnedMeshRenderer>())
             {
                 var m = smr.sharedMesh;
                 if (m == null) continue;
-                int b = m.GetBlendShapeIndex("Blink"), w = m.GetBlendShapeIndex("Worried"), a = m.GetBlendShapeIndex("Afraid");
+                int b = m.GetBlendShapeIndex("Blink"), w = m.GetBlendShapeIndex("Worried"), a = m.GetBlendShapeIndex("Afraid"), t = m.GetBlendShapeIndex("Talk");
+                if (t >= 0) smr.SetBlendShapeWeight(t, talk);
                 if (b >= 0) smr.SetBlendShapeWeight(b, blink);
                 if (w >= 0) smr.SetBlendShapeWeight(w, worried);
                 if (a >= 0) smr.SetBlendShapeWeight(a, afraid);
@@ -163,9 +164,9 @@ namespace HollowLaws.EditorTools
                 var head = Bone(who, "head");
                 var eye = head.position + Vector3.up * 0.075f;
                 cam.fieldOfView = 26f;
-                foreach (var (name, b, w, a) in new[] { ("neutral", 0f, 0f, 0f), ("worried", 0f, 100f, 0f), ("afraid", 0f, 0f, 100f), ("blink", 70f, 0f, 0f) })
+                foreach (var (name, b, w, a, t) in new[] { ("neutral", 0f, 0f, 0f, 0f), ("talk", 0f, 0f, 0f, 80f), ("worried", 0f, 100f, 0f, 0f), ("afraid", 0f, 0f, 100f, 0f), ("blink", 70f, 0f, 0f, 0f) })
                 {
-                    Face(who, b, w, a);
+                    Face(who, b, w, a, t);
                     cam.transform.SetPositionAndRotation(eye + new Vector3(0f, 0.0f, -0.85f), Quaternion.LookRotation(new Vector3(0f, -0.06f, 1f)));
                     Shot(cam, Path.Combine(dir, $"portrait_{name}_{tier}.jpg"), 900, 1100);
                 }

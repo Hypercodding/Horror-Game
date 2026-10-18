@@ -74,6 +74,8 @@ namespace HollowLaws.EditorTools
             File.Copy(fbx, Path.Combine(root, Folder, $"SK_{tag}.fbx"), true);
             foreach (var png in Directory.GetFiles(Path.Combine(Staged, "textures"), $"T_{tag}_*.png"))
                 File.Copy(png, Path.Combine(root, TexFolder, Path.GetFileName(png)), true);
+            foreach (var png in Directory.GetFiles(Path.Combine(Staged, "textures"), "T_People_*.png"))   // shared (skin detail)
+                File.Copy(png, Path.Combine(root, TexFolder, Path.GetFileName(png)), true);
             AssetDatabase.Refresh();
             foreach (var png in Directory.GetFiles(Path.Combine(root, TexFolder), $"T_{tag}_*.png"))
             {
@@ -178,7 +180,9 @@ namespace HollowLaws.EditorTools
 
         private static void Materials(string tag)
         {
-            Lit(Mat($"M_{tag}_Body"), $"T_{tag}_Body_A", $"T_{tag}_Body_N", $"T_{tag}_Body_MS", false);
+            var body = Mat($"M_{tag}_Body");
+            Lit(body, $"T_{tag}_Body_A", $"T_{tag}_Body_N", $"T_{tag}_Body_MS", false);
+            SkinDetail(body, tag);
             Lit(Mat($"M_{tag}_Outfit"), $"T_{tag}_Outfit_A", $"T_{tag}_Outfit_N", $"T_{tag}_Outfit_MS", true);
             if (T($"T_{tag}_Hair_A") != null)
             {
@@ -208,6 +212,27 @@ namespace HollowLaws.EditorTools
             Transparent(lens);
             lens.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
             EditorUtility.SetDirty(lens);
+        }
+
+        /// <summary>Round 2: pores up close. The shared tiling detail normal (T_People_SkinDetail_N, one tile ~2 cm of
+        /// face) masked by the person's T_&lt;Tag&gt;_Body_Mask (alpha: skin 1, lips half, eyes and mouth 0).</summary>
+        private static void SkinDetail(Material m, string tag)
+        {
+            var dn = T("T_People_SkinDetail_N");
+            var mask = T($"T_{tag}_Body_Mask");
+            if (dn == null || mask == null)
+            {
+                m.SetTexture("_DetailNormalMap", null);
+                m.DisableKeyword("_DETAIL_MULX2");
+                return;
+            }
+            m.SetTexture("_DetailMask", mask);
+            m.SetTexture("_DetailNormalMap", dn);
+            m.SetFloat("_DetailNormalMapScale", 0.45f);
+            m.SetTextureScale("_DetailAlbedoMap", new Vector2(26f, 26f));   // URP Lit tiles the detail maps by _DetailAlbedoMap_ST
+            m.SetFloat("_DetailAlbedoMapScale", 1f);
+            m.EnableKeyword("_DETAIL_MULX2");
+            EditorUtility.SetDirty(m);
         }
 
         private static void Transparent(Material m)

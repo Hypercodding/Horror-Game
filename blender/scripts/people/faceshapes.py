@@ -4,8 +4,13 @@ analytic displacement fields in male-equivalent base metres, so every mesh gets 
   Blink    the upper lids roll down over the eyeballs (about the eye's centre, so they stay on its surface), the lower
            lids rise a little
   Worried  inner brows up and together, the upper lids a touch lower, the mouth corners down, lips pressed
-  Afraid   brows up and together, upper lids raised (more white above the iris), the mouth stretched and a little
-           open, the jaw dropped a few millimetres
+  Afraid   brows up and together, upper lids raised (more white above the iris), the mouth open, stretched wide and
+           pulled down, the lower lip off the teeth
+  Talk     (round 2) the open vowel of speech: the jaw turns down 4.5 deg about its hinge (the lips part ~1 cm on the
+           base mesh's own mouth bag, painted dark with teeth by game_bake.py), lips parted and a little forward.
+           PersonView drives it in syllables while a person speaks.
+The chin and lower lip are split from the upper lip SHARPLY at the slit between the lips (they are separate
+surfaces on the base mesh), so the mouth really opens instead of stretching.
 """
 from __future__ import annotations
 
@@ -18,7 +23,7 @@ import masks as K
 import pcommon as P
 
 ss = K.ss
-NAMES = ("Blink", "Worried", "Afraid")
+NAMES = ("Blink", "Worried", "Afraid", "Talk")
 
 
 def g(v, c, w):
@@ -80,38 +85,57 @@ def shapes(co, o, is_body, cards=False):
         d[:, 2] += fore * inner_up * 0.45 * g(ax, 0.0, 0.035)
         return d
 
-    def mouth(corner_down, stretch, open_, press):
-        d = np.zeros((len(co), 3))
-        corner = face * g(z, 1.4985, 0.008) * g(ax, 0.031, 0.008) * (y < -0.10)
-        d[:, 2] -= corner * corner_down
-        d[:, 0] += corner * stretch * np.sign(x)
-        d[:, 1] += corner * stretch * 0.4
-        lower = face * (z < 1.5000) * (z > 1.43) * (ax < 0.04) * (y < -0.09)
-        wl = lower * ss(1.43, 1.455, z) * (1 - ss(1.4985, 1.5003, z) * 0.0) * (1 - ss(0.025, 0.04, ax))
-        d[:, 2] -= wl * open_
-        lip_lo = face * g(z, 1.4945, 0.004) * (1 - ss(0.02, 0.03, ax)) * (y < -0.12)
-        d[:, 2] += lip_lo * press
-        d[:, 1] -= lip_lo * press * 0.5
-        return d
+    def lower_face(ax_, z_):
+        """1 on the chin, the lower lip and the floor of the mouth; 0 on the upper lip and above. Sharp at the slit
+        between the lips (the base mesh's lips are separate surfaces there), widening to a soft cheek blend outside
+        the mouth corners."""
+        k = np.clip((ax_ - 0.020) / 0.026, 0, 1)
+        width = 0.0014 + 0.024 * k ** 1.5
+        centre = 1.5004 - 0.010 * k
+        return 1 - np.clip((z_ - (centre - width / 2)) / width, 0, 1)
+
+    LOW = face * lower_face(ax, z) * ss(1.400, 1.432, z) * (1 - ss(0.050, 0.068, ax))
 
     def jaw(drop):
-        """The chin and jaw drop (a rotation about the jaw hinge, as a displacement)."""
+        """The chin, the lower lip and the floor of the mouth turn down about the jaw hinge (radians)."""
         d = np.zeros((len(co), 3))
-        hinge = np.array([0.0, -0.01, 1.53])
-        w = face * ss(1.505, 1.492, z) * ss(1.405, 1.44, z) * (1 - ss(0.05, 0.07, ax))
+        hinge = np.array([0.0, -0.005, 1.535])
         r = o - hinge
-        ang = drop * w
+        ang = drop * LOW
         d[:, 1] += (r[:, 1] * np.cos(ang) - r[:, 2] * np.sin(ang) - r[:, 1])
         d[:, 2] += (r[:, 1] * np.sin(ang) + r[:, 2] * np.cos(ang) - r[:, 2])
         return d
 
-    # Worried
-    p = lids(math.radians(7.0), 0.0)
-    p = p + (brows(0.0060, 0.0005, 0.0022) + mouth(0.0018, -0.0006, 0.0, 0.0008)) * C.SCALE
+    def mouth(corner_down=0.0, stretch=0.0, press=0.0, upper_up=0.0, lower_down=0.0, pucker=0.0):
+        """Lips: corners down/out, the upper lip raised off the teeth, the lower lip pulled down (both in their middle
+        third), lips pressed (rolled in) or pushed forward and narrowed (pucker)."""
+        d = np.zeros((len(co), 3))
+        corner = face * g(z, 1.4995, 0.007) * g(ax, 0.030, 0.009) * (y < -0.10)
+        d[:, 2] -= corner * corner_down
+        d[:, 0] += corner * (stretch - pucker) * np.sign(x)
+        d[:, 1] += corner * stretch * 0.5
+        mid = face * (1 - ss(0.012, 0.026, ax)) * (y < -0.12)
+        up = mid * g(z, 1.5065, 0.0055) * (1 - LOW)
+        lo = mid * g(z, 1.4935, 0.0055) * LOW
+        d[:, 2] += up * upper_up - lo * lower_down
+        d[:, 1] -= (up + lo) * (pucker * 0.6) - (up * upper_up + lo * lower_down) * 0.25
+        lips_ = face * g(z, 1.5005, 0.006) * (1 - ss(0.020, 0.030, ax)) * (y < -0.12)
+        d[:, 1] += lips_ * press * 0.6                                      # rolled in a little
+        d[:, 2] += lips_ * press * np.where(z < 1.5005, 0.5, -0.5)          # toward each other
+        return d
+
+    # Talk: the open vowel of speech ("ah"): jaw down 4.5 deg (about 1 cm at the lips), the lips part, corners in
+    out["Talk"] = co + (jaw(math.radians(4.5)) + mouth(lower_down=0.0018, upper_up=0.0008, pucker=0.0012)) * C.SCALE
+    # Worried: inner brows up and together, lids a touch lower, mouth corners down, lips pressed, chin up a little
+    p = lids(math.radians(8.0), 0.0004)
+    p = p + (brows(0.0075, 0.0004, 0.0028) + mouth(corner_down=0.0032, stretch=0.0008, press=0.0012)
+             + jaw(math.radians(-1.0))) * C.SCALE
     out["Worried"] = p
-    # Afraid
-    p = lids(math.radians(-15.0), -0.0005)
-    p = p + (brows(0.0070, 0.0045, 0.0020) + mouth(0.0004, 0.0030, 0.0012, 0.0) + jaw(math.radians(-2.5))) * C.SCALE
+    # Afraid: brows up and together, upper lids wide (white above the iris), the mouth open and stretched wide and
+    # down (the platysma pull), the lower lip pulled off the teeth
+    p = lids(math.radians(-17.0), -0.0006)
+    p = p + (brows(0.0085, 0.0055, 0.0024) + mouth(corner_down=0.0022, stretch=0.0048, lower_down=0.0022, upper_up=0.0006)
+             + jaw(math.radians(4.0))) * C.SCALE
     out["Afraid"] = p
     return out
 
@@ -152,11 +176,11 @@ def add_shapes(o, everything=False):
         if near[part].all():
             pm &= ~part
     keys = shapes(co, orig, pm, cards=everything)
-    for name in keys:                   # nothing on a face moves more than 9 mm (a guard against a stray region)
+    for name in keys:                   # nothing on a face moves more than 16 mm (a guard against a stray region)
         d = keys[name] - co
         m = np.linalg.norm(d, axis=1)
-        far = m > 0.009
-        keys[name][far] = co[far] + d[far] / m[far, None] * 0.009
+        far = m > 0.016
+        keys[name][far] = co[far] + d[far] / m[far, None] * 0.016
     if o.data.shape_keys is None:
         o.shape_key_add(name="Basis", from_mix=False)
     moved = {}

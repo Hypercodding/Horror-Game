@@ -1,6 +1,7 @@
 """Contact sheets of a person game asset (LOD0, baked textures, hair cards), Cycles:
   default        front / side / back / three-quarter, full body (+ --face: face, three-quarter face, profile, hands)
-  --expressions  the face close up: neutral, worried, afraid, mid-blink (the blend shapes)
+  --expressions  the face close up: neutral, talk, worried, afraid (the blend shapes)
+  --row          one contact-sheet row: neutral, talk, worried, afraid, 3/4, profile, full body front and 3/4
   --clips A,B    animation frames per clip (--frames n, --view side|front|tq)
 
     blender -b blender/people/<tag>/person_mocap.blend -P blender/scripts/people/studio.py -- --out reports/people/<tag>_studio.png --face
@@ -91,11 +92,11 @@ def shot(name, pos, look, lens=50, w_=480, h_=800):
     return a
 
 
-def face_keys(blink=0.0, worried=0.0, afraid=0.0):
+def face_keys(blink=0.0, worried=0.0, afraid=0.0, talk=0.0):
     for o in s.objects:
         if o.type == "MESH" and o.data.shape_keys:
             kb = o.data.shape_keys.key_blocks
-            for k, v in (("Blink", blink), ("Worried", worried), ("Afraid", afraid)):
+            for k, v in (("Blink", blink), ("Worried", worried), ("Afraid", afraid), ("Talk", talk)):
                 if k in kb:
                     kb[k].value = v
 
@@ -121,9 +122,21 @@ if clips:
             pos = {"side": (5.5, 0.0, 1.0), "front": (0.0, -5.5, 1.0), "tq": (4.0, -4.0, 1.2)}[view]
             tiles.append(shot(f"{clip}_{i}", pos, (0, 0, 0.85), 50, 300, 420))
         rows.append(np.concatenate(tiles, axis=1))
+elif "--row" in argv:
+    # one contact-sheet row (round 2): neutral, talk, worried, afraid, three-quarter, profile, full body front, 3/4
+    tiles = []
+    for name, kw in (("neutral", {}), ("talk", {"talk": 1.0}), ("worried", {"worried": 1.0}), ("afraid", {"afraid": 1.0})):
+        face_keys(**kw)
+        tiles.append(shot(name, head + Vector((0.0, -0.75, 0.0)), head + Vector((0, 0, -0.03)), 85, 400, 500))
+    face_keys()
+    tiles.append(shot("tq", head + Vector((-0.48, -0.58, 0.03)), head + Vector((0, 0, -0.03)), 85, 400, 500))
+    tiles.append(shot("prof", head + Vector((-0.75, 0.0, 0.0)), head + Vector((0, 0, -0.03)), 85, 400, 500))
+    tiles.append(shot("full", (0, -4.6, 1.05), (0, 0, 0.88), 50, 300, 500))
+    tiles.append(shot("full_tq", (2.9, -3.6, 1.2), (0, 0, 0.88), 50, 300, 500))
+    rows.append(np.concatenate(tiles, axis=1))
 elif "--expressions" in argv:
     tiles = []
-    for name, kw in (("neutral", {}), ("worried", {"worried": 1.0}), ("afraid", {"afraid": 1.0}), ("blink", {"blink": 0.75})):
+    for name, kw in (("neutral", {}), ("talk", {"talk": 1.0}), ("worried", {"worried": 1.0}), ("afraid", {"afraid": 1.0})):
         face_keys(**kw)
         tiles.append(shot(name, head + Vector((0.0, -0.8, 0.0)), head + Vector((0, 0, -0.02)), 85, 480, 600))
     face_keys()

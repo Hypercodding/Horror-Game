@@ -31,9 +31,9 @@ hair:
   brows: ["#2E231C", "#1A130F"]
   facial: none
 outfit:
-  top: {style: donkey_jacket, colour: "#1C2026", second: "#5B5C5A", third: "#0E0E0F", wear: 0.7}
+  top: {style: donkey_jacket, colour: "#23272E", second: "#5B5C5A", third: "#161618", wear: 0.7}
   legs: {style: work_trousers, colour: "#2B2C2E", wear: 0.7}
-  feet: {style: work_boots, colour: "#151311", wear: 0.8}
+  feet: {style: work_boots, colour: "#1C1916", wear: 0.8}
 accessories:
   - {kind: flat_cap, colour: "#4A3D30", second: "#2E261E"}
   - {kind: wedding_ring, colour: "#C9A55A"}

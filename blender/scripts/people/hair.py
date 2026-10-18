@@ -54,6 +54,7 @@ rig = O[f"SK_{C.TAG}"]
 body = O[f"SK_{C.TAG}_LOD0"]
 VC = HB.V_CARD
 VARIANTS = HB.VARIANTS
+SHELL_DENS = {"receding": 0.55, "curlers": 0.8}.get(STYLE, 1.0)     # thin old hair: the shell's strands sparser
 
 
 def unit(v):
@@ -474,23 +475,29 @@ elif STYLE == "bob70":
         phi, el = polar(p)
         s_ = 1.0 if (PART == 0.0 and p[0] >= HC[0]) or (PART != 0.0 and p[0] > part_x) else -1.0
         if abs(phi) < 0.95 and el > 0.05:                       # front: swept back to the side, above the ear
-            return s_ * rng.uniform(1.45, 1.85), rng.uniform(-0.18, -0.02), z_jaw + rng.uniform(-0.004, 0.012)
+            return s_ * rng.uniform(1.45, 1.85), rng.uniform(-0.09, 0.05), z_jaw + rng.uniform(-0.004, 0.012)   # (round 2: higher, off the brow)
         if abs(phi) < 2.25:                                     # sides: down, a little back
             return phi + s_ * rng.uniform(0.05, 0.22), min(el, 0.0) - rng.uniform(0.12, 0.25), z_jaw + rng.uniform(-0.008, 0.008)
         return phi * rng.uniform(0.97, 1.0), min(el, -0.2) - rng.uniform(0.1, 0.2), z_nape + rng.uniform(-0.004, 0.01)
 
     roots = [r[0] for r in ROOTS] + list(MID)
-    for el in np.linspace(0.15, 1.5, 20):                       # along the part line, both sides, from the hairline
-        for side_off in (-0.0025, 0.0025):
+    for el in np.linspace(0.15, 1.5, 16):                       # along the part line, both sides, from the hairline
+        for side_off in (-0.0018, 0.0018):
             d = unit(np.array([part_x + side_off - HC[0], -math.cos(el), math.sin(el)]))
             roots.append(HC + d * surface(d))
+
+    def near_part(p):
+        """0 on the part line, 1 from 2.5 cm away: locks there lie flat on the scalp, so the part is a fine line of
+        scalp (round 2: it was a bare wedge where the locks lifted off both sides)."""
+        return float(smoothstep(0.0, 0.025, abs(p[0] - part_x))) if PART != 0.0 and (p - HC)[2] > 0.02 else 1.0
     for p in roots:
         phiT, elT, zE = target(p)
-        add(fall_path(p, phiT, elT, zE, rng.uniform(0.0065, 0.012), 11), rng.uniform(0.022, 0.028), 0.012, "lock",
+        lift = 0.0018 + (rng.uniform(0.0055, 0.010) - 0.0018) * near_part(p)
+        add(fall_path(p, phiT, elT, zE, lift, 9), rng.uniform(0.022, 0.028), 0.012, "lock",
             int(rng.choice((2, 3, 4, 5, 6))))
     for p in roots[::2]:                                        # the under-layer, close to the scalp, wide
         phiT, elT, zE = target(p)
-        add(fall_path(p, phiT, elT, zE + 0.006, 0.0028, 10, 0.004), 0.032, 0.02, "under", int(rng.choice((0, 1))))
+        add(fall_path(p, phiT, elT, zE + 0.006, 0.0022, 7, 0.004), 0.032, 0.02, "under", int(rng.choice((0, 1))))
     for j in rng.choice(len(roots), 10, replace=False):         # loose strands
         phiT, elT, zE = target(roots[j])
         add(fall_path(roots[j], phiT, elT, zE - rng.uniform(0.0, 0.015), rng.uniform(0.010, 0.016), 9, 0.016), 0.006, 0.004,
@@ -509,16 +516,21 @@ else:
     # (shingled, like the hair itself), longer on top; the crown thins where the Senior Warden's hair is going
     P, N, W, T = surface_points(w_hair, 0.82, 60000, 7)
     coily = STYLE == "coily"
-    for k in poisson(P, 0.0062 if coily else (0.0082 if STYLE == "crop" else 0.0095), 7):
+    thin_old = STYLE == "receding"          # round 2: an old man's thin hair, combed straight back, scalp showing
+    for k in poisson(P, 0.0062 if coily else (0.0082 if STYLE == "crop" else 0.0105), 7):
         p, n = P[k], N[k]
         if in_ear(p, 0.004) or (T[k] > 0.25 and rng.random() < T[k] * 1.3):
             continue
         top = n[2] > 0.55
+        if thin_old and rng.random() < (0.45 if top else 0.2):
+            continue
         L = rng.uniform(0.020, 0.028) if top else rng.uniform(0.012, 0.017)
         if coily:
             L = rng.uniform(0.006, 0.010)
+        if thin_old:
+            L = rng.uniform(0.030, 0.042) if top else rng.uniform(0.016, 0.022)
         start = p - crop_flow(p, n) * L * 0.3
-        lift = 0.0026 if (STYLE == "crop" and top) else (0.0011 if coily else 0.0018)
+        lift = 0.0026 if (STYLE == "crop" and top) else (0.0011 if coily else (0.0012 if thin_old else 0.0018))
         line = walk(start, crop_flow, L, 4, 0.0005, lift)
         if line is None or any(in_ear(q, 0.002) for q in line):
             continue
@@ -658,7 +670,7 @@ def build(keep, name, seg_scale=1.0, shell=True):
                 u_mid = (variant + 0.5) / VARIANTS + rng.uniform(-0.12, 0.12) / VARIANTS
                 out = []
                 for i in poly:
-                    dens = float(smoothstep(lo_w, 0.95, mask[i]))
+                    dens = float(smoothstep(lo_w, 0.95, mask[i])) * SHELL_DENS
                     r = co[i] - c
                     u = u_mid + r.dot(sd) * (0.3 / VARIANTS) / 0.012          # 12 mm across = 0.3 of a variant column
                     v = VC + dens * (0.82 - VC - r.dot(fl) * 0.1 / 0.012)            # 0 density: empty tips
@@ -745,7 +757,7 @@ def material(name=None):
 TEX.mkdir(parents=True, exist_ok=True)
 HC_SRGB = [[int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)] for h in PC.HAIR["colour"]]
 grey = float(PC.HAIR.get("grey", 0.05))
-ATLAS = dict(gloss=(0.12, 0.24) if STYLE not in ("bob70", "tied") else (0.18, 0.32), palette=tuple(HC_SRGB),
+ATLAS = dict(gloss=(0.10, 0.20) if STYLE not in ("bob70", "tied") else (0.13, 0.24), palette=tuple(HC_SRGB),
              grey_strands=min(0.6, grey * 0.6), tip_grey=0.02 + 0.1 * grey, seed=sum(ord(c) for c in PC.TAG) + 7)
 WAVE = {"coily": 2.6, "curlers": 1.4, "bob70": 0.7}.get(STYLE, 0.45)
 HB.save_textures(TEX, size=2048, prefix=f"T_{C.TAG}_Hair", out_size=1024,

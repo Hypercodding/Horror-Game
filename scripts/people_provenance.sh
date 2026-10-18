@@ -21,6 +21,7 @@ for fbx in "$dir"/SK_*.fbx; do
   for png in "$dir"/Textures/T_"$tag"_*.png; do
     n="$(basename "$png" .png)"
     case "$n" in *_Hair_*) what="strand atlas (hair_build.py generator, look palette), drawn 2048 shipped 1024";;
+                 *_Body_Mask*) what="skin-detail mask (where the shared pore tile shows: face and hands, not lips/eyes), baked by game_bake.py";;
                  *_Body_*) what="skin/eyes baked from procedural materials (people/materials.py: face pass, age lines, pores, iris) at 2048";;
                  *) what="clothes and accessories baked from procedural fabric materials (people/materials.py) at 1024";; esac
     "$prov" add --replace --asset "$n" --path "Assets/Art/Characters/People/Textures/$n.png" \

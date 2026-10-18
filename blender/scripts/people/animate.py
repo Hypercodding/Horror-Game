@@ -83,7 +83,7 @@ def main():
     fbx.parent.mkdir(parents=True, exist_ok=True)
     info = {"character": T, "person": P.LOOK["person"], "look": P.LOOK["id"],
             "height_m": round(max(v.co.z for v in mesh.data.vertices), 3), "triangles": tri,
-            "blend_shapes": ["Blink", "Worried", "Afraid"], "blend_shape_vertices": faces,
+            "blend_shapes": list(FS.NAMES), "blend_shape_vertices": faces,
             "bones": [b.name for b in rig.data.bones]}
     (fbx.parent / f"SK_{T}.json").write_text(json.dumps(info, indent=2) + "\n")
     P.log("animate", f"-> {out}")

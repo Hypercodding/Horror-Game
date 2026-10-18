@@ -4,28 +4,31 @@
   "look": "look.martin_vale",
   "height_m": 1.826,
   "triangles": {
-    "SK_Martin_LOD0": 19559,
-    "SK_Martin_LOD1": 9779,
-    "SK_Martin_LOD2": 4889,
-    "SK_Martin_Hair_LOD0": 1414,
-    "SK_Martin_Hair_LOD1": 840,
-    "SK_Martin_Hair_LOD2": 388
+    "SK_Martin_LOD0": 19807,
+    "SK_Martin_LOD1": 9902,
+    "SK_Martin_LOD2": 4951,
+    "SK_Martin_Hair_LOD0": 1378,
+    "SK_Martin_Hair_LOD1": 824,
+    "SK_Martin_Hair_LOD2": 392
   },
   "blend_shapes": [
     "Blink",
     "Worried",
-    "Afraid"
+    "Afraid",
+    "Talk"
   ],
   "blend_shape_vertices": {
     "SK_Martin_LOD0": {
-      "Blink": 178,
-      "Worried": 703,
-      "Afraid": 1113
+      "Blink": 174,
+      "Talk": 613,
+      "Worried": 1126,
+      "Afraid": 1160
     },
     "SK_Martin_LOD1": {
       "Blink": 56,
-      "Worried": 205,
-      "Afraid": 345
+      "Talk": 204,
+      "Worried": 350,
+      "Afraid": 369
     }
   },
   "bones": [
@@ -62,7 +65,7 @@
   ],
   "hair": {
     "cards": {
-      "brow": 34,
+      "brow": 24,
       "crop": 127,
       "lash": 16
     },

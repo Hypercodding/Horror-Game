@@ -78,6 +78,12 @@ def skin_masks(o):
     lw = P.OUTFIT.get("legwear")
     m["hl_legwear"] = (z < 0.62).astype(float) * (float(lw["opacity"]) if lw else 0.0)
     m["hl_nail"] = nails(o)
+    # colour zones of real skin (round 2): a slightly sallow forehead, a greyer, darker ring round the mouth, a paler
+    # underside of the jaw and neck, warmer ears and nose tip; male beard area a blue-grey cast even when shaved
+    m["hl_fore"] = face * ss(1.585, 1.605, z) * (1 - m["hl_hair"]) * (1 - ss(0.05, 0.07, ax))
+    m["hl_perioral"] = face * np.exp(-((x / 0.026) ** 2 + ((z - 1.497) / 0.016) ** 2)) * (1 - m["hl_lips"]) * (y < -0.10)
+    m["hl_under"] = ss(1.46, 1.43, z) * ss(1.37, 1.40, z) * (y < 0.0) * (1 - ss(0.03, 0.06, ax)) + 0.0 * x
+    m["hl_shave"] = shadow * (0.0 if P.FEMALE else 1.0) * (1 - m["hl_lips"])
     return m
 
 

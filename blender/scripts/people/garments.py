@@ -80,10 +80,30 @@ FEET = {
     "shoes":      dict(levels=[0.004, 0.012, 0.022, 0.034, 0.048, 0.060, 0.072], pad=0.004, toe=0.004),
     "slippers":   dict(levels=[0.004, 0.012, 0.022, 0.034, 0.046, 0.058], pad=0.009, toe=0.006),
 }
+# Collars (round 2): a stand up the neck from the neckline, folded over into a leaf that lies ON the garment (3.5 mm
+# off it, never flared out into the air), open at the front by `open` (half-angle round the neck axis, radians) with
+# the leaf `point` longer at its two front ends (shirt and blouse collar points). Base metres.
+COLLARS = {
+    #                  stand   fall   open   point  (fall: how far the leaf reaches down the garment below the neckline)
+    "blouse_cardigan": dict(stand=0.018, fall=0.020, open=0.56, point=0.030),
+    "shirt_cardigan":  dict(stand=0.022, fall=0.024, open=0.55, point=0.032),
+    "shirt_vest":      dict(stand=0.024, fall=0.022, open=0.17, point=0.030),
+    "porter_jacket":   dict(stand=0.027, fall=0.034, open=0.66, point=0.016),
+    "donkey_jacket":   dict(stand=0.028, fall=0.046, open=0.72, point=0.018),
+    "housecoat":       dict(stand=0.009, fall=0.026, open=0.42, point=0.004),
+}
+# an open neck (no tie at home): the shell is cut in a V below the throat and the skin shows in it (game_mesh keeps the
+# body there); depth below the neckline and half-width at the top (base metres)
+VNECK = {"blouse_cardigan": (0.046, 0.034), "shirt_cardigan": (0.040, 0.032)}
 
 
 def neckline(o, drop):
-    return 1.382 + drop * C.smoothstep(-0.07, 0.07, o.y)
+    z = 1.382 + drop * C.smoothstep(-0.07, 0.07, o.y)
+    v = VNECK.get(P.TOP)
+    if v:
+        depth, half = v
+        z -= depth * max(0.0, 1.0 - abs(o.x) / half) * (1.0 - C.smoothstep(-0.075, -0.03, o.y))
+    return z
 
 
 # ------------------------------------------------------------------ top
@@ -123,13 +143,108 @@ def top(collider):
         return Vector((o.x, o.y, neckline(o, S["drop"])))
 
     o = WC.shell("GEO-Warden_top", keep, inflate, S["clear"], 30, collider, snap)
-    if S["collar"]:
-        n0 = len(o.data.vertices)
-        WC.collar(o, S["collar"], collider)
-        g = o.vertex_groups.new(name="collar")            # the masks paint the collar as the shirt/blouse (gmasks)
-        g.add(list(range(n0, len(o.data.vertices))), 1.0, "REPLACE")
     WC.lip(o, 0.006, lambda q: q.z < 1.3)
-    return tag(o, "cloth", "top")
+    col = collar(o, collider) if P.TOP in COLLARS else None
+    return tag(o, "cloth", "top"), col
+
+
+def collar(shell, collider):
+    """The collar as its own piece (`hl_piece` collar: baked on its own, so no ray from the shell under it ever hits it):
+    a stand from the shell's neckline up the neck (it hugs the neck: 5 mm off it at the top), folded over into a leaf
+    that comes back down over the stand and then lies on the garment (each row projected onto the shell, 3.5 mm off),
+    open at the front, the leaf longer at its two front ends (the points). One surface, faces turned so the leaf -
+    what is seen - faces out (URP lights a two-sided face by its own normal)."""
+    from mathutils.bvhtree import BVHTree
+    S = COLLARS[P.TOP]
+    k = C.SCALE
+    neck = C.joint("neck")
+    me = shell.data
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    zf = C.place((0.0, -0.08, neckline(Vector((0.04, -0.08, 1.38)), TOPS[P.TOP]["drop"]))).z     # front neckline beside the V
+    ring = [v.co.copy() for v in bm.verts if v.is_boundary and C.unplace(v.co).z > 1.3 and v.co.z > zf - 0.012]
+    bm.free()
+    bvh = BVHTree.FromPolygons([v.co for v in me.vertices], [list(p.vertices) for p in me.polygons])
+    front = -math.pi / 2
+    a0, a1 = front + S["open"], front - S["open"] + 2 * math.pi
+    N = 38
+    angs = [a0 + (a1 - a0) * i / (N - 1) for i in range(N)]
+    rang = [math.atan2(p.y - neck.y, p.x - neck.x) for p in ring]
+    rad_, zs = [], []
+    for a in angs:
+        near = sorted(range(len(ring)), key=lambda j: abs(math.remainder(rang[j] - a, 2 * math.pi)))[:3]
+        rad_.append(sum(Vector((ring[j].x - neck.x, ring[j].y - neck.y, 0)).length for j in near) / 3)
+        zs.append(sum(ring[j].z for j in near) / 3)
+    for _ in range(3):
+        rad_ = [rad_[0]] + [(rad_[i - 1] + 2 * rad_[i] + rad_[i + 1]) / 4 for i in range(1, N - 1)] + [rad_[-1]]
+        zs = [zs[0]] + [(zs[i - 1] + 2 * zs[i] + zs[i + 1]) / 4 for i in range(1, N - 1)] + [zs[-1]]
+    stand = S["stand"] * k
+    # the neck's radius at the top of the stand, by angle (the stand leans in to 5 mm off it)
+    cpts = [v.co for v in collider.data.vertices if Vector((v.co.x - neck.x, v.co.y - neck.y, 0)).length < 0.12]
+    rneck = []
+    for a, z0 in zip(angs, zs):
+        near = [Vector((p.x - neck.x, p.y - neck.y, 0)).length for p in cpts
+                if abs(p.z - (z0 + stand)) < 0.007 and abs(math.remainder(math.atan2(p.y - neck.y, p.x - neck.x) - a, 2 * math.pi)) < 0.2]
+        rneck.append(max(near) if near else None)
+    fill = [r for r in rneck if r is not None]
+    rneck = [r if r is not None else (sum(fill) / len(fill) if fill else rad_[i] * 0.75) for i, r in enumerate(rneck)]
+    for _ in range(3):
+        rneck = [rneck[0]] + [(rneck[i - 1] + 2 * rneck[i] + rneck[i + 1]) / 4 for i in range(1, N - 1)] + [rneck[-1]]
+
+    def stand_pt(i, t, out):
+        a = angs[i]
+        r = rad_[i] - 0.001 + (min(rneck[i] + 0.005, rad_[i]) - rad_[i] + 0.001) * t + out
+        z = zs[i] - 0.006 + (stand + 0.006) * t
+        return Vector((neck.x + r * math.cos(a), neck.y + r * math.sin(a), z))
+
+    K = 5
+    rows = []
+    for t, out in ((0.0, 0.0), (0.5, 0.0), (1.0, 0.0)):                        # the stand
+        rows.append([stand_pt(i, t, out) for i in range(N)])
+    rows.append([stand_pt(i, 1.0, 0.0025) + Vector((0, 0, 0.0025)) for i in range(N)])   # the fold
+    for t in (0.72, 0.36):                                                    # the leaf back down over the stand
+        rows.append([stand_pt(i, t, 0.0038) for i in range(N)])
+    # then down the garment: march from the neckline, projected onto the shell, 3.5 mm off it
+    leaf = [[] for _ in range(K + 1)]
+    for i in range(N):
+        e = min(i, N - 1 - i) / (N - 1)                       # 0 at the two front ends, 0.5 at the back
+        fall = (S["fall"] + S["point"] * (1.0 - C.smoothstep(0.0, 0.16, e))) * k
+        a = angs[i]
+        radial = Vector((math.cos(a), math.sin(a), 0.0))
+        p = stand_pt(i, 0.0, 0.0) + radial * 0.002
+        step = fall / K
+        for j in range(K + 1):
+            hit = bvh.find_nearest(p, 0.05)
+            if hit[0] is not None:
+                q, n = hit[0], hit[1].normalized()
+                if n.dot(radial) < 0 and n.z < 0.95:
+                    n = -n
+                p = q + n * 0.0035
+            leaf[j].append(p.copy())
+            if hit[0] is not None:
+                down = Vector((0, 0, -1)) + radial * (0.35 + 0.25 * (1.0 - C.smoothstep(0.0, 0.16, e)))
+                d = down - n * down.dot(n)
+                p = p + d.normalized() * step
+    rows += leaf
+    bm = bmesh.new()
+    vr = [[bm.verts.new(p) for p in row] for row in rows]
+    for j in range(len(vr) - 1):
+        for i in range(N - 1):
+            bm.faces.new((vr[j][i], vr[j][i + 1], vr[j + 1][i + 1], vr[j + 1][i]))
+    bm.normal_update()
+    # the leaf (the last rows) must face out, away from the neck
+    lf = [f for f in bm.faces if any(v in vr[-2] for v in f.verts)]
+    score = sum(f.normal.dot(Vector((f.calc_center_median().x - neck.x, f.calc_center_median().y - neck.y, 0)).normalized()) for f in lf)
+    if score < 0:
+        bmesh.ops.reverse_faces(bm, faces=bm.faces)
+    cm = bpy.data.meshes.new("GEO-Warden_collar")
+    bm.to_mesh(cm)
+    bm.free()
+    o = link(bpy.data.objects.new("GEO-Warden_collar", cm))
+    for p in cm.polygons:
+        p.use_smooth = True
+    tick(f"collar: stand {S['stand'] * 1000:.0f} mm, open {math.degrees(S['open']):.0f} deg, {len(cm.polygons)} faces")
+    return tag(o, "cloth", "collar")
 
 
 # ------------------------------------------------------------------ trousers (the Warden's, per style)
@@ -583,45 +698,51 @@ def watch(collider):
 
 
 def curlers(collider):
-    """Pink plastic curlers in rows over the crown and sides (Dorothy's set): each a 24 mm x 55 mm cylinder lying
-    across the head, on the hair shell (3 mm off the scalp)."""
+    """Plastic curlers set in tidy rows (Dorothy's wet set, round 2): a centre panel of rollers rolled back from the
+    forehead to the crown (axes left-right), and on each side two columns rolled down (axes front-back), each
+    roller 19 mm across and 46 mm long sitting ON the set hair (its axis 11 mm off the scalp), none overlapping
+    another (centres at least 21 mm apart). Every vertex carries `hl_axial` (0 at the roller's middle, 1 at its ends):
+    the material winds the hair round the middle and leaves the pink plastic showing at the ends, under a fine net."""
     c, r = head_frame(collider)
     from mathutils.bvhtree import BVHTree
     pts = [v.co for v in collider.data.vertices]
     polys = [list(p.vertices) for p in collider.data.polygons]
     bvh = BVHTree.FromPolygons(pts, polys)
-    objs = []
+    objs, axial, centres = [], [], []
     import masks as K
+    R, L = 0.0095, 0.046
 
     def put(d, axis_kind):
-        """A curler where direction d (from the skull centre) meets the skin, 13 mm out (on the set hair)."""
         d = d.normalized()
         hit = bvh.ray_cast(c + d * 0.25, -d, 0.3)
         if hit[0] is None:
             return
         p, n = hit[0], hit[1]
-        if float(K._hair_np(np.array([C.unplace(p)[:]]))[0]) < 0.7:
+        if float(K._hair_np(np.array([C.unplace(p)[:]]))[0]) < 0.75:
             return
-        if axis_kind == "across":
-            axis = Vector((1, 0, 0))
-        else:
-            axis = n.cross(Vector((0, 0, 1)))
+        q = p + n * (R + 0.0015)
+        if any((q - o_).length < 0.021 for o_ in centres):
+            return
+        axis = Vector((1, 0, 0)) if axis_kind == "across" else n.cross(Vector((0, 0, 1)))
         axis = (axis - n * axis.dot(n)).normalized()
-        bpy.ops.mesh.primitive_cylinder_add(vertices=14, radius=0.0105, depth=0.050, location=p + n * 0.0125)
+        bpy.ops.mesh.primitive_cylinder_add(vertices=14, radius=R, depth=L, location=q)
         cyl = bpy.context.active_object
         cyl.rotation_euler = axis.to_track_quat("Z", "Y").to_euler()
         bpy.ops.object.transform_apply(rotation=True)
+        me = cyl.data
+        ax_ = np.array([abs(v.co.dot(axis)) / (L / 2) for v in me.vertices])      # local: the object sits at q
+        a = me.attributes.new("hl_axial", "FLOAT", "POINT")
+        a.data.foreach_set("value", np.clip(ax_, 0, 1).astype(np.float32))
         objs.append(cyl)
+        centres.append(q)
 
     def dir_of(yaw, pitch):
         """yaw round the head from the front (+ = the person's left), pitch up from the horizontal."""
         return Vector((math.sin(yaw) * math.cos(pitch), -math.cos(yaw) * math.cos(pitch), math.sin(pitch)))
-    # the centre panel: a row of curlers rolled back from the forehead over the crown to the nape
-    for pitch in np.radians([30, 48, 64, 80, 96, 112, 128]):
+    for pitch in np.radians([34, 50, 66, 82, 98, 114, 130]):            # the centre panel, forehead to nape
         put(dir_of(0.0, pitch), "across")
-    # each side: two columns rolled down, from the temple back
-    for side in (1, -1):
-        for yaw0, pitches in ((0.62, (14, 34, 54)), (1.15, (6, 26, 46)), (1.75, (8, 28, 48))):
+    for side in (1, -1):                                               # each side: columns rolled down
+        for yaw0, pitches in ((0.70, (22, 44)), (1.20, (10, 32, 54)), (1.80, (14, 36, 58)), (2.35, (24, 48))):
             for pitch in np.radians(pitches):
                 put(dir_of(side * yaw0, pitch), "down")
     o = join(objs, "GEO-Warden_curlers")
@@ -682,8 +803,10 @@ def main():
     collider.hide_render = True
     tick("collider")
     pieces = []
-    t = top(collider)
+    t, col = top(collider)
     pieces.append(t)
+    if col is not None:
+        pieces.append(col)
     tick(f"top {P.TOP}")
     skirt_like = P.LEGS in ("skirt", "housecoat_skirt")
     lg = skirt(collider) if skirt_like else trousers(collider)
@@ -723,6 +846,8 @@ def main():
         acc.append(curlers(collider))
     # highs
     high_of(t, "jacket")
+    if col is not None:
+        plain_high(col, 2, 0.0)             # the bake source is the collar's own smooth surface (no folds, no thickness)
     if skirt_like:
         h = plain_high(lg, 2, 0.0)          # one surface: a shell's inner side turned the bake's flutes inside out
         skirt_folds(h, LEGS[P.LEGS]["hem"])

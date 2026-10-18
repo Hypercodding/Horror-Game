@@ -12,7 +12,7 @@ height_m: 1.77
 build: {weight: 0.3, muscle: 0.3, age: 0.5}
 face: {nose_width: 0.5, lips: 0.5, jaw: 0.3, cheekbones: 0.4, brow: 0.2}
 skin:
-  tone: ["#5C3B2B", "#6A4534", "#4E3224"]
+  tone: ["#654233", "#744B38", "#56372A"]
   redness: ["#5A2E24", 0.35]
   lips: ["#4E2C27", 0.65]
   under_eye: ["#3E281F", 0.5]
@@ -33,11 +33,11 @@ hair:
   brows: ["#2A2422", "#5A5450"]
   facial: moustache
 outfit:
-  top: {style: porter_jacket, colour: "#1A2233", second: "#E6E4DC", third: "#B48A3C", wear: 0.25}
-  legs: {style: trousers, colour: "#1B2232", wear: 0.25}
-  feet: {style: shoes, colour: "#0E0E0F", wear: 0.1}
+  top: {style: porter_jacket, colour: "#232C40", second: "#E6E4DC", third: "#B48A3C", wear: 0.25}
+  legs: {style: trousers, colour: "#222A3B", wear: 0.25}
+  feet: {style: shoes, colour: "#18181A", wear: 0.1}
 accessories:
-  - {kind: peaked_cap, colour: "#18202F", second: "#B48A3C"}
+  - {kind: peaked_cap, colour: "#212A3C", second: "#B48A3C"}
   - {kind: watch, colour: "#C9C4BA", second: "#1A1A1A"}
 gait: {style: patrol, stoop_deg: 0, arm_swing: 0.5, head_tilt: 2, extra_clips: [hands_behind_back]}
 faces: [neutral, worried, afraid]

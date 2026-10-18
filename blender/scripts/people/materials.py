@@ -179,42 +179,55 @@ def tint(key, default):
 
 # ---------------------------------------------------------------- skin
 def skin():
+    """Round 2: skin that is never one flat colour - three tones at three scales, the colour zones of a real face
+    (sallow forehead, red cheeks/nose/ears, a grey ring round the mouth, a blue-grey shaved beard area, a paler
+    jaw underside), melanin blotches and fine capillary speckle; roughness 0.5-0.75 (no plastic sheen: URP reads it
+    as smoothness 0.25-0.5), oilier only on the T-zone; pores, crosshatch micro-lines and age lines in the normal."""
     s = M(f"M_{P.TAG}_Skin")
     tone = P.SKIN["tone"]
-    col = s.ramp(s.noise(5.0, 6), [(0.35, srgb(tone[0])), (0.5, srgb(tone[1])), (0.68, srgb(tone[2]))])
-    # broad unevenness: warmer and cooler patches a few cm across, then fine mottling
-    patch = s.ramp(s.noise(11.0, 5, 0.65), [(0.35, srgb("#C9A898")), (0.5, (1, 1, 1)), (0.68, srgb("#F4E6DE"))])
-    col = s.mix("MULTIPLY", col, patch, 0.3)
+    col = s.ramp(s.noise(5.0, 6), [(0.30, srgb(tone[0])), (0.5, srgb(tone[1])), (0.72, srgb(tone[2]))])
+    patch = s.ramp(s.noise(11.0, 5, 0.65), [(0.32, srgb("#C29C8C")), (0.5, (1, 1, 1)), (0.70, srgb("#F6E8E0"))])
+    col = s.mix("MULTIPLY", col, patch, 0.45)
+    blot = s.ramp(s.noise(70.0, 4, 0.6), [(0.42, (1, 1, 1)), (0.68, srgb("#D8B8A4"))])          # melanin, 1-2 cm
+    col = s.mix("MULTIPLY", col, blot, 0.4)
+    # zones
+    col = s.mix("MIX", col, s.mix("MULTIPLY", col, srgb("#F2E2B8"), 1.0), s.mul(s.attr("hl_fore"), 0.35))
+    col = s.mix("MULTIPLY", col, srgb("#C8B4AA"), s.mul(s.attr("hl_perioral"), 0.45))
+    col = s.mix("MIX", col, s.mix("SCREEN", col, srgb("#3A3030"), 1.0), s.mul(s.attr("hl_under"), 0.35))
+    col = s.mix("MULTIPLY", col, srgb("#B8BCC4"), s.mul(s.attr("hl_shave"), 0.55))
     red_c, red_k = tint("redness", ("#B4705E", 0.5))
     red = s.attr("hl_red")
-    redn = s.mul(red, s.math("ADD", 0.7, s.mul(s.noise(18.0, 4), 0.6)))
-    col = s.mix("MIX", col, srgb(red_c), s.mul(redn, red_k))
-    mott = s.ramp(s.noise(30.0, 4), [(0.4, (1, 1, 1)), (0.7, srgb("#E9CDBF"))])
-    col = s.mix("MULTIPLY", col, mott, 0.3)
+    redn = s.mul(red, s.math("ADD", 0.55, s.mul(s.noise(18.0, 4), 0.9)))
+    col = s.mix("MIX", col, srgb(red_c), s.math("MINIMUM", s.mul(redn, red_k * 1.25), 0.85))
+    mott = s.ramp(s.noise(30.0, 4), [(0.38, (1, 1, 1)), (0.72, srgb("#E4C4B4"))])
+    col = s.mix("MULTIPLY", col, mott, 0.45)
+    speck = s.ramp(s.noise(420.0, 2, 0.5), [(0.62, (1, 1, 1)), (0.74, srgb("#E2A898"))])   # capillary speckle
+    col = s.mix("MULTIPLY", col, speck, 0.35)
     ue_c, ue_k = tint("under_eye", ("#8E6E66", 0.4))
-    col = s.mix("MULTIPLY", col, srgb(ue_c), s.mul(s.attr("hl_socket"), ue_k))
+    col = s.mix("MULTIPLY", col, srgb(ue_c), s.mul(s.attr("hl_socket"), ue_k * 1.2))
     # freckles, age spots (irregular brown blotches), thread veins (fine red lines over the cheeks and nose)
     f = float(P.SKIN.get("freckles", 0.0))
     if f > 0:
-        freck = s.ramp(s.noise(160.0, 2, 0.5), [(0.66, (1, 1, 1)), (0.76, srgb("#A87A62"))])
-        col = s.mix("MULTIPLY", col, freck, f)
+        freck = s.ramp(s.noise(160.0, 2, 0.5), [(0.64, (1, 1, 1)), (0.75, srgb("#A87A62"))])
+        col = s.mix("MULTIPLY", col, freck, min(1.0, f * 1.3))
     spots = s.attr("hl_spots")
     blot = s.ramp(s.add(s.voronoi(55.0), s.mul(s.noise(90.0, 3), 0.25)), [(0.16, (0, 0, 0)), (0.24, (1, 1, 1))])
     blot = s.mul(s.math("SUBTRACT", 1.0, s.sep(blot)[0]), spots)
-    col = s.mix("MIX", col, s.mix("MULTIPLY", col, srgb("#9C7458"), 1.0), s.mul(blot, 0.55))
+    col = s.mix("MIX", col, s.mix("MULTIPLY", col, srgb("#9C7458"), 1.0), s.mul(blot, 0.6))
     veins = s.attr("hl_veins")
     vline = s.ramp(s.voronoi(140.0, feature="DISTANCE_TO_EDGE"), [(0.0, (1, 1, 1)), (0.035, (0, 0, 0))])
-    col = s.mix("MIX", col, srgb("#B4564E"), s.mul(s.mul(s.math("SUBTRACT", 1.0, vline), veins), 0.45))
-    # lips: colour, a darker line where they meet, vertical furrows
+    col = s.mix("MIX", col, srgb("#B4564E"), s.mul(s.mul(s.math("SUBTRACT", 1.0, vline), veins), 0.5))
+    # lips: colour, a darker line where they meet, vertical furrows, a paler vermilion border
     lip_c, lip_k = tint("lips", ("#9E5F55", 0.6))
     lips = s.attr("hl_lips")
-    col = s.mix("MIX", col, srgb(lip_c), s.mul(lips, lip_k))
-    col = s.mix("MULTIPLY", col, srgb("#6A4038"), s.mul(s.attr("hl_lipline"), 0.75))
+    lipcol = s.mix("MULTIPLY", srgb(lip_c), s.ramp(s.wave(1100.0, "X", distortion=0.6), [(0.3, (0.86, 0.84, 0.84)), (0.7, (1, 1, 1))]), 1.0)
+    col = s.mix("MIX", col, lipcol, s.mul(lips, min(1.0, lip_k * 1.15)))
+    col = s.mix("MULTIPLY", col, srgb("#5A3430"), s.mul(s.attr("hl_lipline"), 0.85))
     # eyes: lid crease, lash line, the pink wet inner corner
-    col = s.mix("MULTIPLY", col, srgb("#9A766A"), s.mul(s.attr("hl_crease"), 0.5))
+    col = s.mix("MULTIPLY", col, srgb("#94705F"), s.mul(s.attr("hl_crease"), 0.55))
     brows = P.HAIR.get("brows", ["#3B2B22", "#1E1612"])
-    col = s.mix("MIX", col, srgb(brows[1]), s.mul(s.attr("hl_lash"), 0.85))
-    col = s.mix("MIX", col, srgb("#C0706A"), s.mul(s.attr("hl_caruncle"), 0.7))
+    col = s.mix("MIX", col, srgb(brows[1]), s.mul(s.attr("hl_lash"), 0.6))
+    col = s.mix("MIX", col, srgb("#C47A72"), s.mul(s.attr("hl_caruncle"), 0.8))
     # stubble: dark dots by density; a moustache as fine strands
     beard = s.attr("hl_beard")
     sc = P.SKIN.get("stubble_colour", ["#3A2E28", "#9D8A80"])
@@ -225,17 +238,18 @@ def skin():
     strands = s.ramp(s.noise(700.0, 2, 0.6), [(0.35, srgb(hc[0])), (0.5, srgb(hc[1])), (0.7, srgb(hc[2]))])
     dens = s.math("SUBTRACT", s.mul(mou, 1.25), s.mul(s.noise(900.0, 1, 0.5), 0.35))
     col = s.mix("MIX", col, strands, s.ramp(dens, [(0.0, (0, 0, 0)), (0.4, (0.85, 0.85, 0.85)), (0.8, (0.95, 0.95, 0.95))]))
-    # age lines darken a touch in their creases
+    # age lines darken in their creases
     wr = s.attr("hl_wrinkle")
-    col = s.mix("MULTIPLY", col, srgb("#8C6A5C"), s.mul(wr, 0.22))
+    col = s.mix("MULTIPLY", col, srgb("#86644F"), s.mul(wr, 0.3))
     # brows: strands that lie outward, broken up (skin shows between hairs)
     bro = s.ramp(s.noise(600.0, 2, 0.6), [(0.3, srgb(brows[0])), (0.7, srgb(brows[1]))])
-    bmask = s.mul(s.mul(s.attr("hl_brow"), s.add(0.45, s.mul(s.noise(240.0, 2, 0.5), 0.9))), 1.25)
-    col = s.mix("MIX", col, bro, s.math("MINIMUM", bmask, 0.92))
-    col = s.mix("MULTIPLY", col, srgb("#8A6458"), s.mul(s.attr("hl_socket"), 0.35))
+    bmask = s.mul(s.mul(s.attr("hl_brow"), s.add(0.35, s.mul(s.noise(240.0, 2, 0.5), 0.9))), 1.1)
+    col = s.mix("MIX", col, bro, s.math("MINIMUM", bmask, 0.85))
+    col = s.mix("MULTIPLY", col, srgb("#8A6458"), s.mul(s.attr("hl_socket"), 0.3))
     # the scalp under the hair shell: hair colour, feathered at the hairline
     hw = s.attr("hl_hair")
     hcol = s.ramp(s.noise(380.0, 3, 0.7), [(0.3, srgb(hc[0])), (0.55, srgb(hc[1])), (0.75, srgb(hc[2]))])
+    hcol = s.mix("MIX", hcol, col, {"receding": 0.5, "curlers": 0.25}.get(P.HAIR["style"], 0.0))   # thin old hair: the scalp shows
     feather = s.mul(hw, s.add(0.55, s.mul(s.noise(260.0, 2, 0.5), 0.9)))
     col = s.mix("MIX", col, hcol, s.ramp(feather, [(0.1, (0, 0, 0)), (0.5, (0.55, 0.55, 0.55)), (0.9, (0.9, 0.9, 0.9))]))
     # tights / stockings on the legs: the colour over the skin, a faint knit, sheen
@@ -244,27 +258,32 @@ def skin():
         knit = s.ramp(s.wave(900.0, "Z"), [(0.3, (0.92, 0.92, 0.92)), (0.7, (1, 1, 1))])
         col = s.mix("MIX", col, s.mix("MULTIPLY", srgb(lw["colour"]), knit, 1.0), s.attr("hl_legwear"))
     s.L(col, s.b.inputs["Base Color"])
-    # roughness: oilier forehead, nose and chin; lips smoother; stockings satin
+    # roughness: 0.62 +- 0.08 (broken up at 1-3 cm), the T-zone oilier (0.5), lips 0.45, scalp/brows dull
     x, y, z = s.sep(s.co)
-    tz = s.math("MULTIPLY", s.ramp(s.math("ABSOLUTE", x), [(0.0, (1, 1, 1)), (0.02, (0.4, 0.4, 0.4))]), s.ramp(z, [(1.49, (0, 0, 0)), (1.53, (1, 1, 1))]))
-    tz = s.sep(tz)[0]
-    r = s.math("SUBTRACT", s.add(0.52, s.mul(s.noise(40.0, 3, 0.6), 0.12)), s.mul(tz, 0.14))
-    r = s.math("SUBTRACT", r, s.mul(lips, 0.14))
-    r = s.add(r, s.mul(hw, 0.25))
+    tz = s.math("MULTIPLY", s.ramp(s.math("ABSOLUTE", x), [(0.0, (1, 1, 1)), (0.02, (0.35, 0.35, 0.35))]), s.ramp(z, [(1.49, (0, 0, 0)), (1.53, (1, 1, 1))]))
+    tz = s.math("MAXIMUM", s.sep(tz)[0], s.mul(s.attr("hl_fore"), 0.8))
+    r = s.math("SUBTRACT", s.add(0.62, s.mul(s.math("SUBTRACT", s.noise(40.0, 3, 0.6), 0.5), 0.16)), s.mul(tz, 0.12))
+    r = s.math("SUBTRACT", r, s.mul(lips, 0.17))
+    r = s.add(r, s.mul(hw, 0.2))
+    r = s.add(r, s.mul(beard, 0.08))
+    r = s.add(r, s.mul(s.math("SUBTRACT", s.noise(500.0, 2, 0.5), 0.5), 0.12))           # pore-scale break-up
     if lw:
-        r = s.math("SUBTRACT", r, s.mul(s.attr("hl_legwear"), 0.15))
+        r = s.math("SUBTRACT", r, s.mul(s.attr("hl_legwear"), 0.1))
     s.rough(r)
-    (s.b.inputs.get("Subsurface Weight") or s.b.inputs["Subsurface"]).default_value = 0.15
+    (s.b.inputs.get("Subsurface Weight") or s.b.inputs["Subsurface"]).default_value = 0.2
+    if "Specular IOR Level" in s.b.inputs:
+        s.b.inputs["Specular IOR Level"].default_value = 0.4
     # relief: pores (deeper on the nose and cheeks), micro-wrinkle crosshatch, lip furrows, stubble, age lines
-    pk = 0.2 + 0.3 * float(P.SKIN.get("pores", 0.5))
+    pk = 0.25 + 0.35 * float(P.SKIN.get("pores", 0.5))
     pores = s.voronoi(950.0)
-    cross = s.mul(s.add(s.wave(420.0, "DIAGONAL", distortion=2.0), s.wave(380.0, "X", distortion=3.0)), 0.04)
-    furrow = s.mul(s.wave(1100.0, "X", distortion=0.6), s.mul(lips, 0.25))
-    h = s.add(s.mul(pores, 0.3), cross)
+    pores2 = s.voronoi(520.0)
+    cross = s.mul(s.add(s.wave(420.0, "DIAGONAL", distortion=2.0), s.wave(380.0, "X", distortion=3.0)), 0.06)
+    furrow = s.mul(s.wave(1100.0, "X", distortion=0.6), s.mul(lips, 0.3))
+    h = s.add(s.add(s.mul(pores, 0.3), s.mul(pores2, 0.12)), cross)
     h = s.add(h, furrow)
     h = s.add(h, s.mul(s.noise(700.0, 2, 0.5), hw))
     h = s.add(h, s.mul(s.noise(1200.0, 1, 0.5), s.mul(beard, 0.5)))
-    h = s.math("SUBTRACT", h, s.mul(wr, 1.0))
+    h = s.math("SUBTRACT", h, s.mul(wr, 1.2))
     s.L(s.bump(h, pk, 0.0008), s.b.inputs["Normal"])
     return s.m
 
@@ -285,13 +304,16 @@ def eye():
     limb = s.ramp(r, [(0.36, (0, 0, 0)), (0.42, (1, 1, 1))])                               # dark limbal ring
     ir = s.mix("MULTIPLY", ir, srgb("#3A2E28"), s.mul(s.sep(limb)[0], 0.7))
     # sclera: warm toward the corners, faint veins
-    sc = s.ramp(r, [(0.45, srgb(sclera)), (0.8, srgb(sclera)), (0.96, srgb("#C8A496")), (0.995, srgb("#8A4844"))])   # the socket behind: wet conjunctiva red
+    sc = s.ramp(r, [(0.45, srgb(sclera)), (0.8, srgb(sclera)), (0.96, srgb("#CDA898")), (0.995, srgb("#B87A70"))])   # the socket behind: wet pink conjunctiva
     vein = s.ramp(s.voronoi(14.0, feature="DISTANCE_TO_EDGE"), [(0.0, (1, 1, 1)), (0.03, (0, 0, 0))])
     sc = s.mix("MIX", sc, srgb("#B86A62"), s.mul(s.mul(s.math("SUBTRACT", 1.0, s.sep(vein)[0]), s.sep(s.ramp(r, [(0.55, (0, 0, 0)), (0.95, (1, 1, 1))]))[0]), 0.35))
     col = s.mix("MIX", sc, ir, s.sep(s.ramp(r, [(0.43, (1, 1, 1)), (0.47, (0, 0, 0))]))[0])
     col = s.mix("MIX", col, srgb("#050404"), s.sep(s.ramp(r, [(0.15, (1, 1, 1)), (0.175, (0, 0, 0))]))[0])   # pupil
+    # the upper lid and lashes shade the top of the eyeball; the lower edge a little too (no glowing white ball)
+    shade = s.sep(s.ramp(y, [(-0.85, (0.82, 0.82, 0.82)), (-0.5, (1, 1, 1)), (0.15, (1, 1, 1)), (0.6, (0.62, 0.62, 0.62)), (0.9, (0.66, 0.66, 0.66)), (0.97, (1, 1, 1))]))[0]
+    col = s.mix("MULTIPLY", col, srgb("#9A8478"), s.mul(s.math("SUBTRACT", 1.0, shade), 1.6))
     s.L(col, s.b.inputs["Base Color"])
-    s.rough(0.04)
+    s.rough(0.05)
     return s.m
 
 
@@ -542,18 +564,26 @@ def acc_material(piece):
         metal = chrome
         h = s.mul(s.voronoi(400.0), 0.3)
     elif piece == "curlers":
+        # round 2: the hair wound round each roller's middle (fine strands across it, the look's own colours), the
+        # dusty pink plastic showing at the ends with its ridges, a fine brown net over everything
         c = a["curlers"].get("colour", "#D89AA6")
         ridges = s.wave(300.0, "SPHERICAL", kind="RINGS")
-        col = s.ramp(ridges, [(0.3, tuple(v * 0.85 for v in srgb(c))), (0.7, srgb(c))])
+        plastic = s.ramp(ridges, [(0.3, tuple(v * 0.8 for v in srgb(c))), (0.7, tuple(v * 0.95 for v in srgb(c)))])
+        hc = P.HAIR["colour"]
+        wound = s.ramp(s.noise(900.0, 2, 0.6, coord=s.vec("MULTIPLY", s.co, (1.0, 1.0, 0.2))),
+                       [(0.3, srgb(hc[0])), (0.5, srgb(hc[1])), (0.72, srgb(hc[2]))])
+        ax_ = s.attr("hl_axial")
+        ends = s.sep(s.ramp(ax_, [(0.62, (0, 0, 0)), (0.78, (1, 1, 1))]))[0]
+        col = s.mix("MIX", wound, plastic, ends)
         net = a.get("hair_net", {}).get("colour")
         if net:
             x, y, z = s.sep(s.co)
-            d1 = s.math("SINE", s.mul(s.add(x, z), 520.0))
-            d2 = s.math("SINE", s.mul(s.math("SUBTRACT", x, z), 520.0))
-            lines = s.math("MAXIMUM", s.math("GREATER_THAN", d1, 0.93), s.math("GREATER_THAN", d2, 0.93))
-            col = s.mix("MIX", col, srgb(net), s.mul(lines, 0.85))
-        r = 0.4
-        h = s.mul(ridges, 0.3)
+            d1 = s.math("SINE", s.mul(s.add(x, z), 1250.0))
+            d2 = s.math("SINE", s.mul(s.math("SUBTRACT", x, z), 1250.0))
+            lines = s.math("MAXIMUM", s.math("GREATER_THAN", d1, 0.96), s.math("GREATER_THAN", d2, 0.96))
+            col = s.mix("MIX", col, srgb(net), s.mul(lines, 0.7))
+        r = s.math("ADD", 0.55, s.mul(ends, -0.2))
+        h = s.add(s.mul(ridges, s.mul(ends, 0.3)), s.mul(s.noise(900.0, 2), s.math("SUBTRACT", 1.0, ends)))
     else:
         col, h, r = (0.1, 0.1, 0.1), s.value(0.0), 0.5
     if isinstance(col, tuple):
@@ -591,7 +621,8 @@ def assign(obj, mat):
 
 def main():
     mats = {"skin": skin(), "eye": eye()}
-    by_piece = {"top": top_material(), "legs": legs_material(), "skirt": legs_material(), "feet": feet_material()}
+    tm = top_material()
+    by_piece = {"top": tm, "collar": tm, "legs": legs_material(), "skirt": legs_material(), "feet": feet_material()}
     for o in bpy.data.objects:
         if o.type != "MESH" or not o.name.endswith("_high"):
             continue

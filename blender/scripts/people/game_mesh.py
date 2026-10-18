@@ -31,8 +31,12 @@ import gmasks as G  # noqa: E402
 import garments as GA  # noqa: E402
 
 OUT = Path(C.arg("--out"))
-TARGET = {"body": 11000, "top": 4600, "legs": 2300, "skirt": 2200, "feet": 480, "cap": 700, "glasses": 900, "camera": 700,
-          "watch": 220, "curlers": 1400, "lens": 140}
+TARGET = {"body": 11000, "top": 4150, "collar": 700, "legs": 2300, "skirt": 2200, "feet": 480, "cap": 700, "glasses": 900,
+          "camera": 700, "watch": 220, "curlers": 1300, "lens": 140}
+# bake groups (game_bake.py bakes each group's low faces only against its own sources: no ray from one garment ever
+# lands on another - the collar's leaf over the shell, a skirt's waist under a cardigan, a strap on a vest)
+PIECE_ID = {"top": 1, "collar": 2, "legs": 3, "skirt": 3, "feet": 4, "cap": 5, "glasses": 6, "camera": 7, "watch": 8,
+            "curlers": 9, "lens": 10}
 FACE_UV = 2.2
 scene = bpy.context.scene
 rig = bpy.data.objects["RIG-Warden"]
@@ -88,8 +92,10 @@ def visible_body(o, margin=0.0):
     """Body the clothes leave visible (male-equivalent base space)."""
     S = TOPS[P.TOP]
     neck = 1.36 + S["drop"] * K.ss(-0.07, 0.07, o[:, 1]) - margin
-    if P.TOP in ("blouse_cardigan",) and P.FEMALE:
-        neck = neck - 0.0                                   # the blouse collar closes at the throat
+    v = GA.VNECK.get(P.TOP)
+    if v:                                                   # an open neck: the skin in the V (2 cm under the cut)
+        depth, half = v
+        neck = neck - depth * np.clip(1.0 - np.abs(o[:, 0]) / (half + 0.012), 0, 1) * (1 - K.ss(-0.075, -0.03, o[:, 1]))
     arm = K.is_arm(o)
     t, _ = K.arm_t(o)
     vis = np.where(arm, t > S["cuff"] - 0.022 - margin, o[:, 2] > neck)
@@ -135,7 +141,7 @@ def decimate(o, target, group=None, factor=1.0):
         apply_mods(o)
 
 
-def socket_cup(src, name, scale=1.04):
+def socket_cup(src, name, scale=1.07):
     """A cup behind an eyeball (all but its front cap, 4 % larger, facing inward): closes the eye socket so no corner of the
     opening shows the inside of the head; the eye material paints it a dark wet red (hl_eyeuv r >= 1)."""
     o = link(bpy.data.objects.new(name, src.data.copy()))
@@ -148,7 +154,7 @@ def socket_cup(src, name, scale=1.04):
     bm = bmesh.new()
     bm.from_mesh(me)
     bm.verts.ensure_lookup_table()
-    bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.y < c[1] - 0.55 * r], context="VERTS")
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.y < c[1] - 0.35 * r], context="VERTS")   # reaches behind the lid corners
     bmesh.ops.reverse_faces(bm, faces=bm.faces)
     bm.to_mesh(me)
     bm.free()
@@ -238,7 +244,7 @@ for e in eyes:
     EYE_SPHERES.append((ce, float(np.linalg.norm(pe - ce, axis=1).max())))
 
 
-def snap_lids(me, gap=0.0004, reach=0.0035):
+def snap_lids(me, gap=0.0004, reach=0.0055):
     """The lid margins hug the eyeball (a real lid lies on it): skin vertices in front of an eye and within `reach`
     of its surface are put `gap` off it, so no corner of the opening shows the dark behind the eye."""
     p = co_np(me)
@@ -360,11 +366,8 @@ def masks_for(h, piece):
     ob_ = C.unplace_np(p)
     set_attr(h.data, "hl_orig", ob_)
     n = normals_np(h.data)
-    if piece == "top":
-        col = None
-        if "collar" in h.vertex_groups:
-            gi = h.vertex_groups["collar"].index
-            col = np.array([next((g_.weight for g_ in v.groups if g_.group == gi), 0.0) for v in h.data.vertices])
+    if piece in ("top", "collar"):
+        col = np.ones(len(p)) if piece == "collar" else None          # the collar is painted as what it belongs to
         m = G.top_masks(ob_, n, P.TOP, TOPS[P.TOP]["hem"], col)
     elif piece in ("legs", "skirt"):
         m = G.legs_masks(ob_, n, P.LEGS, LEGS[P.LEGS]["hem"])
@@ -387,7 +390,9 @@ for o in pieces:
     if piece == "lens":
         lens = o
     decimate(o, TARGET.get(piece, 800))
-    transfer(o, piece)
+    transfer(o, "top" if piece == "collar" else piece)
+    pid = o.data.attributes.new("hl_pid", "INT", "FACE")
+    pid.data.foreach_set("value", [PIECE_ID.get(piece, 11)] * len(o.data.polygons))
     h = bpy.data.objects.get(o.name + "_high")
     if h is not None:
         masks_for(h, piece)

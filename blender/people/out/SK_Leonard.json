@@ -4,28 +4,31 @@
   "look": "look.leonard_hurst",
   "height_m": 1.757,
   "triangles": {
-    "SK_Leonard_LOD0": 18847,
-    "SK_Leonard_LOD1": 9422,
-    "SK_Leonard_LOD2": 4711,
-    "SK_Leonard_Hair_LOD0": 2395,
-    "SK_Leonard_Hair_LOD1": 1555,
+    "SK_Leonard_LOD0": 19096,
+    "SK_Leonard_LOD1": 9547,
+    "SK_Leonard_LOD2": 4773,
+    "SK_Leonard_Hair_LOD0": 1945,
+    "SK_Leonard_Hair_LOD1": 1333,
     "SK_Leonard_Hair_LOD2": 843
   },
   "blend_shapes": [
     "Blink",
     "Worried",
-    "Afraid"
+    "Afraid",
+    "Talk"
   ],
   "blend_shape_vertices": {
     "SK_Leonard_LOD0": {
-      "Blink": 177,
-      "Worried": 721,
-      "Afraid": 1123
+      "Blink": 180,
+      "Talk": 605,
+      "Worried": 1130,
+      "Afraid": 1165
     },
     "SK_Leonard_LOD1": {
       "Blink": 57,
-      "Worried": 209,
-      "Afraid": 348
+      "Talk": 203,
+      "Worried": 356,
+      "Afraid": 371
     }
   },
   "bones": [
@@ -63,7 +66,7 @@
   "hair": {
     "cards": {
       "brow": 26,
-      "crop": 220,
+      "crop": 145,
       "lash": 16
     },
     "atlas": "T_Leonard_Hair_A/_N/_MS 1024 (drawn at 2048)",

@@ -4,28 +4,31 @@
   "look": "look.ade_okafor",
   "height_m": 1.812,
   "triangles": {
-    "SK_Ade_LOD0": 19777,
-    "SK_Ade_LOD1": 9887,
-    "SK_Ade_LOD2": 4944,
-    "SK_Ade_Hair_LOD0": 2174,
-    "SK_Ade_Hair_LOD1": 1218,
-    "SK_Ade_Hair_LOD2": 388
+    "SK_Ade_LOD0": 20027,
+    "SK_Ade_LOD1": 10013,
+    "SK_Ade_LOD2": 5006,
+    "SK_Ade_Hair_LOD0": 2157,
+    "SK_Ade_Hair_LOD1": 1209,
+    "SK_Ade_Hair_LOD2": 389
   },
   "blend_shapes": [
     "Blink",
     "Worried",
-    "Afraid"
+    "Afraid",
+    "Talk"
   ],
   "blend_shape_vertices": {
     "SK_Ade_LOD0": {
-      "Blink": 182,
-      "Worried": 718,
-      "Afraid": 1131
+      "Blink": 180,
+      "Talk": 624,
+      "Worried": 1132,
+      "Afraid": 1165
     },
     "SK_Ade_LOD1": {
-      "Blink": 56,
-      "Worried": 211,
-      "Afraid": 345
+      "Blink": 50,
+      "Talk": 196,
+      "Worried": 349,
+      "Afraid": 358
     }
   },
   "bones": [
@@ -63,8 +66,8 @@
   "hair": {
     "cards": {
       "beard": 76,
-      "brow": 25,
-      "crop": 209,
+      "brow": 22,
+      "crop": 208,
       "lash": 16
     },
     "atlas": "T_Ade_Hair_A/_N/_MS 1024 (drawn at 2048)",

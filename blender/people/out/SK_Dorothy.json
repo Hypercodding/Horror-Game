@@ -2,30 +2,33 @@
   "character": "Dorothy",
   "person": "person.dorothy_rook",
   "look": "look.dorothy_rook",
-  "height_m": 1.596,
+  "height_m": 1.593,
   "triangles": {
-    "SK_Dorothy_LOD0": 20315,
-    "SK_Dorothy_LOD1": 10157,
-    "SK_Dorothy_LOD2": 5077,
-    "SK_Dorothy_Hair_LOD0": 1142,
-    "SK_Dorothy_Hair_LOD1": 946,
-    "SK_Dorothy_Hair_LOD2": 878
+    "SK_Dorothy_LOD0": 20774,
+    "SK_Dorothy_LOD1": 10386,
+    "SK_Dorothy_LOD2": 5193,
+    "SK_Dorothy_Hair_LOD0": 1146,
+    "SK_Dorothy_Hair_LOD1": 950,
+    "SK_Dorothy_Hair_LOD2": 882
   },
   "blend_shapes": [
     "Blink",
     "Worried",
-    "Afraid"
+    "Afraid",
+    "Talk"
   ],
   "blend_shape_vertices": {
     "SK_Dorothy_LOD0": {
-      "Blink": 144,
-      "Worried": 596,
-      "Afraid": 936
+      "Blink": 142,
+      "Talk": 508,
+      "Worried": 941,
+      "Afraid": 971
     },
     "SK_Dorothy_LOD1": {
-      "Blink": 58,
-      "Worried": 211,
-      "Afraid": 355
+      "Blink": 54,
+      "Talk": 202,
+      "Worried": 360,
+      "Afraid": 373
     }
   },
   "bones": [
