@@ -143,13 +143,30 @@ namespace HollowLaws.Game.Story
         private Body MakePerson(string id, Color color, string label, int index)
         {
             var view = HollowLaws.Game.People.PeopleCatalog.Spawn(id, transform, 7919 * (index + 3) + 11);
-            if (view == null) return Make("Person_" + id, color, 1.72f, label);
+            if (view == null) { var stand = Make("Person_" + id, color, 1.72f, label); Solid(stand.Root, 1.72f); return stand; }
             view.gameObject.name = "Person_" + id;
             // a real person wears no caption (owner QA 2026-10-17: the tag floated over the task card); TALK names them
             var b = Make("Anchor_" + id, color, 1.72f, null);
             foreach (var r in b.Root.GetComponentsInChildren<MeshRenderer>()) Destroy(r.gameObject);
             b.View = view;
+            Solid(b.Root, 1.72f);
             return b;
+        }
+
+        /// <summary>
+        /// A resident is a body the Warden cannot walk through (owner QA 2026-10-18: "I am walking inside the people"): a
+        /// slim capsule on the anchor that follows them, kinematic, so the CharacterController stops and slides round it.
+        /// Slim (0.22 m) so someone in a doorway or on a landing can still be passed.
+        /// </summary>
+        private static void Solid(Transform root, float height)
+        {
+            var col = root.gameObject.AddComponent<CapsuleCollider>();
+            col.radius = 0.22f;
+            col.height = height;
+            col.center = new Vector3(0f, height * 0.5f, 0f);
+            var rb = root.gameObject.AddComponent<Rigidbody>();
+            rb.isKinematic = true;
+            rb.useGravity = false;
         }
 
         /// <summary>The real body walks itself (TeammateLocomotion via PersonView) after the sim's position; the tag rides it.</summary>
