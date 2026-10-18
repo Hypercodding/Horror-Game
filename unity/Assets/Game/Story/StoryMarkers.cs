@@ -77,7 +77,7 @@ namespace HollowLaws.Game.Story
         private void Start()
         {
             _clueMat = StoryActors.Mat(new Color(1f, 0.82f, 0.5f), 2.5f);
-            _actMat = StoryActors.Mat(new Color(0.91f, 0.64f, 0.24f), 1.5f);
+            _actMat = StoryActors.Mat(new Color(0.91f, 0.64f, 0.24f), 0.6f);
         }
 
         private void Update()
@@ -91,7 +91,7 @@ namespace HollowLaws.Game.Story
                     if (!_clues.TryGetValue(c.Id, out var go))
                     {
                         if (!ClueSpot(m, c.Id, out var at)) continue;
-                        go = Make("Clue_" + c.Id, stage.ToUnity(at), _clueMat, new Vector3(0.22f, 0.04f, 0.3f), 0.85f);
+                        go = Make("Clue_" + c.Id, stage.ToUnity(at), _clueMat, new Vector3(0.22f, 0.04f, 0.3f), 0.85f, PrimitiveType.Cube);
                         _clues[c.Id] = go;
                     }
                     bool show = !m.Progress.Clues.Contains(c.Id);
@@ -108,15 +108,15 @@ namespace HollowLaws.Game.Story
                     {
                         string key = iv.Id + "@" + roomId;
                         if (_acts.ContainsKey(key) || !m.Map.TryRoom(roomId, out var r)) continue;
-                        _acts[key] = Make("Act_" + key, stage.ToUnity(Spot(m, r, iv.Id)), _actMat, new Vector3(0.12f, 0.9f, 0.12f), 0.45f);
+                        _acts[key] = Make("Act_" + key, stage.ToUnity(Spot(m, r, iv.Id)), _actMat, new Vector3(0.55f, 0.004f, 0.55f), 0.012f, PrimitiveType.Cylinder);   // a faint warm pool on the floor, not a post (audit: "orange placeholder blocks")
                     }
                 }
             }
         }
 
-        private GameObject Make(string name, Vector3 at, Material mat, Vector3 size, float up)
+        private GameObject Make(string name, Vector3 at, Material mat, Vector3 size, float up, PrimitiveType shape)
         {
-            var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            var go = GameObject.CreatePrimitive(shape);
             go.name = name;
             Destroy(go.GetComponent<Collider>());
             go.transform.SetParent(transform, false);

@@ -475,6 +475,9 @@ namespace HollowLaws.EditorTools.Harrow
         // ---------------------------------------------------------------- light
 
         private static readonly Color Tungsten = new Color(1f, 0.78f, 0.55f);
+        /// <summary>By day (D-24 afternoon) a lamp beside daylight reads near-neutral, about 3500 K: the orange tungsten made
+        /// Today's halls and lobby look like evening (emulator QA 2026-10-18: "Today still brown").</summary>
+        private static readonly Color DayLamp = new Color(1f, 0.9f, 0.79f);
 
         /// <summary>A lived-in room on floors 1-4 against the block's outside wall has windows (HarrowGeometry's rule): by day
         /// it needs no lamp. Inner kitchens (2B's, by the lift), halls and bathrooms keep theirs.</summary>
@@ -544,7 +547,7 @@ namespace HollowLaws.EditorTools.Harrow
                     l.transform.SetParent(parent, false);
                     l.transform.position = new Vector3(s.x, hy, s.y);
                     l.type = LightType.Point;
-                    l.color = Tungsten;
+                    l.color = Daylight && state.Lights == "on" ? DayLamp : Tungsten;
                     // today (D-24, afternoon): halls and stairs have no windows and keep their lamps; a flat's rooms are lit by
                     // their windows, a lamp on low; tomorrow a lamp left on
                     bool windowless = r.Def.Kind == "corridor" || r.Def.Kind == "stairs" || r.Def.Kind == "entry";

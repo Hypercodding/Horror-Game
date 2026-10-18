@@ -241,7 +241,9 @@ namespace HollowLaws.EditorTools.Harrow
             var clear = HarrowWalls.Clear(r, inward, alongX ? p.x : p.z, LocalBounds(model).size.x / 2f);
             if (clear == null) return null;
             if (alongX) p.x = clear.Value; else p.z = clear.Value;
-            return Put(model, p.x, p.z, y0 + h, Yaw(inward));
+            // the scanned frame (fancy_picture_frame_01) was imported with its canvas on +Z, the other scans face -Z: turn it
+            // round, or the room sees the frame's dark back board (audit: "1A picture is a black rectangle")
+            return Put(model, p.x, p.z, y0 + h, Yaw(inward) + (model == "SM_PhPicture" ? 180f : 0f));
         }
 
         /// <summary>The living room's three-piece group: the sofa against the wall, the coffee table 0.28 m in front of it, a
