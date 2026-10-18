@@ -1309,6 +1309,8 @@ def define_all():
     define_phone()
     from tools.hl import sfx_harrow_day                 # the afternoon/night additions and the hunt music: last, own seeds
     sfx_harrow_day.define_all(sys.modules[__name__])
+    from tools.hl import sfx_harrow_unease              # Tomorrow's incidents (the unease): after those, own seeds
+    sfx_harrow_unease.define_all(sys.modules[__name__])
 
 
 def save(name, x):

@@ -27,12 +27,13 @@ FOLDER_SCHEMA = {
     "obstacles": "obstacles.schema.json",
     "scenarios": "story_scenario.schema.json",   # Tomorrow's Files cases (tools/hl/story_check.py)
     "scenario_texts": "story_text.schema.json",  # their office text: data/scenarios/<case>_text.yaml
+    "scenario_unease": "story_unease.schema.json",  # their Tomorrow incidents: data/scenarios/<case>_unease.yaml (unease_check)
     "people": "person_look.schema.json",         # how the story's people look (blender/scripts/people)
     "audio": "soundscape.schema.json",           # a map's ambience, footsteps and case cues (tools/hl/soundscape_check.py)
 }
 # docs kinds that live in another kind's folder, picked by file name suffix
-SUFFIX_KIND = {"scenarios": ("_text.yaml", "scenario_texts")}
-FOLDER_OF = {"scenario_texts": None}
+SUFFIX_KIND = {"scenarios": (("_text.yaml", "scenario_texts"), ("_unease.yaml", "scenario_unease"))}
+FOLDER_OF = {"scenario_texts": None, "scenario_unease": None}
 
 
 @dataclass
@@ -107,8 +108,9 @@ def load_docs(data_dir: Path, report: Report) -> dict[str, list[Doc]]:
                 report.add(path, [], "file must contain a mapping (key: value pairs)")
                 continue
             kind = folder
-            if folder in SUFFIX_KIND and path.name.endswith(SUFFIX_KIND[folder][0]):
-                kind = SUFFIX_KIND[folder][1]
+            for suffix, suffix_kind in SUFFIX_KIND.get(folder, ()):
+                if path.name.endswith(suffix):
+                    kind = suffix_kind
             docs[kind].append(Doc(path, data, node))
     return docs
 
@@ -146,6 +148,8 @@ def check_cross_refs(docs, report: Report):
     story_check.check(docs, report, ids)
     from tools.hl import soundscape_check
     soundscape_check.check(docs, report, ids)
+    from tools.hl import unease_check
+    unease_check.check(docs, report)
 
     # duplicate ids and file name convention
     for folder in FOLDER_SCHEMA:
@@ -163,6 +167,8 @@ def check_cross_refs(docs, report: Report):
                 if d.path.name == expected:
                     continue
                 expected = None                      # tools/hl/story_check.py says what the name must be
+            if folder == "scenario_unease":
+                expected = i.split(".", 1)[-1] + "_unease.yaml"
             if expected is not None and d.path.name != expected:
                 report.add(d, ["id"], f"file should be named {expected} to match id {i}")
 

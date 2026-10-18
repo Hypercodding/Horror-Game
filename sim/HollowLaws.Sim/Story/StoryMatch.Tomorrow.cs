@@ -78,6 +78,7 @@ namespace HollowLaws.Sim.Story
                 Emit("echo", e.Room, e.Presentation);
             }
             PlayUnderstood();
+            StepUnease();
             Tick++;
             if (Tick >= Scenario.TomorrowTicks) { EndTomorrow("time"); return; }
             bool anyone = false;
@@ -136,6 +137,7 @@ namespace HollowLaws.Sim.Story
             Progress.Clues.Add(clueId);
             if (Understood) _unsecured.Add(clueId);
             Emit("story_clue", playerId, clueId);
+            UneaseClue(playerId, clueId);
             if (!Understood && KeyCluesFound >= Scenario.Def.Stages.Tomorrow.UnderstoodAfterKeyClues)
             {
                 Understood = true;
@@ -165,6 +167,7 @@ namespace HollowLaws.Sim.Story
             w.Int(_soundNext);
             w.VarU((ulong)_unsecured.Count);
             foreach (var c in _unsecured) w.Str(c);
+            WriteUneaseState(w);
         }
 
         private void ReadTomorrowState(State.StateReader r)
@@ -173,6 +176,7 @@ namespace HollowLaws.Sim.Story
             _soundNext = r.Int();
             _unsecured.Clear();
             for (int n = r.Count(256); n > 0; n--) _unsecured.Add(r.StrNotNull());
+            ReadUneaseState(r);
             _innerCursor = 0;                                     // the restored match's event log starts empty
         }
     }

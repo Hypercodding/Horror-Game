@@ -26,6 +26,16 @@ namespace HollowLaws.Game.Story
         private readonly List<string> _checks = new List<string>();
         private int _failed;
         private readonly StringBuilder _json = new StringBuilder();
+        /// <summary>Tomorrow's unease incidents the sim fired in the walkthrough (logged, never a check: they are seeded per run).</summary>
+        private readonly List<string> _unease = new List<string>();
+
+        private void OnStoryEvent(HollowLaws.Sim.Model.SimEvent e)
+        {
+            if (e.Kind != "unease") return;
+            var at = $"{e.Tick / 20f:0.0}s";
+            _unease.Add(at + " " + (e.Detail ?? ""));
+            Log($"unease fired at {at} for {e.Actor}: {e.Detail}");
+        }
 
         /// <summary>The run's result (tests read it): null while running.</summary>
         public static string Result { get; private set; }
@@ -123,6 +133,8 @@ namespace HollowLaws.Game.Story
             Check("Tomorrow loads", stage != null && stage.Tomorrow, StorySession.LoadedKey);
             if (stage == null) { Finish(); yield break; }
             Log("stage scene: " + StorySession.LoadedKey);
+            stage.EventRaised += OnStoryEvent;
+            Log("unease: " + (stage.Match.Unease != null ? stage.Match.Unease.Def.Incidents.Count + " incidents scheduled by the sim" : "none in this case"));
             yield return new WaitForSecondsRealtime(2.5f);
             var hud = stage.GetComponent<StoryHud>();
             Check("the title card shows TOMORROW", hud != null && hud.TitleText == "TOMORROW");
@@ -158,6 +170,9 @@ namespace HollowLaws.Game.Story
             stage.Command(new StoryCommand(StoryCommandKind.LeaveScene, stage.LocalId));
             yield return WaitFor(() => stage.Ended, 5f);
             Check("leaving by the lobby ends Tomorrow", stage.Ended && stage.EndProgress.Stage == CaseStage.TomorrowDone);
+            stage.EventRaised -= OnStoryEvent;
+            var presenter = stage.GetComponent<HollowLaws.Game.Story.Unease.UneasePresenter>();
+            Log($"unease: {_unease.Count} fired, {(presenter != null ? presenter.Staged + " staged (" + presenter.Log + ")" : "no presenter")}");
             yield return new WaitForSecondsRealtime(0.8f);
             yield return Shot("tomorrow_end");
 
@@ -304,6 +319,9 @@ namespace HollowLaws.Game.Story
             Check("the drawer offers REPLAY FROM TODAY", office.Story.DrawerText.Contains("OUTCOME ON FILE|REPLAY FROM TODAY"), office.Story.DrawerText);
             yield return Shot("drawer_outcome");
             _json.Append("\"outcome\":\"").Append(m.Outcome?.Id).Append("\",");
+            _json.Append("\"unease\":[");
+            for (int i = 0; i < _unease.Count; i++) _json.Append(i > 0 ? "," : "").Append('"').Append(_unease[i].Replace("\"", "'")).Append('"');
+            _json.Append("],");
             Finish();
         }
 

@@ -22,6 +22,8 @@ namespace HollowLaws.Sim.Data
         public Dictionary<string, Story.CaseDef> Scenarios { get; } = new Dictionary<string, Story.CaseDef>();
         /// <summary>The words of each case's office (calls, voicemails, papers): data/scenarios/*_text.yaml, by case id.</summary>
         public Dictionary<string, Story.StoryTextDef> StoryTexts { get; } = new Dictionary<string, Story.StoryTextDef>();
+        /// <summary>The building's scripted unease in each case's Tomorrow: data/scenarios/*_unease.yaml, by case id.</summary>
+        public Dictionary<string, Story.UneaseDef> Unease { get; } = new Dictionary<string, Story.UneaseDef>();
         /// <summary>What each map sounds like (data/audio/): presentation data the sim never reads for a rule.</summary>
         public Dictionary<string, SoundscapeDef> Soundscapes { get; } = new Dictionary<string, SoundscapeDef>();
     }
@@ -48,6 +50,8 @@ namespace HollowLaws.Sim.Data
 
         /// <summary>data/scenarios/&lt;case&gt;_text.yaml: a case's office text, not a case.</summary>
         public const string StoryTextSuffix = "_text.yaml";
+        /// <summary>data/scenarios/&lt;case&gt;_unease.yaml: a case's Tomorrow incidents, not a case.</summary>
+        public const string UneaseSuffix = "_unease.yaml";
 
         public static readonly string[] Folders = { "laws", "bodies", "items", "maps", "director", "puzzles", "controller", "obstacles", "scenarios", "audio" };
 
@@ -91,6 +95,7 @@ namespace HollowLaws.Sim.Data
                     case "scenarios":
                         // a case's office text sits beside it as <case>_text.yaml (its own schema: story_text)
                         if (f.Key.EndsWith(StoryTextSuffix, StringComparison.Ordinal)) Add(c.StoryTexts, f.Value, (Story.StoryTextDef d) => d.CaseId);
+                        else if (f.Key.EndsWith(UneaseSuffix, StringComparison.Ordinal)) Add(c.Unease, f.Value, (Story.UneaseDef d) => d.Case);
                         else Add(c.Scenarios, f.Value, (Story.CaseDef d) => d.Id);
                         break;
                     case "audio": Add(c.Soundscapes, f.Value, (SoundscapeDef d) => d.Id); break;

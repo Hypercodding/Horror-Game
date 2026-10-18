@@ -107,3 +107,15 @@ a dulled concrete heel), not recorded on lino.
 Rebuild: `tools/.venv/bin/python -m tools.hl.fetch_harrow_audio` (once, ~660 MB into git-ignored `audio_incoming/`),
 then `tools/.venv/bin/python -m tools.hl.sfx_harrow --log` (about 4 minutes; the older clips are deterministic only as a
 full run, the 2026-10-17 ones also alone: `--only amb_street_day,os_children_street,os_passerby,os_dog_far,os_radio,os_bus_late,cue_door_chain,cue_cap_lifted,hunt_`).
+
+## Tomorrow's unease (2026-10-18)
+
+Owner verdict on Tomorrow: "readable but still not frightening". A scripted layer of sudden incidents, data in
+`data/scenarios/case1_kitchen_2b_unease.yaml` (schema `schemas/story_unease.schema.json`, checks `tools/hl/unease_check.py`),
+scheduled in the sim (`Story/UneaseScheduler.cs`, `UneasePlaces.cs`, `StoryMatch.Unease.cs`: seeded `Rng.For(seed,"unease")`,
+whole ticks, once each, a tension curve, beats on entering a room or reading a clue, held near the Echo / around Irene's echoes /
+after "understood") and emitted as `unease` story events (detail `id presentation room x y floor ref`), so online phones agree.
+Staged by `unity/Assets/Game/Story/Unease/` (installer, presenter, lamp, steps, shadow, shake); hooks added:
+`HarrowAmbience.Hush`, `LiftView.Shudder`. New clips (`tools/hl/sfx_harrow_unease.py`, provenance logged, unheard):
+`inc_lamp_die`, `inc_door_slam`, `inc_clock_tick`, `inc_lift_bell`, `inc_radio_on`, `inc_floor_creak`, `inc_breath_close`;
+the steps above reuse `step_parquet_0..4`. Rebuild: `tools/.venv/bin/python -m tools.hl.sfx_harrow --only inc_ --log`.

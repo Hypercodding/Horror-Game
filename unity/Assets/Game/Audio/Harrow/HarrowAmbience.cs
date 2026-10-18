@@ -69,6 +69,13 @@ namespace HollowLaws.Game.Audio.Harrow
         public int PlayingLoops { get { int n = 0; if (_loops != null) foreach (var v in _loops) if (v.Src.isPlaying) n++; return n; } }
         public int ShotsPlayed { get; private set; }
         public float Duck => _duck;
+
+        private float _hushUntil, _hush = 1f;
+
+        /// <summary>Tomorrow's unease (the stopped clock's one tick, a breath behind you): the building drops to near silence
+        /// for a few seconds, then comes back slowly. Beds, loops and the random one-shots alike.</summary>
+        public void Hush(float seconds) => _hushUntil = Mathf.Max(_hushUntil, Time.time + seconds);
+        public bool Hushed => Time.time < _hushUntil;
         public AudioBudgetDef Budget => _budget;
         public bool Ready => _def != null;
 
@@ -144,6 +151,7 @@ namespace HollowLaws.Game.Audio.Harrow
                 Locate(m);
             }
             DuckForTheEntity(m, dt);
+            _hush = Mathf.MoveTowards(_hush, now < _hushUntil ? 0.04f : 1f, dt * (now < _hushUntil ? 4f : 0.35f));
             Fade(dt);
             if (now >= _nextEmitterCheck)
             {
@@ -243,14 +251,14 @@ namespace HollowLaws.Game.Audio.Harrow
             {
                 if (!v.Src.isPlaying) continue;
                 v.Vol = Mathf.MoveTowards(v.Vol, v.Target, step);
-                v.Src.volume = v.Vol * (v.Ducks ? _duck : 1f);
+                v.Src.volume = v.Vol * (v.Ducks ? _duck : 1f) * _hush;
                 if (v.Vol <= 0f && v.Target <= 0f) { v.Src.Stop(); v.Src.clip = null; }
             }
             foreach (var v in _loops)
             {
                 if (!v.Src.isPlaying) continue;
                 v.Vol = Mathf.MoveTowards(v.Vol, v.Target, dt * 1.5f);
-                v.Src.volume = v.Vol;
+                v.Src.volume = v.Vol * _hush;
                 if (v.Vol <= 0f && v.Target <= 0f) { v.Src.Stop(); v.Src.clip = null; }
             }
         }
@@ -315,6 +323,7 @@ namespace HollowLaws.Game.Audio.Harrow
                 s.Next = now + Range(s.Def.EveryS, 10, 30);
                 if (s.Clips.Length == 0) continue;
                 if ((s.Def.Life || s.Def.Ducks) && _duck < 0.7f) continue;              // the building holds its breath
+                if (_hush < 0.9f) continue;                                              // and in a hush, nothing at all
                 Voice v = null;
                 foreach (var x in _shots) if (!x.Src.isPlaying) { v = x; break; }
                 if (v == null) continue;

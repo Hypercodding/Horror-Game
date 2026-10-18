@@ -45,6 +45,24 @@ namespace HollowLaws.Game.Harrow
 
         public LiftCar Car => _car;
 
+        private int _shudderStop = -1;
+        private float _shudderUntil;
+
+        /// <summary>Presentation only (Tomorrow's unease, the bell on an empty landing): this stop's landing doors shudder in
+        /// their track a few centimetres, as if the car tried to level there. The sim's car does not move.</summary>
+        public void Shudder(int stop, float seconds)
+        {
+            _shudderStop = stop;
+            _shudderUntil = Time.time + seconds;
+        }
+
+        private float ShudderOpen(int stop)
+        {
+            if (stop != _shudderStop || Time.time >= _shudderUntil) return 0f;
+            float left = _shudderUntil - Time.time;
+            return Mathf.Max(0f, Mathf.Sin(left * 31f)) * 0.035f * Mathf.Clamp01(left);   // up to 3.5 % (2 cm), dying away
+        }
+
         private void Start()
         {
             var rt = HarrowRuntime.Instance;
@@ -114,7 +132,7 @@ namespace HollowLaws.Game.Harrow
             int at = _car.Phase == LiftPhase.Stuck || _car.Phase == LiftPhase.Moving ? -1 : _car.StopIndex;
             for (int i = 0; i < landingGates.Length; i++)
             {
-                float o = i == at ? open : 0f;
+                float o = i == at ? open : ShudderOpen(i);
                 if (landingGates[i] != null) landingGates[i].localPosition = new Vector3(-slide * o, landingGates[i].localPosition.y, landingGates[i].localPosition.z);
                 if (_slowRest != null && i < landingSlow.Length && landingSlow[i] != null) landingSlow[i].localPosition = _slowRest[i] + Vector3.left * (leafWidth * o);
                 if (_fastRest != null && i < landingFast.Length && landingFast[i] != null) landingFast[i].localPosition = _fastRest[i] + Vector3.left * (2f * leafWidth * o);

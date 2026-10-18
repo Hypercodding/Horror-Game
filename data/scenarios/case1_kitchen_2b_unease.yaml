@@ -1,0 +1,119 @@
+# Tomorrow's Files, case 1: the building's unease in Tomorrow (the scene, 23:52; owner verdict 2026-10-18 "readable but
+# still not frightening"). A small set of incidents (a lamp dies, a door slams behind you, steps above you that stop
+# when you stop, the stopped kitchen clock ticks once into a silence, the lift bell on your landing, a radio through a
+# wall, a shadow across the light under a door, a breath behind you after a key clue) scheduled by the sim
+# (Story/UneaseScheduler.cs): seeded, in whole ticks, the same on every phone online. Each plays at most once.
+#
+# The tension curve: nothing for `quiet_start_s`; then a random incident each `gap_s` (recovery after a shock:
+# `after_shock_s`); a shock only after `build_before_shock` quieter ones since the last shock (a story beat may bring one
+# sooner, but not before the quiet start). No two incidents closer than `min_gap_s`, nor than the later one's `cooldown_s`.
+# A beat (`beat`: entering a room, reading a clue) arms its incident `delay_s` later; it plays when the holds and its place
+# allow (and the Warden is still `within` its rooms, if given), else it is dropped after `expire_s` and a later beat may arm it.
+# Holds (the building holds its breath): never while the Echo is near the Warden it would play for, or on the hunt; never
+# within `around_echo_s` of one of Irene's echoes; never in the `after_understood_s` after "understood too much" (its own
+# sequence owns those seconds). The Echo never hears an incident and is never told anything (CLAUDE.md rule 4): this is
+# presentation, scheduled where online phones agree on it.
+#
+# Places (`place.rule`), all from the sim's rooms, doors and the Warden's facing (Unity adds the exact bulb or leaf):
+#   here_lamp      the Warden's own room, if its lamp was left on (the map state's dim rooms) and it is one of `kinds`
+#   above          the room over the Warden's head (of `kinds`, if given), with no Warden within `clear_m` of that spot
+#   room           the Warden is in `room` (and `clock_stopped` names a clock the sim has stopped)
+#   room_near      a room of `kinds` on the Warden's floor, `min_m`..`max_m` away, nobody in it, not where they look
+#   lift_landing   the lift's landing on the Warden's floor, `min_m`..`max_m` away, nobody standing in it
+#   door_light     a door with a lamp-lit room behind it and the Warden on the dark side, looking at it, nobody in the lit room
+#   door_behind    a door on the Warden's floor, `min_m`..`max_m` away, behind them (`view.behind_deg` from where they look)
+#   self           the Warden, alone (no other Warden within `clear_m`)
+# `view`: any, seen (within view.seen_deg of where they look), unseen (beyond view.unseen_deg, or another floor), behind.
+# Nothing that appears ever appears in view: the shadow is light being blocked under a door by someone who is not there.
+#
+# `caption` is words for a later accessibility option; the HUD does not show it (a caption explains the scare away).
+id: scenario_unease.case1_kitchen_2b
+case: scenario.case1_kitchen_2b
+stage: tomorrow
+
+curve:
+  quiet_start_s: 70          # the first minute is the arrival, the tape, Irene's echoes starting in 2B: silence and reading
+  gap_s: [35, 65]            # quiet after an incident before the next random one (seeded)
+  after_shock_s: [60, 95]    # recovery after a shock
+  build_before_shock: 2
+  min_gap_s: 20
+  retry_s: 2                 # when nothing fits at the due time, look again this often
+  max_total: 7
+  shocks_after_understood: false   # once the Echo is awake, it is the shock
+
+holds:
+  entity_near_m: 12          # the ambience's duck is 9 m; a little more so an incident never masks or fakes its tells
+  around_echo_s: 6
+  after_understood_s: 40     # the buzzer, the street door, the steps up the stairs (30 s), and a breath
+
+view:
+  seen_deg: 35
+  unseen_deg: 70
+  behind_deg: 110
+
+incidents:
+  - id: unease.lamp_dies
+    presentation: unease.lamp_dies
+    intensity: unease
+    cooldown_s: 25
+    random: {window_s: [80, 560], weight: 3}
+    place: {rule: here_lamp, kinds: [corridor, entry]}
+    caption: "The lamp over you stutters, buzzes and dies."
+
+  - id: unease.steps_above
+    presentation: unease.steps_above
+    intensity: unease
+    cooldown_s: 25
+    random: {window_s: [100, 600], weight: 3}
+    place: {rule: above, kinds: [room, corridor, stairs, entry], clear_m: 8}   # not a riser cupboard
+    caption: "Steps on the floor above. They stop when you stop."
+
+  - id: unease.kitchen_clock
+    presentation: unease.clock_one_tick
+    intensity: unease
+    cooldown_s: 20
+    beat: {when: enter_room, ids: [room.2b_kitchen], delay_s: [9, 14], expire_s: 50}
+    place: {rule: room, room: room.2b_kitchen, clock_stopped: clock.2b_kitchen}
+    caption: "Everything goes quiet. The stopped clock ticks, once."
+
+  - id: unease.radio_on
+    presentation: unease.radio_on
+    intensity: unease
+    cooldown_s: 25
+    random: {window_s: [120, 620], weight: 2}
+    place: {rule: room_near, kinds: [room], min_m: 4, max_m: 14, view: unseen}
+    caption: "A radio in an empty flat switches on: static, a few bars, off."
+
+  - id: unease.lift_bell
+    presentation: unease.lift_bell
+    intensity: unease
+    cooldown_s: 25
+    random: {window_s: [150, 620], weight: 2}
+    place: {rule: lift_landing, min_m: 3, max_m: 14}
+    caption: "The lift bell on your landing. The car is stuck between floors."
+
+  - id: unease.shadow_under_door
+    presentation: unease.shadow_under_door
+    intensity: unease
+    cooldown_s: 20
+    random: {window_s: [110, 640], weight: 4}
+    place: {rule: door_light, min_m: 1.5, max_m: 7, view: seen}
+    caption: "Something crosses the light under the door."
+
+  - id: unease.door_slams
+    presentation: unease.door_slams
+    intensity: shock
+    cooldown_s: 30
+    beat: {when: enter_room, ids: [room.3d_hall], delay_s: [3, 6], expire_s: 40,
+           within: [room.3d_hall, room.3d_darkroom, room.3d_living, room.3d_kitchen]}   # still in Harker's flat
+    random: {window_s: [300, 640], weight: 2}
+    place: {rule: door_behind, min_m: 1.5, max_m: 9, view: behind}
+    caption: "A door slams behind you."
+
+  - id: unease.breath_close
+    presentation: unease.breath_close
+    intensity: shock
+    cooldown_s: 15
+    beat: {when: read_clue, ids: [clue.almond_teacup, clue.unlatched_hatch, clue.cctv_tape, clue.chemical_stain], delay_s: [1.5, 3], expire_s: 15}
+    place: {rule: self, clear_m: 5}
+    caption: "A breath, close behind you."

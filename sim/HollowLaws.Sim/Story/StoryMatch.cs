@@ -78,6 +78,7 @@ namespace HollowLaws.Sim.Story
                     ClueRooms = t.LawClueRooms.Count > 0 ? ClueRoomsOn(content.Maps[mapId], t.LawClueRooms) : null,
                 });
                 Map = Tomorrow.Map;
+                InitUnease(content);
             }
             else
             {
