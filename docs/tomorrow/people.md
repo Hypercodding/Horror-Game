@@ -1,4 +1,31 @@
-# Tomorrow's Files people — round 2 notes (realism pass, 2026-10-17)
+# Tomorrow's Files people — round 3 notes (fix what's weak, 2026-10-18)
+
+Problems the owner saw IN UNITY after round 2, and what changed (all in `blender/scripts/people/` unless named):
+
+| Problem | Cause | Fix |
+|---|---|---|
+| Dark/black torn holes and flat white blobs on collars and shirt fronts | (a) the collar was ONE surface folded over: with the leaf facing out, the stand faced the neck, and URP (outfit two-sided, Lit by the face's own normal) drew the stand's outside dark at the open front and between the points; (b) Cycles misses bake black and were composited into the islands; (c) 2-3 px gaps between UV islands, dilated with the MEAN of neighbouring islands | (a) `garments.collar()`: the stand is its own strip, both stand and leaf face out; leaf 5 mm off the shell (was 3.5: the decimated shell poked through). (b) `game_bake.py`: a hit pass per bake group (all sources emit white; a black texel = a miss), misses re-baked with a 2.5x cage, what still misses is filled from its own island; the body bake gets the same miss fill. (c) `game_mesh.py` packs the outfit with margin 0.010 (SCALED; at least 7 px, 95 % 9+ px each island owns), `bakeutil.island_fill_map` grows every island with its own texels only (no averages across islands, no background). Check: `atlas_check.py` |
+| Dennis's collar covered his jacket | The shell's neckline was a level cut that ran 15 cm out along the sloping trapezius (a 30 cm boat neck); the collar was built on that ring, and the stand's neck radius took the trapezius (max) | `garments.NECK_SIDE_LIFT` raises the neckline 26 mm at the sides of the neck (same in `game_mesh.visible_body` and the `gmasks` neck ring); the stand hugs the neck (innermost skin, `min`); shirt-and-tie collar closed at the front (`open` 0.05). The build log prints each collar's size |
+| Talk mouth: dentures (pale bands, dark stripes) | Painted teeth rows; the hair mask's angle round the head counted the mouth bag as "side of the head": a scalp hair SHELL grew inside the mouth (the pale striped band); the lips' inner faces kept the lip skin with its lip lines | No teeth rows: only a dim, soft hint of the upper teeth's edge; `hair.py` keeps the mouth interior out of the scalp/beard masks; the inner lip faces are blended to a wet dark red; mouth smoothness 0.42 |
+| Dorothy's lenses like mirrored chrome | Lens Lit smoothness 0.96, environment reflections on, preserve-specular (and refracting IOR 1.5 glass in Cycles) | `PeopleSetup`: alpha 0.06, smoothness 0.55, environment reflections off, preserve specular off (the highlight fades with alpha). Blender lens/studio: alpha 0.06, no transmission |
+| Ade's moustache a grey scrubbing brush hiding the lip | Mask from z 1.5035 (over the upper lip's red, which runs to ~1.510), 4 mm cards every 2.2 mm standing up to 0.9 mm off, the light tip half of the atlas, a grey paint | `gmasks.moustache`: from above the lip line, following the lip's arc; `hair.py`: 2.2-2.9 mm cards every 2.9 mm, 0.1-0.4 mm off the skin, 3.5-5.5 mm long, tips must stay on the mask, the darker root half of the atlas; the paint under them grey-black with grey flecks |
+| Eyes bulge/glassy, dark wedges at the outer corners | Lids snapped to a sphere of the cornea's PEAK radius (stood off the white at the corners); socket cups ended before the corners; the cups' inward faces baked black | `game_mesh.seat_eye`: eyeballs 0.7 mm deeper, cornea bulge cut to 45 %; lids snap to the eyeball's median radius (reach 6.5 mm); cups reach further forward at the corners and are painted flesh-in-shade after the bake (`hl_cup` faces) |
+| Martin's flat cap a stiff military cap | Tall flat-topped crown bulging 3 cm sideways over a peak hanging below it | `garments.cap("flat_cap")`: hugs the skull (6 mm), slight side fullness, the front panel a straight slope from the crown down onto the peak (attached 26 mm out); peak 36 mm (was 42), flatter |
+
+Not changed: collar pieces as their own bake group, open necks, skin zones, expressions (round 2).
+
+Check an atlas: `blender -b blender/people/<tag>/person_final.blend -P blender/scripts/people/atlas_check.py -- --dump /tmp/uv.npz`
+then `tools/.venv/bin/python blender/scripts/people/atlas_check.py /tmp/uv.npz blender/people/out/textures/T_<Tag>_Outfit_A.png`.
+The outfit bake writes `reports/people/<tag>_outfit_bake.json` (missed texels per group, before/after the wide cage).
+
+Measured (round 2 -> round 3): padding each island owns, 5th percentile 3.0-3.6 px -> 8.0-8.6 px (min 2 -> 7 px; island
+borders owning < 8 px 73-80 % -> 0.3-3 %); rays that missed inside the islands are now detected and filled from their
+own island (0-139 texels per person at 2048, collars 0-9) instead of baking black. Cost: outfit atlas coverage
+0.56-0.63 -> 0.36-0.54 (lower cloth texel density). Collars 30-34 cm wide -> 21-31 cm (Dennis 34 -> 23.8). LOD0 incl.
+hair: Irene 24 832, Dennis 24 813, Ade 21 901, Dorothy 21 943, Martin 21 286, Leonard 21 063. Sheet:
+`reports/screens/people_round3.jpg`; atlas before/after: `reports/screens/people_round3_atlas_dennis.jpg`.
+
+## Round 2 notes (realism pass, 2026-10-17)
 
 The six Harrow Court people (Irene, Martin, Dennis, Ade, Dorothy, Leonard) are built by `blender/scripts/people/`
 through `scripts/people_game.sh <id>` from `data/people/<id>.yaml`. Base: Blender Studio Human Base Meshes v1.4.1

@@ -2,14 +2,14 @@
   "character": "Martin",
   "person": "person.martin_vale",
   "look": "look.martin_vale",
-  "height_m": 1.826,
+  "height_m": 1.821,
   "triangles": {
     "SK_Martin_LOD0": 19807,
     "SK_Martin_LOD1": 9902,
-    "SK_Martin_LOD2": 4951,
-    "SK_Martin_Hair_LOD0": 1378,
-    "SK_Martin_Hair_LOD1": 824,
-    "SK_Martin_Hair_LOD2": 392
+    "SK_Martin_LOD2": 4950,
+    "SK_Martin_Hair_LOD0": 1479,
+    "SK_Martin_Hair_LOD1": 875,
+    "SK_Martin_Hair_LOD2": 395
   },
   "blend_shapes": [
     "Blink",
@@ -19,16 +19,16 @@
   ],
   "blend_shape_vertices": {
     "SK_Martin_LOD0": {
-      "Blink": 174,
-      "Talk": 613,
-      "Worried": 1126,
-      "Afraid": 1160
+      "Blink": 187,
+      "Talk": 631,
+      "Worried": 1170,
+      "Afraid": 1206
     },
     "SK_Martin_LOD1": {
-      "Blink": 56,
-      "Talk": 204,
-      "Worried": 350,
-      "Afraid": 369
+      "Blink": 72,
+      "Talk": 211,
+      "Worried": 377,
+      "Afraid": 390
     }
   },
   "bones": [
@@ -65,8 +65,8 @@
   ],
   "hair": {
     "cards": {
-      "brow": 24,
-      "crop": 127,
+      "brow": 29,
+      "crop": 140,
       "lash": 16
     },
     "atlas": "T_Martin_Hair_A/_N/_MS 1024 (drawn at 2048)",

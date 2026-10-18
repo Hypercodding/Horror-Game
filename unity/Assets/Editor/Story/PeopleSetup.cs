@@ -203,13 +203,20 @@ namespace HollowLaws.EditorTools
                 sh.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent - 10;
                 EditorUtility.SetDirty(sh);
             }
-            // glasses: a faint, smooth glass (reflections of the lights; the eyes show through)
+            // glasses (round 3): nearly invisible clear glass. Round 2's smoothness 0.96 with environment reflections on
+            // and "preserve specular" mirrored the room like chrome; now a soft highlight scaled by the alpha, no
+            // reflections, so the eyes read through it
             var lens = Mat($"M_{tag}_Lens");
             lens.shader = Shader.Find("Universal Render Pipeline/Lit");
-            lens.SetColor("_BaseColor", new Color(0.85f, 0.88f, 0.86f, 0.08f));
-            lens.SetFloat("_Smoothness", 0.96f);
+            lens.SetColor("_BaseColor", new Color(0.85f, 0.88f, 0.86f, 0.06f));
+            lens.SetFloat("_Smoothness", 0.55f);
             lens.SetFloat("_Metallic", 0f);
+            lens.SetFloat("_EnvironmentReflections", 0f);
+            lens.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
+            lens.SetFloat("_SpecularHighlights", 1f);
             Transparent(lens);
+            lens.SetFloat("_BlendModePreserveSpecular", 0f);                   // the highlight fades with the alpha too
+            lens.DisableKeyword("_ALPHAPREMULTIPLY_ON");
             lens.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
             EditorUtility.SetDirty(lens);
         }

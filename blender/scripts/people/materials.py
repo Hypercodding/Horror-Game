@@ -235,8 +235,9 @@ def skin():
     col = s.mix("MULTIPLY", col, s.mix("MIX", srgb(sc[1]), dots, 0.6), s.mul(beard, 0.45))
     mou = s.attr("hl_moustache")
     hc = P.HAIR["colour"]
-    strands = s.ramp(s.noise(700.0, 2, 0.6), [(0.35, srgb(hc[0])), (0.5, srgb(hc[1])), (0.7, srgb(hc[2]))])
-    dens = s.math("SUBTRACT", s.mul(mou, 1.25), s.mul(s.noise(900.0, 1, 0.5), 0.35))
+    # round 3: grey-black under the cards with grey flecks (not the grey block of round 2)
+    strands = s.ramp(s.noise(700.0, 2, 0.6), [(0.45, srgb(hc[0])), (0.68, srgb(hc[1])), (0.8, srgb(hc[2]))])
+    dens = s.math("SUBTRACT", s.mul(mou, 1.1), s.mul(s.noise(900.0, 1, 0.5), 0.35))
     col = s.mix("MIX", col, strands, s.ramp(dens, [(0.0, (0, 0, 0)), (0.4, (0.85, 0.85, 0.85)), (0.8, (0.95, 0.95, 0.95))]))
     # age lines darken in their creases
     wr = s.attr("hl_wrinkle")
@@ -607,10 +608,11 @@ def acc_material(piece):
 
 def lens_material():
     s = M(f"M_{P.TAG}_Lens")
+    # round 3: nearly invisible clear glass (Unity: transparent Lit, alpha 0.06, smoothness 0.55, no reflections)
     s.b.inputs["Base Color"].default_value = (0.9, 0.92, 0.9, 1)
-    s.rough(0.02)
-    (s.b.inputs.get("Transmission Weight") or s.b.inputs["Transmission"]).default_value = 1.0
-    s.b.inputs["IOR"].default_value = 1.5
+    s.rough(0.35)
+    s.b.inputs["Alpha"].default_value = 0.06
+    s.m.blend_method = "BLEND"
     return s.m
 
 

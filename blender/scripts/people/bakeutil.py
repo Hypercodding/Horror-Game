@@ -83,3 +83,84 @@ def albedo_floor(rgb, floor=0.2):
     grey = L <= 1e-4
     out[grey] = L2[grey][:, None]
     return np.clip(out, 0, 1)
+
+
+# ---------------------------------------------------------------- round 3: every island filled with its own colours
+def uv_islands(tris_uv):
+    """An island id (1..n) per UV triangle: triangles that share a UV corner are one island (packed islands never
+    touch, so a shared corner means a shared edge or vertex inside one island)."""
+    t = np.asarray(tris_uv, dtype=np.float64).reshape(-1, 2)
+    keys = np.round(t * 2 ** 20).astype(np.int64)
+    _, inv = np.unique(keys[:, 0] * (2 ** 22) + keys[:, 1], return_inverse=True)
+    inv = inv.reshape(-1, 3)
+    parent = np.arange(int(inv.max()) + 1 if len(inv) else 0)
+
+    def find(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+    for a, b, c in inv:
+        ra, rb, rc = find(a), find(b), find(c)
+        parent[rb] = ra
+        parent[find(rc)] = ra
+    roots = np.array([find(a) for a in inv[:, 0]])
+    _, lab = np.unique(roots, return_inverse=True)
+    return lab + 1
+
+
+def _shift(a, dy, dx, fill):
+    out = np.full_like(a, fill)
+    h, w = a.shape[:2]
+    ys, yd = (slice(0, h - dy), slice(dy, h)) if dy >= 0 else (slice(-dy, h), slice(0, h + dy))
+    xs, xd = (slice(0, w - dx), slice(dx, w)) if dx >= 0 else (slice(-dx, w), slice(0, w + dx))
+    out[yd, xd] = a[ys, xs]
+    return out
+
+
+NEIGHBOURS = ((0, 1), (0, -1), (1, 0), (-1, 0), (1, 1), (1, -1), (-1, 1), (-1, -1))
+
+
+def island_fill_map(known, labels, pad=24, max_iter=4096):
+    """For every pixel, the flat index of the known pixel whose colour it takes: known pixels keep their own; every
+    other pixel grows from its neighbours ONE island at a time (the highest island id among its filled neighbours,
+    first such neighbour in a fixed order) - so the holes inside an island (rays that missed) close with that island's
+    colours, and the padding round each island is that island's own colours, never a mean across two islands or the
+    background. Runs until every pixel of `labels > 0` is filled and `pad` rings have grown past the islands.
+    Returns (index map (h, w) int64, -1 = never reached; island id per pixel)."""
+    h, w = known.shape
+    idx = np.where(known, np.arange(h * w).reshape(h, w), -1)
+    lab = np.where(known, labels, 0)
+    need = labels > 0
+    it = 0
+    while it < max_iter:
+        unk = idx < 0
+        if not (unk & need).any() and it >= pad:
+            break
+        best = np.zeros_like(lab)
+        for dy, dx in NEIGHBOURS:
+            best = np.maximum(best, _shift(lab, dy, dx, 0))
+        grow = unk & (best > 0)
+        if not grow.any():
+            break
+        take = np.full_like(idx, -1)
+        for dy, dx in NEIGHBOURS:
+            ni, nl = _shift(idx, dy, dx, -1), _shift(lab, dy, dx, 0)
+            m = grow & (take < 0) & (nl == best) & (ni >= 0)
+            take[m] = ni[m]
+        idx[grow] = take[grow]
+        lab[grow] = best[grow]
+        it += 1
+    return idx, lab
+
+
+def apply_fill(img, idx, background=None):
+    """img (h, w, c) -> every pixel takes its source pixel's value (island_fill_map); unreached pixels keep `img` or
+    take `background`."""
+    flat = img.reshape(-1, img.shape[2])
+    out = img.copy()
+    ok = idx >= 0
+    out[ok] = flat[idx[ok]]
+    if background is not None:
+        out[~ok] = background
+    return out

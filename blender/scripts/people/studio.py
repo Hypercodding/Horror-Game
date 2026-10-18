@@ -44,11 +44,13 @@ for o in s.objects:
         o.hide_render = True
 rig = next(o for o in s.objects if o.type == "ARMATURE")
 lens = [m for m in bpy.data.materials if m.name.endswith("_Lens")]
-for m in lens:                                   # the game's lens is a faint glass; in Cycles a thin clear glass
-    m.use_nodes = True
+for m in lens:                                   # round 3: as the game's lens, nearly invisible (no refracting glass:
+    m.use_nodes = True                           # a thick IOR 1.5 lens mirrored the room like chrome)
     b = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
-    (b.inputs.get("Transmission Weight") or b.inputs["Transmission"]).default_value = 1.0
-    b.inputs["Roughness"].default_value = 0.02
+    (b.inputs.get("Transmission Weight") or b.inputs["Transmission"]).default_value = 0.0
+    b.inputs["Roughness"].default_value = 0.35
+    b.inputs["Alpha"].default_value = 0.06
+    m.blend_method = "BLEND"
 bpy.ops.mesh.primitive_plane_add(size=12)
 floor = bpy.context.active_object
 fm = bpy.data.materials.new("floor")

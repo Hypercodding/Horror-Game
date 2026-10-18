@@ -5,11 +5,11 @@
   "height_m": 1.66,
   "triangles": {
     "SK_Irene_LOD0": 18809,
-    "SK_Irene_LOD1": 9403,
+    "SK_Irene_LOD1": 9404,
     "SK_Irene_LOD2": 4701,
-    "SK_Irene_Hair_LOD0": 6037,
-    "SK_Irene_Hair_LOD1": 3065,
-    "SK_Irene_Hair_LOD2": 1165
+    "SK_Irene_Hair_LOD0": 6023,
+    "SK_Irene_Hair_LOD1": 3071,
+    "SK_Irene_Hair_LOD2": 1177
   },
   "blend_shapes": [
     "Blink",
@@ -19,16 +19,16 @@
   ],
   "blend_shape_vertices": {
     "SK_Irene_LOD0": {
-      "Blink": 122,
-      "Talk": 470,
-      "Worried": 870,
-      "Afraid": 893
+      "Blink": 134,
+      "Talk": 477,
+      "Worried": 896,
+      "Afraid": 916
     },
     "SK_Irene_LOD1": {
-      "Blink": 51,
-      "Talk": 198,
-      "Worried": 336,
-      "Afraid": 347
+      "Blink": 55,
+      "Talk": 202,
+      "Worried": 350,
+      "Afraid": 361
     }
   },
   "bones": [
@@ -65,11 +65,11 @@
   ],
   "hair": {
     "cards": {
-      "brow": 9,
+      "brow": 12,
       "lash": 16,
-      "lock": 222,
+      "lock": 220,
       "stray": 10,
-      "under": 111
+      "under": 110
     },
     "atlas": "T_Irene_Hair_A/_N/_MS 1024 (drawn at 2048)",
     "clip_checks": {}

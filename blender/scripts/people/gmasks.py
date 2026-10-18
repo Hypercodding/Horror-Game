@@ -88,11 +88,14 @@ def skin_masks(o):
 
 
 def moustache(o):
-    """A neat moustache over the upper lip, clear of the lip line, to the mouth corners."""
+    """A neat moustache over the upper lip, clear of the lip line, to the mouth corners. Round 3: it starts above the
+    upper lip's red (the lips run to z 1.508-1.510; round 2 began at 1.5035 and covered the lip line) and its upper
+    edge follows the lip's arc down toward the corners (a band 1 cm deep in the middle, 6 mm at the ends)."""
     x, y, z = o[:, 0], o[:, 1], o[:, 2]
     ax = np.abs(x)
-    top = 1.524 - 0.006 * (ax / 0.03) ** 2
-    cov = ss(1.5035, 1.5075, z) * (1 - ss(top - 0.004, top + 0.001, z)) * (1 - ss(0.026, 0.034, ax))
+    bot = 1.5105 - 0.003 * (ax / 0.025) ** 2
+    top = 1.5215 - 0.0075 * (ax / 0.026) ** 2
+    cov = ss(bot, bot + 0.0025, z) * (1 - ss(top - 0.003, top + 0.0005, z)) * (1 - ss(0.021, 0.027, ax))
     return np.clip(cov * (y < -0.115), 0, 1)
 
 
@@ -155,7 +158,8 @@ def top_masks(o, n, style, hem, collar=None):
     t, _ = K.arm_t(o)
     torso = ~arm
     front = (torso & (y < -0.03)).astype(float)
-    neck_ring = torso & (z > 1.375 + 0.045 * ss(-0.07, 0.07, y) - 0.003) & (np.hypot(x, y - 0.006) < 0.072)
+    side = x * x / (x * x + (y - 0.005) ** 2 + 1e-9)                              # garments.NECK_SIDE_LIFT (round 3)
+    neck_ring = torso & (z > 1.375 + 0.045 * ss(-0.07, 0.07, y) + 0.026 * side - 0.003) & (np.hypot(x, y - 0.006) < 0.072)
     if collar is not None:
         neck_ring = neck_ring | (collar > 0.5)                                    # the collar ring (garments.top)
     m = _zero(len(o))

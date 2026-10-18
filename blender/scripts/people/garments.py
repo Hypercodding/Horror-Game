@@ -87,7 +87,7 @@ COLLARS = {
     #                  stand   fall   open   point  (fall: how far the leaf reaches down the garment below the neckline)
     "blouse_cardigan": dict(stand=0.018, fall=0.020, open=0.56, point=0.030),
     "shirt_cardigan":  dict(stand=0.022, fall=0.024, open=0.55, point=0.032),
-    "shirt_vest":      dict(stand=0.024, fall=0.022, open=0.17, point=0.030),
+    "shirt_vest":      dict(stand=0.024, fall=0.020, open=0.05, point=0.028),     # buttoned for the tie
     "porter_jacket":   dict(stand=0.027, fall=0.034, open=0.66, point=0.016),
     "donkey_jacket":   dict(stand=0.028, fall=0.046, open=0.72, point=0.018),
     "housecoat":       dict(stand=0.009, fall=0.026, open=0.42, point=0.004),
@@ -95,10 +95,18 @@ COLLARS = {
 # an open neck (no tie at home): the shell is cut in a V below the throat and the skin shows in it (game_mesh keeps the
 # body there); depth below the neckline and half-width at the top (base metres)
 VNECK = {"blouse_cardigan": (0.046, 0.034), "shirt_cardigan": (0.040, 0.032)}
+# round 3: the neckline rises at the sides to where the neck meets the shoulder (a level cut there ran far out along
+# the sloping trapezius: a boat neck 30 cm wide, and the collar built on it covered the shoulders)
+NECK_SIDE_LIFT = 0.026
+
+
+def side_of_neck(x, y):
+    """0 at the front and back of the neck, 1 at its sides (by the angle round the neck axis)."""
+    return x * x / (x * x + (y - 0.005) ** 2 + 1e-9)
 
 
 def neckline(o, drop):
-    z = 1.382 + drop * C.smoothstep(-0.07, 0.07, o.y)
+    z = 1.382 + drop * C.smoothstep(-0.07, 0.07, o.y) + NECK_SIDE_LIFT * side_of_neck(o.x, o.y)
     v = VNECK.get(P.TOP)
     if v:
         depth, half = v
@@ -185,7 +193,8 @@ def collar(shell, collider):
     for a, z0 in zip(angs, zs):
         near = [Vector((p.x - neck.x, p.y - neck.y, 0)).length for p in cpts
                 if abs(p.z - (z0 + stand)) < 0.007 and abs(math.remainder(math.atan2(p.y - neck.y, p.x - neck.x) - a, 2 * math.pi)) < 0.2]
-        rneck.append(max(near) if near else None)
+        rneck.append(min(near) if near else None)          # the neck itself (the innermost skin at that height),
+        # not the trapezius further out at the same height (round 2 took the max: the stand stood off the neck)
     fill = [r for r in rneck if r is not None]
     rneck = [r if r is not None else (sum(fill) / len(fill) if fill else rad_[i] * 0.75) for i, r in enumerate(rneck)]
     for _ in range(3):
@@ -219,7 +228,7 @@ def collar(shell, collider):
                 q, n = hit[0], hit[1].normalized()
                 if n.dot(radial) < 0 and n.z < 0.95:
                     n = -n
-                p = q + n * 0.0035
+                p = q + n * 0.005                 # round 3: 5 mm (the low shell poked through at 3.5)
             leaf[j].append(p.copy())
             if hit[0] is not None:
                 down = Vector((0, 0, -1)) + radial * (0.35 + 0.25 * (1.0 - C.smoothstep(0.0, 0.16, e)))
@@ -228,22 +237,46 @@ def collar(shell, collider):
     rows += leaf
     bm = bmesh.new()
     vr = [[bm.verts.new(p) for p in row] for row in rows]
+    # round 3: the stand is its own strip (its top row duplicated), so both it and the leaf can face OUT: on one
+    # surface folded over, the stand faced the neck and URP (two-sided, lit by the face's own normal) drew its outside
+    # - seen at the open front and between the leaf points - as dark holes
+    STAND = 2
+    stand_top = [bm.verts.new(v.co) for v in vr[STAND]]
+    stand_faces, leaf_faces = [], []
     for j in range(len(vr) - 1):
         for i in range(N - 1):
-            bm.faces.new((vr[j][i], vr[j][i + 1], vr[j + 1][i + 1], vr[j + 1][i]))
+            if j < STAND:
+                a, b = vr[j], (stand_top if j + 1 == STAND else vr[j + 1])
+                stand_faces.append(bm.faces.new((a[i], a[i + 1], b[i + 1], b[i])))
+            else:
+                leaf_faces.append(bm.faces.new((vr[j][i], vr[j][i + 1], vr[j + 1][i + 1], vr[j + 1][i])))
     bm.normal_update()
-    # the leaf (the last rows) must face out, away from the neck
-    lf = [f for f in bm.faces if any(v in vr[-2] for v in f.verts)]
-    score = sum(f.normal.dot(Vector((f.calc_center_median().x - neck.x, f.calc_center_median().y - neck.y, 0)).normalized()) for f in lf)
-    if score < 0:
-        bmesh.ops.reverse_faces(bm, faces=bm.faces)
+
+    def outward(f):
+        c_ = f.calc_center_median()
+        return f.normal.dot(Vector((c_.x - neck.x, c_.y - neck.y, 0)).normalized())
+    if sum(outward(f) for f in stand_faces) < 0:
+        bmesh.ops.reverse_faces(bm, faces=stand_faces)
+    if sum(outward(f) for f in leaf_faces if any(v in vr[-2] for v in f.verts)) < 0:
+        bmesh.ops.reverse_faces(bm, faces=leaf_faces)
+    bm.normal_update()
+    # leaf faces turned under (a fold in the march): facing against the garment they lie on
+    flipped = 0
+    for f in leaf_faces[(6 - STAND) * (N - 1):]:                # the rows lying on the garment
+        hit = bvh.find_nearest(f.calc_center_median(), 0.03)
+        if hit[0] is not None and f.normal.dot(f.calc_center_median() - hit[0]) < 0:
+            flipped += 1
     cm = bpy.data.meshes.new("GEO-Warden_collar")
     bm.to_mesh(cm)
     bm.free()
     o = link(bpy.data.objects.new("GEO-Warden_collar", cm))
     for p in cm.polygons:
         p.use_smooth = True
-    tick(f"collar: stand {S['stand'] * 1000:.0f} mm, open {math.degrees(S['open']):.0f} deg, {len(cm.polygons)} faces")
+    lc = np.array([v.co[:] for v in cm.vertices])
+    rr = np.hypot(lc[:, 0] - neck.x, lc[:, 1] - neck.y)
+    tick(f"collar: stand {S['stand'] * 1000:.0f} mm, open {math.degrees(S['open']):.0f} deg, {len(cm.polygons)} faces, "
+         f"radius {rr.min() * 100:.1f}-{rr.max() * 100:.1f} cm round the neck, {np.ptp(lc[:, 0]) * 100:.1f} cm wide, "
+         f"{np.ptp(lc[:, 2]) * 100:.1f} cm tall, {flipped} leaf faces turned under")
     return tag(o, "cloth", "collar")
 
 
@@ -484,17 +517,21 @@ def cap(collider, kind):
             d = Vector((math.cos(a) * math.cos(el), math.sin(a) * math.cos(el), math.sin(el)))
             q = skull(d)
             if kind == "flat_cap":
-                # snug at the band, a soft wide top panel that runs forward over the peak and sits flat
-                # a flat cap: snug band, then the soft crown bulges out sideways (wider than the head), its top a
-                # flat panel just over the crown of the skull that runs forward over the peak
+                # round 3: a 1970s flat cap is soft and LOW. It hugs the skull (6 mm over the hair) with a little
+                # fullness at the sides; at the front the top panel does not follow the forehead down: it runs in a
+                # straight slope from the crown forward and down onto the peak, attached 2 cm out over it (round 2:
+                # a tall flat-topped crown bulging 3 cm sideways over a peak hanging below it - a military cap)
                 horiz = Vector((math.cos(a), math.sin(a), 0.0))
-                bulge = C.smoothstep(0.1, 0.55, t) * (1 - 0.6 * C.smoothstep(0.75, 1.0, t))
-                q = q + d * 0.006 + horiz * (0.018 + 0.016 * front) * bulge + Vector((0, -1, 0)) * 0.030 * front * C.smoothstep(0.2, 0.8, t)
-                q0z = skull(d).z
-                flat = top_z + 0.016 - 0.040 * front ** 1.5 - 0.004 * back
-                q.z = min(q.z + 0.004 * t, flat)
-                if t > 0.25:
-                    q.z = max(q.z, q0z + 0.011 * C.smoothstep(0.25, 0.5, t))   # never into the (haired) scalp
+                bulge = C.smoothstep(0.1, 0.5, t) * (1 - 0.7 * C.smoothstep(0.7, 1.0, t))
+                q = q + d * 0.006 + horiz * (0.010 * (1 - front)) * bulge
+                f = front ** 1.5
+                if f > 0.0:
+                    hr_ = WC.ray_hull(h, (cx, cy), a)
+                    att = Vector((cx + (hr_ + 0.026) * math.cos(a), cy + (hr_ + 0.026) * math.sin(a), brow_z + 0.010))
+                    tip = Vector((c.x, c.y - 0.01, top_z + 0.007))
+                    line = att.lerp(tip, t ** 0.9)
+                    if (line - c).dot(d) > (q - c).dot(d):
+                        q = q.lerp(line, f * (1 - C.smoothstep(0.75, 1.0, t)))
             else:
                 # a porter's cap: a 40 mm band upright round the head, the crown flaring out to a wide flat top
                 # (higher at the front), then the flat top in to the middle
@@ -527,7 +564,7 @@ def cap(collider, kind):
     bm = bmesh.new()
     rows = []
     span = (math.radians(222), math.radians(318)) if kind == "flat_cap" else (math.radians(210), math.radians(330))
-    depth = 0.042 if kind == "flat_cap" else 0.062
+    depth = 0.036 if kind == "flat_cap" else 0.062                    # a flat cap's peak is short
     brow_z = brow_z + 0.006
     for j, t in enumerate(np.linspace(0, 1, 6)):
         row = []
@@ -535,7 +572,7 @@ def cap(collider, kind):
             rr = WC.ray_hull(h, (cx, cy), a) + 0.006
             mid = math.sin(math.pi * i / 12)
             out = rr + depth * t * (0.55 + 0.45 * mid)
-            z = brow_z + 0.001 - 0.016 * t * t * mid - (0.012 if kind == "flat_cap" else 0.022) * t
+            z = brow_z + 0.001 - (0.010 if kind == "flat_cap" else 0.016) * t * t * mid - (0.006 if kind == "flat_cap" else 0.022) * t
             row.append(bm.verts.new((cx + out * math.cos(a), cy + out * math.sin(a), z)))
         rows.append(row)
     for j in range(len(rows) - 1):

@@ -181,6 +181,35 @@ def metal_through_emission(highs, on):
                     es.default_value = 0.0
 
 
+def hit_through_emission(highs, on):
+    """Every source emits white (strength 1) for an EMIT bake: a texel that stays black is a ray that missed."""
+    seen = set()
+    for h in highs:
+        for m in h.data.materials:
+            if m is None or m.name in seen:
+                continue
+            seen.add(m.name)
+            b = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+            ec = b.inputs.get("Emission Color") or b.inputs["Emission"]
+            es = b.inputs.get("Emission Strength")
+            for l in list(ec.links):
+                m.node_tree.links.remove(l)
+            ec.default_value = (1, 1, 1, 1) if on else (0, 0, 0, 1)
+            if es is not None:
+                es.default_value = 1.0 if on else 0.0
+
+
+def bake_hits(low, highs, extrusion):
+    """(BIG, BIG) bool: where the low's rays found a source (round 3: a miss is a black texel in every pass)."""
+    vis = (low.visible_diffuse, low.visible_glossy, low.visible_shadow)
+    low.visible_diffuse = low.visible_glossy = low.visible_shadow = False
+    hit_through_emission(highs, True)
+    a = bake_np(low, highs, "EMIT", extrusion, colour=False)[..., 0]
+    hit_through_emission(highs, False)
+    low.visible_diffuse, low.visible_glossy, low.visible_shadow = vis
+    return a > 0.5
+
+
 def bake_set(low, highs, extrusion, metal, ao=True):
     """Albedo, normal, roughness, metal, AO for one low/high set: {pass: (BIG, BIG, c)}."""
     vis = (low.visible_camera, low.visible_diffuse, low.visible_glossy, low.visible_shadow)
@@ -201,8 +230,9 @@ def bake_set(low, highs, extrusion, metal, ao=True):
     return r
 
 
-def finish(r, cover, name, ao_k, floor, ao_min=0.25):
-    """Composite arrays (BIG) -> AO, floor, margins, downsample, save A / N / MS. Returns the 1x arrays."""
+def finish(r, cover, name, ao_k, floor, ao_min=0.25, fill=None):
+    """Composite arrays (BIG) -> AO, floor, margins, downsample, save A / N / MS. Returns the 1x arrays.
+    fill: an island_fill_map index map (round 3, the outfit): holes and padding take their own island's texels."""
     ao = BU.box_blur(r["AO"][..., 0], 2)[..., None]
     ao = ao_min + (1 - ao_min) * np.clip(ao, 0, 1)          # never fully black: the game's lights still shade
     a = r["A"] * (1 - ao_k + ao_k * ao)
@@ -210,7 +240,10 @@ def finish(r, cover, name, ao_k, floor, ao_min=0.25):
         a = BU.albedo_floor(a)
     out = {}
     for k, v in (("A", a), ("N", r["N"]), ("R", r["R"]), ("M", r["M"])):
-        v2, _ = BU.dilate(v, cover, 16)
+        if fill is not None:
+            v2 = BU.apply_fill(v, fill)
+        else:
+            v2, _ = BU.dilate(v, cover, 16)
         out[k] = down(v2)
     n = out["N"]
     n = n * 2 - 1
@@ -298,27 +331,63 @@ def mouth_and_detail(body, out):
     # colour by depth behind the lips: a dark wet red, near black deeper in; teeth under each lip
     col = np.zeros((len(co), 3))
     d = np.clip(depth, 0, 1)
-    lipdark, red, deep = np.array([0.30, 0.12, 0.11]), np.array([0.14, 0.05, 0.05]), np.array([0.04, 0.015, 0.015])
+    lipdark, red, deep = np.array([0.22, 0.08, 0.075]), np.array([0.10, 0.035, 0.035]), np.array([0.035, 0.013, 0.013])   # round 3: darker
     f1 = np.clip((d - 0.001) / 0.005, 0, 1)[:, None]
     f2 = np.clip((d - 0.010) / 0.012, 0, 1)[:, None]
     col = lipdark * (1 - f1) + red * f1
     col = col * (1 - f2) + deep * f2
-    teeth = inner & (d > 0.009) & (d < 0.017) & (np.abs(z - slit) < 0.006) & (ax < 0.019)
-    tk = 0.8 * (1 - np.clip((ax - 0.012) / 0.007, 0, 1)) * np.clip(1 - np.abs(d - 0.013) / 0.005, 0, 1)
-    ivory = np.array([0.62, 0.57, 0.48]) * (0.5 + 0.5 * np.clip(1 - np.abs(z - slit) / 0.006, 0, 1))[:, None]
-    col = np.where(teeth[:, None], col * (1 - tk[:, None]) + ivory * tk[:, None], col)
+    # round 3: no painted teeth rows (pale bands with dark gaps read as dentures). Only a soft, dim hint of the upper
+    # teeth's edge just behind and under the upper lip, fading every way (gaussian in depth, height and width)
+    up = np.exp(-((z - (slit + 0.0025)) / 0.0035) ** 2) * (z > slit - 0.003)
+    tk = 0.32 * up * np.exp(-((d - 0.010) / 0.004) ** 2) * np.exp(-(ax / 0.013) ** 4) * inner
+    hint = np.array([0.30, 0.26, 0.22])
+    col = col * (1 - tk[:, None]) + hint * tk[:, None]
+    # round 3: the inner face of the lips (the lower lip's top and the upper lip's underside, seen when Talk opens the
+    # jaw) is wet dark red, not the lip's skin colour with its lines (the pale striped band that read as dentures)
+    nrm = np.empty(len(me.vertices) * 3)
+    me.vertices.foreach_get("normal", nrm)
+    nrm = nrm.reshape(-1, 3)
+    # the lips' contact faces: a lip surface whose normal points up (down) with the other lip within 4 mm straight
+    # above (below) it - found by rays, not by a fixed height (the people's morphs move the mouth)
+    w_in = np.zeros(len(co))
+    from mathutils import kdtree as _kd
+    ins = np.nonzero(inner)[0]
+    kdi = _kd.KDTree(max(1, len(ins)))
+    for j, vi in enumerate(ins):
+        kdi.insert(Vector(co[vi]), j)
+    kdi.balance()
+    for i in np.nonzero(region & ~inner)[0]:
+        if len(ins) == 0 or kdi.find(Vector(co[i]))[2] > 0.006 * C.SCALE:
+            continue                                         # only next to the mouth's inside (not the chin's crease)
+        nz = nrm[i, 2]
+        if abs(nz) < 0.3:
+            continue
+        d_ = Vector((0, 0, 1.0 if nz > 0 else -1.0))
+        hit = bvh.ray_cast(Vector(co[i]) + d_ * 0.0003, d_, 0.004 * C.SCALE)
+        if hit[0] is not None:
+            w_in[i] = float(np.clip((abs(nz) - 0.3) / 0.3, 0, 1))
+    lip_in = w_in > 0
+    P.log("game_bake", f"mouth: {int(lip_in.sum())} lip contact vertices darkened")
+    alpha = np.where(inner, 1.0, np.where(lip_in, w_in, 0.0))     # blended over the bake; outside: the bake
+    col = np.where(lip_in[:, None], lipdark * 0.8, col)
+    inner = inner | lip_in
     faces = np.zeros(len(me.polygons), bool)
     for p in me.polygons:
-        faces[p.index] = all(inner[v] for v in p.vertices)
+        faces[p.index] = any(inner[v] for v in p.vertices)     # round 3: the border faces too (they kept the baked
+        # lip skin with its lip lines: the pale striped "teeth" when Talk opens the mouth); outer corners -> lip red
     tris, idx = uv_tris(body, faces)
     n_in = int(faces.sum())
     if n_in:
-        buf = np.zeros((SIZE, SIZE, 3))
-        cov = BU.raster(tris, SIZE, col[idx], buf)
-        cov2 = np.zeros_like(cov)
-        BU.raster(tris, SIZE, cover=cov2)
+        buf = np.zeros((SIZE, SIZE, 4))
+        cov = BU.raster(tris, SIZE, np.concatenate([col, alpha[:, None]], axis=1)[idx], buf)
+        # soften: the decimated mouth bag's long thin triangles streaked the depth gradient
+        wsum = BU.box_blur(cov.astype(np.float64), 3)
+        for ch in range(4):
+            bl = BU.box_blur(buf[..., ch] * cov, 3)
+            buf[..., ch] = np.where(cov, bl / np.maximum(wsum, 1e-6), buf[..., ch])
         a = out["A"].copy()
-        a[cov] = buf[cov]
+        al = np.clip(buf[..., 3:4], 0, 1)
+        a[cov] = (a * (1 - al) + buf[..., :3] * al)[cov]
         save_np(a, f"T_{T}_Body_A")
         nflat = out["N"].copy()
         nflat[cov] = (0.5, 0.5, 1.0)
@@ -326,7 +395,37 @@ def mouth_and_detail(body, out):
         ms = np.zeros((SIZE, SIZE, 4), np.float32)
         ms[..., 0] = np.clip(out["M"][..., 0], 0, 1)
         ms[..., 3] = np.clip(1.0 - out["R"][..., 0], 0, 1)
-        ms[cov, 3] = 0.62                                     # wet
+        wet = cov & (al[..., 0] > 0.2)
+        ms[wet, 3] = 0.30                                     # wet, but no bright bands of highlight inside
+        # round 3: the socket cups (game_mesh's hl_cup faces) painted a wet pink conjunctiva, darker deeper in: their
+        # faces point inward, so the bake's rays missed them and they came out black (the wedges at the eye corners)
+        if "hl_cup" in me.attributes:
+            cupf = np.zeros(len(me.polygons), np.int64)
+            me.attributes["hl_cup"].data.foreach_get("value", cupf)
+            if cupf.any():
+                ct, cidx = uv_tris(body, cupf > 0)
+                deep_ = np.zeros(len(co))
+                for e in C.EYES:
+                    ce = np.array(C.place(e))
+                    dd = co - ce
+                    near = np.linalg.norm(dd, axis=1) < 0.02
+                    deep_[near] = np.clip((dd[near, 1] + 0.004) / 0.012, 0, 1)      # 0 at the front, 1 at the back
+                # flesh in shade from this person's own skin tone (a fixed pink was a bright fin on dark skin)
+                skin_ = np.median(out["A"][BU.raster(uv_tris(body)[0], SIZE)], axis=0)
+                pink, dark = skin_ * np.array([0.80, 0.58, 0.56]), skin_ * np.array([0.42, 0.28, 0.27])
+                ccol = pink * (1 - deep_[:, None]) + dark * deep_[:, None]
+                cbuf = np.zeros((SIZE, SIZE, 3))
+                ccov = BU.raster(ct, SIZE, ccol[cidx], cbuf)
+                ccov_d = ccov.copy()
+                for _ in range(2):                                    # a little bleed past the cup's islands
+                    ccov_d = ccov_d | np.roll(ccov_d, 1, 0) | np.roll(ccov_d, -1, 0) | np.roll(ccov_d, 1, 1) | np.roll(ccov_d, -1, 1)
+                cbuf, _ = BU.dilate(cbuf, ccov, 2)
+                a[ccov_d] = cbuf[ccov_d]
+                nflat[ccov_d] = (0.5, 0.5, 1.0)
+                ms[ccov_d, 3] = 0.5
+                save_np(a, f"T_{T}_Body_A")
+                save_np(nflat, f"T_{T}_Body_N", colour=False)
+                P.log("game_bake", f"socket cups: {int(cupf.sum())} faces painted")
         save_np(ms, f"T_{T}_Body_MS", colour=False, alpha=True)
     P.log("game_bake", f"mouth: {int(inner.sum())} inside vertices, {n_in} faces painted")
     # detail mask (512): skin 1, lips 0.4, eyes / socket cups / the mouth's inside 0
@@ -354,6 +453,17 @@ if PART == "body":
     r = bake_set(body, highs, 0.012, metal=False)
     tris, _ = uv_tris(body)
     cover = BU.raster(tris, BIG)
+    # round 3: rays that missed bake black (and AO 0) - the socket cups' inward faces missed almost entirely (the
+    # black wedges at the eyes' outer corners); misses are filled from their own UV island, the cups painted below
+    hit = bake_hits(body, highs, 0.012) & cover
+    isl = BU.uv_islands(tris)
+    labf = np.zeros((BIG, BIG, 1))
+    BU.raster(tris, BIG, np.repeat(isl[:, None, None], 3, axis=1).astype(np.float64), labf)
+    fill, _ = BU.island_fill_map(hit, np.where(cover, np.rint(labf[..., 0]).astype(np.int64), 0), pad=2 * 10)
+    P.log("game_bake", f"body: rays missed {int((cover & ~hit).sum())} of {int(cover.sum())} texels ({BIG}px), filled from "
+                       f"their islands ({int(isl.max())} islands)")
+    for k in ("A", "N", "R", "AO"):
+        r[k] = BU.apply_fill(r[k], fill)
     # no AO on the eyeballs and the socket cups behind them (their corners would go black)
     co_ = co_np(body.data)
     near_eye = np.zeros(len(co_), bool)
@@ -363,7 +473,7 @@ if PART == "body":
     if efaces.any():
         et, _ = uv_tris(body, efaces)
         r["AO"][BU.raster(et, BIG)] = 1.0
-    out = finish(r, cover, f"T_{T}_Body", 0.6, floor=False)
+    out = finish(r, cover, f"T_{T}_Body", 0.6, floor=False, fill=np.arange(BIG * BIG).reshape(BIG, BIG))
     mouth_and_detail(body, out)
     armature_render([body], True)
     for o in highs:
@@ -384,6 +494,8 @@ else:
     comp["N"][:] = (0.5, 0.5, 1.0)
     comp["AO"][:] = 1.0
     cover = np.zeros((BIG, BIG), bool)
+    known = np.zeros((BIG, BIG), bool)
+    misses = {}
     for ids, pieces, ext in GROUPS:
         faces = np.isin(pid, ids)
         hs = [h for h in allhighs if h.get("hl_piece") in pieces]
@@ -404,14 +516,46 @@ else:
         # folded sources under it (a camouflage of dark blotches); the folds live in the normal map
         tris, _ = uv_tris(outfit, faces)
         g = BU.raster(tris, BIG)
+        # round 3: only texels whose ray found a source are kept (a miss bakes black: the dark holes); the misses get
+        # a second bake with a 2.5x cage, and what still misses is filled from its own island after
+        hit = bake_hits(part, hs, ext) & g
+        n0 = int((g & ~hit).sum())
         for k in comp:
-            comp[k][g] = r[k][g]
+            comp[k][hit] = r[k][hit]
+        n1 = n0
+        if n0:
+            r2 = bake_set(part, hs, ext * 2.5, metal=True, ao=False)
+            hit2 = bake_hits(part, hs, ext * 2.5) & g & ~hit
+            for k in comp:
+                comp[k][hit2] = r2[k][hit2]
+            hit = hit | hit2
+            n1 = int((g & ~hit).sum())
+        known |= hit
         cover |= g
-        P.log("game_bake", f"group {pieces}: {int(faces.sum())} faces, cage {ext * 1000:.0f} mm")
+        misses[pieces[0]] = (int(g.sum()), n0, n1)
+        P.log("game_bake", f"group {pieces}: {int(faces.sum())} faces, cage {ext * 1000:.0f} mm; rays missed "
+                           f"{n0} of {int(g.sum())} texels ({BIG}px), {n1} after the wide cage (filled from the island)")
         mesh = part.data
         bpy.data.objects.remove(part)
         bpy.data.meshes.remove(mesh)
-    finish(comp, cover, f"T_{T}_Outfit", 0.3, floor=True, ao_min=0.45)
+    tris_all, _ = uv_tris(outfit)
+    isl = BU.uv_islands(tris_all)
+    labf = np.zeros((BIG, BIG, 1))
+    BU.raster(tris_all, BIG, np.repeat(isl[:, None, None], 3, axis=1).astype(np.float64), labf)
+    labels = np.where(cover, np.rint(labf[..., 0]).astype(np.int64), 0)
+    fill, _ = BU.island_fill_map(known, labels, pad=2 * 12)      # 12 px of each island's own colour at 1x
+    P.log("game_bake", f"outfit: {int(isl.max())} UV islands; {int((cover & ~known).sum())} missed texels filled "
+                       f"from their islands; {int((fill < 0).sum())} texels beyond the padding")
+    bg = {"A": np.array([0.5, 0.5, 0.5]), "N": np.array([0.5, 0.5, 1.0]), "R": np.array([0.8]), "M": np.array([0.0])}
+    for k in ("A", "N", "R", "M"):
+        comp[k] = BU.apply_fill(comp[k], fill, background=bg[k])
+    fill = np.arange(BIG * BIG).reshape(BIG, BIG)                 # already filled: finish copies as is
+    finish(comp, cover, f"T_{T}_Outfit", 0.3, floor=True, ao_min=0.45, fill=fill)
+    rep_dir = Path(__file__).resolve().parents[3] / "reports" / "people"
+    rep_dir.mkdir(parents=True, exist_ok=True)
+    (rep_dir / f"{T.lower()}_outfit_bake.json").write_text(__import__("json").dumps(
+        {"groups": {k: {"texels": v[0], "missed": v[1], "missed_after_wide_cage": v[2]} for k, v in misses.items()},
+         "islands": int(isl.max()), "big": BIG}, indent=1))
     armature_render([outfit], True)
     for o in [o for o in O if o.name.endswith("_high")]:
         bpy.data.objects.remove(o)

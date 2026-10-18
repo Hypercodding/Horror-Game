@@ -91,7 +91,7 @@ SKIRT = P.LEGS in ("skirt", "housecoat_skirt")
 def visible_body(o, margin=0.0):
     """Body the clothes leave visible (male-equivalent base space)."""
     S = TOPS[P.TOP]
-    neck = 1.36 + S["drop"] * K.ss(-0.07, 0.07, o[:, 1]) - margin
+    neck = 1.36 + S["drop"] * K.ss(-0.07, 0.07, o[:, 1]) + GA.NECK_SIDE_LIFT * GA.side_of_neck(o[:, 0], o[:, 1]) - margin
     v = GA.VNECK.get(P.TOP)
     if v:                                                   # an open neck: the skin in the V (2 cm under the cut)
         depth, half = v
@@ -141,6 +141,24 @@ def decimate(o, target, group=None, factor=1.0):
         apply_mods(o)
 
 
+EYE_BACK = 0.0007          # round 3: the eyeballs sit this much deeper in their sockets (they bulged in profile)
+CORNEA_KEEP = 0.45         # and the cornea's bulge past the eyeball's sphere is cut to this share (a glassy dome)
+
+
+def seat_eye(me):
+    """Sit an eyeball deeper and flatten its cornea toward the sphere of the eyeball (its median radius)."""
+    p = co_np(me)
+    c = p.mean(axis=0)
+    d = p - c
+    dist = np.linalg.norm(d, axis=1)
+    rs = float(np.median(dist))
+    new = np.where(dist > rs, rs + (dist - rs) * CORNEA_KEEP, dist)
+    p = c + d / np.maximum(dist, 1e-9)[:, None] * new[:, None] + np.array([0.0, EYE_BACK, 0.0])
+    me.vertices.foreach_set("co", p.ravel())
+    me.update()
+    return rs, float(dist.max() - rs)
+
+
 def socket_cup(src, name, scale=1.07):
     """A cup behind an eyeball (all but its front cap, 4 % larger, facing inward): closes the eye socket so no corner of the
     opening shows the inside of the head; the eye material paints it a dark wet red (hl_eyeuv r >= 1)."""
@@ -154,7 +172,12 @@ def socket_cup(src, name, scale=1.07):
     bm = bmesh.new()
     bm.from_mesh(me)
     bm.verts.ensure_lookup_table()
-    bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.y < c[1] - 0.35 * r], context="VERTS")   # reaches behind the lid corners
+    # it reaches behind the lid corners; round 3: at the two corners (the sides of the eye) further forward, so the
+    # gap between the lid corner and the eyeball shows pink, not the dark inside of the head (the profile wedges).
+    # Its faces point inward: from the front, outside the lids, Unity's back-face culling never draws them
+    side = np.abs(np.array([v.co.x for v in bm.verts]) - c[0]) / r
+    bmesh.ops.delete(bm, geom=[v for v, sd in zip(bm.verts, side)
+                               if v.co.y < c[1] - (0.35 + 0.4 * min(1.0, max(0.0, (sd - 0.6) / 0.3))) * r], context="VERTS")
     bmesh.ops.reverse_faces(bm, faces=bm.faces)
     bm.to_mesh(me)
     bm.free()
@@ -190,6 +213,8 @@ for e in eyes:
     deps = bpy.context.evaluated_depsgraph_get()
     hm = bpy.data.meshes.new_from_object(e.evaluated_get(deps))
     eh = link(bpy.data.objects.new(e.name + "_high", hm))
+    rs_, bulge = seat_eye(hm)
+    P.log("game_mesh", f"{e.name}: eyeball r {rs_ * 1000:.1f} mm, cornea bulge {bulge * 1000:.1f} -> {bulge * CORNEA_KEEP * 1000:.1f} mm, {EYE_BACK * 1000:.1f} mm deeper")
     p = co_np(hm)
     c = p.mean(axis=0)
     r = np.linalg.norm(p - c, axis=1).max()
@@ -239,12 +264,15 @@ for i, wv in enumerate(facew):
     gk.add([i], float(wv), "REPLACE")
 EYE_SPHERES = []
 for e in eyes:
+    seat_eye(e.data)
     pe = co_np(e.data)
     ce = pe.mean(0)
-    EYE_SPHERES.append((ce, float(np.linalg.norm(pe - ce, axis=1).max())))
+    # the lids lie on the eyeball's sphere (its median radius); round 2 used the cornea's peak, so at the corners the
+    # lid margins stood a millimetre off the white: the dark wedges in profile
+    EYE_SPHERES.append((ce, float(np.median(np.linalg.norm(pe - ce, axis=1)))))
 
 
-def snap_lids(me, gap=0.0004, reach=0.0055):
+def snap_lids(me, gap=0.0004, reach=0.0065):
     """The lid margins hug the eyeball (a real lid lies on it): skin vertices in front of an eye and within `reach`
     of its surface are put `gap` off it, so no corner of the opening shows the dark behind the eye."""
     p = co_np(me)
@@ -271,6 +299,8 @@ for e in eyes:
     cup = socket_cup(e, e.name + "_cup")
     for m in list(cup.modifiers):
         cup.modifiers.remove(m)
+    ca = cup.data.attributes.new("hl_cup", "INT", "FACE")           # round 3: game_bake paints the cups itself
+    ca.data.foreach_set("value", [1] * len(cup.data.polygons))
     cups.append(cup)
 eyes = eyes + cups
 bpy.ops.object.select_all(action="DESELECT")
@@ -491,7 +521,14 @@ for o in objs:
     bpy.ops.object.mode_set(mode="EDIT")
     bpy.ops.mesh.select_all(action="SELECT")
     bpy.ops.uv.select_all(action="SELECT")
-    bpy.ops.uv.pack_islands(rotate=True, margin=0.003)
+    if o is outfit:
+        # round 3: wider gaps between the outfit's islands (at 1024: at least 7 px, 95 % of them 9+ px, of each
+        # island's own colour round it, clean through bilinear filtering and three mips; round 2's 0.003 left 2-3 px).
+        # Costs texel density (coverage 0.59 -> 0.36 of the atlas: the decimated garments unwrap into ~450 islands,
+        # 280 of them slivers of <= 4 triangles). FRACTION margins packed into 5 % of the atlas in Blender 4.2.
+        bpy.ops.uv.pack_islands(rotate=True, margin_method="SCALED", margin=0.010)
+    else:
+        bpy.ops.uv.pack_islands(rotate=True, margin=0.003)
     bpy.ops.object.mode_set(mode="OBJECT")
     for p in o.data.polygons:
         p.use_smooth = True

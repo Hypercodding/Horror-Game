@@ -4,12 +4,12 @@
   "look": "look.dorothy_rook",
   "height_m": 1.593,
   "triangles": {
-    "SK_Dorothy_LOD0": 20774,
+    "SK_Dorothy_LOD0": 20773,
     "SK_Dorothy_LOD1": 10386,
-    "SK_Dorothy_LOD2": 5193,
-    "SK_Dorothy_Hair_LOD0": 1146,
-    "SK_Dorothy_Hair_LOD1": 950,
-    "SK_Dorothy_Hair_LOD2": 882
+    "SK_Dorothy_LOD2": 5192,
+    "SK_Dorothy_Hair_LOD0": 1170,
+    "SK_Dorothy_Hair_LOD1": 970,
+    "SK_Dorothy_Hair_LOD2": 894
   },
   "blend_shapes": [
     "Blink",
@@ -19,16 +19,16 @@
   ],
   "blend_shape_vertices": {
     "SK_Dorothy_LOD0": {
-      "Blink": 142,
-      "Talk": 508,
-      "Worried": 941,
-      "Afraid": 971
+      "Blink": 151,
+      "Talk": 524,
+      "Worried": 977,
+      "Afraid": 1003
     },
     "SK_Dorothy_LOD1": {
-      "Blink": 54,
+      "Blink": 58,
       "Talk": 202,
       "Worried": 360,
-      "Afraid": 373
+      "Afraid": 371
     }
   },
   "bones": [
@@ -65,7 +65,7 @@
   ],
   "hair": {
     "cards": {
-      "brow": 12,
+      "brow": 15,
       "fly": 10,
       "lash": 16
     },

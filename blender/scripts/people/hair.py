@@ -121,6 +121,12 @@ print(f"[warden/hair] {STYLE}: skin {len(skin_v)} verts, {len(small)} small part
 
 w_hair = np.zeros(len(co))
 w_hair[skin_v] = K._hair_np(orig[skin_v])
+# round 3: the inside of the mouth (the base mesh's mouth bag) sits behind the face, where the scalp mask's angle
+# round the head says "side of the head": it grew a hair shell, the pale striped band seen when Talk opens the jaw
+_o = orig
+IN_MOUTH = (np.abs(_o[:, 0]) < 0.034) & (_o[:, 2] > 1.452) & (_o[:, 2] < 1.532) & (_o[:, 1] > -0.126) & (_o[:, 1] < 0.0)
+w_hair[IN_MOUTH] = 0.0
+print(f"[people/hair] mouth: {int((IN_MOUTH & (K._hair_np(orig) > 0.01)).sum())} vertices kept out of the scalp mask")
 scalp = skin_v[w_hair[skin_v] > 0.8]
 # the skull's centre: a sphere through the scalp (least squares)
 A = np.c_[2 * co[scalp], np.ones(len(scalp))]
@@ -135,6 +141,7 @@ else:                                                         # no chignon: a po
 w_beard = np.zeros(len(co))
 if BEARD:
     w_beard[skin_v] = K.beard_full(orig[skin_v])
+    w_beard[IN_MOUTH] = 0.0
 w_must = np.zeros(len(co))
 if MOUSTACHE:
     w_must[skin_v] = G.moustache(orig[skin_v])
@@ -549,17 +556,34 @@ if BEARD:
 
 
 if MOUSTACHE:
-    # a neat moustache: short cards lying down and out from the middle of the upper lip
-    P, N, W, T = surface_points(w_must, 0.5, 90000, 13)
+    # a neat moustache: short fine cards lying flat, down and out from the middle of the upper lip. Round 3: thinner
+    # and sparser (round 2's 4 mm cards every 2.2 mm stood up as a grey brush), the strands' darker root half of the
+    # atlas (grey-black with the atlas's own grey strands as flecks), and no tip below the top of the upper lip
+    P, N, W, T = surface_points(w_must, 0.5, 300000, 13)
+    near_must = np.nonzero(w_must > 0.01)[0]
+    kd_m = kdtree.KDTree(len(near_must))
+    for j, vi in enumerate(near_must):
+        kd_m.insert(Vector(co[vi]), j)
+    kd_m.balance()
+
+    def on_moustache(q):
+        _, j, _ = kd_m.find(Vector(q))
+        return w_must[near_must[j]] > 0.3
 
     def must_flow(q, nrm):
         side = 1.0 if q[0] > HC[0] else -1.0
-        return unit(tangent(np.array([0.35 * side, -0.1, -1.0]), nrm))
-    for k in poisson(P, 0.0022, 13):
-        line = walk(P[k], must_flow, rng.uniform(0.006, 0.009), 3, 0.0002, 0.0009)
-        if line is not None:
-            add(line, rng.uniform(0.0035, 0.0045), 0.003, "beard", int(rng.integers(2, 6)), (rng.uniform(0.6, 0.7), VC),
-                rng.uniform(-0.1, 0.1))
+        return unit(tangent(np.array([0.45 * side, -0.05, -1.0]), nrm))
+    n_must = 0
+    for k in poisson(P, 0.0024, 13):
+        line = walk(P[k], must_flow, rng.uniform(0.0035, 0.0055), 3, 0.00012, 0.0004)
+        if line is None:
+            continue
+        if not on_moustache(line[-1]):
+            continue                                            # it would hang over the lip
+        add(line, rng.uniform(0.0022, 0.0029), 0.0016, "beard", int(rng.integers(2, 6)), (rng.uniform(0.95, 1.0), 0.5),
+            rng.uniform(-0.08, 0.08))
+        n_must += 1
+    print(f"[people/hair] moustache: {n_must} cards")
 
 # brows: fine short cards along the brow, inner hairs upward, the rest outward along the arch
 P, N, W, T = surface_points(w_brow, 0.45, 160000, 17)

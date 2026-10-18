@@ -1,0 +1,26 @@
+{
+ "groups": {
+  "top": {
+   "texels": 660789,
+   "missed": 1,
+   "missed_after_wide_cage": 1
+  },
+  "collar": {
+   "texels": 32443,
+   "missed": 2,
+   "missed_after_wide_cage": 0
+  },
+  "legs": {
+   "texels": 754272,
+   "missed": 162,
+   "missed_after_wide_cage": 138
+  },
+  "camera": {
+   "texels": 62274,
+   "missed": 0,
+   "missed_after_wide_cage": 0
+  }
+ },
+ "islands": 455,
+ "big": 2048
+}
