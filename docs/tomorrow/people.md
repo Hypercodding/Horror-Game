@@ -1,4 +1,46 @@
-# Tomorrow's Files people — round 3 notes (fix what's weak, 2026-10-18)
+# Tomorrow's Files people — round 4 notes (specific faces, sharper cloth, 2026-10-19)
+
+Owner verdict after round 3: the six still read as smooth game mannequins (the CC0 base has no features of its own,
+round 3's face morphs were +-3 mm), and round 3's wider atlas padding made the cloth ~20 % blurrier.
+
+| Problem | Fix (all in `blender/scripts/people/` unless named) |
+|---|---|
+| Everyone has the base mesh's face | `body.py`: per-person facial STRUCTURE as displacement fields on the base (male-equivalent coords, so every later stage still finds its landmarks): nose bridge height and narrowness, tip bulb, droop/upturn, a sideways bend, wing width; brow ridge and glabella; cheekbones (forward and out) and the soft cheek under them; jaw width at the angle; chin projection, height and width; lip fullness, upper-lip share, mouth protrusion and width; upper-lid hooding; canthal tilt; ear size and stick-out. 3-7 mm at 1 (round 3: 3 mm). Eyes keep their sockets (fields fade within 13 mm of each eyeball; game_mesh still snaps the lids). New keys in `schemas/person_look.schema.json` `face`, values per person in `data/people/*.yaml` |
+| Mirror-symmetric faces | `body.py`: seeded (crc32 of the tag) asymmetry, `face.asym` 0..1: one brow up to 1.8 mm higher, one mouth corner 1.2 mm, one half of the face up to 2 % wider, the nose tip 1.2 mm off centre, one ear 2.5 mm lower, the jaw. ~1-3 % |
+| No sculpted detail (wrinkles were per-vertex darkening + a weak bump) | New `facedetail.py`: a height field (own procedural work, no scans/AI) for philtrum columns, upper-lid crease, lower-lid crease, alar crease, mentolabial groove, fine lip lines (everyone); by `skin.wrinkles`: nasolabial folds with the cheek rolling over them, marionette lines, broken wavering forehead lines, the frown's two lines and a procerus line, crow's feet (5 per eye), tear troughs with bags, smoker's lines, neck bands, crêpe lines on the very old. Left/right depth differs ±12 % (seeded). `game_mesh.py` subdivides the FACE of the bake source once more (multires level 3 = 0.65 mm -> ~0.33 mm) and displaces it along the normals, so the body normal map and baked AO carry real folds. `materials.py`: the old wrinkle bump cut to 0.35 and its darkening to 0.15 (the AO now does it) |
+| Cloth ~20 % blurrier than round 2 | New `uvpack.py`: Smart UV Project islands become seams; islands under 24 faces or 0.4 % of their piece merge into their longest-bordering neighbour (same bake group only), angle-based unwrap of the merged islands (an island the unwrap folds over itself goes back to its Smart UV pieces), average scale, per-piece weights (legs 0.85, shoes 0.75, camera/watch 0.8: texels go to the top and collar seen in dialogue), pack with SCALED margin 0.012 (round 3: 0.010) so the padding guarantee holds. Outfit atlas kept at 1024 (2048 would cost 4x memory: see below) |
+
+Before/after (same camera, `studio.py --tq`): `reports/screens/people_round4_faces.jpg`; full sheet
+`reports/screens/people_round4.jpg` (same layout as round 3).
+
+STATUS (2026-10-19): **four of six rebuilt** (Dennis, Irene, Martin, Ade). Dorothy and Leonard are NOT rebuilt: the
+Mac swapped (~15-17 GB of swap on the system disk) during Dorothy's 4096 px body bake and free disk fell to 2.1 GB, so
+the build was stopped; their staged outputs are still round 3. `game_bake.py` now reads bakes with `foreach_get`
+(round 3's `pixels[:]` built a ~2 GB Python list per pass), which helps, but a 4096 px body bake still needs the RAM
+other apps (emulator, browsers) hold. Build one at a time with them closed.
+
+Data vs assets: after looking at the first round-4 renders the face values were raised for Irene, Martin and Ade (the
+change read too weakly) and `uvpack` gained the adaptive >= 7 px margin; the staged Irene/Martin/Ade were built with the
+FIRST values and the fixed 0.012 margin. Rebuild those three (and build Dorothy, Leonard) to match `data/`.
+
+MEASURED (round 3 -> round 4, as staged)
+
+| | LOD0 body+outfit | hair LOD0 | total (<= 25k) | outfit coverage | linear texels top/collar | own padding min / 5th pct |
+|---|---|---|---|---|---|---|
+| Dennis | 20 822 | 4 110 | 24 932 | 0.360 -> 0.480 | +15 % (all pieces) | 7.0 / 8.9 px |
+| Irene | 18 810 | 5 841 | 24 651 | 0.537 -> 0.544 | +8 % (legs -8, slippers -19) | 6.7 / 8.0 px (r3 6.7 / 8.0) |
+| Martin | 19 806 | 1 455 | 21 261 | 0.458 -> 0.491 | +13 % (boots -16) | **6.0** / 7.8 px (fixed margin; rebuild) |
+| Ade | 20 027 | 1 916 | 21 943 | 0.386 -> 0.456 | +18 % (shoes -11) | 6.7 / 8.2 px (rebuild) |
+| Dorothy (game stage only) | - | - | - | 0.396 -> 0.425 (margin 0.016) | ~+3.5 % | >= 7 px by construction |
+
+No misses inside islands in any rebuilt atlas (atlas_check: 0 near-black). Face relief from facedetail: Irene
+-0.8..+0.7 mm, Martin -1.1..+1.3, Dennis -1.2..+1.4, Ade -1.1..+1.3, Dorothy -1.8..+2.7. Body bakes: 0 missed rays.
+
+Texture memory (ASTC on phones, mips +33 %): outfit atlas per person at 1024 = A 6x6 0.62 MB + N 5x5 0.89 MB + MS 6x6
+0.62 MB = 2.1 MB, 12.8 MB for six on screen. At 2048 it would be 8.5 MB per person, 51 MB for six (LOW-tier phones: too
+much for a background cast), so round 4 buys texels by packing instead. Body atlases unchanged (2048, Mid/Low read 1024).
+
+## Round 3 notes (fix what's weak, 2026-10-18)
 
 Problems the owner saw IN UNITY after round 2, and what changed (all in `blender/scripts/people/` unless named):
 

@@ -7,9 +7,9 @@
     "SK_Ade_LOD0": 20027,
     "SK_Ade_LOD1": 10012,
     "SK_Ade_LOD2": 5006,
-    "SK_Ade_Hair_LOD0": 1874,
-    "SK_Ade_Hair_LOD1": 1070,
-    "SK_Ade_Hair_LOD2": 392
+    "SK_Ade_Hair_LOD0": 1963,
+    "SK_Ade_Hair_LOD1": 1117,
+    "SK_Ade_Hair_LOD2": 397
   },
   "blend_shapes": [
     "Blink",
@@ -19,16 +19,16 @@
   ],
   "blend_shape_vertices": {
     "SK_Ade_LOD0": {
-      "Blink": 200,
-      "Talk": 644,
-      "Worried": 1186,
-      "Afraid": 1222
+      "Blink": 192,
+      "Talk": 649,
+      "Worried": 1179,
+      "Afraid": 1214
     },
     "SK_Ade_LOD1": {
-      "Blink": 67,
-      "Talk": 201,
-      "Worried": 369,
-      "Afraid": 380
+      "Blink": 66,
+      "Talk": 216,
+      "Worried": 382,
+      "Afraid": 397
     }
   },
   "bones": [
@@ -65,9 +65,9 @@
   ],
   "hair": {
     "cards": {
-      "beard": 13,
-      "brow": 18,
-      "crop": 205,
+      "beard": 17,
+      "brow": 32,
+      "crop": 207,
       "lash": 16
     },
     "atlas": "T_Ade_Hair_A/_N/_MS 1024 (drawn at 2048)",

@@ -1,26 +1,26 @@
 {
  "groups": {
   "top": {
-   "texels": 838431,
-   "missed": 10,
-   "missed_after_wide_cage": 9
+   "texels": 1120148,
+   "missed": 21,
+   "missed_after_wide_cage": 20
   },
   "collar": {
-   "texels": 34206,
-   "missed": 6,
-   "missed_after_wide_cage": 1
+   "texels": 48007,
+   "missed": 13,
+   "missed_after_wide_cage": 6
   },
   "legs": {
-   "texels": 742432,
-   "missed": 107,
-   "missed_after_wide_cage": 77
+   "texels": 755207,
+   "missed": 28,
+   "missed_after_wide_cage": 28
   },
   "camera": {
-   "texels": 3593,
+   "texels": 3250,
    "missed": 0,
    "missed_after_wide_cage": 0
   }
  },
- "islands": 449,
+ "islands": 120,
  "big": 2048
 }

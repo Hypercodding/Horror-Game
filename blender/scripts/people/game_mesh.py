@@ -29,6 +29,8 @@ import common as C  # noqa: E402
 import masks as K  # noqa: E402
 import gmasks as G  # noqa: E402
 import garments as GA  # noqa: E402
+import facedetail as FD  # noqa: E402
+import uvpack as UP  # noqa: E402
 
 OUT = Path(C.arg("--out"))
 TARGET = {"body": 11000, "top": 4150, "collar": 700, "legs": 2300, "skirt": 2200, "feet": 480, "cap": 700, "glasses": 900,
@@ -203,7 +205,27 @@ bpy.data.meshes.remove(rest_me)
 set_attr(high_me, "hl_orig", orig_high)
 cut(high, visible_body(orig_high, margin=0.02))
 hair_offset(high.data)
+# round 4: the face of the bake source one level finer (multires level 3 is 0.65 mm; crow's feet and lip lines are
+# 0.5 mm wide), then sculpted by people/facedetail.py along the normals: the folds and lines live in the normal map
 o_h = np.array([a.vector for a in high.data.attributes["hl_orig"].data])
+reg = (o_h[:, 2] > 1.43) & (o_h[:, 1] < -0.06) & (np.abs(o_h[:, 0]) < 0.068)     # the face only (memory: the neck
+# bands are 2 mm wide, multires level 3 resolves them)
+bm = bmesh.new()
+bm.from_mesh(high.data)
+bm.edges.ensure_lookup_table()
+sub = [e for e in bm.edges if reg[e.verts[0].index] and reg[e.verts[1].index]]
+bmesh.ops.subdivide_edges(bm, edges=sub, cuts=1, use_grid_fill=True, smooth=1.0)
+bm.to_mesh(high.data)
+bm.free()
+high.data.update()
+o_h = np.array([a.vector for a in high.data.attributes["hl_orig"].data])
+assert not (np.abs(o_h).sum(1) < 1e-6).any(), "subdivision lost hl_orig"
+hd = FD.height(o_h) * C.SCALE
+p_h = co_np(high.data)
+high.data.vertices.foreach_set("co", (p_h + hd[:, None] * normals_np(high.data)).ravel())
+high.data.update()
+P.log("game_mesh", f"face detail: {len(sub)} edges subdivided; relief {hd.min() * 1000:.2f}..{hd.max() * 1000:.2f} mm "
+                   f"({int((np.abs(hd) > 0.0001).sum())} vertices moved > 0.1 mm)")
 for k, v in G.skin_masks(o_h).items():
     set_attr(high.data, k, v)
 high["hl_mat"] = "skin"
@@ -469,7 +491,15 @@ def uv_unwrap(o, smart):
     bpy.ops.object.mode_set(mode="OBJECT")
 
 
-uv_unwrap(outfit, smart=True)
+# round 4: fewer, larger outfit islands (people/uvpack.py): coverage of the 1024 atlas back up without narrowing the
+# >= 7 px padding each island owns (the round-3 collar fix); the top/collar a little denser than legs and shoes
+OPID = np.zeros(len(outfit.data.polygons), np.int64)
+outfit.data.attributes["hl_pid"].data.foreach_get("value", OPID)
+UV_WEIGHTS = {PIECE_ID["legs"]: 0.85, PIECE_ID["feet"]: 0.75, PIECE_ID["camera"]: 0.8, PIECE_ID["watch"]: 0.8}
+_n0, _n1, _rev, _cov, _dens = UP.unwrap_outfit(outfit, OPID, 0.012, UV_WEIGHTS)
+P.log("game_mesh", f"outfit UVs: {_n0} Smart UV islands -> {_n1} after merging small ones ({_rev} faces kept their "
+                   f"Smart UV pieces: folded), coverage {_cov:.3f}, texel density 5/50/95 % {_dens[0]:.2f}/{_dens[1]:.2f}/{_dens[2]:.2f}; "
+                   f"{'; '.join(UP.UNWRAP_LOG)}")
 uv_unwrap(body, smart=False)         # the bundle's own UVs (multires level 1 interpolates them): one clean face island
 me = body.data
 bm = bmesh.new()
@@ -521,13 +551,9 @@ for o in objs:
     bpy.ops.object.mode_set(mode="EDIT")
     bpy.ops.mesh.select_all(action="SELECT")
     bpy.ops.uv.select_all(action="SELECT")
-    if o is outfit:
-        # round 3: wider gaps between the outfit's islands (at 1024: at least 7 px, 95 % of them 9+ px, of each
-        # island's own colour round it, clean through bilinear filtering and three mips; round 2's 0.003 left 2-3 px).
-        # Costs texel density (coverage 0.59 -> 0.36 of the atlas: the decimated garments unwrap into ~450 islands,
-        # 280 of them slivers of <= 4 triangles). FRACTION margins packed into 5 % of the atlas in Blender 4.2.
-        bpy.ops.uv.pack_islands(rotate=True, margin_method="SCALED", margin=0.010)
-    else:
+    if o is not outfit:
+        # (the outfit is packed by uvpack.unwrap_outfit: SCALED margin 0.012 (0.010 in round 3) - at 1024 at least 7 px,
+        # 95 % of each island's border 9+ px of its own colour, clean through bilinear filtering and three mips)
         bpy.ops.uv.pack_islands(rotate=True, margin=0.003)
     bpy.ops.object.mode_set(mode="OBJECT")
     for p in o.data.polygons:

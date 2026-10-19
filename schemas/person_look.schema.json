@@ -25,14 +25,30 @@
     },
     "face": {
       "type": "object", "additionalProperties": false,
-      "description": "Small proportional changes (each about +-3 mm at 1): people differ. Never caricature.",
+      "description": "Per-person facial structure (round 4): displacement fields on the CC0 base (people/body.py), each about +-4-6 mm at 1 (ears 15 % size). Use the person's age, build and ancestry; keep within +-0.9: people differ, never caricature.",
       "properties": {
-        "nose_width": {"type": "number", "minimum": -1, "maximum": 1},
+        "nose_width": {"type": "number", "minimum": -1, "maximum": 1, "description": "Width across the nostril wings."},
         "nose_length": {"type": "number", "minimum": -1, "maximum": 1},
-        "lips": {"type": "number", "minimum": -1, "maximum": 1},
-        "jaw": {"type": "number", "minimum": -1, "maximum": 1},
-        "brow": {"type": "number", "minimum": -1, "maximum": 1},
-        "cheekbones": {"type": "number", "minimum": -1, "maximum": 1}
+        "nose_bridge": {"type": "number", "minimum": -1, "maximum": 1, "description": "Dorsum: + a high, narrow (aquiline) bridge, - a low, broad one."},
+        "nose_tip": {"type": "number", "minimum": -1, "maximum": 1, "description": "+ a bulbous, fleshy tip, - a fine, pinched one."},
+        "nose_droop": {"type": "number", "minimum": -1, "maximum": 1, "description": "+ the tip turned down, - turned up."},
+        "nose_crooked": {"type": "number", "minimum": -1, "maximum": 1, "description": "A sideways bend of the bridge (a once-broken nose); the sign picks the side."},
+        "lips": {"type": "number", "minimum": -1, "maximum": 1, "description": "Fullness of both lips."},
+        "lip_upper": {"type": "number", "minimum": -1, "maximum": 1, "description": "+ the upper lip fuller than the lower, - a thin upper lip."},
+        "lip_protrusion": {"type": "number", "minimum": -1, "maximum": 1, "description": "The mouth region: + forward, - sunk back (old age, missing teeth)."},
+        "mouth_width": {"type": "number", "minimum": -1, "maximum": 1},
+        "jaw": {"type": "number", "minimum": -1, "maximum": 1, "description": "Width at the jaw's angle."},
+        "chin": {"type": "number", "minimum": -1, "maximum": 1, "description": "+ projecting, - receding."},
+        "chin_height": {"type": "number", "minimum": -1, "maximum": 1, "description": "+ a longer chin (a longer lower face)."},
+        "chin_width": {"type": "number", "minimum": -1, "maximum": 1, "description": "+ broad and square, - narrow and pointed."},
+        "brow": {"type": "number", "minimum": -1, "maximum": 1, "description": "Brow ridge projection."},
+        "cheekbones": {"type": "number", "minimum": -1, "maximum": 1},
+        "cheeks": {"type": "number", "minimum": -1, "maximum": 1, "description": "Soft tissue under the cheekbones: + full, - hollow."},
+        "eye_hood": {"type": "number", "minimum": 0, "maximum": 1, "description": "Skin over the lid crease drooping onto the upper lid."},
+        "eye_tilt": {"type": "number", "minimum": -1, "maximum": 1, "description": "Outer eye corners: + up, - down."},
+        "ears": {"type": "number", "minimum": -1, "maximum": 1, "description": "Ear size (+ larger: old age)."},
+        "ears_out": {"type": "number", "minimum": 0, "maximum": 1, "description": "Ears standing out from the head."},
+        "asym": {"type": "number", "minimum": 0, "maximum": 1, "description": "Seeded left/right difference (1 is about 3 %: one brow higher, one mouth corner, one side wider). Default 0.6."}
       }
     },
     "skin": {

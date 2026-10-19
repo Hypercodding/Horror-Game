@@ -25,7 +25,10 @@ LOOK = SPEC["look"]
 TAG = C.TAG
 FEMALE = LOOK["sex"] == "female"
 BUILD = {"weight": 0.0, "thin": 0.0, "muscle": 0.0, "age": 0.0, "hump": 0.0, **LOOK.get("build", {})}
-FACE = {"nose_width": 0.0, "nose_length": 0.0, "lips": 0.0, "jaw": 0.0, "brow": 0.0, "cheekbones": 0.0, **LOOK.get("face", {})}
+FACE = {k: 0.0 for k in ("nose_width", "nose_length", "nose_bridge", "nose_tip", "nose_droop", "nose_crooked", "lips",
+                         "lip_upper", "lip_protrusion", "mouth_width", "jaw", "chin", "chin_height", "chin_width", "brow",
+                         "cheekbones", "cheeks", "eye_hood", "eye_tilt", "ears", "ears_out")}
+FACE = {**FACE, "asym": 0.6, **LOOK.get("face", {})}
 SKIN = LOOK["skin"]
 HAIR = LOOK["hair"]
 OUTFIT = LOOK["outfit"]

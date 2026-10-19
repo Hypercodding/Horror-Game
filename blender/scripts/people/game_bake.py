@@ -113,7 +113,9 @@ def bake_np(low, highs, kind, extrusion, colour=True):
         scene.cycles.samples = 24
     bpy.ops.object.bake(**kw)
     scene.cycles.samples = keep
-    a = np.array(img.pixels[:], dtype=np.float32).reshape(BIG, BIG, 4)
+    a = np.empty(BIG * BIG * 4, np.float32)           # round 4: foreach_get (pixels[:] built a 67M-float Python list
+    img.pixels.foreach_get(a)                          # at 4096: ~2 GB per pass, the Mac swapped hard)
+    a = a.reshape(BIG, BIG, 4)
     for m in low.data.materials:
         m.node_tree.nodes.remove(m.node_tree.nodes["hl_target"])
     bpy.data.images.remove(img)
@@ -148,7 +150,7 @@ def save_np(a, name, colour=True, alpha=False):
         img.alpha_mode = "CHANNEL_PACKED"
     px = np.ones((h, w, 4), np.float32)
     px[..., :a.shape[2]] = a[..., :4]
-    img.pixels = px.ravel()
+    img.pixels.foreach_set(px.ravel())
     img.filepath_raw = str(TEX / f"{name}.png")
     img.file_format = "PNG"
     img.save()

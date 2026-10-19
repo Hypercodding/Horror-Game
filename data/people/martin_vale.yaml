@@ -9,7 +9,7 @@ age: 44
 sex: male
 height_m: 1.79
 build: {weight: 0.3, muscle: 0.6, age: 0.3}
-face: {nose_width: 0.3, jaw: 0.5, brow: 0.4, lips: -0.2}
+face: {nose_width: 0.6, nose_bridge: 0.35, nose_tip: 0.5, nose_crooked: 0.9, jaw: 0.9, chin: 0.5, chin_height: 0.2, chin_width: 0.9, brow: 1.0, cheekbones: 0.35, cheeks: 0.3, lips: -0.2, lip_upper: -0.6, mouth_width: 0.3, eye_hood: 0.35, eye_tilt: -0.15, ears: 0.2, ears_out: 0.45, asym: 0.9}
 skin:
   tone: ["#B6826A", "#C18F76", "#A8765E"]
   redness: ["#B0614F", 0.7]

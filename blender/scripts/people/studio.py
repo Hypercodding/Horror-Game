@@ -1,6 +1,7 @@
 """Contact sheets of a person game asset (LOD0, baked textures, hair cards), Cycles:
   default        front / side / back / three-quarter, full body (+ --face: face, three-quarter face, profile, hands)
   --expressions  the face close up: neutral, talk, worried, afraid (the blend shapes)
+  --tq           one neutral three-quarter face (600x750; round 4 before/after sheets)
   --row          one contact-sheet row: neutral, talk, worried, afraid, 3/4, profile, full body front and 3/4
   --clips A,B    animation frames per clip (--frames n, --view side|front|tq)
 
@@ -136,6 +137,10 @@ elif "--row" in argv:
     tiles.append(shot("full", (0, -4.6, 1.05), (0, 0, 0.88), 50, 300, 500))
     tiles.append(shot("full_tq", (2.9, -3.6, 1.2), (0, 0, 0.88), 50, 300, 500))
     rows.append(np.concatenate(tiles, axis=1))
+elif "--tq" in argv:
+    # round 4: one neutral three-quarter face, the same camera for every person and round (before/after sheets)
+    face_keys()
+    rows.append(shot("tq_neutral", head + Vector((-0.50, -0.64, 0.0)), head + Vector((0, 0, -0.065)), 85, 600, 750))
 elif "--expressions" in argv:
     tiles = []
     for name, kw in (("neutral", {}), ("talk", {"talk": 1.0}), ("worried", {"worried": 1.0}), ("afraid", {"afraid": 1.0})):

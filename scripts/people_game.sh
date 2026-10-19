@@ -30,7 +30,16 @@ wait_unity() {
     n=$((n + 1)); sleep 20
   done
 }
-run() { wait_unity; "$B" -b "$@" 2>&1 | grep -E "^\[people|^\[warden|Error|Traceback|line [0-9]+|Exception" || true; }
+# a Python error in a stage stops the build (Blender exits 0 on a script error unless told; the grep used to hide it:
+# round 4's Leonard ran every later stage on a broken mesh)
+run() {
+  wait_unity
+  set +e
+  "$B" -b --python-exit-code 1 "$@" 2>&1 | grep -E "^\[people|^\[warden|Error|Traceback|line [0-9]+|Exception"
+  local rc=${PIPESTATUS[0]}
+  set -e
+  [ "$rc" -eq 0 ] || { echo "[people] STOP: Blender failed (exit $rc) in: $*" >&2; exit "$rc"; }
+}
 stages=(spec body garments game bake_body bake_outfit anim hair mocap renders); go=0
 for st in "${stages[@]}"; do
   [ "$st" = "$from" ] && go=1; [ $go -eq 1 ] || continue

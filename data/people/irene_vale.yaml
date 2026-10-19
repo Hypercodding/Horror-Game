@@ -9,7 +9,7 @@ age: 41
 sex: female
 height_m: 1.64
 build: {weight: 0.05, thin: 0.15, age: 0.25}
-face: {nose_length: 0.2, lips: -0.1, cheekbones: 0.3, jaw: -0.1}
+face: {nose_length: 0.15, nose_bridge: 0.45, nose_tip: -0.3, nose_droop: -0.45, nose_width: -0.3, cheekbones: 0.75, cheeks: -0.35, jaw: -0.45, chin: 0.35, chin_height: 0.2, chin_width: -0.6, lips: 0.25, lip_upper: -0.4, mouth_width: -0.2, brow: -0.25, eye_hood: 0.25, eye_tilt: 0.4, ears: -0.1, asym: 0.8}
 skin:
   tone: ["#C99A80", "#D3A68C", "#BC8C74"]
   redness: ["#B8705F", 0.45]

@@ -241,7 +241,7 @@ def skin():
     col = s.mix("MIX", col, strands, s.ramp(dens, [(0.0, (0, 0, 0)), (0.4, (0.85, 0.85, 0.85)), (0.8, (0.95, 0.95, 0.95))]))
     # age lines darken in their creases
     wr = s.attr("hl_wrinkle")
-    col = s.mix("MULTIPLY", col, srgb("#86644F"), s.mul(wr, 0.3))
+    col = s.mix("MULTIPLY", col, srgb("#86644F"), s.mul(wr, 0.15))      # round 4: the AO of the sculpted folds does the rest
     # brows: strands that lie outward, broken up (skin shows between hairs)
     bro = s.ramp(s.noise(600.0, 2, 0.6), [(0.3, srgb(brows[0])), (0.7, srgb(brows[1]))])
     bmask = s.mul(s.mul(s.attr("hl_brow"), s.add(0.35, s.mul(s.noise(240.0, 2, 0.5), 0.9))), 1.1)
@@ -284,7 +284,7 @@ def skin():
     h = s.add(h, furrow)
     h = s.add(h, s.mul(s.noise(700.0, 2, 0.5), hw))
     h = s.add(h, s.mul(s.noise(1200.0, 1, 0.5), s.mul(beard, 0.5)))
-    h = s.math("SUBTRACT", h, s.mul(wr, 1.2))
+    h = s.math("SUBTRACT", h, s.mul(wr, 0.35))          # round 4: the folds are sculpted (facedetail.py)
     s.L(s.bump(h, pk, 0.0008), s.b.inputs["Normal"])
     return s.m
 

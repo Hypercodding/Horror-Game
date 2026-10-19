@@ -1,21 +1,21 @@
 {
  "groups": {
   "top": {
-   "texels": 799164,
-   "missed": 0,
-   "missed_after_wide_cage": 0
+   "texels": 921398,
+   "missed": 1,
+   "missed_after_wide_cage": 1
   },
   "collar": {
-   "texels": 34657,
-   "missed": 5,
-   "missed_after_wide_cage": 2
+   "texels": 42432,
+   "missed": 8,
+   "missed_after_wide_cage": 3
   },
   "legs": {
-   "texels": 824337,
-   "missed": 157,
-   "missed_after_wide_cage": 113
+   "texels": 730652,
+   "missed": 72,
+   "missed_after_wide_cage": 68
   }
  },
- "islands": 367,
+ "islands": 73,
  "big": 2048
 }
