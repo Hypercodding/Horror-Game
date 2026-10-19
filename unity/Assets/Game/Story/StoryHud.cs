@@ -640,7 +640,8 @@ namespace HollowLaws.Game.Story
                         if (a.Offsite || a.Pos.Floor != me.Floor || Vec2.Distance(a.Pos, me) > 3.2f) break;
                         var head = stage.ToUnity(a.Pos, 1.55f);
                         if (!WorldPrompt.Sees(cam, head, 3.6f, 50f, 1.0f)) break;
-                        Use(c.Spec, c.Kind == CandKind.Engage ? head + Vector3.up * 0.3f : head);
+                        // the label sits at chest height, never over the face (emulator QA 2026-10-18: TALK covered Irene's face)
+                        Use(c.Spec, c.Kind == CandKind.Engage ? head + Vector3.up * 0.3f : stage.ToUnity(a.Pos, 1.05f));
                         break;
                     }
                     case CandKind.Act:
