@@ -7,9 +7,9 @@
     "SK_Dorothy_LOD0": 20773,
     "SK_Dorothy_LOD1": 10386,
     "SK_Dorothy_LOD2": 5193,
-    "SK_Dorothy_Hair_LOD0": 1170,
-    "SK_Dorothy_Hair_LOD1": 962,
-    "SK_Dorothy_Hair_LOD2": 882
+    "SK_Dorothy_Hair_LOD0": 1174,
+    "SK_Dorothy_Hair_LOD1": 946,
+    "SK_Dorothy_Hair_LOD2": 878
   },
   "blend_shapes": [
     "Blink",
@@ -19,16 +19,16 @@
   ],
   "blend_shape_vertices": {
     "SK_Dorothy_LOD0": {
-      "Blink": 153,
-      "Talk": 512,
-      "Worried": 963,
-      "Afraid": 996
+      "Blink": 134,
+      "Talk": 511,
+      "Worried": 958,
+      "Afraid": 990
     },
     "SK_Dorothy_LOD1": {
-      "Blink": 61,
-      "Talk": 206,
-      "Worried": 372,
-      "Afraid": 381
+      "Blink": 50,
+      "Talk": 202,
+      "Worried": 368,
+      "Afraid": 382
     }
   },
   "bones": [
@@ -65,9 +65,9 @@
   ],
   "hair": {
     "cards": {
-      "brow": 18,
+      "brow": 12,
       "fly": 10,
-      "lash": 16
+      "lash": 20
     },
     "atlas": "T_Dorothy_Hair_A/_N/_MS 1024 (drawn at 2048)",
     "clip_checks": {}

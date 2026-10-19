@@ -38,6 +38,7 @@ import pcommon as P  # noqa: E402
 import common as C  # noqa: E402
 import masks as K  # noqa: E402
 import bakeutil as BU  # noqa: E402
+import eyelids as EL  # noqa: E402
 
 OUT = Path(C.arg("--out"))
 TEX = Path(C.arg("--tex"))
@@ -64,6 +65,9 @@ if scene.world is None:
 scene.world.light_settings.distance = 0.025
 O = bpy.data.objects
 T = P.TAG
+_ED = EL.load(scene)
+# round 5: the eyeballs' measured centres (game_mesh.py); C.EYES sat 3 mm toward the temples
+EYE_C = [np.array(e["c"]) for e in _ED] if _ED else [np.array(C.place(e)) for e in EL.EYES]
 BIG = SIZE * 2
 # outfit bake groups by game_mesh PIECE_ID: (piece ids, source pieces, cage extrusion m)
 GROUPS = [((1, 4, 5, 6, 9, 11), ("top", "feet", "cap", "glasses", "curlers"), 0.012),
@@ -407,14 +411,13 @@ def mouth_and_detail(body, out):
             if cupf.any():
                 ct, cidx = uv_tris(body, cupf > 0)
                 deep_ = np.zeros(len(co))
-                for e in C.EYES:
-                    ce = np.array(C.place(e))
+                for ce in EYE_C:
                     dd = co - ce
                     near = np.linalg.norm(dd, axis=1) < 0.02
-                    deep_[near] = np.clip((dd[near, 1] + 0.004) / 0.012, 0, 1)      # 0 at the front, 1 at the back
+                    deep_[near] = np.clip((dd[near, 1] + 0.001) / 0.014, 0, 1)      # 0 at the front, 1 at the back
                 # flesh in shade from this person's own skin tone (a fixed pink was a bright fin on dark skin)
                 skin_ = np.median(out["A"][BU.raster(uv_tris(body)[0], SIZE)], axis=0)
-                pink, dark = skin_ * np.array([0.80, 0.58, 0.56]), skin_ * np.array([0.42, 0.28, 0.27])
+                pink, dark = skin_ * np.array([0.82, 0.70, 0.67]), skin_ * np.array([0.46, 0.36, 0.35])   # round 5: skin in shade (the outer corner's wedge in 3/4 read as a red hole)
                 ccol = pink * (1 - deep_[:, None]) + dark * deep_[:, None]
                 cbuf = np.zeros((SIZE, SIZE, 3))
                 ccov = BU.raster(ct, SIZE, ccol[cidx], cbuf)
@@ -433,8 +436,8 @@ def mouth_and_detail(body, out):
     # detail mask (512): skin 1, lips 0.4, eyes / socket cups / the mouth's inside 0
     lips = K.skin_masks(o)["hl_lips"]
     eye = np.zeros(len(co), bool)
-    for e in C.EYES:
-        eye |= np.linalg.norm(co - np.array(C.place(e)), axis=1) < 0.0135
+    for ce in EYE_C:
+        eye |= np.linalg.norm(co - ce, axis=1) < 0.0145
     val = np.clip(1.0 - 0.6 * lips, 0, 1)
     val[eye | inner] = 0.0
     S = 512
@@ -452,12 +455,89 @@ if PART == "body":
     m.name = f"M_{T}_Body"
     highs = [o for o in O if o.name.endswith("_high") and o.get("hl_mat") in ("skin", "eye")]
     armature_render([body], False)
-    r = bake_set(body, highs, 0.012, metal=False)
+    # round 5: two bake groups. The skin's faces only against the skin's source, the eyeballs' faces only against the
+    # eyes' sources (4 mm cage, no AO). Round 4 baked everything against everything: the lid margins (which lie on the
+    # eyeball) caught the eyeball's white and iris - bright flecks and a hard rim on the lids
+    skin_h = [o for o in highs if o.get("hl_mat") == "skin"]
+    eye_h = [o for o in highs if o.get("hl_mat") == "eye" and not o.name.endswith("_cup_high")]
+    me_b = body.data
+    nb = len(me_b.vertices)
+    co_b = co_np(me_b)
+    par_ = list(range(nb))
+
+    def _f(i):
+        while par_[i] != i:
+            par_[i] = par_[par_[i]]
+            i = par_[i]
+        return i
+    for e_ in me_b.edges:
+        a_, b_ = _f(e_.vertices[0]), _f(e_.vertices[1])
+        if a_ != b_:
+            par_[a_] = b_
+    roots_ = np.array([_f(i) for i in range(nb)])
+    eye_v = np.zeros(nb, bool)
+    for ce in EYE_C:
+        near_ = np.linalg.norm(co_b - ce, axis=1) < 0.02
+        for r_ in np.unique(roots_[near_]):
+            part_ = roots_ == r_
+            if near_[part_].all():
+                eye_v |= part_
+    cupf_ = np.zeros(len(me_b.polygons), np.int64)
+    if "hl_cup" in me_b.attributes:
+        me_b.attributes["hl_cup"].data.foreach_get("value", cupf_)
+    fv = np.array([eye_v[p.vertices[0]] for p in me_b.polygons])
+    eye_f = fv & (cupf_ == 0)
+    skin_f = ~fv
+
+    def group_part(faces):
+        part = bpy.data.objects.new("hl_bake_group", body.data.copy())
+        scene.collection.objects.link(part)
+        part.matrix_world = body.matrix_world.copy()
+        for mm in list(part.modifiers):
+            part.modifiers.remove(mm)
+        bm_ = bmesh.new()
+        bm_.from_mesh(part.data)
+        bm_.faces.ensure_lookup_table()
+        bmesh.ops.delete(bm_, geom=[f for f in bm_.faces if not faces[f.index]], context="FACES")
+        bm_.to_mesh(part.data)
+        bm_.free()
+        return part
+
+    def drop(part):
+        mesh_ = part.data
+        bpy.data.objects.remove(part)
+        bpy.data.meshes.remove(mesh_)
+
     tris, _ = uv_tris(body)
     cover = BU.raster(tris, BIG)
+    # the body itself sits on the sources: hidden from every ray while its group copies bake (else it occludes the
+    # AO: dark blotches wherever the low lies over the high)
+    body_vis = (body.visible_camera, body.visible_diffuse, body.visible_glossy, body.visible_shadow, body.hide_render)
+    body.visible_camera = body.visible_diffuse = body.visible_glossy = body.visible_shadow = False
+    body.hide_render = True
+    part = group_part(skin_f)
+    r = bake_set(part, skin_h, 0.012, metal=False)
     # round 3: rays that missed bake black (and AO 0) - the socket cups' inward faces missed almost entirely (the
     # black wedges at the eyes' outer corners); misses are filled from their own UV island, the cups painted below
-    hit = bake_hits(body, highs, 0.012) & cover
+    hit = bake_hits(part, skin_h, 0.012) & BU.raster(uv_tris(body, skin_f)[0], BIG)
+    drop(part)
+    if eye_f.any() and eye_h:
+        part = group_part(eye_f)
+        r2 = bake_set(part, eye_h, 0.004, metal=False, ao=False)
+        g_e = BU.raster(uv_tris(body, eye_f)[0], BIG)
+        hit2 = bake_hits(part, eye_h, 0.004) & g_e
+        drop(part)
+        for k in ("A", "N", "R"):
+            r[k][g_e] = r2[k][g_e]
+        del r2
+        hit = hit | hit2
+        P.log("game_bake", f"eyes baked on their own: {int(eye_f.sum())} faces, {int(g_e.sum())} texels ({BIG}px), "
+                           f"{int((g_e & ~hit2).sum())} missed")
+    (body.visible_camera, body.visible_diffuse, body.visible_glossy, body.visible_shadow, body.hide_render) = body_vis
+    if (cupf_ > 0).any():
+        # the socket cups are in neither group (mouth_and_detail paints them): count them as known, or the island fill
+        # grows the other islands across the whole atlas looking for them
+        hit = hit | BU.raster(uv_tris(body, cupf_ > 0)[0], BIG)
     isl = BU.uv_islands(tris)
     labf = np.zeros((BIG, BIG, 1))
     BU.raster(tris, BIG, np.repeat(isl[:, None, None], 3, axis=1).astype(np.float64), labf)
@@ -469,8 +549,8 @@ if PART == "body":
     # no AO on the eyeballs and the socket cups behind them (their corners would go black)
     co_ = co_np(body.data)
     near_eye = np.zeros(len(co_), bool)
-    for e in C.EYES:
-        near_eye |= np.linalg.norm(co_ - np.array(C.place(e)), axis=1) < 0.0135
+    for ce in EYE_C:
+        near_eye |= np.linalg.norm(co_ - ce, axis=1) < 0.0145
     efaces = np.array([all(near_eye[v] for v in p.vertices) for p in body.data.polygons])
     if efaces.any():
         et, _ = uv_tris(body, efaces)

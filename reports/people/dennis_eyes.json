@@ -1,0 +1,80 @@
+{
+ "tag": "Dennis",
+ "eyes": [
+  {
+   "x_mm": 34.6,
+   "R_mm": 12.16,
+   "iris_r_mm": 5.95
+  },
+  {
+   "x_mm": -34.1,
+   "R_mm": 12.1,
+   "iris_r_mm": 5.89
+  }
+ ],
+ "expressions": {
+  "rest": [
+   {
+    "seen_mm2": 167.0,
+    "upper_mm": 3.5,
+    "lower_mm": -5.5
+   },
+   {
+    "seen_mm2": 166.25,
+    "upper_mm": 3.5,
+    "lower_mm": -5.5
+   }
+  ],
+  "Blink": [
+   {
+    "seen_mm2": 0.0,
+    "upper_mm": null,
+    "lower_mm": null
+   },
+   {
+    "seen_mm2": 0.0,
+    "upper_mm": null,
+    "lower_mm": null
+   }
+  ],
+  "Worried": [
+   {
+    "seen_mm2": 146.5,
+    "upper_mm": 2.5,
+    "lower_mm": -5.5
+   },
+   {
+    "seen_mm2": 145.5,
+    "upper_mm": 2.5,
+    "lower_mm": -5.0
+   }
+  ],
+  "Afraid": [
+   {
+    "seen_mm2": 245.75,
+    "upper_mm": 7.5,
+    "lower_mm": -6.0
+   },
+   {
+    "seen_mm2": 244.5,
+    "upper_mm": 7.5,
+    "lower_mm": -6.0
+   }
+  ]
+ },
+ "slide_mm": {
+  "Person_Idle": 0.84,
+  "Person_Idle2": 0.89,
+  "Person_Jog": 0.29,
+  "Person_LookAround": 0.72,
+  "Person_Run": 0.46,
+  "Person_Talk": 0.65,
+  "Person_Turn180L": 0.8,
+  "Person_Turn180R": 0.81,
+  "Person_TurnL": 0.51,
+  "Person_TurnR": 0.51,
+  "Person_Walk": 0.42,
+  "Person_WalkCareful": 0.65,
+  "Person_WalkStop": 0.46
+ }
+}

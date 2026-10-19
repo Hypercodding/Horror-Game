@@ -6,10 +6,10 @@
   "triangles": {
     "SK_Leonard_LOD0": 19097,
     "SK_Leonard_LOD1": 9548,
-    "SK_Leonard_LOD2": 4774,
-    "SK_Leonard_Hair_LOD0": 1986,
-    "SK_Leonard_Hair_LOD1": 1370,
-    "SK_Leonard_Hair_LOD2": 876
+    "SK_Leonard_LOD2": 4773,
+    "SK_Leonard_Hair_LOD0": 1980,
+    "SK_Leonard_Hair_LOD1": 1348,
+    "SK_Leonard_Hair_LOD2": 874
   },
   "blend_shapes": [
     "Blink",
@@ -19,16 +19,16 @@
   ],
   "blend_shape_vertices": {
     "SK_Leonard_LOD0": {
-      "Blink": 194,
-      "Talk": 620,
-      "Worried": 1168,
-      "Afraid": 1204
+      "Blink": 188,
+      "Talk": 619,
+      "Worried": 1164,
+      "Afraid": 1201
     },
     "SK_Leonard_LOD1": {
-      "Blink": 60,
+      "Blink": 58,
       "Talk": 205,
-      "Worried": 381,
-      "Afraid": 390
+      "Worried": 374,
+      "Afraid": 387
     }
   },
   "bones": [
@@ -65,9 +65,9 @@
   ],
   "hair": {
     "cards": {
-      "brow": 34,
+      "brow": 25,
       "crop": 141,
-      "lash": 16
+      "lash": 20
     },
     "atlas": "T_Leonard_Hair_A/_N/_MS 1024 (drawn at 2048)",
     "clip_checks": {}

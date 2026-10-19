@@ -1,4 +1,68 @@
-# Tomorrow's Files people — round 4 notes (specific faces, sharper cloth, 2026-10-19)
+# Tomorrow's Files people — round 5 notes (eyes that sit in the head; Irene's own face, 2026-10-19)
+
+Owner verdict after round 4 (judged in the Unity portraits): the EYES were the main mannequin cue on all six (a hard
+rim on the upper lid, black gaps between lid and eyeball, glassy over-bright eyeballs with painted-on irises, staring,
+a light fleck on Martin's lid), and Irene still read as a smooth young mannequin with a helmet of hair.
+
+What was actually wrong with the eyes (measured, `blender/scripts/people/eye_check.py`):
+
+| Defect | Cause | Fix (all in `blender/scripts/people/` unless named) |
+|---|---|---|
+| Eyes bulge out of the lids, dark gap over them, "glassy" crescent under the iris (all six, worse when the head turns) | The eyeballs were weighted 100 % `head`, the face round them ~90 % `head` / 10 % `neck`: every head turn (idle, gaze at the player) moved the lids 10 % less than the eyes, which slid out of their openings by several mm | `game_mesh.eye_weights`: each eyeball and its socket cup take the mean weights of the lid ring round it. Slide relative to the lids over every clip: **<= 0.9 mm** (eye_check `slide_mm`; most of that is the lid skin stretching) |
+| Eye-local fields 3 mm off | `warden/common.py` `C.EYES` puts the eyeballs at x +-0.036 (male-equivalent); sphere fits on the six give +-0.033 (within 0.5 mm). Blink's weights, the lash line, the caruncle, the lash cards, the no-AO mask and the lid crease were all centred 3 mm toward the temple | New `eyelids.py`: `EL.EYES` = (+-0.033, -0.121, 1.5735); the game uses each eyeball's MEASURED sphere (least squares, cornea excluded), stored on the scene as `hl_eyes` by game_mesh and read by faceshapes, materials, game_bake and hair |
+| Blink never closed (16-67 mm2 of eyeball still showing at full Blink) | Blink assumed the upper margin 5.8 mm over the eye's centre (real: 3.5-5.0), rolled about the wrong centre with a lateral falloff that gave the inner corner almost nothing, and pushed the lower lid straight up INTO the eyeball | `eyelids.margins` measures both margins per 1 mm column (rays from the front); both lids now ROLL about the eyeball's centre (they stay on its surface); Blink's roll is per column: exactly what brings that column's upper margin 5 deg past its lower margin (the lower lid rises 3 deg). Brow cards no longer follow the lid (round 4 dragged them down onto a closed lid) |
+| Staring (Irene's upper lid over only 0.5 mm of iris; Martin's lower lid 0.7 mm under his) | Whatever the base mesh and the face morphs left | Rest pose: the upper lid rolled down until it covers the iris' top by 1.5 mm, the lower lid up to the iris' lower edge; a lid that already covers more (Martin's hooded upper lid) is kept |
+| Light fleck / bright and dark rim on the lid margin | The body was baked against ALL sources at once: the lid margins (which lie on the eyeball) caught the eyeball's white and iris; the bake source's lids were not snapped onto the eyes like the game lids | `game_bake.py` bakes the body in two groups: skin faces against the skin source only, eyeball faces against the eye sources only (4 mm cage, no AO); the bake source's lids are snapped and rolled exactly as the game mesh's |
+| Hard drawn line on the upper lid | The brow's near-black mixed 60 % over a 1.4 mm analytic band | Lid masks from the MEASURED margins (`game_mesh.lid_masks`): a soft shadowed band (darker skin + 16 % lash colour, fading over 2 mm), a wet pink line on the lower lid's inner edge (smoother), a faint lower lash line, the caruncle at the real inner corner |
+| Glassy, over-bright white; iris painted on | Eye roughness 0.05 everywhere (URP smoothness 0.95 on the whole ball), sclera at full brightness, no AO on the eye | `materials.eye()`: cornea roughness 0.07 (one small catch-light), sclera 0.24; sclera 12 % darker, warmer and pinker toward the corners, the nose side pink; the upper lid's shadow painted from the measured margin (68 % at the margin, gone 3-4 mm down), a lighter one along the lower lid and into the corners; iris with radial fibres, darker crypts, a lighter collarette, a broad dark limbal ring, the side away from the light brighter, a soft pupil edge. The socket cups' paint lighter (the dark wedge at the outer corner in three-quarter view) |
+
+Irene (data/people/irene_vale.yaml; she is 41 in the case text, so not aged up or down):
+- face: a long, slightly bent nose with a high bridge, high cheekbones with hollows under them, a squarer jaw angle,
+  a longer projecting chin, a thin upper lip and a wider mouth, hooded lids, asymmetry 0.95; build.thin 0.25
+- skin: new `skin.tired` (schema): deeper tear troughs and lower-lid crease, a darker, cooler crescent under the eyes,
+  a slightly deeper nasolabial line, no extra age lines; new `skin.moles` (two small moles); freckles 0.45, redness
+  0.55, a cooler under-eye tint
+- hair (`hair.py` bob70): the part wanders 1-3 mm instead of a ruled line, ~16 % of the locks next to it are combed
+  across it, ~28 short baby hairs and wisps along the front hairline (the edge fades, no cut line), 14 loose strands
+  (was 10, some further off the shape), ~8 % fewer under-layer cards to pay for it
+
+Checks: `blender -b blender/people/<tag>/person_mocap.blend -P blender/scripts/people/eye_check.py -- --out
+reports/people/<tag>_eyes.json`; close-ups `studio.py --eyes`, sheet `eyes_sheet.py`.
+
+MEASURED (round 4 -> round 5, `eye_check.py`, mm / mm2; left, right eye)
+
+| | Blink: eyeball still seen | rest upper / lower margin over the eye's centre | Afraid seen | eye slide over all clips | LOD0 + hair (<= 25k) |
+|---|---|---|---|---|---|
+| Irene | 65 / 66 -> **0 / 0** | +5.0 / -5.0 -> +3.5 / -4.5 (iris r 5.5) | 221 -> 212 | -> 1.81 | 24 659 -> **24 877** |
+| Martin | 16 / 17 -> **0 / 0** | +3.5 / -6.0 -> +3.5 / -5.5 (iris r 5.8) | 245 -> 253 | -> 0.90 | 21 249 -> 21 315 |
+| Dennis | 14 / 13 -> **0 / 0** | +3.5 / -6.0 -> +3.5 / -5.5 | 237 -> 246 | -> 0.89 | 24 932 -> **24 965** |
+| Ade | 12 / 16 -> **0 / 0** | +3.5 / -6.0 -> +3.5 / -5.5 | 238 -> 248 | -> 0.91 | 21 990 -> 22 022 |
+| Dorothy | 51 / 56 -> **0 / 0** | +4.5 / -4.5 -> +3.5 / -4.5 (iris r 5.2) | 199 -> 194 | -> 0.77 | 21 943 -> 21 947 |
+| Leonard | 7 / 6 -> **0 / 0** | +3.5 / -6.0 -> +3.5 / -5.5 | 233 -> 240 | -> 0.84 | 21 083 -> 21 077 |
+
+(Rays every 0.5 mm, so margins are +-0.25 mm. The round-4 finals have no mocap clips, so there is no slide number for
+them; the cause - eyes 100 % head, lids 90 % head - was read off the weights and seen in every posed Blender render.)
+Bakes: body rays missed 0 texels after the split (Martin); the eyes bake on their own with 0 misses. +2 lash cards per
+eye (10 per eye, corner to corner) cost ~33 triangles; Irene's hair edge cost ~220 (under-layer cut to pay).
+
+Sheets: `reports/screens/people_round5_eyes.jpg` (per person: round 4 row, round 5 row; front, three-quarter, Blink,
+Afraid), `reports/screens/people_round5.jpg` (same layout as round 4), `reports/screens/people_round5_irene.jpg`.
+
+STILL WEAK (honest):
+- Judged in Blender (Cycles) only: URP has no AO on the eye and different specular; the owner's Unity portraits are the
+  real test. The painted lid shadow on the eyeball is fixed to the rest pose: in Afraid the white above the iris is lit
+  a little dim, in Worried the shadow sits low.
+- Blink: the closed lid shows its crease paint as a wavy darker outline (the lid skin is rolled 40-50 deg and stretched;
+  the crease mask moves with it). Brief in game (70 ms closing / 110 ms opening) but visible in a held capture.
+- Leonard's (and Dorothy's) lashes come from their white/grey hair atlas: pale stripes on the lid in Afraid/Blink.
+- Irene's part is broken up (wandering line, 6 locks across, 24 wisps) but still reads as a boundary, and the bob's
+  outline is still smooth from the side: more strays need triangles she does not have (24 877 of 25 000).
+- Irene's eye slide is 1.81 mm in one clip (the others <= 0.91): the lids stretch more on her (the face weights blend
+  head/neck differently on the female base).
+- The brow cards render as blocky dashes in Blender (Cycles ignores the cards' alpha clip); not changed this round.
+- Irene is kept 41 (the case text); the brief said ~34. Her data has no age change.
+
+## Round 4 notes (specific faces, sharper cloth, 2026-10-19)
 
 Owner verdict after round 3: the six still read as smooth game mannequins (the CC0 base has no features of its own,
 round 3's face morphs were +-3 mm), and round 3's wider atlas padding made the cloth ~20 % blurrier.

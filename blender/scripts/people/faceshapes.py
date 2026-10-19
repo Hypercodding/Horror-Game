@@ -9,6 +9,9 @@ analytic displacement fields in male-equivalent base metres, so every mesh gets 
   Talk     (round 2) the open vowel of speech: the jaw turns down 4.5 deg about its hinge (the lips part ~1 cm on the
            base mesh's own mouth bag, painted dark with teeth by game_bake.py), lips parted and a little forward.
            PersonView drives it in syllables while a person speaks.
+Round 5: the lids come from the MEASURED eyes (people/eyelids.py, stored on the scene by game_mesh.py): both lids roll
+about the eyeball's own centre (round 4 rolled the upper lid about C.EYES, 3 mm toward the temple, and pushed the lower
+lid straight up into the eyeball), and Blink's angle is what brings this person's margins together (2.5 deg overlap).
 The chin and lower lip are split from the upper lip SHARPLY at the slit between the lips (they are separate
 surfaces on the base mesh), so the mouth really opens instead of stretching.
 """
@@ -19,6 +22,7 @@ import math
 import numpy as np
 
 import common as C
+import eyelids as EL
 import masks as K
 import pcommon as P
 
@@ -40,37 +44,35 @@ def rot_about_x(p, c, ang):
     return np.stack([d[:, 0], y, z], 1) + c
 
 
-def shapes(co, o, is_body, cards=False):
+EYES_D = None                     # the measured eyes (eyelids.load), set by add_shapes
+
+
+def shapes(co, o, is_body, cards=False, lid_mask=None):
     """{name: (n, 3) displaced positions} for vertices in character space co with male-equivalent o."""
     x, y, z = o[:, 0], o[:, 1], o[:, 2]
     ax = np.abs(x)
     face = is_body & (y < -0.04) & (z > 1.40)
     out = {}
-    eyes = [np.array(C.place(e)) for e in C.EYES]
 
-    def lids(close, lower_up):
-        """Upper lids rolled by `close` radians at the margin (negative: opened wider), lower lids up `lower_up` m."""
+    if EYES_D:
+        eds = EYES_D
+    else:                                       # an old blend without measured eyes: the analytic eyes of round 4
+        eds = [{"c": list(C.place(e)), "R": 0.0122 * EL.scale(), "up": 0.0050 * EL.scale(), "lo": -0.0050 * EL.scale()}
+               for e in EL.EYES]
+    es = EL.scale()
+
+    def lids(mode):
+        """mode 'blink' (the margins meet), or (upper roll, lower roll up) in degrees from the rest pose."""
         p = co.copy()
-        for e_m, e_c in zip(C.EYES, eyes):
-            ex, ey, ez = e_m
-            dx = (x - ex) / 0.0175
-            lat = np.clip(1 - dx ** 2, 0, 1) ** 0.7
-            front = face & (y < ey - 0.002) & (np.abs(dx) < 1.0)
-            margin_up = ez + 0.0058 * np.sqrt(np.clip(1 - (x - ex) ** 2 / 0.0145 ** 2, 0, 1)) - 0.0004
-            # the upper lid: full turn at the margin, nothing at the brow bone; strongest mid-lid
-            if cards:   # lashes ride the lid margin rigidly (their tips stand above it); the brows above stay
-                wu = front * ss(ez + 0.0005, margin_up - 0.0002, z) * (1 - ss(ez + 0.0135, ez + 0.0165, z)) * np.clip(1 - dx ** 2, 0, 1) ** 0.3
+        for ed in eds:
+            if mode == "blink":
+                a, b = EL.blink_profile(ed, es), EL.BLINK_LO
             else:
-                wu = front * ss(ez + 0.0005, margin_up - 0.0002, z) * (1 - ss(margin_up + 0.0015, ez + 0.0125, z)) * lat
-            ang = close * wu
-            q = rot_about_x(p, e_c, ang)
-            p = np.where((wu > 0)[:, None], q, p)
-            wl = front * ss(ez - 0.0085, ez - 0.0048, z) * (1 - ss(ez - 0.0048, ez - 0.0028, z)) * lat
-            p[:, 2] += lower_up * C.SCALE * wl
+                a, b = math.radians(mode[0]), math.radians(mode[1])
+            p = EL.roll(p, ed, es, a, b, cards=cards, mask=face.astype(float) * (1.0 if lid_mask is None else lid_mask))
         return p
 
-    # Blink: the margin (about 26 deg above the eye's equator) rolls down to meet the lower lid (about -16 deg)
-    out["Blink"] = lids(math.radians(50.0), 0.0018)
+    out["Blink"] = lids("blink")
 
     def brows(inner_up, outer_up, together):
         """Brows up (inner/outer ends) and drawn together; smooth across the glabella (no seam at the midline)."""
@@ -127,20 +129,26 @@ def shapes(co, o, is_body, cards=False):
     # Talk: the open vowel of speech ("ah"): jaw down 4.5 deg (about 1 cm at the lips), the lips part, corners in
     out["Talk"] = co + (jaw(math.radians(4.5)) + mouth(lower_down=0.0018, upper_up=0.0008, pucker=0.0012)) * C.SCALE
     # Worried: inner brows up and together, lids a touch lower, mouth corners down, lips pressed, chin up a little
-    p = lids(math.radians(8.0), 0.0004)
+    p = lids((6.0, 1.0))
     p = p + (brows(0.0075, 0.0004, 0.0028) + mouth(corner_down=0.0032, stretch=0.0008, press=0.0012)
              + jaw(math.radians(-1.0))) * C.SCALE
     out["Worried"] = p
     # Afraid: brows up and together, upper lids wide (white above the iris), the mouth open and stretched wide and
     # down (the platysma pull), the lower lip pulled off the teeth
-    p = lids(math.radians(-17.0), -0.0006)
+    p = lids((-15.0, -2.5))
     p = p + (brows(0.0085, 0.0055, 0.0024) + mouth(corner_down=0.0022, stretch=0.0048, lower_down=0.0022, upper_up=0.0006)
              + jaw(math.radians(4.0))) * C.SCALE
     out["Afraid"] = p
     return out
 
 
-def add_shapes(o, everything=False):
+def add_shapes(o, everything=False, lid_mask=None):
+    """lid_mask (per vertex, 0..1): which vertices the lids may carry (hair.py: the lash cards only, never the brows)."""
+    global EYES_D
+    import bpy
+    EYES_D = EL.load(bpy.context.scene)
+    if not EYES_D:
+        P.log("faces", "WARNING: no measured eyes on the scene (game_mesh round 5): analytic lids")
     me = o.data
     n = len(me.vertices)
     co = np.empty(n * 3)
@@ -169,13 +177,13 @@ def add_shapes(o, everything=False):
             parent[a] = b
     roots = np.array([find(i) for i in range(n)])
     near = np.zeros(n, bool)
-    for e in C.EYES:
-        near |= np.linalg.norm(co - np.array(C.place(e)), axis=1) < 0.02
+    for c_ in ([np.array(e["c"]) for e in EYES_D] if EYES_D else [np.array(C.place(e)) for e in EL.EYES]):
+        near |= np.linalg.norm(co - c_, axis=1) < 0.02
     for r in (np.unique(roots[near]) if not everything else []):      # (hair: the lashes are small parts there too)
         part = roots == r
         if near[part].all():
             pm &= ~part
-    keys = shapes(co, orig, pm, cards=everything)
+    keys = shapes(co, orig, pm, cards=everything, lid_mask=None if lid_mask is None else np.asarray(lid_mask, float))
     for name in keys:                   # nothing on a face moves more than 16 mm (a guard against a stray region)
         d = keys[name] - co
         m = np.linalg.norm(d, axis=1)

@@ -64,7 +64,16 @@
         "wrinkles": {"type": "number", "minimum": 0, "maximum": 1, "description": "Depth of the age lines (forehead, crow's feet, nasolabial, mouth, neck)."},
         "stubble": {"enum": ["none", "light", "heavy"]},
         "stubble_colour": {"type": "array", "items": {"$ref": "#/$defs/hex"}, "minItems": 2, "maxItems": 2},
-        "pores": {"type": "number", "minimum": 0, "maximum": 1}
+        "pores": {"type": "number", "minimum": 0, "maximum": 1},
+        "tired": {"type": "number", "minimum": 0, "maximum": 1, "description": "Round 5: tiredness at any age: deeper tear troughs and lower-lid crease, a darker, cooler crescent under the eyes, the nasolabial line a little deeper. Adds no age lines."},
+        "moles": {
+          "type": "array", "maxItems": 6,
+          "description": "Round 5: small moles on the face: male-equivalent base coordinates (x + is the person's left, z up; the face spans x -0.07..0.07, z 1.42..1.66) and radius.",
+          "items": {"type": "object", "additionalProperties": false, "required": ["x", "z", "r_mm"],
+                    "properties": {"x": {"type": "number", "minimum": -0.075, "maximum": 0.075},
+                                   "z": {"type": "number", "minimum": 1.40, "maximum": 1.68},
+                                   "r_mm": {"type": "number", "minimum": 0.4, "maximum": 2.5}}}
+        }
       }
     },
     "eyes": {

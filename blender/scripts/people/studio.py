@@ -2,6 +2,7 @@
   default        front / side / back / three-quarter, full body (+ --face: face, three-quarter face, profile, hands)
   --expressions  the face close up: neutral, talk, worried, afraid (the blend shapes)
   --tq           one neutral three-quarter face (600x750; round 4 before/after sheets)
+  --eyes         round 5: the eyes close up: both eyes from the front, one eye three-quarter, Blink 1.0, Afraid 1.0
   --row          one contact-sheet row: neutral, talk, worried, afraid, 3/4, profile, full body front and 3/4
   --clips A,B    animation frames per clip (--frames n, --view side|front|tq)
 
@@ -141,6 +142,23 @@ elif "--tq" in argv:
     # round 4: one neutral three-quarter face, the same camera for every person and round (before/after sheets)
     face_keys()
     rows.append(shot("tq_neutral", head + Vector((-0.50, -0.64, 0.0)), head + Vector((0, 0, -0.065)), 85, 600, 750))
+elif "--eyes" in argv:
+    # round 5: the eyes close up (85 mm lens ~0.3 m away: about 12 cm across), the camera on the eyes' midpoint as the
+    # head bone carries it (the rest-pose point between the eyeballs, through the posed head)
+    hbm = rig.matrix_world @ hb.matrix @ hb.bone.matrix_local.inverted()
+    mid = hbm @ (rig.matrix_world.inverted() @ C.place((0.0, -0.121, 1.5735)))
+    fwd = (hbm.to_3x3() @ Vector((0.0, -1.0, 0.0))).normalized()
+    side = (hbm.to_3x3() @ Vector((-1.0, 0.0, 0.0))).normalized()
+    tiles = []
+    for name, kw, pos in (("eyes", {}, mid + fwd * 0.30),
+                          ("eye_tq", {}, mid + fwd * 0.20 + side * 0.13 + Vector((0, 0, 0.01))),
+                          ("blink", {"blink": 1.0}, mid + fwd * 0.30),
+                          ("afraid", {"afraid": 1.0}, mid + fwd * 0.30)):
+        face_keys(**kw)
+        look = mid + (side * 0.033 if name == "eye_tq" else Vector((0, 0, 0)))
+        tiles.append(shot(name, pos, look, 85, 440, 260))
+    face_keys()
+    rows.append(np.concatenate(tiles, axis=1))
 elif "--expressions" in argv:
     tiles = []
     for name, kw in (("neutral", {}), ("talk", {"talk": 1.0}), ("worried", {"worried": 1.0}), ("afraid", {"afraid": 1.0})):

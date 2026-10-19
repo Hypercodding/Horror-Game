@@ -7,8 +7,8 @@
     "SK_Martin_LOD0": 19808,
     "SK_Martin_LOD1": 9904,
     "SK_Martin_LOD2": 4952,
-    "SK_Martin_Hair_LOD0": 1441,
-    "SK_Martin_Hair_LOD1": 859,
+    "SK_Martin_Hair_LOD0": 1507,
+    "SK_Martin_Hair_LOD1": 873,
     "SK_Martin_Hair_LOD2": 399
   },
   "blend_shapes": [
@@ -19,16 +19,16 @@
   ],
   "blend_shape_vertices": {
     "SK_Martin_LOD0": {
-      "Blink": 187,
-      "Talk": 629,
-      "Worried": 1177,
-      "Afraid": 1215
+      "Blink": 181,
+      "Talk": 626,
+      "Worried": 1175,
+      "Afraid": 1212
     },
     "SK_Martin_LOD1": {
-      "Blink": 62,
+      "Blink": 57,
       "Talk": 209,
-      "Worried": 379,
-      "Afraid": 395
+      "Worried": 374,
+      "Afraid": 390
     }
   },
   "bones": [
@@ -65,9 +65,9 @@
   ],
   "hair": {
     "cards": {
-      "brow": 32,
-      "crop": 131,
-      "lash": 16
+      "brow": 36,
+      "crop": 134,
+      "lash": 20
     },
     "atlas": "T_Martin_Hair_A/_N/_MS 1024 (drawn at 2048)",
     "clip_checks": {}

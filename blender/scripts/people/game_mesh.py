@@ -31,6 +31,7 @@ import gmasks as G  # noqa: E402
 import garments as GA  # noqa: E402
 import facedetail as FD  # noqa: E402
 import uvpack as UP  # noqa: E402
+import eyelids as EL  # noqa: E402
 
 OUT = Path(C.arg("--out"))
 TARGET = {"body": 11000, "top": 4150, "collar": 700, "legs": 2300, "skirt": 2200, "feet": 480, "cap": 700, "glasses": 900,
@@ -226,15 +227,15 @@ high.data.vertices.foreach_set("co", (p_h + hd[:, None] * normals_np(high.data))
 high.data.update()
 P.log("game_mesh", f"face detail: {len(sub)} edges subdivided; relief {hd.min() * 1000:.2f}..{hd.max() * 1000:.2f} mm "
                    f"({int((np.abs(hd) > 0.0001).sum())} vertices moved > 0.1 mm)")
-for k, v in G.skin_masks(o_h).items():
-    set_attr(high.data, k, v)
-high["hl_mat"] = "skin"
+high["hl_mat"] = "skin"          # (its masks are set after the lids are measured: section 3b)
 P.log("game_mesh", f"body high: {len(high.data.vertices)} verts")
 
+EYE_HIGH = []
 for e in eyes:
     deps = bpy.context.evaluated_depsgraph_get()
     hm = bpy.data.meshes.new_from_object(e.evaluated_get(deps))
     eh = link(bpy.data.objects.new(e.name + "_high", hm))
+    EYE_HIGH.append(eh)
     rs_, bulge = seat_eye(hm)
     P.log("game_mesh", f"{e.name}: eyeball r {rs_ * 1000:.1f} mm, cornea bulge {bulge * 1000:.1f} -> {bulge * CORNEA_KEEP * 1000:.1f} mm, {EYE_BACK * 1000:.1f} mm deeper")
     p = co_np(hm)
@@ -288,10 +289,13 @@ EYE_SPHERES = []
 for e in eyes:
     seat_eye(e.data)
     pe = co_np(e.data)
-    ce = pe.mean(0)
-    # the lids lie on the eyeball's sphere (its median radius); round 2 used the cornea's peak, so at the corners the
-    # lid margins stood a millimetre off the white: the dark wedges in profile
-    EYE_SPHERES.append((ce, float(np.median(np.linalg.norm(pe - ce, axis=1)))))
+    # the lids lie on the eyeball's sphere; round 2 used the cornea's peak, so at the corners the lid margins stood a
+    # millimetre off the white: the dark wedges in profile. Round 5: a least-squares sphere through the eyeball minus
+    # its cornea (the vertex mean sat ~0.4 mm toward the denser cornea)
+    ce0 = pe.mean(0)
+    dd = np.linalg.norm(pe - ce0, axis=1)
+    ce, rr = EL.fit_sphere(pe[dd <= np.median(dd) * 1.002])
+    EYE_SPHERES.append((ce, rr))
 
 
 def snap_lids(me, gap=0.0004, reach=0.0065):
@@ -314,6 +318,97 @@ def snap_lids(me, gap=0.0004, reach=0.0065):
 
 
 P.log("game_mesh", f"lids on the eyes: {snap_lids(body.data)} vertices")
+P.log("game_mesh", f"bake source lids on the eyes: {snap_lids(high.data)} vertices")   # round 5: the source's lids
+# lie where the game lids lie (round 4 baked an unsnapped lid onto a snapped one: eyeball white on the lid margin)
+
+# ---------------------------------------------------------------- 3b. round 5: the lids, measured and set (eyelids.py)
+from mathutils.bvhtree import BVHTree  # noqa: E402
+
+
+def skin_bvh(me):
+    return BVHTree.FromPolygons([Vector(v) for v in co_np(me)], [list(p.vertices) for p in me.polygons])
+
+
+ES = EL.scale()
+EYE_D = []
+DXS = [k * 0.001 for k in range(-12, 13)]
+bvh = skin_bvh(body.data)
+for (ce, rr), eh in zip(EYE_SPHERES, EYE_HIGH):
+    ed = {"c": [float(v) for v in ce], "R": rr}
+    prof = EL.margins(bvh, ed, DXS)
+    up0, lo0 = prof[12]
+    ed["up"], ed["lo"] = up0, lo0
+    ed["profile"] = [[dx, u, l] for dx, (u, l) in zip(DXS, prof) if u is not None]
+    ph = co_np(eh.data)
+    ed["uv_c"] = [float(v) for v in ph.mean(axis=0)]
+    ed["rmax"] = float(np.linalg.norm(ph - ph.mean(axis=0), axis=1).max())
+    a_up, a_lo = EL.rest_angles(ed, ed["rmax"], ES)
+    ed["rest_deg"] = [round(math.degrees(a_up), 2), round(math.degrees(a_lo), 2)]
+    ed["before_mm"] = [round(up0 * 1000, 2), round(lo0 * 1000, 2)]
+    EYE_D.append(ed)
+for ed in EYE_D:
+    a_up, a_lo = (math.radians(v) for v in ed["rest_deg"])
+    for me_ in (body.data, high.data):
+        p_ = EL.roll(co_np(me_), ed, ES, a_up, a_lo)
+        me_.vertices.foreach_set("co", p_.ravel())
+        me_.update()
+bvh = skin_bvh(body.data)
+for ed in EYE_D:
+    prof = EL.margins(bvh, ed, DXS)
+    ed["up"], ed["lo"] = prof[12]
+    ed["profile"] = [[dx, u, l] for dx, (u, l) in zip(DXS, prof) if u is not None]
+    ed["corners"] = list(EL.corners(bvh, ed, 0.5 * (ed["up"] + ed["lo"])))
+    P.log("game_mesh", f"eye at x {ed['c'][0] * 1000:+.1f} mm: R {ed['R'] * 1000:.2f} mm, iris r {EL.IRIS * ed['rmax'] * 1000:.2f} mm; "
+                       f"lids over its centre {ed['before_mm'][0]:+.2f} / {ed['before_mm'][1]:+.2f} mm -> rolled "
+                       f"{ed['rest_deg'][0]:.1f} / {ed['rest_deg'][1]:.1f} deg -> {ed['up'] * 1000:+.2f} / {ed['lo'] * 1000:+.2f} mm; "
+                       f"opening {ed['corners'][0] * 1000:+.1f}..{ed['corners'][1] * 1000:+.1f} mm")
+EL.save(scene, EYE_D)
+
+
+def lid_masks(p):
+    """Masks from the measured lids (character coords p): a soft lash line on the upper margin (the margin's own
+    edge and 1 mm above, fading by 2 mm: no hard drawn line), the wet line along the lower lid's inner edge, the faint
+    lower lash line under it, and the caruncle (the pink, wet inner corner)."""
+    lash = np.zeros(len(p))
+    wet = np.zeros(len(p))
+    car = np.zeros(len(p))
+    for ed in EYE_D:
+        c = np.array(ed["c"])
+        d = p - c
+        pr = np.array(ed["profile"])
+        if len(pr) < 3:
+            continue
+        x0, x1 = ed["corners"]
+        dx = np.clip(d[:, 0], pr[0, 0], pr[-1, 0])
+        up = np.interp(dx, pr[:, 0], pr[:, 1])
+        lo = np.interp(dx, pr[:, 0], pr[:, 2])
+        near = (d[:, 1] < -0.3 * ed["R"]) & (np.linalg.norm(d, axis=1) < ed["R"] + 0.004)
+        span = ss_(x0 - 0.001, x0 + 0.0015, d[:, 0]) * (1 - ss_(x1 - 0.0015, x1 + 0.001, d[:, 0]))
+        h = d[:, 2] - up
+        outer = np.clip((d[:, 0] * np.sign(c[0]) - 0.0) / max(1e-6, abs(x1 if c[0] > 0 else x0)), 0, 1)   # 0 centre .. 1 outer corner
+        lash = np.maximum(lash, near * span * (1 - ss_(0.0008 * ES, 0.0020 * ES, np.abs(h + 0.0001))) * (0.75 + 0.25 * outer))
+        hl = lo - d[:, 2]
+        wet = np.maximum(wet, near * span * (1 - ss_(0.0003 * ES, 0.0008 * ES, np.abs(hl))))
+        lash = np.maximum(lash, 0.3 * near * span * np.exp(-((hl - 0.0011 * ES) / (0.0006 * ES)) ** 2))
+        xin = x0 if c[0] > 0 else x1                              # the nose side of this eye
+        zin = 0.5 * (ed["up"] + ed["lo"]) - 0.0004 * ES
+        car = np.maximum(car, (d[:, 1] < 0) * np.exp(-(((d[:, 0] - xin + np.sign(c[0]) * 0.0006) / (0.0021 * ES)) ** 2
+                                                       + ((d[:, 2] - zin) / (0.0016 * ES)) ** 2)))
+    return np.clip(lash, 0, 1), np.clip(wet, 0, 1), np.clip(car, 0, 1)
+
+
+ss_ = K.ss
+p_h = co_np(high.data)
+m_h = G.skin_masks(o_h)
+m_h["hl_lash"], m_h["hl_wet"], m_h["hl_caruncle"] = lid_masks(p_h)
+for k, v in m_h.items():
+    set_attr(high.data, k, v)
+# the eye texture's lids: per eyeball vertex (upper margin, lower margin in hl_eyeuv units, +1 left / -1 right eye)
+for ed, eh in zip(EYE_D, EYE_HIGH):
+    cu = np.array(ed["uv_c"])
+    off = (np.array(ed["c"])[2] - cu[2])
+    set_attr(eh.data, "hl_eyelid", np.tile([(ed["up"] + off) / ed["rmax"], (ed["lo"] + off) / ed["rmax"], float(np.sign(ed["c"][0]))],
+                                           (len(eh.data.vertices), 1)))
 for e in eyes:
     decimate(e, 480)
 cups = []
@@ -333,6 +428,57 @@ bpy.context.view_layer.objects.active = body
 bpy.ops.object.join()
 decimate(body, TARGET["body"])                 # uniform: a decimate vertex group collapses whole regions
 body.vertex_groups.remove(body.vertex_groups["keep_face"])
+
+
+def eye_weights(o):
+    """Round 5: each eyeball and its socket cup take the mean weights of the lids round it. They were 100 % head while
+    the face is ~90 % head / 10 % neck, so every turn of the head slid the eyes out of their openings (the bulging,
+    glassy eyes with dark gaps over them in Unity)."""
+    me_ = o.data
+    p = co_np(me_)
+    n = len(p)
+    par = list(range(n))
+
+    def fnd(i):
+        while par[i] != i:
+            par[i] = par[par[i]]
+            i = par[i]
+        return i
+    for e_ in me_.edges:
+        a_, b_ = fnd(e_.vertices[0]), fnd(e_.vertices[1])
+        if a_ != b_:
+            par[a_] = b_
+    roots = np.array([fnd(i) for i in range(n)])
+    gn = {g_.index: g_.name for g_ in o.vertex_groups}
+    done = 0
+    for ce, rr in EYE_SPHERES:
+        dist = np.linalg.norm(p - ce, axis=1)
+        near = dist < rr * 1.6
+        eye_v = np.zeros(n, bool)
+        for r_ in np.unique(roots[near]):
+            part = roots == r_
+            if near[part].all():
+                eye_v |= part
+        lid = (~eye_v) & (dist < rr + 0.007) & (p[:, 1] < ce[1])
+        acc = {}
+        for i in np.nonzero(lid)[0]:
+            for g_ in me_.vertices[i].groups:
+                acc[gn[g_.group]] = acc.get(gn[g_.group], 0.0) + g_.weight
+        tot = sum(acc.values())
+        if not tot:
+            continue
+        idx = [int(i) for i in np.nonzero(eye_v)[0]]
+        for g_ in o.vertex_groups:
+            g_.remove(idx)
+        for name, w_ in acc.items():
+            if w_ / tot > 0.005:
+                o.vertex_groups[name].add(idx, w_ / tot, "REPLACE")
+        done += len(idx)
+        P.log("game_mesh", f"eye weights from {int(lid.sum())} lid vertices: " + ", ".join(f"{k} {v / tot:.3f}" for k, v in sorted(acc.items(), key=lambda kv: -kv[1])[:3]))
+    return done
+
+
+P.log("game_mesh", f"eyeballs and cups weighted as their lids: {eye_weights(body)} vertices")
 body.data.materials.clear()
 
 # ---------------------------------------------------------------- 4. clothes: decimate, weights by part

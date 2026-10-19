@@ -39,6 +39,7 @@ import masks as K  # noqa: E402
 import hair_build as HB  # noqa: E402
 import gmasks as G  # noqa: E402
 import faceshapes as FS  # noqa: E402
+import eyelids as EL  # noqa: E402
 
 TEX = Path(C.arg("--tex"))
 FBX = Path(C.arg("--fbx"))
@@ -478,9 +479,23 @@ elif STYLE == "bob70":
                 pts.append(p)
         return resample_root(np.array(pts), n_out, 1.2)
 
+    def part_at(p):
+        """Round 5: the part's x where p is: a comb parting wanders 1-3 mm (round 4: a ruler-straight line)."""
+        t = p[1] - HC[1]
+        return part_x + 0.0022 * math.sin(t * 260.0 + 0.7) + 0.0011 * math.sin(t * 610.0 + 2.1)
+
+    CROSS = {}
+
     def target(p):
         phi, el = polar(p)
-        s_ = 1.0 if (PART == 0.0 and p[0] >= HC[0]) or (PART != 0.0 and p[0] > part_x) else -1.0
+        s_ = 1.0 if (PART == 0.0 and p[0] >= HC[0]) or (PART != 0.0 and p[0] > part_at(p)) else -1.0
+        # round 5: a few locks rooted next to the part are combed over it (the part is not a seam between two shells)
+        key = tuple(np.round(p, 5))
+        if PART != 0.0 and abs(p[0] - part_at(p)) < 0.012 and (p - HC)[2] > 0.02:
+            if key not in CROSS:
+                CROSS[key] = rng.uniform() < 0.30
+            if CROSS[key]:
+                s_ = -s_
         if abs(phi) < 0.95 and el > 0.05:                       # front: swept back to the side, above the ear
             return s_ * rng.uniform(1.45, 1.85), rng.uniform(-0.09, 0.05), z_jaw + rng.uniform(-0.004, 0.012)   # (round 2: higher, off the brow)
         if abs(phi) < 2.25:                                     # sides: down, a little back
@@ -490,25 +505,63 @@ elif STYLE == "bob70":
     roots = [r[0] for r in ROOTS] + list(MID)
     for el in np.linspace(0.15, 1.5, 16):                       # along the part line, both sides, from the hairline
         for side_off in (-0.0018, 0.0018):
-            d = unit(np.array([part_x + side_off - HC[0], -math.cos(el), math.sin(el)]))
+            wob = 0.0022 * math.sin(el * 7.0 + 0.7) + 0.0011 * math.sin(el * 17.0 + 2.1)
+            d = unit(np.array([part_x + side_off + wob - HC[0], -math.cos(el), math.sin(el)]))
             roots.append(HC + d * surface(d))
 
     def near_part(p):
         """0 on the part line, 1 from 2.5 cm away: locks there lie flat on the scalp, so the part is a fine line of
         scalp (round 2: it was a bare wedge where the locks lifted off both sides)."""
-        return float(smoothstep(0.0, 0.025, abs(p[0] - part_x))) if PART != 0.0 and (p - HC)[2] > 0.02 else 1.0
+        return float(smoothstep(0.0, 0.025, abs(p[0] - part_at(p)))) if PART != 0.0 and (p - HC)[2] > 0.02 else 1.0
     for p in roots:
         phiT, elT, zE = target(p)
-        lift = 0.0018 + (rng.uniform(0.0055, 0.010) - 0.0018) * near_part(p)
-        add(fall_path(p, phiT, elT, zE, lift, 9), rng.uniform(0.022, 0.028), 0.012, "lock",
+        npart = near_part(p)
+        lift = 0.0022 + (rng.uniform(0.0055, 0.010) - 0.0022) * npart
+        # round 5: next to the part the locks are narrow (the edge along the part is strands, not one card's side)
+        wk = 0.45 + 0.55 * npart
+        add(fall_path(p, phiT, elT, zE, lift, 9), rng.uniform(0.022, 0.028) * wk, 0.012 * wk, "lock",
             int(rng.choice((2, 3, 4, 5, 6))))
-    for p in roots[::2]:                                        # the under-layer, close to the scalp, wide
+    for j_, p in enumerate(roots[::2]):                        # the under-layer, close to the scalp, wide
+        if j_ % 12 == 11:
+            continue                                            # round 5: ~8 % fewer (budget for the edge below)
         phiT, elT, zE = target(p)
         add(fall_path(p, phiT, elT, zE + 0.006, 0.0022, 7, 0.004), 0.032, 0.02, "under", int(rng.choice((0, 1))))
-    for j in rng.choice(len(roots), 10, replace=False):         # loose strands
-        phiT, elT, zE = target(roots[j])
-        add(fall_path(roots[j], phiT, elT, zE - rng.uniform(0.0, 0.015), rng.uniform(0.010, 0.016), 9, 0.016), 0.006, 0.004,
+    for j in rng.choice(len(roots), 14, replace=False):         # loose strands (round 5: 14, some well off the
+        phiT, elT, zE = target(roots[j])                        # shape: the outline is hair, not a helmet's shell)
+        add(fall_path(roots[j], phiT, elT, zE - rng.uniform(0.0, 0.015), rng.uniform(0.010, 0.022), 9, 0.016), 0.006, 0.004,
             "stray", 7)
+    # round 5: baby hairs and short fine wisps along the front hairline (forehead and temples), lying back into the
+    # locks' direction: the edge of the hair fades instead of starting at a cut line
+    nb = 0
+    for k_, (p, ph, t_) in enumerate(FRONT):
+        phi_, el_ = polar(p)
+        if abs(phi_) > 1.3 or el_ < -0.25 or k_ % 3:
+            continue
+        phiT, elT, zE = target(p)
+        full = fall_path(p, phiT, elT, zE, 0.0008, 40)
+        seg = np.linalg.norm(np.diff(full, axis=0), axis=1)
+        cum = np.concatenate([[0], np.cumsum(seg)])
+        a1 = int(np.searchsorted(cum, rng.uniform(0.009, 0.016)))
+        if a1 < 2:
+            continue
+        add(HB.resample(full[:a1 + 1], 4), rng.uniform(0.004, 0.0065), 0.003, "baby", 7, (rng.uniform(0.5, 0.62), VC),
+            rng.uniform(-0.25, 0.25))
+        nb += 1
+    # round 5: short wisps lying across the part line (no ruled edge where the two sides meet)
+    if PART != 0.0:
+        for el in np.linspace(0.25, 1.2, 8):
+            d = unit(np.array([part_x - HC[0] + rng.uniform(-0.004, 0.004), -math.cos(el), math.sin(el)]))
+            p = HC + d * surface(d)
+            phiT, elT, zE = target(p)
+            full = fall_path(p, phiT, elT, zE, 0.0012, 40)
+            seg = np.linalg.norm(np.diff(full, axis=0), axis=1)
+            cum = np.concatenate([[0], np.cumsum(seg)])
+            a1 = int(np.searchsorted(cum, rng.uniform(0.018, 0.03)))
+            if a1 >= 2:
+                add(HB.resample(full[:a1 + 1], 4), rng.uniform(0.004, 0.006), 0.003, "baby", 7, (rng.uniform(0.5, 0.62), VC),
+                    rng.uniform(-0.25, 0.25))
+                nb += 1
+    print(f"[people/hair] bob70: {nb} baby hairs at the front hairline, {sum(CROSS.values())} locks across the part")
 elif STYLE == "curlers":
     # set in curlers: the shell carries the set hair; a few wisps escape at the nape and the temples
     nape = [r for r in ROOTS if r[2] > 2.5]
@@ -603,14 +656,21 @@ for k in poisson(P, 0.0026, 17):
         add(line, rng.uniform(0.0035, 0.0045), 0.0028, "brow", int(rng.choice((4, 5, 6))), (rng.uniform(0.62, 0.72), VC),
             rng.uniform(-0.15, 0.15))
 # upper lashes: small curved cards along each lid margin: the margin is found by rays from the front (the lowest
-# point still on the lid, above the opening), the lashes run forward and a little down, then curl up
-for (ex, ey, ez) in C.EYES:
-    for dx in np.linspace(-0.011, 0.011, 9):
-        top = np.array(C.place((ex + dx, ey, ez + 0.012)))
-        bot = np.array(C.place((ex + dx, ey, ez - 0.003)))
+# point still on the lid, above the opening), the lashes run forward and a little down, then curl up. Round 5: along the
+# MEASURED opening, corner to corner (round 4 spread them +-11 mm round C.EYES, 3 mm toward the temple: none at the inner
+# third, some past the outer corner), longer and denser toward the outer corner as real lashes are
+EYES_D = EL.load(scene)
+ES = EL.scale()
+for ed in (EYES_D or []):
+    c = np.array(ed["c"])
+    x0, x1 = ed["corners"]
+    side = 1.0 if c[0] > 0 else -1.0
+    for t_ in np.linspace(0.06, 0.96, 10):
+        dx = x0 + (x1 - x0) * t_
+        outer = (dx * side - min(x0 * side, x1 * side)) / max(1e-6, abs(x1 - x0))   # 0 inner .. 1 outer corner
         prev, margin = None, None
-        for z in np.linspace(top[2], bot[2], 50):
-            hit = bvh.ray_cast(Vector((top[0], top[1] - 0.06, z)), Vector((0, 1, 0)), 0.12)
+        for z in np.linspace(c[2] + 0.012 * ES, c[2] - 0.003 * ES, 60):
+            hit = bvh.ray_cast(Vector((c[0] + dx, c[1] - 0.06, z)), Vector((0, 1, 0)), 0.12)
             y = hit[0].y if hit[0] is not None else None
             if prev is not None and (y is None or y > prev[1] + 0.004):
                 margin = prev
@@ -618,12 +678,11 @@ for (ex, ey, ez) in C.EYES:
             prev = (z, y) if y is not None else prev
         if margin is None:
             continue
-        side = 1.0 if ex > 0 else -1.0
-        root = np.array([top[0], margin[1] - 0.0003, margin[0] + 0.0002])
-        L = 0.0075 + 0.0025 * (1 - (dx / 0.011) ** 2)
-        fwd = unit(np.array([0.25 * side * dx / 0.011, -1.0, -0.15]))
-        pts = [root + fwd * L * u + np.array([0, 0, 1.0]) * L * (0.55 * u * u) for u in np.linspace(0, 1, 5)]
-        add(np.array(pts), 0.0034, 0.003, "lash", 5, (rng.uniform(0.55, 0.65), VC), 0.0)
+        root = np.array([c[0] + dx, margin[1] - 0.0003, margin[0] + 0.0002])
+        L = (0.0060 + 0.0045 * outer ** 0.8) * ES
+        fwd = unit(np.array([0.35 * side * (outer - 0.4), -1.0, -0.18]))
+        pts = [root + fwd * L * v + np.array([0, 0, 1.0]) * L * (0.55 * v * v) for v in np.linspace(0, 1, 5)]
+        add(np.array(pts), 0.0030 + 0.0010 * outer, 0.0026, "lash", 5, (rng.uniform(0.55, 0.65), VC), 0.0)
 
 if CAP:
     band_z = CAP[2]
@@ -810,7 +869,9 @@ for lod, keep, seg in lods:
     obj.data.materials.append(shell_mat)
     built.append((obj, tris, tips, layers))
     if lod < 2:
-        FS.add_shapes(obj, everything=True)                      # brows and lashes follow the face
+        FS.add_shapes(obj, everything=True, lid_mask=[1.0 if lay == "lash" else 0.0 for lay in layers])
+        # brows and lashes follow the face; only the lashes ride the lids (round 5: a low brow's cards were dragged
+        # down onto a closed lid)
 rig.data.pose_position = "POSE"
 bpy.context.view_layer.update()
 

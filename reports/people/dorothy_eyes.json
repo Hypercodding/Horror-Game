@@ -1,0 +1,78 @@
+{
+ "tag": "Dorothy",
+ "eyes": [
+  {
+   "x_mm": 31.3,
+   "R_mm": 11.12,
+   "iris_r_mm": 5.51
+  },
+  {
+   "x_mm": -31.1,
+   "R_mm": 11.1,
+   "iris_r_mm": 5.39
+  }
+ ],
+ "expressions": {
+  "rest": [
+   {
+    "seen_mm2": 133.5,
+    "upper_mm": 3.5,
+    "lower_mm": -4.5
+   },
+   {
+    "seen_mm2": 128.25,
+    "upper_mm": 3.5,
+    "lower_mm": -4.0
+   }
+  ],
+  "Blink": [
+   {
+    "seen_mm2": 0.0,
+    "upper_mm": null,
+    "lower_mm": null
+   },
+   {
+    "seen_mm2": 0.0,
+    "upper_mm": null,
+    "lower_mm": null
+   }
+  ],
+  "Worried": [
+   {
+    "seen_mm2": 114.25,
+    "upper_mm": 2.5,
+    "lower_mm": -4.0
+   },
+   {
+    "seen_mm2": 111.5,
+    "upper_mm": 2.5,
+    "lower_mm": -4.0
+   }
+  ],
+  "Afraid": [
+   {
+    "seen_mm2": 194.25,
+    "upper_mm": 7.0,
+    "lower_mm": -5.0
+   },
+   {
+    "seen_mm2": 189.25,
+    "upper_mm": 7.0,
+    "lower_mm": -4.5
+   }
+  ]
+ },
+ "slide_mm": {
+  "Person_Idle": 0.66,
+  "Person_Idle2": 0.77,
+  "Person_LookAround": 0.33,
+  "Person_Talk": 0.52,
+  "Person_Turn180L": 0.67,
+  "Person_Turn180R": 0.65,
+  "Person_TurnL": 0.33,
+  "Person_TurnR": 0.39,
+  "Person_Walk": 0.4,
+  "Person_WalkCareful": 0.23,
+  "Person_WalkStop": 0.32
+ }
+}

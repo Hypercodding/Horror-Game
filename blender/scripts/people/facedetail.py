@@ -19,6 +19,7 @@ import zlib
 import numpy as np
 
 import common as C
+import eyelids as EL
 import masks as K
 import pcommon as P
 
@@ -76,7 +77,7 @@ def height(o: np.ndarray) -> np.ndarray:
     phil = face * ss(1.5085, 1.511, z) * (1 - ss(1.519, 1.523, z)) * (y < -0.13)
     h += phil * (0.00045 * g(ax, 0.0046, 0.0016) - 0.00022 * g(ax, 0.0, 0.0018))
     # upper-lid crease (supratarsal fold): follows the lid's arc a few mm over the margin
-    for ex, ey, ez_ in C.EYES:
+    for ex, ey, ez_ in EL.EYES:
         dx = (x - ex) / 0.0150
         arc = ez_ + 0.0055 * np.sqrt(np.clip(1 - dx ** 2, 0, 1)) + 0.0040 + 0.0012 * A - 0.0006 * float(P.FACE.get("eye_hood", 0))
         inside = (np.abs(dx) < 1.05) * (y < ey - 0.006) * face
@@ -105,6 +106,23 @@ def height(o: np.ndarray) -> np.ndarray:
     w_nl = 0.0016 + 0.0012 * A
     h += nl * groove(d_nl, (0.00020 + 0.0012 * A ** 1.2) * sidek, w_nl)
     h += nl * (s_nl > 0) * (0.0004 + 0.0022 * A ** 1.3) * np.exp(-((d_nl - 1.8 * w_nl) / (2.6 * w_nl)) ** 2) * sidek
+    # round 5: tiredness (skin.tired, any age): the tear trough and the lower-lid crease deeper, a soft fullness over
+    # the trough; the nasolabial line a little deeper. Not age: no forehead lines, no crow's feet from it
+    ti = float(P.SKIN.get("tired", 0.0))
+    if ti > 0:
+        d_t, t_t, s_t = polyline(ax, z, [(0.0235, 1.5655), (0.0300, 1.5590), (0.0380, 1.5565), (0.0480, 1.5590)])
+        tt = face * (y < -0.10) * (1 - 0.65 * t_t)
+        h += tt * groove(d_t, 0.0007 * ti * sidek, 0.0017)
+        h += tt * (s_t > 0) * 0.0005 * ti * np.exp(-((d_t - 0.0026) / 0.0020) ** 2) * (z > 1.556)
+        for ex, ey, ez_ in EL.EYES:
+            dx = (x - ex) / 0.0150
+            lo = ez_ - 0.0068 - 0.0012 * dx ** 2
+            h += face * (np.abs(dx) < 0.95) * (y < ey - 0.006) * groove(np.abs(z - lo), 0.00022 * ti, 0.0005)
+        h += nl * groove(d_nl, 0.00030 * ti * sidek, w_nl)
+    # moles: a small, soft rise
+    for mo in P.SKIN.get("moles", []):
+        rr = float(mo["r_mm"]) / 1000.0
+        h += (y < -0.04) * 0.00018 * np.exp(-((x - float(mo["x"])) ** 2 + (z - float(mo["z"])) ** 2) / (0.7 * rr) ** 2)
     # ---------------------------------------------------------------- by age
     if A > 0:
         # marionette lines from the mouth corners toward the jaw, the jowl lateral to them

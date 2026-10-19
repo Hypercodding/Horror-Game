@@ -16,6 +16,7 @@ import math
 import numpy as np
 
 import common as C
+import eyelids as EL
 import masks as K
 import pcommon as P
 
@@ -52,7 +53,7 @@ def skin_masks(o):
     lash = np.zeros(len(o))
     crease = np.zeros(len(o))
     inner = np.zeros(len(o))
-    for ex, ey, ez in C.EYES:
+    for ex, ey, ez in EL.EYES:
         dx = (x - ex) / 0.0145
         up = ez + 0.0055 * np.sqrt(np.clip(1 - dx ** 2, 0, 1)) - 0.0005
         lo = ez - 0.0040 * np.sqrt(np.clip(1 - dx ** 2, 0, 1)) + 0.0004
@@ -66,6 +67,23 @@ def skin_masks(o):
     m["hl_lash"] = np.clip(lash * face, 0, 1)
     m["hl_crease"] = np.clip(crease * face, 0, 1)
     m["hl_caruncle"] = np.clip(inner * face, 0, 1)
+    # round 5: tiredness (skin.tired): a darker, cooler crescent under each eye, over the tear trough (the lower lid's
+    # skin and the hollow under it), strongest below the inner half; moles (skin.moles: male-equivalent x, z, radius)
+    ti = float(P.SKIN.get("tired", 0.0))
+    tired = np.zeros(len(o))
+    if ti > 0:
+        for ex, ey, ez in EL.EYES:
+            dx = (x - ex) / 0.016
+            zc = ez - 0.0072 - 0.0010 * dx ** 2 + 0.0008 * dx * np.sign(ex)
+            tired = np.maximum(tired, (np.abs(dx) < 1.1) * np.exp(-((z - zc) / 0.0030) ** 2) * (1 - 0.5 * ss(-0.2, 0.9, dx * np.sign(ex)))
+                               * (y < ey - 0.004) * ss(1.0, 0.6, np.abs(dx)))
+    m["hl_tired"] = np.clip(tired * face * ti, 0, 1)
+    mole = np.zeros(len(o))
+    for mo in P.SKIN.get("moles", []):
+        rr = float(mo["r_mm"]) / 1000.0
+        d2 = ((x - float(mo["x"])) ** 2 + (z - float(mo["z"])) ** 2) / rr ** 2
+        mole = np.maximum(mole, (y < -0.04) * (1 - ss(0.55, 1.15, np.sqrt(d2))))
+    m["hl_mole"] = np.clip(mole, 0, 1)
     # the lip line (where the lips meet) and the vermilion border
     m["hl_lipline"] = face * band(z, 1.5005, 0.0004, 0.0006) * (1 - ss(0.020, 0.027, ax)) * (y < -0.125)
     # age spots and thread veins (positions only; the material places the blotches)
@@ -110,7 +128,7 @@ def wrinkles(o, a):
     fore = fore * np.clip(np.sin((z - 1.6 + 0.004 * np.sin(x * 60)) / 0.0075 * 2 * math.pi) * 1.6 - 0.95, 0, 1)
     glab = face * band(ax, 0.0055, 0.0008, 0.0012) * ss(1.588, 1.596, z) * (1 - ss(1.607, 1.614, z))
     under = np.zeros(len(o))
-    for ex, ey, ez in C.EYES:
+    for ex, ey, ez in EL.EYES:
         dx = (x - ex) / 0.017
         under += face * band(z, ez - 0.0085 - 0.0015 * dx ** 2, 0.0006, 0.0012) * (np.abs(dx) < 1.0) * (y < ey)
     mari = face * band(ax, 0.031 + 0.004 * (1.497 - z) / 0.025, 0.0010, 0.0016) * ss(1.468, 1.476, z) * (1 - ss(1.492, 1.498, z))

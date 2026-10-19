@@ -8,17 +8,24 @@ notes: >-
 age: 41
 sex: female
 height_m: 1.64
-build: {weight: 0.05, thin: 0.15, age: 0.25}
-face: {nose_length: 0.15, nose_bridge: 0.45, nose_tip: -0.3, nose_droop: -0.45, nose_width: -0.3, cheekbones: 0.75, cheeks: -0.35, jaw: -0.45, chin: 0.35, chin_height: 0.2, chin_width: -0.6, lips: 0.25, lip_upper: -0.4, mouth_width: -0.2, brow: -0.25, eye_hood: 0.25, eye_tilt: 0.4, ears: -0.1, asym: 0.8}
+build: {weight: 0.05, thin: 0.25, age: 0.25}
+# round 5: a specific face, not a pretty default: a long, narrow, slightly bent nose with a high bridge; high
+# cheekbones with hollows under them (lean, tired); a squarer jaw angle and a longer, projecting chin; a thin upper
+# lip, a wider mouth; hooded lids; the left/right difference at the top of the range
+face: {nose_length: 0.3, nose_bridge: 0.65, nose_tip: -0.15, nose_droop: -0.2, nose_width: -0.2, nose_crooked: 0.25, cheekbones: 0.85, cheeks: -0.55, jaw: -0.2, chin: 0.5, chin_height: 0.35, chin_width: -0.4, lips: 0.05, lip_upper: -0.55, lip_protrusion: -0.1, mouth_width: 0.15, brow: -0.1, eye_hood: 0.4, eye_tilt: 0.15, ears: -0.1, ears_out: 0.15, asym: 0.95}
 skin:
   tone: ["#C99A80", "#D3A68C", "#BC8C74"]
-  redness: ["#B8705F", 0.45]
+  redness: ["#B8705F", 0.55]
   lips: ["#A0605A", 0.6]
-  under_eye: ["#8E6A62", 0.4]
-  freckles: 0.3
+  under_eye: ["#7E6068", 0.5]
+  freckles: 0.45
   wrinkles: 0.25
   stubble: none
-  pores: 0.45
+  pores: 0.5
+  tired: 0.6                 # round 5: a working mother of 41 at the end of a school week: tear troughs, darker under the eyes
+  moles:                     # one by the left nasolabial line, a smaller one low on the right cheek
+    - {x: 0.0275, z: 1.522, r_mm: 1.1}
+    - {x: -0.043, z: 1.507, r_mm: 0.7}
 eyes:
   iris: ["#3F4B3C", "#6B7553", "#2A3326"]
 hair:

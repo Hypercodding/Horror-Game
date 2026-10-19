@@ -223,11 +223,20 @@ def skin():
     lipcol = s.mix("MULTIPLY", srgb(lip_c), s.ramp(s.wave(1100.0, "X", distortion=0.6), [(0.3, (0.86, 0.84, 0.84)), (0.7, (1, 1, 1))]), 1.0)
     col = s.mix("MIX", col, lipcol, s.mul(lips, min(1.0, lip_k * 1.15)))
     col = s.mix("MULTIPLY", col, srgb("#5A3430"), s.mul(s.attr("hl_lipline"), 0.85))
-    # eyes: lid crease, lash line, the pink wet inner corner
+    # eyes: lid crease, lash line, the pink wet inner corner. Round 5: the lash line is a soft shadowed band on the
+    # measured margin (game_mesh's lid masks), darker skin with a hint of the lashes' roots - round 4 mixed the brow's
+    # near-black over a 1.4 mm band: a drawn line (the "mannequin rim"). The lower lid's inner edge is wet and pinker
     col = s.mix("MULTIPLY", col, srgb("#94705F"), s.mul(s.attr("hl_crease"), 0.55))
     brows = P.HAIR.get("brows", ["#3B2B22", "#1E1612"])
-    col = s.mix("MIX", col, srgb(brows[1]), s.mul(s.attr("hl_lash"), 0.6))
-    col = s.mix("MIX", col, srgb("#C47A72"), s.mul(s.attr("hl_caruncle"), 0.8))
+    lash = s.attr("hl_lash")
+    col = s.mix("MULTIPLY", col, srgb("#7A5A50"), s.mul(lash, 0.6))
+    col = s.mix("MIX", col, srgb(brows[1]), s.mul(lash, 0.16))
+    wet = s.attr("hl_wet")
+    col = s.mix("MIX", col, s.mix("MULTIPLY", srgb("#E0A8A0"), col, 0.35), s.mul(wet, 0.65))
+    col = s.mix("MIX", col, srgb("#C47A72"), s.mul(s.attr("hl_caruncle"), 0.85))
+    # round 5: tiredness under the eyes (skin.tired: a darker, cooler crescent over the tear trough), moles
+    col = s.mix("MULTIPLY", col, srgb("#A08890"), s.mul(s.attr("hl_tired"), 0.55))
+    col = s.mix("MIX", col, srgb("#5E3E30"), s.math("MINIMUM", s.mul(s.attr("hl_mole"), 1.0), 0.9))
     # stubble: dark dots by density; a moustache as fine strands
     beard = s.attr("hl_beard")
     sc = P.SKIN.get("stubble_colour", ["#3A2E28", "#9D8A80"])
@@ -265,6 +274,8 @@ def skin():
     tz = s.math("MAXIMUM", s.sep(tz)[0], s.mul(s.attr("hl_fore"), 0.8))
     r = s.math("SUBTRACT", s.add(0.62, s.mul(s.math("SUBTRACT", s.noise(40.0, 3, 0.6), 0.5), 0.16)), s.mul(tz, 0.12))
     r = s.math("SUBTRACT", r, s.mul(lips, 0.17))
+    r = s.math("SUBTRACT", r, s.mul(s.attr("hl_wet"), 0.4))                 # round 5: the wet line and the caruncle
+    r = s.math("SUBTRACT", r, s.mul(s.attr("hl_caruncle"), 0.3))
     r = s.add(r, s.mul(hw, 0.2))
     r = s.add(r, s.mul(beard, 0.08))
     r = s.add(r, s.mul(s.math("SUBTRACT", s.noise(500.0, 2, 0.5), 0.5), 0.12))           # pore-scale break-up
@@ -290,31 +301,55 @@ def skin():
 
 
 def eye():
+    """Round 5: an eye that sits IN the head. hl_eyeuv: the eyeball's front projected (x, z) / its radius; hl_eyelid
+    (game_mesh): this eye's measured lid margins in the same units and its side. The upper lid's shadow (soft, from
+    the margin 3-4 mm down), a lighter shadow along the lower lid and into the corners: the white is never a glowing
+    ball. Sclera slightly off-white, warmer and pinker toward the corners, the nose side pink (the caruncle's fold).
+    The iris has depth cues: radial fibres and darker crypts, a lighter collarette, a broad dark limbal ring, the side
+    away from the light brighter (light gathered by the cornea), a soft pupil edge. Roughness: cornea 0.07 (one small
+    catch-light), sclera 0.24 (wet, but no glassy sheen over the whole white; round 4 had 0.05 everywhere)."""
     s = M(f"M_{P.TAG}_Eye")
     x, y, _ = s.sep(s.attr("hl_eyeuv", "Vector"))
+    up, lo, side = s.sep(s.attr("hl_eyelid", "Vector"))
     r = s.math("SQRT", s.add(s.math("POWER", x, 2.0), s.math("POWER", y, 2.0)))
     ang = s.math("ARCTAN2", y, x)
     iris = P.LOOK["eyes"]["iris"]
-    sclera = P.LOOK["eyes"].get("sclera", "#D9CEC4")
-    # radial fibres: noise stretched along the radius
-    fib_co = s.combine(s.mul(ang, 6.0), s.mul(r, 0.6), 0.0)
-    fib = s.noise(9.0, 4, 0.7, coord=fib_co)
-    ir = s.ramp(fib, [(0.35, srgb(iris[2])), (0.5, srgb(iris[0])), (0.68, srgb(iris[1]))])
-    coll = s.ramp(r, [(0.20, (0, 0, 0)), (0.24, (1, 1, 1)), (0.28, (0, 0, 0))])            # lighter collarette
-    ir = s.mix("SCREEN", ir, srgb(iris[1]), s.mul(s.sep(coll)[0], 0.35))
-    limb = s.ramp(r, [(0.36, (0, 0, 0)), (0.42, (1, 1, 1))])                               # dark limbal ring
-    ir = s.mix("MULTIPLY", ir, srgb("#3A2E28"), s.mul(s.sep(limb)[0], 0.7))
-    # sclera: warm toward the corners, faint veins
-    sc = s.ramp(r, [(0.45, srgb(sclera)), (0.8, srgb(sclera)), (0.96, srgb("#CDA898")), (0.995, srgb("#B87A70"))])   # the socket behind: wet pink conjunctiva
+    sclera = P.LOOK["eyes"].get("sclera", "#D2C6BA")
+    # iris: radial fibres (noise stretched along the radius), crypts, collarette, limbal ring
+    fib_co = s.combine(s.mul(ang, 7.0), s.mul(r, 0.8), 0.0)
+    fib = s.noise(11.0, 5, 0.72, coord=fib_co)
+    ir = s.ramp(fib, [(0.32, srgb(iris[2])), (0.5, srgb(iris[0])), (0.7, srgb(iris[1]))])
+    crypt = s.ramp(s.voronoi(18.0, coord=s.combine(s.mul(ang, 3.0), s.mul(r, 9.0), 0.0)), [(0.05, (0.55, 0.55, 0.55)), (0.22, (1, 1, 1))])
+    ir = s.mix("MULTIPLY", ir, crypt, s.mul(s.sep(s.ramp(r, [(0.2, (0, 0, 0)), (0.27, (1, 1, 1)), (0.38, (1, 1, 1)), (0.43, (0, 0, 0))]))[0], 0.6))
+    coll = s.ramp(r, [(0.19, (0, 0, 0)), (0.235, (1, 1, 1)), (0.285, (0, 0, 0))])                # lighter collarette
+    ir = s.mix("SCREEN", ir, srgb(iris[1]), s.mul(s.sep(coll)[0], 0.30))
+    limb = s.ramp(r, [(0.33, (0, 0, 0)), (0.42, (1, 1, 1)), (0.46, (1, 1, 1))])                  # broad limbal ring
+    ir = s.mix("MULTIPLY", ir, srgb("#2A221E"), s.mul(s.sep(limb)[0], 0.8))
+    # the side away from the light is brighter (the cornea gathers light onto the far side of the iris)
+    caus = s.sep(s.ramp(y, [(-0.42, (1, 1, 1)), (-0.05, (0, 0, 0))]))[0]
+    ir = s.mix("SCREEN", ir, srgb(iris[1]), s.mul(caus, 0.22))
+    # sclera: off-white, warmer and pinker toward the corners, faint veins there, the nose side pinker still
+    scl = tuple(v * 0.88 for v in srgb(sclera))
+    ax_ = s.math("ABSOLUTE", x)
+    sc = s.mix("MIX", scl, srgb("#C8A090"), s.mul(s.sep(s.ramp(ax_, [(0.5, (0, 0, 0)), (0.95, (1, 1, 1))]))[0], 0.55))
     vein = s.ramp(s.voronoi(14.0, feature="DISTANCE_TO_EDGE"), [(0.0, (1, 1, 1)), (0.03, (0, 0, 0))])
-    sc = s.mix("MIX", sc, srgb("#B86A62"), s.mul(s.mul(s.math("SUBTRACT", 1.0, s.sep(vein)[0]), s.sep(s.ramp(r, [(0.55, (0, 0, 0)), (0.95, (1, 1, 1))]))[0]), 0.35))
-    col = s.mix("MIX", sc, ir, s.sep(s.ramp(r, [(0.43, (1, 1, 1)), (0.47, (0, 0, 0))]))[0])
-    col = s.mix("MIX", col, srgb("#050404"), s.sep(s.ramp(r, [(0.15, (1, 1, 1)), (0.175, (0, 0, 0))]))[0])   # pupil
-    # the upper lid and lashes shade the top of the eyeball; the lower edge a little too (no glowing white ball)
-    shade = s.sep(s.ramp(y, [(-0.85, (0.82, 0.82, 0.82)), (-0.5, (1, 1, 1)), (0.15, (1, 1, 1)), (0.6, (0.62, 0.62, 0.62)), (0.9, (0.66, 0.66, 0.66)), (0.97, (1, 1, 1))]))[0]
-    col = s.mix("MULTIPLY", col, srgb("#9A8478"), s.mul(s.math("SUBTRACT", 1.0, shade), 1.6))
+    sc = s.mix("MIX", sc, srgb("#B86A62"), s.mul(s.mul(s.math("SUBTRACT", 1.0, s.sep(vein)[0]), s.sep(s.ramp(ax_, [(0.55, (0, 0, 0)), (0.95, (1, 1, 1))]))[0]), 0.28))
+    nose = s.sep(s.ramp(s.mul(x, s.mul(side, -1.0)), [(0.62, (0, 0, 0)), (0.9, (1, 1, 1))]))[0]   # + toward the nose
+    sc = s.mix("MIX", sc, srgb("#C47A72"), s.mul(nose, 0.6))
+    col = s.mix("MIX", sc, ir, s.sep(s.ramp(r, [(0.44, (1, 1, 1)), (0.47, (0, 0, 0))]))[0])
+    col = s.mix("MIX", col, srgb("#060505"), s.sep(s.ramp(r, [(0.14, (1, 1, 1)), (0.175, (0, 0, 0))]))[0])   # pupil
+    # shadows: under the upper lid (from the margin ~0.3 of the radius down), along the lower lid, into the corners
+    du = s.math("SUBTRACT", up, y)                    # 0 at the upper margin, + below it
+    sh_up = s.sep(s.ramp(du, [(-0.02, (1, 1, 1)), (0.06, (0.72, 0.72, 0.72)), (0.30, (0, 0, 0))]))[0]
+    dl = s.math("SUBTRACT", y, lo)                    # 0 at the lower margin, + above it
+    sh_lo = s.sep(s.ramp(dl, [(-0.02, (1, 1, 1)), (0.12, (0, 0, 0))]))[0]
+    sh_c = s.sep(s.ramp(ax_, [(0.45, (0, 0, 0)), (0.9, (1, 1, 1))]))[0]
+    shade = s.math("MAXIMUM", s.math("MAXIMUM", s.mul(sh_up, 0.68), s.mul(sh_lo, 0.32)), s.mul(sh_c, 0.38))
+    col = s.mix("MULTIPLY", col, srgb("#6E5A52"), shade)
     s.L(col, s.b.inputs["Base Color"])
-    s.rough(0.05)
+    s.rough(s.sep(s.ramp(r, [(0.45, (0.07, 0.07, 0.07)), (0.5, (0.24, 0.24, 0.24))]))[0])
+    if "Specular IOR Level" in s.b.inputs:
+        s.b.inputs["Specular IOR Level"].default_value = 0.5
     return s.m
 
 
