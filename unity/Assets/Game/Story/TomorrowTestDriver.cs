@@ -88,6 +88,39 @@ namespace HollowLaws.Game.Story
         private static OfficeMenu Office => FindAnyObjectByType<OfficeMenu>();
 
         /// <summary>After a teleport or the jump: the target floor and its neighbours are in (HarrowStreamer.Expect).</summary>
+        /// <summary>
+        /// -uneasesoak: about 7 minutes in Tomorrow before any clue is read, moving between the rooms the unease layer
+        /// uses (the lamp corridors, 2B's kitchen beat, 3D's hall beat, flats beside a lit room), so the scheduler's
+        /// quiet start passes and incidents fire on a device. A screenshot a second after each one. Never a check:
+        /// incidents are seeded per run and may legitimately hold.
+        /// </summary>
+        private IEnumerator Soak(StoryStage stage)
+        {
+            var rooms = new[] { "room.2_corridor", "room.lobby", "room.2b_hall", "room.2b_kitchen", "room.2_corridor", "room.3d_hall",
+                                "room.3_corridor", "room.2b_living", "room.2a_living", "room.2_corridor", "room.1_corridor", "room.lobby",
+                                "room.2b_kitchen", "room.2_corridor" };
+            float until = Time.realtimeSinceStartup + 420f;
+            int shot = 0, seen = _unease.Count;
+            Log("unease soak: 7 minutes in Tomorrow before the clues");
+            for (int i = 0; Time.realtimeSinceStartup < until; i++)
+            {
+                stage.TeleportTo(rooms[i % rooms.Length]);
+                yield return WaitForStreamer();
+                float stay = Time.realtimeSinceStartup + 30f;
+                while (Time.realtimeSinceStartup < stay)
+                {
+                    if (_unease.Count > seen)
+                    {
+                        seen = _unease.Count;
+                        yield return new WaitForSecondsRealtime(1f);
+                        yield return Shot("unease_" + (++shot));
+                    }
+                    yield return new WaitForSecondsRealtime(0.25f);
+                }
+            }
+            Log($"unease soak done: {_unease.Count} fired");
+        }
+
         private static IEnumerator WaitForStreamer()
         {
             yield return null;
@@ -144,6 +177,7 @@ namespace HollowLaws.Game.Story
             yield return Shot("tomorrow_title");
             stage.Invulnerable(true);
             var m = stage.Match;
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-uneasesoak") >= 0) yield return Soak(stage);
             bool firstCard = true;
             foreach (var room in new[] { "room.2b_kitchen", "room.2b_living", "room.2b_bedroom", "room.lobby", "room.laundry", "room.2_stair", "room.3d_darkroom" })
             {

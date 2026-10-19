@@ -13,10 +13,12 @@ files="/sdcard/Android/data/$APP_ID/files"
 adb shell am force-stop "$APP_ID"
 adb shell "rm -f $files/tomorrow_shell_*.png $files/tomorrow_shell.json" || true
 adb logcat -c
-adb shell "am start -n $APP_ID/com.unity3d.player.UnityPlayerGameActivity -e unity '-tomorrowtest'" >/dev/null
+# UNEASE_SOAK=1: stay ~7 min in Tomorrow first so the scare layer fires (screens tomorrow_shell_unease_*)
+args="-tomorrowtest"; [ "${UNEASE_SOAK:-0}" = 1 ] && args="-tomorrowtest -uneasesoak"
+adb shell "am start -n $APP_ID/com.unity3d.player.UnityPlayerGameActivity -e unity '$args'" >/dev/null
 echo "running -tomorrowtest ..."
 verdict=""
-for _ in $(seq 1 300); do
+for _ in $(seq 1 $([ "${UNEASE_SOAK:-0}" = 1 ] && echo 600 || echo 300)); do
   sleep 2
   verdict=$(adb logcat -d -s Unity:V | grep -aoE "\[TomorrowTest\] (PASS|FAIL \([0-9]+\)): [0-9]+/[0-9]+ checks" | tail -1 || true)
   [ -n "$verdict" ] && break
@@ -27,5 +29,5 @@ adb pull "$files/." "$out/raw" >/dev/null 2>&1 || true
 mv "$out"/raw/tomorrow_shell_* "$out"/ 2>/dev/null || true
 rm -rf "$out/raw"
 ls "$out" | head -40
-echo "${verdict:-no verdict in 10 minutes (see $out/log.txt)}"
+echo "${verdict:-no verdict in time (see $out/log.txt)}"
 [[ "$verdict" == *PASS* ]]
