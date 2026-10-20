@@ -204,7 +204,7 @@ namespace HollowLaws.Game.Story
                     if (m.LeadState(i) == (pass == 0 ? LeadStatus.Done : LeadStatus.Failed)) _order.Add(i);
             int known = 0;
             for (int i = 0; i < m.Leads.Leads.Count; i++) if (m.LeadKnown(i)) known++;
-            _head.text = known == 0 ? "NOTEBOOK  ·  NOTHING FROM TOMORROW" : "NOTEBOOK  ·  " + _ranked.Count + " OPEN  ·  MOST URGENT FIRST";
+            _head.text = known == 0 ? "NOTEBOOK  ·  NOTHING FROM TOMORROW" : "NOTEBOOK  ·  " + _ranked.Count + " OPEN  ·  WHAT TO DO NEXT AT THE TOP";
             _body.text = known == 0 ? "You brought nothing back from the scene. Talk to people; the porter knows everyone." : "";
             for (int i = 0; i < _rows.Count; i++)
             {
