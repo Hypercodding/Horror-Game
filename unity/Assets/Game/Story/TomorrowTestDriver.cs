@@ -177,7 +177,7 @@ namespace HollowLaws.Game.Story
             yield return Shot("tomorrow_title");
             stage.Invulnerable(true);
             var m = stage.Match;
-            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-uneasesoak") >= 0) yield return Soak(stage);
+            if (HollowLaws.Game.Perf.LaunchOptions.Has("-tomorrowsoak")) yield return Soak(stage);   // one token: am start passes the unity extra as one argument
             bool firstCard = true;
             foreach (var room in new[] { "room.2b_kitchen", "room.2b_living", "room.2b_bedroom", "room.lobby", "room.laundry", "room.2_stair", "room.3d_darkroom" })
             {

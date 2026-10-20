@@ -14,7 +14,8 @@ adb shell am force-stop "$APP_ID"
 adb shell "rm -f $files/tomorrow_shell_*.png $files/tomorrow_shell.json" || true
 adb logcat -c
 # UNEASE_SOAK=1: stay ~7 min in Tomorrow first so the scare layer fires (screens tomorrow_shell_unease_*)
-args="-tomorrowtest"; [ "${UNEASE_SOAK:-0}" = 1 ] && args="-tomorrowtest -uneasesoak"
+args="-tomorrowtest"; [ "${UNEASE_SOAK:-0}" = 1 ] && args="-tomorrowsoak"
+adb logcat -G 16M >/dev/null 2>&1 || true            # a 10-minute run overflows the default log buffer
 adb shell "am start -n $APP_ID/com.unity3d.player.UnityPlayerGameActivity -e unity '$args'" >/dev/null
 echo "running -tomorrowtest ..."
 verdict=""

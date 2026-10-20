@@ -100,7 +100,7 @@ namespace HollowLaws.Game.Office
             // (every other test starts in the map and missed the loader breaking after the office unloads)
             if (HollowLaws.Game.Perf.LaunchOptions.Has("-flowtest")) Invoke(nameof(GoTutorial), 2f);
             // -tomorrowtest: the story mode's own path, office -> drawer -> Tomorrow -> home -> Today -> Deadline -> home
-            if (HollowLaws.Game.Perf.LaunchOptions.Has("-tomorrowtest")) HollowLaws.Game.Story.TomorrowTestDriver.Ensure();
+            if (HollowLaws.Game.Perf.LaunchOptions.Has("-tomorrowtest") || HollowLaws.Game.Perf.LaunchOptions.Has("-tomorrowsoak")) HollowLaws.Game.Story.TomorrowTestDriver.Ensure();
             // back from a story stage: what came back (the evidence, or the paper and the voicemail) before anything else
             bool storyHome = _story.OnArrive();
             if (storyHome)
