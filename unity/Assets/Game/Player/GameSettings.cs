@@ -8,7 +8,7 @@ namespace HollowLaws.Game.Player
     public sealed class GameSettings
     {
         public const string Key = "hl.settings.v1";
-        public const int CurrentVersion = 3;
+        public const int CurrentVersion = 4;
 
         [Tooltip("Settings layout version (2: faster look, PUBG-style sprint). 0 = saved before versions existed.")]
         public int version;
@@ -33,6 +33,10 @@ namespace HollowLaws.Game.Player
         public bool haptics = true;
         [Tooltip("Master volume 0..1.")]
         public float volume = 1f;
+        [Tooltip("The recorded voices of the story's people and calls, 0..1 (under the master volume).")]
+        public float voiceVolume = 1f;
+        [Tooltip("Spoken lines also show as text (accessibility). On by default.")]
+        public bool subtitles = true;
 
         public static GameSettings Load()
         {
@@ -49,6 +53,12 @@ namespace HollowLaws.Game.Player
                 // v3: the sprint marker sits further above the stick (owner: "should have more gap"); opacity is new
                 s.sprintPull = 1.65f;
                 if (s.controlsOpacity <= 0f) s.controlsOpacity = 0.55f;
+            }
+            if (s.version < 4)
+            {
+                // v4: recorded voices: their own volume, and subtitles (on unless the player turns them off)
+                s.voiceVolume = 1f;
+                s.subtitles = true;
             }
             s.version = CurrentVersion;
             s.Clamp();
@@ -72,6 +82,7 @@ namespace HollowLaws.Game.Player
             sprintPull = Mathf.Clamp(sprintPull, 1.3f, 2.2f);
             controlsOpacity = Mathf.Clamp(controlsOpacity, 0.15f, 1f);
             volume = Mathf.Clamp01(volume);
+            voiceVolume = Mathf.Clamp01(voiceVolume);
             fieldOfView = Mathf.Clamp(fieldOfView, 55f, 90f);
             brightness = Mathf.Clamp(brightness, -1f, 1.5f);
             graphicsTier = Mathf.Clamp(graphicsTier, -1, 3);

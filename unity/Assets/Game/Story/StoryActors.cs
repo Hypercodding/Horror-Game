@@ -55,12 +55,25 @@ namespace HollowLaws.Game.Story
             return b.Root;
         }
 
+        /// <summary>The person's real body (null for a stand-in or someone not made yet): their head speaks their lines.</summary>
+        public HollowLaws.Game.People.PersonView ViewOf(string id) => id != null && _people.TryGetValue(id, out var b) ? b.View : null;
+
         // ---------------------------------------------------------------- a conversation (the dialogue card)
 
         private string _talkTo;
         private DialogueBeatDef _beat;
         private float _talkFrom, _talkUntil = -1f;
-        private bool _talkOpen;
+        private bool _talkOpen, _voiced;
+        private HollowLaws.Game.Audio.Voice.VoicePlayer _voice;
+
+        /// <summary>The mouth moves while the line is said: for a recorded line exactly while it plays (VoicePlayer), for a
+        /// line with no recording while the card is up (the old rhythm).</summary>
+        private bool Mouth(string personId)
+        {
+            if (!_voiced) return true;
+            if (_voice == null && TryGetComponent<HollowLaws.Game.Audio.Voice.VoicePlayer>(out var v)) _voice = v;
+            return _voice != null && _voice.Speaking(personId);
+        }
 
         /// <summary>
         /// A dialogue card opened on this person (StoryHud): they play the line's beat (data: <c>beat</c>, the part of its
@@ -68,8 +81,9 @@ namespace HollowLaws.Game.Story
         /// something first (glance_at, glance_s) or about them, make a face; then they turn to the Warden, look them in
         /// the eye and talk (PersonView.Focus / SetTalking).
         /// </summary>
-        public void BeginTalk(string personId, DialogueBeatDef beat)
+        public void BeginTalk(string personId, DialogueBeatDef beat, bool voiced = false)
         {
+            _voiced = voiced;
             if (_talkTo != null && _talkTo != personId) StopTalk();
             _talkTo = personId;
             _beat = beat;
@@ -79,9 +93,10 @@ namespace HollowLaws.Game.Story
         }
 
         /// <summary>The card closed: they go on talking for <paramref name="seconds"/> (their reply), then let you go.</summary>
-        public void EndTalk(float seconds)
+        public void EndTalk(float seconds, bool voiced = false)
         {
             if (_talkTo == null) return;
+            _voiced = voiced;
             _talkOpen = false;
             _talkUntil = Time.time + Mathf.Max(0f, seconds);
         }
@@ -114,6 +129,7 @@ namespace HollowLaws.Game.Story
                 // still busy with what they were doing: no turn, no eyes on you yet, the face already
                 if (b.View.Focused) b.View.Unfocus();
                 b.View.SetFace(face);
+                if (_voiced) b.View.SetTalking(Mouth(_talkTo));       // a recorded line is said while they finish what they do
                 return;
             }
             if (t < late + glance)
@@ -128,11 +144,11 @@ namespace HollowLaws.Game.Story
                     look = from + Quaternion.Euler(0f, 70f, 0f) * new Vector3(to.x, 0f, to.z).normalized * 3f + Vector3.up * 1.5f;
                 }
                 b.View.Focus(look, face);
-                b.View.SetTalking(false);
+                b.View.SetTalking(_voiced && Mouth(_talkTo));
                 return;
             }
             b.View.Focus(cam.transform.position, face);
-            b.View.SetTalking(true);
+            b.View.SetTalking(Mouth(_talkTo));
         }
 
         /// <summary>

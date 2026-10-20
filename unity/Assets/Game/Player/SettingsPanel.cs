@@ -5,7 +5,7 @@ using UnityEngine.UI;
 namespace HollowLaws.Game.Player
 {
     /// <summary>
-    /// The settings screen: a dark card with two columns (Controls, Display), thin sliders with an amber fill,
+    /// The settings screen: a dark card with two columns (Controls and Graphics; Display and Sound), thin sliders with an amber fill,
     /// pill switches, and a brightness calibration patch. Built in code.
     /// </summary>
     public static class SettingsPanel
@@ -16,7 +16,7 @@ namespace HollowLaws.Game.Player
             var shade = Ui.Img("Settings", canvas, null, new Color(0f, 0f, 0f, 0.72f), stretch: true);
             shade.GetComponent<Image>().raycastTarget = true;
             var card = Ui.Img("Card", shade, hud.RoundedSprite, new Color(0.07f, 0.08f, 0.09f, 0.97f), sliced: true);
-            Ui.Anchor(card, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1560, 900));
+            Ui.Anchor(card, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1560, 960));
             var title = Ui.Label("Title", card, font, "Settings", 52, TextAnchor.MiddleLeft, Color.white);
             Ui.Anchor((RectTransform)title.transform, new Vector2(0, 1), new Vector2(330, -70), new Vector2(520, 70));
 
@@ -25,19 +25,20 @@ namespace HollowLaws.Game.Player
             {
                 var l = Ui.Label(text, card, font, text.ToUpperInvariant(), 22, TextAnchor.MiddleLeft, WardenHud.Amber);
                 Ui.Anchor((RectTransform)l.transform, new Vector2(0, 1), new Vector2(x + 330, y), new Vector2(660, 30));
-                y -= 54;
+                y -= 50;
             }
             void Row(float x, ref float y, string label, float min, float max, float value, Action<float> set, string fmt)
             {
                 Slider(hud, card, label, new Vector2(x, y), min, max, value, set, fmt);
-                y -= 86;
+                y -= 80;
             }
             void Switch(float x, ref float y, string label, bool value, Action<bool> set)
             {
                 Toggle(hud, card, label, new Vector2(x, y), value, set);
-                y -= 76;
+                y -= 70;
             }
 
+            // left: how you move and look (the gyro is a way to look), then the graphics tier
             Section("Controls", 70, ref yl);
             Row(70, ref yl, "Look sensitivity", 60, 900, s.lookSensitivity, v => s.lookSensitivity = v, "0");
             Row(70, ref yl, "Controls opacity", 0.15f, 1f, s.controlsOpacity, v => { s.controlsOpacity = v; hud.ApplyVisualSettings(s); }, "0%");
@@ -45,6 +46,8 @@ namespace HollowLaws.Game.Player
             Row(70, ref yl, "Sprint distance", 1.3f, 2.2f, s.sprintPull, v => s.sprintPull = v, "0.00");
             Switch(70, ref yl, "Invert look", s.invertY, v => s.invertY = v);
             Switch(70, ref yl, "Vibration", s.haptics, v => s.haptics = v);
+            Switch(70, ref yl, "Gyro look", s.gyroEnabled, v => s.gyroEnabled = v);
+            Row(70, ref yl, "Gyro sensitivity", 0.2f, 3f, s.gyroSensitivity, v => s.gyroSensitivity = v, "0.0");
             Section("Graphics", 70, ref yl);
             Choice(hud, card, "Quality", new Vector2(70, yl), s.graphicsTier, v =>
             {
@@ -53,8 +56,9 @@ namespace HollowLaws.Game.Player
                 QualitySettings.SetQualityLevel(Mathf.Clamp(tier, 0, QualitySettings.names.Length - 1), true);
                 Application.targetFrameRate = HollowLaws.Game.Perf.DeviceTier.FrameRate(tier);
             });
-            yl -= 86;
+            yl -= 80;
 
+            // right: what you see, then what you hear
             Section("Display", 820, ref yr);
             Row(820, ref yr, "Field of view", 55, 90, s.fieldOfView, v => { s.fieldOfView = v; hud.ApplyVisualSettings(s); }, "0");
             Row(820, ref yr, "Brightness", -1f, 1.5f, s.brightness, v => { s.brightness = v; hud.ApplyVisualSettings(s); }, "+0.00;-0.00");
@@ -66,9 +70,12 @@ namespace HollowLaws.Game.Player
             Ui.Anchor((RectTransform)hint.transform, new Vector2(0, 1), new Vector2(820 + 520, yr - 60), new Vector2(380, 120));
             hint.horizontalOverflow = HorizontalWrapMode.Wrap;
             yr -= 170;
+            Section("Sound", 820, ref yr);
             Row(820, ref yr, "Volume", 0f, 1f, s.volume, v => { s.volume = v; hud.ApplyVisualSettings(s); }, "0%");
-            Switch(820, ref yr, "Gyro look", s.gyroEnabled, v => s.gyroEnabled = v);
-            Row(820, ref yr, "Gyro sensitivity", 0.2f, 3f, s.gyroSensitivity, v => s.gyroSensitivity = v, "0.0");
+            // the recorded voices of the story's people and calls, under the master volume
+            Row(820, ref yr, "Voices", 0f, 1f, s.voiceVolume, v => { s.voiceVolume = v; hud.ApplyVisualSettings(s); }, "0%");
+            // spoken lines as text too (accessibility); dialogue cards always show their words
+            Switch(820, ref yr, "Subtitles", s.subtitles, v => { s.subtitles = v; hud.ApplyVisualSettings(s); });
             // voice chat with friends: on asks the system for the microphone (never asked at a match's start)
             Switch(820, ref yr, "Voice chat (mic)", VoiceConsent.Allowed, v => { if (v) VoiceConsent.Allow(); else VoiceConsent.Decline(); });
 

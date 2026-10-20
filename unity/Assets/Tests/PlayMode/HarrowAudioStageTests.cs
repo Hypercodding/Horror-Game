@@ -157,8 +157,8 @@ namespace HollowLaws.Tests
             Assert.AreEqual("ph_bell_ring_once", audio.LastClip, "the first line is the bell (sound.phone_ring)");
             Assert.IsTrue(audio.BedPlaying, "rain on the line under the call");
             menu.Story.NextLine();                                      // (Rain on the line. Someone breathing.)
-            menu.Story.NextLine();                                      // her first line: a radio-style line sound, no words
-            Assert.That(audio.LastClip, Does.StartWith("ph_voice_close_"));
+            menu.Story.NextLine();                                      // her first line: now her recorded voice down the line
+            Assert.That(audio.LastClip, Does.StartWith("call.case1.opening."), "the sister's first line is her recorded voice");
             for (int i = 0; i < 20 && menu.Story.CallPlaying; i++) menu.Story.NextLine();
             yield return null;
             Assert.IsFalse(audio.BedPlaying, "the line goes when the call ends");

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Globalization;
+using HollowLaws.Game.Audio.Voice;
 using HollowLaws.Game.Player;
 using HollowLaws.Sim.Core;
 using HollowLaws.Sim.Model;
@@ -19,6 +20,10 @@ namespace HollowLaws.Game.Story
     /// Text changes only when what it shows changed, and the objective and the prompts' candidates are rebuilt only when
     /// the story's state changes (<see cref="Signature"/>: the minute, the stage, a new event, who is in which room and in
     /// reach), so a steady frame allocates nothing (audit L1).
+    /// Spoken lines carry their voice id (data: <c>id</c>): a person's line is said by their recorded voice from their head
+    /// as its subtitle shows (<see cref="VoicePlayer"/>), the dialogue card's line as the card opens and the reply as the
+    /// choice is made; the subtitle stays for the recording and is hidden when the player turns Subtitles off (the card
+    /// keeps its words). A line with no recording (the player's own) is text only.
     /// </summary>
     public sealed class StoryHud : MonoBehaviour
     {
@@ -58,6 +63,9 @@ namespace HollowLaws.Game.Story
         private string _hintSource;
         private int _engageMinute = -1;
         private int _clockMinute = -1;
+        private VoicePlayer _voice;
+        /// <summary>The spoken line showing (or being said, subtitles off) holds the queue until then.</summary>
+        private float _sayUntil;
 
         // WAIT (Today): a round clock button bottom right, a caption under it ("WAIT", online "WAITING 1/3"), a small choice
         private RectTransform _wait, _waitChoice;
@@ -139,7 +147,11 @@ namespace HollowLaws.Game.Story
         {
             if (font == null) font = stage.hud != null && stage.hud.font != null ? stage.hud.font : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             _rounded = HudSprites.RoundedRect(96, 28);
+            if (!TryGetComponent(out _voice)) _voice = gameObject.AddComponent<VoicePlayer>();
             Build();
+            var hunt = gameObject.AddComponent<StoryHuntLines>();
+            hunt.stage = stage;
+            hunt.hud = this;
             stage.EventRaised += OnEvent;
             var m = stage.Match;
             // a stage opens under plain black until its floors are in (emulator QA 2026-10-18: Today's title faded up over
@@ -798,7 +810,8 @@ namespace HollowLaws.Game.Story
             Ui.Anchor((RectTransform)_cardBody.transform, new Vector2(0.5f, 1f), new Vector2(0, -170), new Vector2(980, 190));
             _cardHead.text = a.Def.Name.ToUpperInvariant();
             _cardBody.text = "“" + line.Line + "”";            // what they do (line.Action) is played, never printed
-            if (actors != null) actors.BeginTalk(personId, line.Beat);
+            float said = Voice(line.Id, personId, VoiceKind.InPerson);   // the card's words are always shown
+            if (actors != null) actors.BeginTalk(personId, line.Beat, said > 0f);
             for (int i = 0; i < _choices.Count; i++)
             {
                 bool on = i < line.Choices.Count;
@@ -817,15 +830,21 @@ namespace HollowLaws.Game.Story
             {
                 stage.Command(new StoryCommand(StoryCommandKind.Talk, stage.LocalId, a.Id, line.Choices[i].Id));
                 var reply = line.Choices[i].Reply;
-                if (!string.IsNullOrEmpty(reply)) Say(First(a.Def.Name), reply);
-                if (actors != null) actors.EndTalk(string.IsNullOrEmpty(reply) ? 0.5f : Mathf.Clamp(reply.Length * 0.06f, 2.2f, 5f));
+                // their answer follows at once, in their voice (it cuts what is left of their line), before anything queued
+                float said = string.IsNullOrEmpty(reply) ? 0f : SayNow(First(a.Def.Name), reply, line.Id + "." + line.Choices[i].Id, a.Id, VoiceKind.InPerson);
+                if (actors != null) actors.EndTalk(said > 0f ? said + 0.2f : string.IsNullOrEmpty(reply) ? 0.5f : Mathf.Clamp(reply.Length * 0.06f, 2.2f, 5f), said > 0f);
+                _talkingTo = null;                                   // answered: closing the card must not cut the reply
             }
             CloseCard();
         }
 
         public void CloseCard()
         {
-            if (_talkingTo != null && actors != null) actors.EndTalk(0.6f);     // walked off without answering
+            if (_talkingTo != null)
+            {
+                if (actors != null) actors.EndTalk(0.6f);                         // walked off without answering
+                if (_voice != null) _voice.Stop(_talkingTo);                      // and their line stops with the card
+            }
             _modal.gameObject.SetActive(false);
             _talkingTo = null;
         }
@@ -863,7 +882,7 @@ namespace HollowLaws.Game.Story
                     else Toast(NameOf(e.Actor) + " found something.");
                     break;
                 case "understood_too_much":
-                    if (m.Scenario.Def.Understood.Count > 0) foreach (var l in m.Scenario.Def.Understood) Say(l.Who, l.Text);
+                    if (m.Scenario.Def.Understood.Count > 0) foreach (var l in m.Scenario.Def.Understood) Say(l.Who, l.Text, l.Id, PersonNamed(m, l.Who));
                     else Toast("The street door buzzes. Someone is climbing the stairs.", 5f);
                     break;
                 case "echo": Say("", "(" + Caption(m, e.Detail) + ")"); break;
@@ -871,7 +890,7 @@ namespace HollowLaws.Game.Story
                 case "intervention":
                     Toast((e.Actor == stage.LocalId ? "Done: " : NameOf(e.Actor) + ": ") + InterventionName(m, e.Detail));
                     int ii = m.Scenario.InterventionIndex(e.Detail ?? "");
-                    if (ii >= 0 && e.Actor == stage.LocalId) foreach (var l in m.Scenario.Def.Interventions[ii].Lines) if (l.At == null) Say(l.Who, l.Text);
+                    if (ii >= 0 && e.Actor == stage.LocalId) foreach (var l in m.Scenario.Def.Interventions[ii].Lines) if (l.At == null) Say(l.Who, l.Text, l.Id, PersonNamed(m, l.Who));
                     break;
                 case "engage":
                     Toast(e.Actor == stage.LocalId ? "You keep them talking. Stay close." : NameOf(e.Actor) + " is keeping someone talking.");
@@ -893,7 +912,7 @@ namespace HollowLaws.Game.Story
                         // ended early (walked away, the jump): the release line if the case has one
                         int ri = m.Scenario.InterventionIndex((e.Detail ?? "").Split(' ')[0]);
                         var rel = ri >= 0 ? m.Scenario.Def.Interventions[ri].ReleaseLine : null;
-                        if (rel != null && e.Detail != null && !e.Detail.EndsWith(" window")) Say(rel.Who, rel.Text);
+                        if (rel != null && e.Detail != null && !e.Detail.EndsWith(" window")) Say(rel.Who, rel.Text, rel.Id, PersonNamed(m, rel.Who));
                         else Toast("The conversation ends.");
                     }
                     break;
@@ -917,7 +936,7 @@ namespace HollowLaws.Game.Story
                         var parts = e.Detail.Split(' ');
                         if (parts.Length >= 3 && int.TryParse(parts[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out var from)
                             && int.TryParse(parts[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out var to))
-                            Toast(First(m.Person(e.Actor).Def.Name) + (to > from ? " seems to warm to you." : " goes cold."), 2.5f);
+                            Say("", First(m.Person(e.Actor).Def.Name) + (to > from ? " seems to warm to you." : " goes cold."));   // after their reply
                     }
                     break;
                 case "noticed":
@@ -925,9 +944,9 @@ namespace HollowLaws.Game.Story
                     {
                         var who = m.Person(e.Actor);
                         string room = e.Detail.Substring(stage.LocalId.Length + 1);
-                        string says = null;
-                        foreach (var rule in who.Def.OnNotice) if (rule.Says != null && rule.Rooms.Contains(room)) { says = rule.Says; break; }
-                        if (says != null) Say(First(who.Def.Name), says);
+                        string says = null, sayId = null;
+                        foreach (var rule in who.Def.OnNotice) if (rule.Says != null && rule.Rooms.Contains(room)) { says = rule.Says; sayId = rule.Id; break; }
+                        if (says != null) Say(First(who.Def.Name), says, sayId, who.Id);
                         else Toast(First(who.Def.Name) + " has seen you.", 2.5f);
                     }
                     break;
@@ -1002,10 +1021,10 @@ namespace HollowLaws.Game.Story
                 // the ring is heard from the lobby, through the floors (HarrowCueAudio muffles it by distance)
                 var cues = stage.GetComponent<HollowLaws.Game.Audio.Harrow.HarrowCueAudio>();
                 if (cues != null && stuck != null && !string.IsNullOrEmpty(stuck.Stuck.PhoneCue)) cues.PlayCue(stuck.Stuck.PhoneCue);
-                Say("", "(Down in the lobby the porter's telephone rings. Then " + who + "'s voice, up the stairwell.)");
-                Say(who + ", below", line.Text);
+                // the ring is the cue above; then Ade himself calls it up the stairwell, from where he stands (no stage text)
+                Say(who + ", below", line.Text, line.Id, stuck != null ? stuck.Stuck.Person : null);
             }
-            else Say(who, line.Text);
+            else Say(who, line.Text, line.Id, stuck != null ? stuck.Stuck.Person : null);
         }
 
         /// <summary>While this Warden keeps someone talking (an engage), what they say at each story minute.</summary>
@@ -1016,7 +1035,7 @@ namespace HollowLaws.Game.Story
                 if (en.PlayerId != stage.LocalId) continue;
                 var iv = m.Scenario.Def.Interventions[en.Intervention];
                 string clock = m.Clock;
-                foreach (var l in iv.Lines) if (l.At == clock) Say(l.Who, l.Text);
+                foreach (var l in iv.Lines) if (l.At == clock) Say(l.Who, l.Text, l.Id, PersonNamed(m, l.Who));
             }
         }
 
@@ -1071,20 +1090,62 @@ namespace HollowLaws.Game.Story
             return s.Replace('_', ' ');
         }
 
-        private readonly Queue<string> _subtitles = new Queue<string>();
+        /// <summary>A subtitle waiting its turn, and the voice that says it (id null: words only).</summary>
+        private struct Spoken
+        {
+            public string Text, Id, Speaker;
+            public VoiceKind Kind;
+        }
 
-        /// <summary>A spoken line or a sound as a subtitle, queued after the ones showing.</summary>
-        public void Say(string who, string text)
+        private readonly Queue<Spoken> _subtitles = new Queue<Spoken>();
+
+        /// <summary>A spoken line or a sound as a subtitle, queued after the ones showing. lineId: its voice (data `id`), said
+        /// by speaker (a person id: from their head; Telephone: down a line) when its turn comes.</summary>
+        public void Say(string who, string text, string lineId = null, string speaker = null, VoiceKind kind = VoiceKind.InPerson)
         {
             if (string.IsNullOrEmpty(text)) return;
-            _subtitles.Enqueue(string.IsNullOrEmpty(who) ? text : who + ":  " + text);
+            _subtitles.Enqueue(new Spoken { Text = string.IsNullOrEmpty(who) ? text : who + ":  " + text, Id = lineId, Speaker = speaker, Kind = kind });
         }
 
         private void LateUpdate()
         {
-            if (_subtitles.Count == 0 || Time.unscaledTime < _toastUntil - 0.2f) return;
-            var line = _subtitles.Dequeue();
-            Toast(line, Mathf.Clamp(line.Length * 0.06f, 2.2f, 5f));
+            float now = Time.unscaledTime;
+            if (_subtitles.Count == 0 || now < _toastUntil - 0.2f || now < _sayUntil - 0.2f) return;
+            var l = _subtitles.Dequeue();
+            Show(l.Text, l.Id, l.Speaker, l.Kind);
+        }
+
+        /// <summary>Say a line now, past the queue (a reply to the choice just made); its seconds of recording, or 0.</summary>
+        private float SayNow(string who, string text, string lineId, string speaker, VoiceKind kind) =>
+            Show(string.IsNullOrEmpty(who) ? text : who + ":  " + text, lineId, speaker, kind);
+
+        /// <summary>The voice (if recorded) and the subtitle (unless Subtitles is off and the voice says it); returns the
+        /// recording's seconds, 0 for words only.</summary>
+        private float Show(string text, string lineId, string speaker, VoiceKind kind)
+        {
+            float said = Voice(lineId, speaker, kind);
+            float seconds = said > 0f ? Mathf.Max(said + 0.3f, 2f) : Mathf.Clamp(text.Length * 0.06f, 2.2f, 5f);
+            if (said <= 0f || VoiceSettings.Subtitles) Toast(text, seconds);
+            _sayUntil = Time.unscaledTime + seconds;
+            return said;
+        }
+
+        /// <summary>Play a line's recording from its speaker (their body's head; a stand-in's root), 0 when it has none.</summary>
+        private float Voice(string lineId, string speaker, VoiceKind kind)
+        {
+            if (_voice == null || string.IsNullOrEmpty(lineId)) return 0f;
+            var view = actors != null && kind == VoiceKind.InPerson ? actors.ViewOf(speaker) : null;
+            Transform at = null;
+            if (view == null && actors != null && kind == VoiceKind.InPerson && speaker != null) at = actors.BodyOf(speaker, out _);
+            return _voice.Play(lineId, speaker ?? "", kind, view, at);
+        }
+
+        /// <summary>The person a line's `who` names ("Irene Vale" -> person.irene_vale), or null ("You", a sound).</summary>
+        private static string PersonNamed(StoryMatch m, string who)
+        {
+            if (string.IsNullOrEmpty(who)) return null;
+            foreach (var p in m.Scenario.Def.People) if (p.Name == who) return p.Id;
+            return null;
         }
 
         public void Toast(string text, float seconds = 3f)

@@ -354,6 +354,7 @@ namespace HollowLaws.Game.Player
             HollowLaws.Game.Presentation.PlayerBrightness.Apply(s.brightness);
             if (_controls != null) _controls.alpha = s.controlsOpacity;
             AudioListener.volume = s.volume;
+            HollowLaws.Game.Audio.Voice.VoiceSettings.Apply(s);
         }
 
         /// <summary>A round glass button with an icon (registered so touches on it never move or look).</summary>

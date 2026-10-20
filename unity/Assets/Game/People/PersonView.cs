@@ -45,6 +45,8 @@ namespace HollowLaws.Game.People
         public TeammateLocomotion Loco => _loco;
         public PersonFace Face => _face;
         public bool Focused => _focused;
+        /// <summary>Their mouth is moving (a line being said: SetTalking).</summary>
+        public bool Talking => _talking;
         /// <summary>Current blend-shape weights (0..100), for tests and captures.</summary>
         public float BlinkWeight => _blinkW;
         public float WorriedWeight => _worriedW;
@@ -168,8 +170,8 @@ namespace HollowLaws.Game.People
             return _talkW;
         }
 
-        /// <summary>While their line is on screen: the conversation idle (hand gestures) instead of standing still,
-        /// and the mouth moving (Talk).</summary>
+        /// <summary>While their line is said: the conversation idle (hand gestures, when focused on you) instead of standing
+        /// still, and the mouth moving (Talk). A recorded line: VoicePlayer sets it for the clip's length.</summary>
         public void SetTalking(bool talking) => _talking = talking;
 
         /// <summary>Seated (a chair or the kitchen table must be where the sim has them).</summary>

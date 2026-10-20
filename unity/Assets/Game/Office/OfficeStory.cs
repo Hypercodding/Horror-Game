@@ -493,9 +493,11 @@ namespace HollowLaws.Game.Office
             }
             var l = _playing[_lineIndex];
             _callWho.text = string.IsNullOrEmpty(l.Who) ? "" : l.Who.ToUpperInvariant();
-            _callLine.text = l.Text;
+            // a recorded line stays at least as long as it is said; with Subtitles off its words are not printed
+            float said = HollowLaws.Game.Audio.Voice.VoiceClips.Length(l.Id);
+            _callLine.text = said > 0f && !HollowLaws.Game.Audio.Voice.VoiceSettings.Subtitles ? "" : l.Text;
             _callHint.text = _lineIndex + 1 < _playing.Count ? UiText.TapForMore : UiText.TapToHangUp;
-            _lineLeft = LineSeconds(l.Text);
+            _lineLeft = Mathf.Max(LineSeconds(l.Text), said + 0.6f);
             LineShown?.Invoke(_playingKind, l);
         }
 

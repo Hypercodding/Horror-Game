@@ -26,6 +26,16 @@ namespace HollowLaws.Sim.Tests.Story
             Assert.Contains(s.Def.Events, e => e.Id == "event.martin_arrives" && e.At == "23:31");
         }
 
+        /// <summary>Harker's hunt lines load with their voice ids (words only: Unity says them while he looks for you).</summary>
+        [Fact]
+        public void HarkersHuntLinesLoadWithTheirVoiceIds()
+        {
+            var hunt = Def.People.Single(p => p.Id == "person.dennis_harker").Hunt!;
+            Assert.Equal(new[] { "say.harker.hunt1", "say.harker.hunt2", "say.harker.hunt3", "say.harker.hunt4" }, hunt.Says.Select(l => l.Id).ToArray());
+            Assert.All(hunt.Says, l => Assert.False(string.IsNullOrEmpty(l.Text)));
+            Assert.Equal("say.harker.caught", hunt.OnCatchSays?.Id);
+        }
+
         [Fact]
         public void Case1ChecksCleanOnTheFixture() =>
             Assert.Empty(ScenarioLoader.Check(StoryFixture.Content, Def, StoryFixture.MapId));

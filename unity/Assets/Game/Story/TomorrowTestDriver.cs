@@ -155,6 +155,9 @@ namespace HollowLaws.Game.Story
             for (int i = 0; i < 4; i++) office.Story.NextLine();
             yield return new WaitForSecondsRealtime(0.4f);
             Check("the call plays as subtitles", office.Story.CallLine.Length > 0, office.Story.CallLine);
+            // the sister's lines in her recorded voice: a clip went on to an AudioSource (not that it was heard: a muted run counts)
+            Check("the opening call is said in a recorded voice", HollowLaws.Game.Audio.Voice.VoicePlayer.HasPlayed("call.case1.opening."),
+                HollowLaws.Game.Audio.Voice.VoicePlayer.LastPlayed);
             yield return Shot("opening_call");
             for (int i = 0; i < 40 && office.Story.CallPlaying; i++) office.Story.NextLine();
             Check("the phone is quiet after the call", !office.Story.PhoneRinging);
@@ -273,9 +276,14 @@ namespace HollowLaws.Game.Story
             var actors = stage.GetComponent<StoryActors>();
             Check("the people stand in", actors != null && actors.PeopleShown >= 4, actors != null ? actors.PeopleShown + " shown" : "");
             yield return Shot("today_irene");
+            var firstLine = m.CurrentLine(irene);
             hud.OpenDialogue("person.irene_vale");
             yield return new WaitForSecondsRealtime(0.5f);
             Check("Irene has a line for you", hud.CardOpen, hud.CardText);
+            Check("Irene's line is said in her recorded voice", firstLine != null && HollowLaws.Game.Audio.Voice.VoicePlayer.HasPlayed(firstLine.Id),
+                (firstLine != null ? firstLine.Id : "no line") + " / last " + HollowLaws.Game.Audio.Voice.VoicePlayer.LastPlayed);
+            var ireneView = actors != null ? actors.ViewOf("person.irene_vale") : null;
+            Log("Irene's mouth while her line plays: " + (ireneView != null ? (ireneView.Talking ? "moving" : "still") : "no body"));
             Check("the dialogue card shows no stage directions", hud.CardOpen && !hud.CardText.Contains("(") && !hud.CardText.Contains("<i>"), hud.CardText);
             var props = stage.GetComponent<StoryProps>();
             Check("Irene carries her bag of exercise books in from school", props != null && props.IsShown("person.irene_vale", "prop.exercise_books"),

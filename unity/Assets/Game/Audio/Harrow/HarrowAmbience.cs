@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using HollowLaws.Game.Audio.Voice;
 using HollowLaws.Game.Presentation;
 using HollowLaws.Game.Story;
 using HollowLaws.Sim.Core;
@@ -15,6 +16,7 @@ namespace HollowLaws.Game.Audio.Harrow
     /// random one-shots (pipes knocking, a radiator ticking, steps upstairs, a toilet flushed, a ship's horn on the harbour).
     /// Beds crossfade when you change floor or room. Life goes quiet when the Echo is near (a level, never where it is).
     /// Presentation only: it reads the story (stage, your position, the Echo's) and never writes it.
+    /// Under a spoken line (VoicePlayer on the same stage) everything ducks a little, to <see cref="VoiceDuckLevel"/>.
     /// Voices: the quality tier's budget (Low: 2 beds, 2 loops, 2 one-shots). No allocation per frame: everything is
     /// resolved when the floor or room changes, sources are pooled, positions recomputed in place.
     /// </summary>
@@ -71,6 +73,13 @@ namespace HollowLaws.Game.Audio.Harrow
         public float Duck => _duck;
 
         private float _hushUntil, _hush = 1f;
+        private float _voiceDuck = 1f;
+        private VoicePlayer _voices;
+
+        /// <summary>How far the building drops under a recorded line (a little: it is still there, the words come first).</summary>
+        public const float VoiceDuckLevel = 0.6f;
+        /// <summary>The duck under spoken lines now (1: none).</summary>
+        public float VoiceDuck => _voiceDuck;
 
         /// <summary>Tomorrow's unease (the stopped clock's one tick, a breath behind you): the building drops to near silence
         /// for a few seconds, then comes back slowly. Beds, loops and the random one-shots alike.</summary>
@@ -149,9 +158,11 @@ namespace HollowLaws.Game.Audio.Harrow
             {
                 _nextRoomCheck = now + 0.25f;
                 Locate(m);
+                if (_voices == null && TryGetComponent<VoicePlayer>(out var vp)) _voices = vp;   // no fake-null allocation in the editor
             }
             DuckForTheEntity(m, dt);
             _hush = Mathf.MoveTowards(_hush, now < _hushUntil ? 0.04f : 1f, dt * (now < _hushUntil ? 4f : 0.35f));
+            _voiceDuck = Mathf.MoveTowards(_voiceDuck, _voices != null && _voices.AnySpeaking ? VoiceDuckLevel : 1f, dt * 1.6f);
             Fade(dt);
             if (now >= _nextEmitterCheck)
             {
@@ -251,14 +262,14 @@ namespace HollowLaws.Game.Audio.Harrow
             {
                 if (!v.Src.isPlaying) continue;
                 v.Vol = Mathf.MoveTowards(v.Vol, v.Target, step);
-                v.Src.volume = v.Vol * (v.Ducks ? _duck : 1f) * _hush;
+                v.Src.volume = v.Vol * (v.Ducks ? _duck : 1f) * _hush * _voiceDuck;
                 if (v.Vol <= 0f && v.Target <= 0f) { v.Src.Stop(); v.Src.clip = null; }
             }
             foreach (var v in _loops)
             {
                 if (!v.Src.isPlaying) continue;
                 v.Vol = Mathf.MoveTowards(v.Vol, v.Target, dt * 1.5f);
-                v.Src.volume = v.Vol * _hush;
+                v.Src.volume = v.Vol * _hush * _voiceDuck;
                 if (v.Vol <= 0f && v.Target <= 0f) { v.Src.Stop(); v.Src.clip = null; }
             }
         }
@@ -332,7 +343,7 @@ namespace HollowLaws.Game.Audio.Harrow
                 v.Src.clip = clip;
                 v.Src.loop = false;
                 v.Src.pitch = 0.94f + 0.12f * Rand();
-                v.Src.volume = s.Def.Volume;
+                v.Src.volume = s.Def.Volume * _voiceDuck;
                 v.Src.Play();
                 ShotsPlayed++;
             }

@@ -362,6 +362,7 @@ namespace HollowLaws.Game.Office
         {
             HollowLaws.Game.Presentation.PlayerBrightness.Apply(s.brightness);
             AudioListener.volume = s.volume;
+            HollowLaws.Game.Audio.Voice.VoiceSettings.Apply(s);
         }
 
         public void CloseSettings(GameSettings s)

@@ -175,6 +175,10 @@ namespace HollowLaws.Sim.Story
         /// when the night ends: flags set and cleared.</summary>
         public List<string> OnRecoverSets { get; set; } = new List<string>();
         public List<string> OnRecoverClears { get; set; } = new List<string>();
+        /// <summary>What he calls out while he looks for you, and when he catches someone (words and voice ids only;
+        /// presentation decides when they are heard, never the rules).</summary>
+        public List<CallLineDef> Says { get; set; } = new List<CallLineDef>();
+        public CallLineDef? OnCatchSays { get; set; }
     }
 
     /// <summary>What a person does when they start to see a player in one of these rooms.</summary>
