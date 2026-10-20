@@ -1,141 +1,154 @@
-10-20 13:34:34.299  3791  3815 I Unity   : [TomorrowTest] start
-10-20 13:34:38.429  3791  3815 I Unity   : [TomorrowTest] ok: office up with the story parts
-10-20 13:34:38.496  3791  3815 I Unity   : [TomorrowTest] shot tomorrow_shell_01_office.png
-10-20 13:34:38.899  3791  3815 I Unity   : [TomorrowTest] ok: the phone rings for the opening call
-10-20 13:34:40.129  3791  3815 I Unity   : [TomorrowTest] shot tomorrow_shell_02_cabinet_drawers.png
-10-20 13:34:41.778  3791  3815 I Unity   : [TomorrowTest] ok: drawer shows case 1 unopened with BEGIN (scenario.case1_kitchen_2b|UNOPENED|BEGIN
-10-20 13:34:41.790  3791  3815 I Unity   : [TomorrowTest] shot tomorrow_shell_03_drawer.png
-10-20 13:34:43.227  3791  3815 I Unity   : [TomorrowTest] ok: BEGIN waits for the ringing phone (ringing call.case1.opening)
-10-20 13:34:43.237  3791  3815 I Unity   : [TomorrowTest] shot tomorrow_shell_04_phone_ringing.png
-10-20 13:34:44.689  3791  3815 I Unity   : [TomorrowTest] ok: the call plays as subtitles (: (A pause.))
-10-20 13:34:44.691  3791  3815 I Unity   : [TomorrowTest] shot tomorrow_shell_05_opening_call.png
-10-20 13:34:45.174  3791  3815 I Unity   : [TomorrowTest] ok: the phone is quiet after the call
-10-20 13:34:45.192  3791  3815 I Unity   : [Story] stage Tomorrow of scenario.case1_kitchen_2b: map.harrow_tomorrow
-10-20 13:34:58.707  3791  3815 I Unity   : [Story] stage up: scenario.case1_kitchen_2b Tomorrow at 23:52, solo, map map.harrow_court
-10-20 13:34:58.855  3791  3815 I Unity   : [TomorrowTest] ok: Tomorrow loads (map.harrow_tomorrow)
-10-20 13:34:58.856  3791  3815 I Unity   : [TomorrowTest] stage scene: map.harrow_tomorrow
-10-20 13:34:58.859  3791  3815 I Unity   : [TomorrowTest] unease: 8 incidents scheduled by the sim
-10-20 13:35:01.939  3791  3815 I Unity   : [TomorrowTest] ok: the title card shows TOMORROW
-10-20 13:35:07.435  3791  3815 I Unity   : [TomorrowTest] ok: the building is in before the title
-10-20 13:35:07.459  3791  3815 I Unity   : [TomorrowTest] shot tomorrow_shell_06_tomorrow_title.png
-10-20 13:35:10.193  3791  3815 I Unity   : [TomorrowTest] shot tomorrow_shell_07_clue_card.png
-10-20 13:35:13.072  3791  3815 I Unity   : [TomorrowTest] shot tomorrow_shell_08_kitchen_tomorrow.png
-10-20 13:35:24.500  3791  3815 I Unity   : [TomorrowTest] ok: clues read in Tomorrow (15 clues)
-10-20 13:35:24.500  3791  3815 I Unity   : [TomorrowTest] ok: understood too much
-10-20 13:35:25.523  3791  3815 I Unity   : [TomorrowTest] shot tomorrow_shell_09_understood.png
-10-20 13:35:29.075  3791  3815 I Unity   : [Story] stage over: TomorrowDone, outcome -, 15 clues
-10-20 13:35:29.076  3791  3815 I Unity   : [TomorrowTest] ok: leaving by the lobby ends Tomorrow
-10-20 13:35:29.077  3791  3815 I Unity   : [TomorrowTest] unease: 0 fired, 0 staged ()
-10-20 13:35:29.897  3791  3815 I Unity   : [TomorrowTest] shot tomorrow_shell_10_tomorrow_end.png
-10-20 13:35:33.076  3791  3815 I Unity   : [Story] saved scenario.case1_kitchen_2b: TomorrowDone, 15 clues, outcome -, resume none
-10-20 13:35:38.223  3791  3815 I Unity   : [TomorrowTest] ok: home shows the evidence (evidence,clue.body,clue.knife,clue.almond_teacup,clue.milk_bottle,clue.wet_footprints,clue.unlatched_hatch,clue.coroner_tag,clue.cctv_tape,clue.crate_tag,clue.chemical_stain,clue.contact_sheet_scrap,clue.police_letter,clue.hatch_scrape,clue.round_book,clue.under_bed,)
-10-20 13:35:38.223  3791  3815 I Unity   : [TomorrowTest] ok: the save says Tomorrow is done
-10-20 13:35:38.223  3791  3815 I Unity   : [TomorrowTest] ok: the board pins the evidence (12 cards)
-10-20 13:35:38.226  3791  3815 I Unity   : [TomorrowTest] shot tomorrow_shell_11_home_evidence.png
-10-20 13:35:38.639  3791  3815 I Unity   : [TomorrowTest] ok: the phone rings between the stages
-10-20 13:35:39.464  3791  3815 I Unity   : [TomorrowTest] shot tomorrow_shell_12_between_call.png
-10-20 13:35:40.888  3791  3815 I Unity   : [TomorrowTest] ok: the drawer offers CONTINUE (scenario.case1_kitchen_2b|TOMORROW DONE|CONTINUE|BACK TO TOMORROW
-10-20 13:35:40.889  3791  3815 I Unity   : [TomorrowTest] shot tomorrow_shell_13_drawer_tomorrow_done.png
-10-20 13:35:41.297  3791  3815 I Unity   : [Story] stage Today of scenario.case1_kitchen_2b: map.harrow_today
-10-20 13:35:47.516  3791  3815 I Unity   : [Story] stage up: scenario.case1_kitchen_2b Today at 15:00, solo, map map.harrow_court
-10-20 13:35:48.603  3791  3815 I Unity   : [TomorrowTest] ok: Today loads (map.harrow_today)
-10-20 13:35:51.109  3791  3815 I Unity   : [TomorrowTest] ok: the clock reads 15:00 (TODAY  ·  15:00)
-10-20 13:35:53.778  3791  3815 I Unity   : [TomorrowTest] ok: Today opens on the lobby, not the bare core
-10-20 13:35:53.792  3791  3815 I Unity   : [TomorrowTest] shot tomorrow_shell_14_today_title.png
-10-20 13:35:54.223  3791  3815 I Unity   : [TomorrowTest] ok: NEXT names a lead with its place and time (NEXT  ·  Lock the dumbwaiter hatch — 2B kitchen, or the shaft door on the stair, before 23:20 tonight)
-10-20 13:35:54.223  3791  3815 I Unity   : [TomorrowTest] ok: the notebook has open leads from Tomorrow's clues (6 open of 6)
-10-20 13:35:54.241  3791  3815 I Unity   : [TomorrowTest] ok: the NOTEBOOK button shows in Today
-10-20 13:35:54.747  3791  3815 I Unity   : [TomorrowTest] ok: the notebook opens on the leads, most urgent first (NOTEBOOK  ·  6 OPEN  ·  MOST URGENT FIRST|<color=#E8B04A>THE DUMBWAITER HATCH</color> <size=22>Lock the dumbwaiter hatch — 2B kitchen, or the shaft door on the stair, before 23:20 tonight</size>|THE POLICE <size=22>Ask Ade to ring the police tonight — the porter's desk, lobby, before 23:24 tonight</size>|MARTIN <size=22>Get word to Martin at the docks — the porter's desk, lobby, before 23:12 tonight</size>|KEEP IRENE FROM HER TEA <size=22>Win Irene's trust — the lobby, when she's in from school, 15:50 to 16:10</size>|2B'S MILK <size=22>Swap 2B's milk — the laundry, in the basement, from 16:35 until 23:15 tonight</size>|THE PHOTOGRAPHS IN 3D <size=22>Take Harker's contact sheets — 3D darkroom, top floor, 16:30 to 16:55</size>)
-10-20 13:35:54.747  3791  3815 I Unity   : [TomorrowTest] ok: the notebook holds the prompts back
-10-20 13:35:54.751  3791  3815 I Unity   : [TomorrowTest] shot tomorrow_shell_15_today_notebook.png
-10-20 13:35:55.661  3791  3815 I Unity   : [TomorrowTest] ok: a lead reads what it means, what could change, where and when (THE DUMBWAITER HATCH|·  Her hatch was opened from the shaft side, with a wire. The inner catch was never set. ·  The wet prints came from under the hatch, not from the door. ·  Someone climbed the shaft on the second floor, and went back up, not down.  <b>What could change</b> Set the inner catch, and whoever uses the shaft has to come by the stairs instead.  <b>Where and when</b> Lock the dumbwaiter hatch — 2B kitchen, or the shaft door on the stair, before 23:20 tonight  <b>People</b> Irene Vale (in the way): She won't thank you for being in her kitchen. The shaft door on the stair is quieter. )
-10-20 13:35:55.676  3791  3815 I Unity   : [TomorrowTest] shot tomorrow_shell_16_today_notebook_lead.png
-10-20 13:35:56.389  3791  3815 I Unity   : [TomorrowTest] ok: the notebook closes
-10-20 13:35:56.409  3791  3815 I Unity   : [TomorrowTest] ok: the WAIT button shows in Today (WAIT )
-10-20 13:35:56.412  3791  3815 I Unity   : [TomorrowTest] shot tomorrow_shell_17_today_wait.png
-10-20 13:35:58.508  3791  3815 I Unity   : [TomorrowTest] ok: WAIT runs the clock on (15:12 noticed person.ade_okafor, TODAY  ·  15:12)
-10-20 13:35:59.326  3791  3815 I Unity   : [TomorrowTest] shot tomorrow_shell_18_today_waited.png
-10-20 13:36:01.227  3791  3815 I Unity   : [TomorrowTest] ok: Irene is in the lobby at 15:52 (room.lobby TODAY  ·  15:52)
-10-20 13:36:02.042  3791  3815 I Unity   : [TomorrowTest] ok: the people stand in (6 shown)
-10-20 13:36:02.045  3791  3815 I Unity   : [TomorrowTest] shot tomorrow_shell_19_today_irene.png
-10-20 13:36:02.975  3791  3815 I Unity   : [TomorrowTest] ok: Irene has a line for you (IRENE VALE|“I've had thirty eight-year-olds all day. You're not from this building. Who are you looking for?”)
-10-20 13:36:02.975  3791  3815 I Unity   : [TomorrowTest] ok: the dialogue card shows no stage directions (IRENE VALE|“I've had thirty eight-year-olds all day. You're not from this building. Who are you looking for?”)
-10-20 13:36:02.977  3791  3815 I Unity   : [TomorrowTest] ok: Irene carries her bag of exercise books in from school (4 props shown)
-10-20 13:36:02.979  3791  3815 I Unity   : [TomorrowTest] shot tomorrow_shell_20_dialogue.png
-10-20 13:36:03.431  3791  3815 I Unity   : [TomorrowTest] ok: the line was said (dlg.irene.post )
-10-20 13:36:06.058  3791  3815 I Unity   : [TomorrowTest] ok: the hatch is locked (not now)
-10-20 13:36:06.359  3791  3815 I Unity   : [TomorrowTest] ok: the notebook marks the hatch lead done (Done)
-10-20 13:36:06.361  3791  3815 I Unity   : [TomorrowTest] shot tomorrow_shell_21_hatch_locked.png
-10-20 13:36:09.662  3791  3815 I Unity   : [TomorrowTest] ok: the milk is swapped
-10-20 13:36:09.674  3791  3815 I Unity   : [TomorrowTest] shot tomorrow_shell_22_milk_swapped.png
-10-20 13:36:10.098  3791  3815 I Unity   : [Story] saved scenario.case1_kitchen_2b: TodayDone, 15 clues, outcome -, resume 1021 B
-10-20 13:36:13.975  3791  3815 I Unity   : [TomorrowTest] ok: the Deadline begins at 23:10 (DEADLINE  ·  23:11)
-10-20 13:36:13.975  3791  3815 I Unity   : [TomorrowTest] ok: the jump puts the Warden on the landing (room.b_stair, 0.00 m from the sim)
-10-20 13:36:13.975  3791  3815 I Unity   : [TomorrowTest] ok: the save point is written
-10-20 13:36:13.979  3791  3815 I Unity   : [TomorrowTest] shot tomorrow_shell_23_deadline.png
-10-20 13:36:14.556  3791  3815 I Unity   : [Story] stage over: Finished, outcome outcome.saved_named, 15 clues
-10-20 13:36:14.557  3791  3815 I Unity   : [TomorrowTest] ok: the night ends with an outcome (outcome.saved_named)
-10-20 13:36:14.557  3791  3815 I Unity   : [TomorrowTest] outcome outcome.saved_named (best)
-10-20 13:36:14.558  3791  3815 I Unity   : [TomorrowTest] stuck nudges to this Warden: 5 (the walkthrough stands still through its RunUntil jumps)
-10-20 13:36:15.576  3791  3815 I Unity   : [TomorrowTest] shot tomorrow_shell_24_deadline_end.png
-10-20 13:36:18.541  3791  3815 I Unity   : [Story] saved scenario.case1_kitchen_2b: Finished, 15 clues, outcome outcome.saved_named, resume none
-10-20 13:36:23.392  3791  3815 I Unity   : [TomorrowTest] ok: home shows the consequence (consequence,PENSIONER, 81, REPORTS PROWLER AT FLATS,outcome.saved_named)
-10-20 13:36:23.392  3791  3815 I Unity   : [TomorrowTest] ok: the save has the outcome on file
-10-20 13:36:23.407  3791  3815 I Unity   : [TomorrowTest] shot tomorrow_shell_25_home_consequence.png
-10-20 13:36:23.859  3791  3815 I Unity   : [TomorrowTest] ok: the phone rings with the voicemail
-10-20 13:36:24.738  3791  3815 I Unity   : [TomorrowTest] shot tomorrow_shell_26_voicemail.png
-10-20 13:36:26.190  3791  3815 I Unity   : [TomorrowTest] ok: the paper's headline is the outcome's (PENSIONER, 81, REPORTS PROWLER AT FLATS)
-10-20 13:36:26.191  3791  3815 I Unity   : [TomorrowTest] ok: the desk paper prop prints it (PENSIONER, 81,
-10-20 13:36:26.207  3791  3815 I Unity   : [TomorrowTest] shot tomorrow_shell_27_paper.png
-10-20 13:36:27.879  3791  3815 I Unity   : [TomorrowTest] shot tomorrow_shell_28_office_after.png
-10-20 13:36:29.326  3791  3815 I Unity   : [TomorrowTest] ok: the drawer offers REPLAY FROM TODAY (scenario.case1_kitchen_2b|OUTCOME ON FILE|REPLAY FROM TODAY|BACK TO TOMORROW
-10-20 13:36:29.342  3791  3815 I Unity   : [TomorrowTest] shot tomorrow_shell_29_drawer_outcome.png
-10-20 13:36:29.759  3791  3815 I Unity   : [TomorrowTest] PASS: 48/48 checks
-10-20 13:36:29.759  3791  3815 I Unity   : [TomorrowTest]   ok   office up with the story parts
-10-20 13:36:29.759  3791  3815 I Unity   : [TomorrowTest]   ok   the phone rings for the opening call
-10-20 13:36:29.759  3791  3815 I Unity   : [TomorrowTest]   ok   drawer shows case 1 unopened with BEGIN  (scenario.case1_kitchen_2b|UNOPENED|BEGIN
-10-20 13:36:29.759  3791  3815 I Unity   : [TomorrowTest]   ok   BEGIN waits for the ringing phone  (ringing call.case1.opening)
-10-20 13:36:29.759  3791  3815 I Unity   : [TomorrowTest]   ok   the call plays as subtitles  (: (A pause.))
-10-20 13:36:29.759  3791  3815 I Unity   : [TomorrowTest]   ok   the phone is quiet after the call
-10-20 13:36:29.760  3791  3815 I Unity   : [TomorrowTest]   ok   Tomorrow loads  (map.harrow_tomorrow)
-10-20 13:36:29.760  3791  3815 I Unity   : [TomorrowTest]   ok   the title card shows TOMORROW
-10-20 13:36:29.760  3791  3815 I Unity   : [TomorrowTest]   ok   the building is in before the title
-10-20 13:36:29.760  3791  3815 I Unity   : [TomorrowTest]   ok   clues read in Tomorrow  (15 clues)
-10-20 13:36:29.760  3791  3815 I Unity   : [TomorrowTest]   ok   understood too much
-10-20 13:36:29.760  3791  3815 I Unity   : [TomorrowTest]   ok   leaving by the lobby ends Tomorrow
-10-20 13:36:29.761  3791  3815 I Unity   : [TomorrowTest]   ok   home shows the evidence  (evidence,clue.body,clue.knife,clue.almond_teacup,clue.milk_bottle,clue.wet_footprints,clue.unlatched_hatch,clue.coroner_tag,clue.cctv_tape,clue.crate_tag,clue.chemical_stain,clue.contact_sheet_scrap,clue.police_letter,clue.hatch_scrape,clue.round_book,clue.under_bed,)
-10-20 13:36:29.761  3791  3815 I Unity   : [TomorrowTest]   ok   the save says Tomorrow is done
-10-20 13:36:29.761  3791  3815 I Unity   : [TomorrowTest]   ok   the board pins the evidence  (12 cards)
-10-20 13:36:29.761  3791  3815 I Unity   : [TomorrowTest]   ok   the phone rings between the stages
-10-20 13:36:29.761  3791  3815 I Unity   : [TomorrowTest]   ok   the drawer offers CONTINUE  (scenario.case1_kitchen_2b|TOMORROW DONE|CONTINUE|BACK TO TOMORROW
-10-20 13:36:29.761  3791  3815 I Unity   : [TomorrowTest]   ok   Today loads  (map.harrow_today)
-10-20 13:36:29.761  3791  3815 I Unity   : [TomorrowTest]   ok   the clock reads 15:00  (TODAY  ·  15:00)
-10-20 13:36:29.762  3791  3815 I Unity   : [TomorrowTest]   ok   Today opens on the lobby, not the bare core
-10-20 13:36:29.763  3791  3815 I Unity   : [TomorrowTest]   ok   NEXT names a lead with its place and time  (NEXT  ·  Lock the dumbwaiter hatch — 2B kitchen, or the shaft door on the stair, before 23:20 tonight)
-10-20 13:36:29.763  3791  3815 I Unity   : [TomorrowTest]   ok   the notebook has open leads from Tomorrow's clues  (6 open of 6)
-10-20 13:36:29.763  3791  3815 I Unity   : [TomorrowTest]   ok   the NOTEBOOK button shows in Today
-10-20 13:36:29.763  3791  3815 I Unity   : [TomorrowTest]   ok   the notebook opens on the leads, most urgent first  (NOTEBOOK  ·  6 OPEN  ·  MOST URGENT FIRST|<color=#E8B04A>THE DUMBWAITER HATCH</color> <size=22>Lock the dumbwaiter hatch — 2B kitchen, or the shaft door on the stair, before 23:20 tonight</size>|THE POLICE <size=22>Ask Ade to ring the police tonight — the porter's desk, lobby, before 23:24 tonight</size>|MARTIN <size=22>Get word to Martin at the docks — the porter's desk, lobby, before 23:12 tonight</size>|KEEP IRENE FROM HER TEA <size=22>Win Irene's trust — the lobby, when she's in from school, 15:50 to 16:10</size>|2B'S MILK <size=22>Swap 2B's milk — the laundry, in the basement, from 16:35 until 23:15 tonight</size>|THE PHOTOGRAPHS IN 3D <size=22>Take Harker's contact sheets — 3D darkroom, top floor, 16:30 to 16:55</size>)
-10-20 13:36:29.763  3791  3815 I Unity   : [TomorrowTest]   ok   the notebook holds the prompts back
-10-20 13:36:29.763  3791  3815 I Unity   : [TomorrowTest]   ok   a lead reads what it means, what could change, where and when  (THE DUMBWAITER HATCH|·  Her hatch was opened from the shaft side, with a wire. The inner catch was never set. ·  The wet prints came from under the hatch, not from the door. ·  Someone climbed the shaft on the second floor, and went back up, not down.  <b>What could change</b> Set the inner catch, and whoever uses the shaft has to come by the stairs instead.  <b>Where and when</b> Lock the dumbwaiter hatch — 2B kitchen, or the shaft door on the stair, before 23:20 tonight  <b>People</b> Irene Vale (in the way): She won't thank you for being in her kitchen. The shaft door on the stair is quieter. )
-10-20 13:36:29.763  3791  3815 I Unity   : [TomorrowTest]   ok   the notebook closes
-10-20 13:36:29.763  3791  3815 I Unity   : [TomorrowTest]   ok   the WAIT button shows in Today  (WAIT )
-10-20 13:36:29.763  3791  3815 I Unity   : [TomorrowTest]   ok   WAIT runs the clock on  (15:12 noticed person.ade_okafor, TODAY  ·  15:12)
-10-20 13:36:29.763  3791  3815 I Unity   : [TomorrowTest]   ok   Irene is in the lobby at 15:52  (room.lobby TODAY  ·  15:52)
-10-20 13:36:29.763  3791  3815 I Unity   : [TomorrowTest]   ok   the people stand in  (6 shown)
-10-20 13:36:29.764  3791  3815 I Unity   : [TomorrowTest]   ok   Irene has a line for you  (IRENE VALE|“I've had thirty eight-year-olds all day. You're not from this building. Who are you looking for?”)
-10-20 13:36:29.764  3791  3815 I Unity   : [TomorrowTest]   ok   the dialogue card shows no stage directions  (IRENE VALE|“I've had thirty eight-year-olds all day. You're not from this building. Who are you looking for?”)
-10-20 13:36:29.764  3791  3815 I Unity   : [TomorrowTest]   ok   Irene carries her bag of exercise books in from school  (4 props shown)
-10-20 13:36:29.764  3791  3815 I Unity   : [TomorrowTest]   ok   the line was said  (dlg.irene.post )
-10-20 13:36:29.764  3791  3815 I Unity   : [TomorrowTest]   ok   the hatch is locked  (not now)
-10-20 13:36:29.764  3791  3815 I Unity   : [TomorrowTest]   ok   the notebook marks the hatch lead done  (Done)
-10-20 13:36:29.764  3791  3815 I Unity   : [TomorrowTest]   ok   the milk is swapped
-10-20 13:36:29.764  3791  3815 I Unity   : [TomorrowTest]   ok   the Deadline begins at 23:10  (DEADLINE  ·  23:11)
-10-20 13:36:29.764  3791  3815 I Unity   : [TomorrowTest]   ok   the jump puts the Warden on the landing  (room.b_stair, 0.00 m from the sim)
-10-20 13:36:29.764  3791  3815 I Unity   : [TomorrowTest]   ok   the save point is written
-10-20 13:36:29.764  3791  3815 I Unity   : [TomorrowTest]   ok   the night ends with an outcome  (outcome.saved_named)
-10-20 13:36:29.765  3791  3815 I Unity   : [TomorrowTest]   ok   home shows the consequence  (consequence,PENSIONER, 81, REPORTS PROWLER AT FLATS,outcome.saved_named)
-10-20 13:36:29.765  3791  3815 I Unity   : [TomorrowTest]   ok   the save has the outcome on file
-10-20 13:36:29.765  3791  3815 I Unity   : [TomorrowTest]   ok   the phone rings with the voicemail
-10-20 13:36:29.765  3791  3815 I Unity   : [TomorrowTest]   ok   the paper's headline is the outcome's  (PENSIONER, 81, REPORTS PROWLER AT FLATS)
-10-20 13:36:29.765  3791  3815 I Unity   : [TomorrowTest]   ok   the desk paper prop prints it  (PENSIONER, 81,
-10-20 13:36:29.765  3791  3815 I Unity   : [TomorrowTest]   ok   the drawer offers REPLAY FROM TODAY  (scenario.case1_kitchen_2b|OUTCOME ON FILE|REPLAY FROM TODAY|BACK TO TOMORROW
+10-20 13:40:04.768  5241  5257 I Unity   : [TomorrowTest] start
+10-20 13:40:08.909  5241  5257 I Unity   : [TomorrowTest] ok: office up with the story parts
+10-20 13:40:08.923  5241  5257 I Unity   : [TomorrowTest] shot tomorrow_shell_01_office.png
+10-20 13:40:09.338  5241  5257 I Unity   : [TomorrowTest] ok: the phone rings for the opening call
+10-20 13:40:10.556  5241  5257 I Unity   : [TomorrowTest] shot tomorrow_shell_02_cabinet_drawers.png
+10-20 13:40:12.188  5241  5257 I Unity   : [TomorrowTest] ok: drawer shows case 1 unopened with BEGIN (scenario.case1_kitchen_2b|UNOPENED|BEGIN
+10-20 13:40:12.190  5241  5257 I Unity   : [TomorrowTest] shot tomorrow_shell_03_drawer.png
+10-20 13:40:13.622  5241  5257 I Unity   : [TomorrowTest] ok: BEGIN waits for the ringing phone (ringing call.case1.opening)
+10-20 13:40:13.624  5241  5257 I Unity   : [TomorrowTest] shot tomorrow_shell_04_phone_ringing.png
+10-20 13:40:15.071  5241  5257 I Unity   : [TomorrowTest] ok: the call plays as subtitles (: (A pause.))
+10-20 13:40:15.074  5241  5257 I Unity   : [TomorrowTest] shot tomorrow_shell_05_opening_call.png
+10-20 13:40:15.491  5241  5257 I Unity   : [TomorrowTest] ok: the phone is quiet after the call
+10-20 13:40:15.492  5241  5257 I Unity   : [Story] stage Tomorrow of scenario.case1_kitchen_2b: map.harrow_tomorrow
+10-20 13:40:19.473  5241  5257 I Unity   : [Story] stage up: scenario.case1_kitchen_2b Tomorrow at 23:52, solo, map map.harrow_court
+10-20 13:40:19.508  5241  5257 I Unity   : [TomorrowTest] ok: Tomorrow loads (map.harrow_tomorrow)
+10-20 13:40:19.508  5241  5257 I Unity   : [TomorrowTest] stage scene: map.harrow_tomorrow
+10-20 13:40:19.509  5241  5257 I Unity   : [TomorrowTest] unease: 8 incidents scheduled by the sim
+10-20 13:40:22.024  5241  5257 I Unity   : [TomorrowTest] ok: the title card shows TOMORROW
+10-20 13:40:25.025  5241  5257 I Unity   : [TomorrowTest] ok: the building is in before the title
+10-20 13:40:25.040  5241  5257 I Unity   : [TomorrowTest] shot tomorrow_shell_06_tomorrow_title.png
+10-20 13:40:25.444  5241  5257 I Unity   : [TomorrowTest] unease soak: 7 minutes in Tomorrow before the clues
+10-20 13:43:01.822  5241  5257 I Unity   : [TomorrowTest] unease fired at 144.0s for p1: unease.radio_on unease.radio_on room.3d_box 20.45 1.10 4 -
+10-20 13:43:02.890  5241  5257 I Unity   : [TomorrowTest] shot tomorrow_shell_07_unease_1.png
+10-20 13:44:04.189  5241  5257 I Unity   : [TomorrowTest] unease fired at 203.8s for p1: unease.lift_bell unease.lift_bell room.2_lift 14.70 9.35 3 stop.lift_2
+10-20 13:44:05.299  5241  5257 I Unity   : [TomorrowTest] shot tomorrow_shell_08_unease_2.png
+10-20 13:44:52.479  5241  5257 I Unity   : [TomorrowTest] unease fired at 252.0s for p1: unease.steps_above unease.steps_above room.3a 2.30 11.55 4 -
+10-20 13:44:53.625  5241  5257 I Unity   : [TomorrowTest] shot tomorrow_shell_09_unease_3.png
+10-20 13:45:42.179  5241  5257 I Unity   : [TomorrowTest] unease fired at 300.3s for p1: unease.door_slams unease.door_slams room.1c_hall 5.55 4.10 2 door.1c_hall_bath
+10-20 13:45:43.210  5241  5257 I Unity   : [TomorrowTest] shot tomorrow_shell_10_unease_4.png
+10-20 13:46:49.783  5241  5257 I Unity   : [TomorrowTest] unease fired at 365.0s for p1: unease.kitchen_clock unease.clock_one_tick room.2b_kitchen 17.60 11.20 3 clock.2b_kitchen
+10-20 13:46:51.056  5241  5257 I Unity   : [TomorrowTest] shot tomorrow_shell_11_unease_5.png
+10-20 13:47:38.343  5241  5257 I Unity   : [TomorrowTest] unease soak done: 5 fired
+10-20 13:47:39.456  5241  5257 I Unity   : [TomorrowTest] shot tomorrow_shell_12_clue_card.png
+10-20 13:47:42.390  5241  5257 I Unity   : [TomorrowTest] shot tomorrow_shell_13_kitchen_tomorrow.png
+10-20 13:47:46.813  5241  5257 I Unity   : [TomorrowTest] unease fired at 419.5s for p1: unease.breath_close unease.breath_close room.lobby 13.00 3.45 1 -
+10-20 13:47:55.510  5241  5257 I Unity   : [TomorrowTest] ok: clues read in Tomorrow (15 clues)
+10-20 13:47:55.510  5241  5257 I Unity   : [TomorrowTest] ok: understood too much
+10-20 13:47:56.554  5241  5257 I Unity   : [TomorrowTest] shot tomorrow_shell_14_understood.png
+10-20 13:48:01.228  5241  5257 I Unity   : [Story] stage over: TomorrowDone, outcome -, 15 clues
+10-20 13:48:01.242  5241  5257 I Unity   : [TomorrowTest] ok: leaving by the lobby ends Tomorrow
+10-20 13:48:01.246  5241  5257 I Unity   : [TomorrowTest] unease: 6 fired, 6 staged (unease.radio_on,unease.lift_bell,unease.steps_above,unease.door_slams,unease.kitchen_clock,unease.breath_close)
+10-20 13:48:02.059  5241  5257 I Unity   : [TomorrowTest] shot tomorrow_shell_15_tomorrow_end.png
+10-20 13:48:05.286  5241  5257 I Unity   : [Story] saved scenario.case1_kitchen_2b: TomorrowDone, 15 clues, outcome -, resume none
+10-20 13:48:14.621  5241  5257 I Unity   : [TomorrowTest] ok: home shows the evidence (evidence,clue.body,clue.knife,clue.almond_teacup,clue.milk_bottle,clue.wet_footprints,clue.unlatched_hatch,clue.coroner_tag,clue.cctv_tape,clue.crate_tag,clue.chemical_stain,clue.contact_sheet_scrap,clue.police_letter,clue.hatch_scrape,clue.round_book,clue.under_bed,)
+10-20 13:48:14.622  5241  5257 I Unity   : [TomorrowTest] ok: the save says Tomorrow is done
+10-20 13:48:14.622  5241  5257 I Unity   : [TomorrowTest] ok: the board pins the evidence (12 cards)
+10-20 13:48:14.640  5241  5257 I Unity   : [TomorrowTest] shot tomorrow_shell_16_home_evidence.png
+10-20 13:48:15.054  5241  5257 I Unity   : [TomorrowTest] ok: the phone rings between the stages
+10-20 13:48:15.908  5241  5257 I Unity   : [TomorrowTest] shot tomorrow_shell_17_between_call.png
+10-20 13:48:17.355  5241  5257 I Unity   : [TomorrowTest] ok: the drawer offers CONTINUE (scenario.case1_kitchen_2b|TOMORROW DONE|CONTINUE|BACK TO TOMORROW
+10-20 13:48:17.376  5241  5257 I Unity   : [TomorrowTest] shot tomorrow_shell_18_drawer_tomorrow_done.png
+10-20 13:48:17.790  5241  5257 I Unity   : [Story] stage Today of scenario.case1_kitchen_2b: map.harrow_today
+10-20 13:48:23.307  5241  5257 I Unity   : [Story] stage up: scenario.case1_kitchen_2b Today at 15:00, solo, map map.harrow_court
+10-20 13:48:24.974  5241  5257 I Unity   : [TomorrowTest] ok: Today loads (map.harrow_today)
+10-20 13:48:27.503  5241  5257 I Unity   : [TomorrowTest] ok: the clock reads 15:00 (TODAY  ·  15:00)
+10-20 13:48:33.991  5241  5257 I Unity   : [TomorrowTest] ok: Today opens on the lobby, not the bare core
+10-20 13:48:33.993  5241  5257 I Unity   : [TomorrowTest] shot tomorrow_shell_19_today_title.png
+10-20 13:48:34.465  5241  5257 I Unity   : [TomorrowTest] ok: NEXT names a lead with its place and time (NEXT  ·  Lock the dumbwaiter hatch — 2B kitchen, or the shaft door on the stair, before 23:20 tonight)
+10-20 13:48:34.465  5241  5257 I Unity   : [TomorrowTest] ok: the notebook has open leads from Tomorrow's clues (6 open of 6)
+10-20 13:48:34.491  5241  5257 I Unity   : [TomorrowTest] ok: the NOTEBOOK button shows in Today
+10-20 13:48:35.030  5241  5257 I Unity   : [TomorrowTest] ok: the notebook opens on the leads, most urgent first (NOTEBOOK  ·  6 OPEN  ·  MOST URGENT FIRST|<color=#E8B04A>THE DUMBWAITER HATCH</color> <size=22>Lock the dumbwaiter hatch — 2B kitchen, or the shaft door on the stair, before 23:20 tonight</size>|THE POLICE <size=22>Ask Ade to ring the police tonight — the porter's desk, lobby, before 23:24 tonight</size>|MARTIN <size=22>Get word to Martin at the docks — the porter's desk, lobby, before 23:12 tonight</size>|KEEP IRENE FROM HER TEA <size=22>Win Irene's trust — the lobby, when she's in from school, 15:50 to 16:10</size>|2B'S MILK <size=22>Swap 2B's milk — the laundry, in the basement, from 16:35 until 23:15 tonight</size>|THE PHOTOGRAPHS IN 3D <size=22>Take Harker's contact sheets — 3D darkroom, top floor, 16:30 to 16:55</size>)
+10-20 13:48:35.030  5241  5257 I Unity   : [TomorrowTest] ok: the notebook holds the prompts back
+10-20 13:48:35.032  5241  5257 I Unity   : [TomorrowTest] shot tomorrow_shell_20_today_notebook.png
+10-20 13:48:35.961  5241  5257 I Unity   : [TomorrowTest] ok: a lead reads what it means, what could change, where and when (THE DUMBWAITER HATCH|·  Her hatch was opened from the shaft side, with a wire. The inner catch was never set. ·  The wet prints came from under the hatch, not from the door. ·  Someone climbed the shaft on the second floor, and went back up, not down.  <b>What could change</b> Set the inner catch, and whoever uses the shaft has to come by the stairs instead.  <b>Where and when</b> Lock the dumbwaiter hatch — 2B kitchen, or the shaft door on the stair, before 23:20 tonight  <b>People</b> Irene Vale (in the way): She won't thank you for being in her kitchen. The shaft door on the stair is quieter. )
+10-20 13:48:35.963  5241  5257 I Unity   : [TomorrowTest] shot tomorrow_shell_21_today_notebook_lead.png
+10-20 13:48:36.727  5241  5257 I Unity   : [TomorrowTest] ok: the notebook closes
+10-20 13:48:36.758  5241  5257 I Unity   : [TomorrowTest] ok: the WAIT button shows in Today (WAIT )
+10-20 13:48:36.761  5241  5257 I Unity   : [TomorrowTest] shot tomorrow_shell_22_today_wait.png
+10-20 13:48:39.033  5241  5257 I Unity   : [TomorrowTest] ok: WAIT runs the clock on (15:12 noticed person.ade_okafor, TODAY  ·  15:12)
+10-20 13:48:39.874  5241  5257 I Unity   : [TomorrowTest] shot tomorrow_shell_23_today_waited.png
+10-20 13:48:41.592  5241  5257 I Unity   : [TomorrowTest] ok: Irene is in the lobby at 15:52 (room.lobby TODAY  ·  15:52)
+10-20 13:48:42.424  5241  5257 I Unity   : [TomorrowTest] ok: the people stand in (6 shown)
+10-20 13:48:42.428  5241  5257 I Unity   : [TomorrowTest] shot tomorrow_shell_24_today_irene.png
+10-20 13:48:43.360  5241  5257 I Unity   : [TomorrowTest] ok: Irene has a line for you (IRENE VALE|“I've had thirty eight-year-olds all day. You're not from this building. Who are you looking for?”)
+10-20 13:48:43.360  5241  5257 I Unity   : [TomorrowTest] ok: the dialogue card shows no stage directions (IRENE VALE|“I've had thirty eight-year-olds all day. You're not from this building. Who are you looking for?”)
+10-20 13:48:43.366  5241  5257 I Unity   : [TomorrowTest] ok: Irene carries her bag of exercise books in from school (4 props shown)
+10-20 13:48:43.370  5241  5257 I Unity   : [TomorrowTest] shot tomorrow_shell_25_dialogue.png
+10-20 13:48:43.827  5241  5257 I Unity   : [TomorrowTest] ok: the line was said (dlg.irene.post )
+10-20 13:48:46.457  5241  5257 I Unity   : [TomorrowTest] ok: the hatch is locked (not now)
+10-20 13:48:46.760  5241  5257 I Unity   : [TomorrowTest] ok: the notebook marks the hatch lead done (Done)
+10-20 13:48:46.763  5241  5257 I Unity   : [TomorrowTest] shot tomorrow_shell_26_hatch_locked.png
+10-20 13:48:51.422  5241  5257 I Unity   : [TomorrowTest] ok: the milk is swapped
+10-20 13:48:51.447  5241  5257 I Unity   : [TomorrowTest] shot tomorrow_shell_27_milk_swapped.png
+10-20 13:48:51.903  5241  5257 I Unity   : [Story] saved scenario.case1_kitchen_2b: TodayDone, 15 clues, outcome -, resume 1021 B
+10-20 13:48:56.868  5241  5257 I Unity   : [TomorrowTest] ok: the Deadline begins at 23:10 (DEADLINE  ·  23:11)
+10-20 13:48:56.868  5241  5257 I Unity   : [TomorrowTest] ok: the jump puts the Warden on the landing (room.b_stair, 0.00 m from the sim)
+10-20 13:48:56.869  5241  5257 I Unity   : [TomorrowTest] ok: the save point is written
+10-20 13:48:56.881  5241  5257 I Unity   : [TomorrowTest] shot tomorrow_shell_28_deadline.png
+10-20 13:48:58.152  5241  5257 I Unity   : [Story] stage over: Finished, outcome outcome.saved_named, 15 clues
+10-20 13:48:58.156  5241  5257 I Unity   : [TomorrowTest] ok: the night ends with an outcome (outcome.saved_named)
+10-20 13:48:58.156  5241  5257 I Unity   : [TomorrowTest] outcome outcome.saved_named (best)
+10-20 13:48:58.159  5241  5257 I Unity   : [TomorrowTest] stuck nudges to this Warden: 5 (the walkthrough stands still through its RunUntil jumps)
+10-20 13:48:59.182  5241  5257 I Unity   : [TomorrowTest] shot tomorrow_shell_29_deadline_end.png
+10-20 13:49:02.117  5241  5257 I Unity   : [Story] saved scenario.case1_kitchen_2b: Finished, 15 clues, outcome outcome.saved_named, resume none
+10-20 13:49:08.290  5241  5257 I Unity   : [TomorrowTest] ok: home shows the consequence (consequence,PENSIONER, 81, REPORTS PROWLER AT FLATS,outcome.saved_named)
+10-20 13:49:08.290  5241  5257 I Unity   : [TomorrowTest] ok: the save has the outcome on file
+10-20 13:49:08.292  5241  5257 I Unity   : [TomorrowTest] shot tomorrow_shell_30_home_consequence.png
+10-20 13:49:08.721  5241  5257 I Unity   : [TomorrowTest] ok: the phone rings with the voicemail
+10-20 13:49:09.590  5241  5257 I Unity   : [TomorrowTest] shot tomorrow_shell_31_voicemail.png
+10-20 13:49:11.023  5241  5257 I Unity   : [TomorrowTest] ok: the paper's headline is the outcome's (PENSIONER, 81, REPORTS PROWLER AT FLATS)
+10-20 13:49:11.023  5241  5257 I Unity   : [TomorrowTest] ok: the desk paper prop prints it (PENSIONER, 81,
+10-20 13:49:11.025  5241  5257 I Unity   : [TomorrowTest] shot tomorrow_shell_32_paper.png
+10-20 13:49:12.691  5241  5257 I Unity   : [TomorrowTest] shot tomorrow_shell_33_office_after.png
+10-20 13:49:14.155  5241  5257 I Unity   : [TomorrowTest] ok: the drawer offers REPLAY FROM TODAY (scenario.case1_kitchen_2b|OUTCOME ON FILE|REPLAY FROM TODAY|BACK TO TOMORROW
+10-20 13:49:14.157  5241  5257 I Unity   : [TomorrowTest] shot tomorrow_shell_34_drawer_outcome.png
+10-20 13:49:14.588  5241  5257 I Unity   : [TomorrowTest] PASS: 48/48 checks
+10-20 13:49:14.588  5241  5257 I Unity   : [TomorrowTest]   ok   office up with the story parts
+10-20 13:49:14.589  5241  5257 I Unity   : [TomorrowTest]   ok   the phone rings for the opening call
+10-20 13:49:14.589  5241  5257 I Unity   : [TomorrowTest]   ok   drawer shows case 1 unopened with BEGIN  (scenario.case1_kitchen_2b|UNOPENED|BEGIN
+10-20 13:49:14.589  5241  5257 I Unity   : [TomorrowTest]   ok   BEGIN waits for the ringing phone  (ringing call.case1.opening)
+10-20 13:49:14.589  5241  5257 I Unity   : [TomorrowTest]   ok   the call plays as subtitles  (: (A pause.))
+10-20 13:49:14.589  5241  5257 I Unity   : [TomorrowTest]   ok   the phone is quiet after the call
+10-20 13:49:14.590  5241  5257 I Unity   : [TomorrowTest]   ok   Tomorrow loads  (map.harrow_tomorrow)
+10-20 13:49:14.590  5241  5257 I Unity   : [TomorrowTest]   ok   the title card shows TOMORROW
+10-20 13:49:14.590  5241  5257 I Unity   : [TomorrowTest]   ok   the building is in before the title
+10-20 13:49:14.591  5241  5257 I Unity   : [TomorrowTest]   ok   clues read in Tomorrow  (15 clues)
+10-20 13:49:14.591  5241  5257 I Unity   : [TomorrowTest]   ok   understood too much
+10-20 13:49:14.591  5241  5257 I Unity   : [TomorrowTest]   ok   leaving by the lobby ends Tomorrow
+10-20 13:49:14.592  5241  5257 I Unity   : [TomorrowTest]   ok   home shows the evidence  (evidence,clue.body,clue.knife,clue.almond_teacup,clue.milk_bottle,clue.wet_footprints,clue.unlatched_hatch,clue.coroner_tag,clue.cctv_tape,clue.crate_tag,clue.chemical_stain,clue.contact_sheet_scrap,clue.police_letter,clue.hatch_scrape,clue.round_book,clue.under_bed,)
+10-20 13:49:14.592  5241  5257 I Unity   : [TomorrowTest]   ok   the save says Tomorrow is done
+10-20 13:49:14.592  5241  5257 I Unity   : [TomorrowTest]   ok   the board pins the evidence  (12 cards)
+10-20 13:49:14.592  5241  5257 I Unity   : [TomorrowTest]   ok   the phone rings between the stages
+10-20 13:49:14.592  5241  5257 I Unity   : [TomorrowTest]   ok   the drawer offers CONTINUE  (scenario.case1_kitchen_2b|TOMORROW DONE|CONTINUE|BACK TO TOMORROW
+10-20 13:49:14.592  5241  5257 I Unity   : [TomorrowTest]   ok   Today loads  (map.harrow_today)
+10-20 13:49:14.593  5241  5257 I Unity   : [TomorrowTest]   ok   the clock reads 15:00  (TODAY  ·  15:00)
+10-20 13:49:14.593  5241  5257 I Unity   : [TomorrowTest]   ok   Today opens on the lobby, not the bare core
+10-20 13:49:14.593  5241  5257 I Unity   : [TomorrowTest]   ok   NEXT names a lead with its place and time  (NEXT  ·  Lock the dumbwaiter hatch — 2B kitchen, or the shaft door on the stair, before 23:20 tonight)
+10-20 13:49:14.593  5241  5257 I Unity   : [TomorrowTest]   ok   the notebook has open leads from Tomorrow's clues  (6 open of 6)
+10-20 13:49:14.593  5241  5257 I Unity   : [TomorrowTest]   ok   the NOTEBOOK button shows in Today
+10-20 13:49:14.593  5241  5257 I Unity   : [TomorrowTest]   ok   the notebook opens on the leads, most urgent first  (NOTEBOOK  ·  6 OPEN  ·  MOST URGENT FIRST|<color=#E8B04A>THE DUMBWAITER HATCH</color> <size=22>Lock the dumbwaiter hatch — 2B kitchen, or the shaft door on the stair, before 23:20 tonight</size>|THE POLICE <size=22>Ask Ade to ring the police tonight — the porter's desk, lobby, before 23:24 tonight</size>|MARTIN <size=22>Get word to Martin at the docks — the porter's desk, lobby, before 23:12 tonight</size>|KEEP IRENE FROM HER TEA <size=22>Win Irene's trust — the lobby, when she's in from school, 15:50 to 16:10</size>|2B'S MILK <size=22>Swap 2B's milk — the laundry, in the basement, from 16:35 until 23:15 tonight</size>|THE PHOTOGRAPHS IN 3D <size=22>Take Harker's contact sheets — 3D darkroom, top floor, 16:30 to 16:55</size>)
+10-20 13:49:14.593  5241  5257 I Unity   : [TomorrowTest]   ok   the notebook holds the prompts back
+10-20 13:49:14.593  5241  5257 I Unity   : [TomorrowTest]   ok   a lead reads what it means, what could change, where and when  (THE DUMBWAITER HATCH|·  Her hatch was opened from the shaft side, with a wire. The inner catch was never set. ·  The wet prints came from under the hatch, not from the door. ·  Someone climbed the shaft on the second floor, and went back up, not down.  <b>What could change</b> Set the inner catch, and whoever uses the shaft has to come by the stairs instead.  <b>Where and when</b> Lock the dumbwaiter hatch — 2B kitchen, or the shaft door on the stair, before 23:20 tonight  <b>People</b> Irene Vale (in the way): She won't thank you for being in her kitchen. The shaft door on the stair is quieter. )
+10-20 13:49:14.594  5241  5257 I Unity   : [TomorrowTest]   ok   the notebook closes
+10-20 13:49:14.594  5241  5257 I Unity   : [TomorrowTest]   ok   the WAIT button shows in Today  (WAIT )
+10-20 13:49:14.594  5241  5257 I Unity   : [TomorrowTest]   ok   WAIT runs the clock on  (15:12 noticed person.ade_okafor, TODAY  ·  15:12)
+10-20 13:49:14.594  5241  5257 I Unity   : [TomorrowTest]   ok   Irene is in the lobby at 15:52  (room.lobby TODAY  ·  15:52)
+10-20 13:49:14.594  5241  5257 I Unity   : [TomorrowTest]   ok   the people stand in  (6 shown)
+10-20 13:49:14.595  5241  5257 I Unity   : [TomorrowTest]   ok   Irene has a line for you  (IRENE VALE|“I've had thirty eight-year-olds all day. You're not from this building. Who are you looking for?”)
+10-20 13:49:14.595  5241  5257 I Unity   : [TomorrowTest]   ok   the dialogue card shows no stage directions  (IRENE VALE|“I've had thirty eight-year-olds all day. You're not from this building. Who are you looking for?”)
+10-20 13:49:14.595  5241  5257 I Unity   : [TomorrowTest]   ok   Irene carries her bag of exercise books in from school  (4 props shown)
+10-20 13:49:14.595  5241  5257 I Unity   : [TomorrowTest]   ok   the line was said  (dlg.irene.post )
+10-20 13:49:14.595  5241  5257 I Unity   : [TomorrowTest]   ok   the hatch is locked  (not now)
+10-20 13:49:14.595  5241  5257 I Unity   : [TomorrowTest]   ok   the notebook marks the hatch lead done  (Done)
+10-20 13:49:14.595  5241  5257 I Unity   : [TomorrowTest]   ok   the milk is swapped
+10-20 13:49:14.595  5241  5257 I Unity   : [TomorrowTest]   ok   the Deadline begins at 23:10  (DEADLINE  ·  23:11)
+10-20 13:49:14.595  5241  5257 I Unity   : [TomorrowTest]   ok   the jump puts the Warden on the landing  (room.b_stair, 0.00 m from the sim)
+10-20 13:49:14.595  5241  5257 I Unity   : [TomorrowTest]   ok   the save point is written
+10-20 13:49:14.595  5241  5257 I Unity   : [TomorrowTest]   ok   the night ends with an outcome  (outcome.saved_named)
+10-20 13:49:14.596  5241  5257 I Unity   : [TomorrowTest]   ok   home shows the consequence  (consequence,PENSIONER, 81, REPORTS PROWLER AT FLATS,outcome.saved_named)
+10-20 13:49:14.596  5241  5257 I Unity   : [TomorrowTest]   ok   the save has the outcome on file
+10-20 13:49:14.596  5241  5257 I Unity   : [TomorrowTest]   ok   the phone rings with the voicemail
+10-20 13:49:14.596  5241  5257 I Unity   : [TomorrowTest]   ok   the paper's headline is the outcome's  (PENSIONER, 81, REPORTS PROWLER AT FLATS)
+10-20 13:49:14.596  5241  5257 I Unity   : [TomorrowTest]   ok   the desk paper prop prints it  (PENSIONER, 81,
+10-20 13:49:14.596  5241  5257 I Unity   : [TomorrowTest]   ok   the drawer offers REPLAY FROM TODAY  (scenario.case1_kitchen_2b|OUTCOME ON FILE|REPLAY FROM TODAY|BACK TO TOMORROW
