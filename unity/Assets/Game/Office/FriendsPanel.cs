@@ -442,8 +442,22 @@ namespace HollowLaws.Game.Office
             }
         }
 
+        /// <summary>Set by the front screen: WITH FRIENDS from the Tomorrow's Files tab opens a story room (owner QA
+        /// 2026-10-20: "multiplayer is not active on the new game": the room opened on Hollow Laws and the switch was
+        /// easy to miss).</summary>
+        public bool PreferStory { get; set; }
+        private string _storyAppliedRoom;
+
         private void ShowLobby(NetMatchDriver d)
         {
+            // a host's new room from the story tab starts on the story's next stage (once per room; the host can still cycle)
+            string room = d.Session.Room.ToString();
+            if (PreferStory && d.Session.IsMaster && !d.Session.IsQuickPlayRoom && !d.Mode.IsStory && _storyAppliedRoom != room)
+            {
+                _storyAppliedRoom = room;
+                var choices = HollowLaws.Game.Story.StoryLobby.Choices();
+                if (choices.Count > 1) { d.SetMode(choices[1]); _modeShownOnce = false; }
+            }
             Show("lobby");
             _lobbyStatus.text = "";
             _code.text = d.Session.Room.ToString();

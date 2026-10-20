@@ -220,7 +220,11 @@ namespace HollowLaws.Game.Office
         public void OpenPlay() => Show("play", _play, views != null ? views.board : null);
         public void OpenCases() => Show("cases", _cases, views != null ? views.cabinet : null);
         public void OpenSettings() => Show("settings", _settings, null);
-        public void OpenFriends() => Show("friends", _friends, views != null ? views.board : null);
+        public void OpenFriends()
+        {
+            if (_friendsPanel != null) _friendsPanel.PreferStory = Mode == FrontMode.TomorrowsFiles;
+            Show("friends", _friends, views != null ? views.board : null);
+        }
 
         /// <summary>The Warden Room: through a quick fade into the staff locker room next door.</summary>
         public void OpenWardenRoom()
