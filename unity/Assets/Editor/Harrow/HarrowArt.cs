@@ -68,6 +68,16 @@ namespace HollowLaws.EditorTools.Harrow
             AssetDatabase.LoadAssetAtPath<Material>($"{MaterialFolder}/M_{name}.mat") ?? throw new FileNotFoundException("Harrow material M_" + name + " (run HarrowArt.EnsureMaterials)");
 
         /// <summary>Makes (or refreshes) M_Harrow* for every texture set: opaque URP Lit, normal and metallic/smoothness maps.</summary>
+        /// <summary>
+        /// Scale on each set's smoothness map (URP Lit multiplies the map by _Smoothness). The hard floors' maps run
+        /// 0.75-0.81: near a mirror, and on a phone the 64 px probes smeared bright streaks over them that slid as you walked
+        /// (owner QA 2026-10-20, "glitches on the floor"). A worn 1970s lobby or kitchen floor is about half-gloss.
+        /// </summary>
+        private static readonly Dictionary<string, float> Gloss = new Dictionary<string, float>
+        {
+            ["HarrowTerrazzo"] = 0.6f, ["HarrowLino"] = 0.6f, ["HarrowKitchenLino"] = 0.62f, ["HarrowParquet"] = 0.85f,
+        };
+
         public static void EnsureMaterials()
         {
             Directory.CreateDirectory(MaterialFolder);
@@ -85,7 +95,7 @@ namespace HollowLaws.EditorTools.Harrow
                 var n = AssetDatabase.LoadAssetAtPath<Texture2D>($"{TextureFolder}/T_{set}_N.png");
                 if (n != null) { m.SetTexture("_BumpMap", n); m.SetFloat("_BumpScale", 1f); m.EnableKeyword("_NORMALMAP"); }
                 var ms = AssetDatabase.LoadAssetAtPath<Texture2D>($"{TextureFolder}/T_{set}_MS.png");
-                if (ms != null) { m.SetTexture("_MetallicGlossMap", ms); m.SetFloat("_Smoothness", 1f); m.EnableKeyword("_METALLICSPECGLOSSMAP"); }
+                if (ms != null) { m.SetTexture("_MetallicGlossMap", ms); m.SetFloat("_Smoothness", Gloss.TryGetValue(set, out var g) ? g : 1f); m.EnableKeyword("_METALLICSPECGLOSSMAP"); }
                 m.SetFloat("_EnvironmentReflections", 1f);
                 m.enableInstancing = true;
                 EditorUtility.SetDirty(m);

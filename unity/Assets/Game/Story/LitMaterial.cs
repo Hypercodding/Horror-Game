@@ -12,6 +12,18 @@ namespace HollowLaws.Game.Story
         private const string Lit = "Universal Render Pipeline/Lit";
         private static Shader _shader;
 
+        // Each Addressables scene bundle carries its own copy of URP Lit: a material made from a copy whose bundle has since
+        // unloaded renders magenta (owner QA 2026-10-20: pink props in Today). Forget the copy whenever a scene unloads,
+        // so new materials take the one in the scenes that are loaded now.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        private static void Hook()
+        {
+            UnityEngine.SceneManagement.SceneManager.sceneUnloaded -= Forget;
+            UnityEngine.SceneManagement.SceneManager.sceneUnloaded += Forget;
+        }
+
+        private static void Forget(UnityEngine.SceneManagement.Scene s) => _shader = null;
+
         public static Shader Shader
         {
             get
@@ -29,10 +41,17 @@ namespace HollowLaws.Game.Story
             }
         }
 
+        private static Material _plain, _emissive;
+
         public static Material Make(Color c, float emission = 0f, float smoothness = 0.2f)
         {
-            var sh = Shader;
-            var m = sh != null ? new Material(sh) : new Material(Shader.Find("Hidden/InternalErrorShader"));
+            // the player's own URP Lit (Resources/RuntimeLit, never unloads); the scenes' copy only as a fallback
+            if (_plain == null) _plain = Resources.Load<Material>("RuntimeLit/M_RuntimeLit");
+            if (_emissive == null) _emissive = Resources.Load<Material>("RuntimeLit/M_RuntimeLitEmissive");
+            var source = emission > 0f ? (_emissive != null ? _emissive : _plain) : _plain;
+            Material m;
+            if (source != null) m = new Material(source);
+            else { var sh = Shader; m = sh != null ? new Material(sh) : new Material(Shader.Find("Hidden/InternalErrorShader")); }
             m.SetColor("_BaseColor", c);
             m.color = c;
             m.SetFloat("_Smoothness", smoothness);

@@ -133,7 +133,10 @@ namespace HollowLaws.Game.Story
 
         // ---------------------------------------------------------------- the meshes (primitives, once)
 
+        // per stage, never across scenes: a cached material can hold a shader whose bundle unloaded (it renders magenta)
         private static readonly Dictionary<Color, Material> Mats = new Dictionary<Color, Material>();
+
+        private void Awake() => Mats.Clear();
 
         private static Material Mat(Color c)
         {

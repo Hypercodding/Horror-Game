@@ -1,0 +1,42 @@
+{
+  "irene": {
+    "voice_id": "tOlDjItgikMA2oHfVPqS",
+    "preview": "irene_2.mp3",
+    "name": "HL Irene Vale"
+  },
+  "martin": {
+    "voice_id": "5WZKIKWVgqep0AI2xDOv",
+    "preview": "martin_3.mp3",
+    "name": "HL Martin Vale"
+  },
+  "harker": {
+    "voice_id": "YFM9JtclpTPFDwDlKxuz",
+    "preview": "harker_3.mp3",
+    "name": "HL Dennis Harker"
+  },
+  "ade": {
+    "voice_id": "SA2n5JGtQm4JLYUAydgx",
+    "preview": "ade_1.mp3",
+    "name": "HL Ade Okafor"
+  },
+  "rook": {
+    "voice_id": "e0az1ohlm99YR2DuwLC6",
+    "preview": "rook_1.mp3",
+    "name": "HL Dorothy Rook"
+  },
+  "hurst": {
+    "voice_id": "UB5Ahy9YR8eA4nBxhpJC",
+    "preview": "hurst_2.mp3",
+    "name": "HL Leonard Hurst"
+  },
+  "gemma": {
+    "voice_id": "hzqRb1OPm9TKb1eWTylX",
+    "preview": "gemma_2.mp3",
+    "name": "HL Gemma Pryce"
+  },
+  "sister": {
+    "voice_id": "FW8WeY1SRfdOOcNqAXWb",
+    "preview": "sister_2.mp3",
+    "name": "HL Your Sister"
+  }
+}

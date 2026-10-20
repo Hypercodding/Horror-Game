@@ -1,0 +1,138 @@
+{
+  "irene": [
+    {
+      "file": "irene_1.mp3",
+      "generated_voice_id": "c5eOlwoUeKkdpxmB4PM7",
+      "description": "A 41-year-old London woman, a primary school teacher, 1970s. Dry, quick, tired, kind underneath; a clear mid-range voice with a light South London accent. Natural, not theatrical."
+    },
+    {
+      "file": "irene_2.mp3",
+      "generated_voice_id": "tOlDjItgikMA2oHfVPqS",
+      "description": "A 41-year-old London woman, a primary school teacher, 1970s. Dry, quick, tired, kind underneath; a clear mid-range voice with a light South London accent. Natural, not theatrical."
+    },
+    {
+      "file": "irene_3.mp3",
+      "generated_voice_id": "BHBmKBRVBUFMgArbAwYR",
+      "description": "A 41-year-old London woman, a primary school teacher, 1970s. Dry, quick, tired, kind underneath; a clear mid-range voice with a light South London accent. Natural, not theatrical."
+    }
+  ],
+  "martin": [
+    {
+      "file": "martin_1.mp3",
+      "generated_voice_id": "YilGi5hSMNpIrTyuOWcq",
+      "description": "A 44-year-old East London dock worker, 1970s. Loud, blunt, rough working-class Cockney voice, frightened underneath, talks fast and over people."
+    },
+    {
+      "file": "martin_2.mp3",
+      "generated_voice_id": "FWFrgzD4eJstv4IKvbdC",
+      "description": "A 44-year-old East London dock worker, 1970s. Loud, blunt, rough working-class Cockney voice, frightened underneath, talks fast and over people."
+    },
+    {
+      "file": "martin_3.mp3",
+      "generated_voice_id": "5WZKIKWVgqep0AI2xDOv",
+      "description": "A 44-year-old East London dock worker, 1970s. Loud, blunt, rough working-class Cockney voice, frightened underneath, talks fast and over people."
+    }
+  ],
+  "harker": [
+    {
+      "file": "harker_1.mp3",
+      "generated_voice_id": "X57wSsdtUqufY6SdFvAZ",
+      "description": "A 53-year-old English man, an amateur photographer. Soft, warm, unhurried, very polite, quietly unsettling; a gentle London voice that is always offering to help."
+    },
+    {
+      "file": "harker_2.mp3",
+      "generated_voice_id": "qqZg3GK6mWHIw4RA0cXB",
+      "description": "A 53-year-old English man, an amateur photographer. Soft, warm, unhurried, very polite, quietly unsettling; a gentle London voice that is always offering to help."
+    },
+    {
+      "file": "harker_3.mp3",
+      "generated_voice_id": "YFM9JtclpTPFDwDlKxuz",
+      "description": "A 53-year-old English man, an amateur photographer. Soft, warm, unhurried, very polite, quietly unsettling; a gentle London voice that is always offering to help."
+    }
+  ],
+  "ade": [
+    {
+      "file": "ade_1.mp3",
+      "generated_voice_id": "SA2n5JGtQm4JLYUAydgx",
+      "description": "A 58-year-old Nigerian-born building porter who has lived in London for twenty years, 1970s. Formal, warm, proud, deep and measured; a Nigerian English accent softened by London."
+    },
+    {
+      "file": "ade_2.mp3",
+      "generated_voice_id": "ONKfedq7DxMoxN93E6zg",
+      "description": "A 58-year-old Nigerian-born building porter who has lived in London for twenty years, 1970s. Formal, warm, proud, deep and measured; a Nigerian English accent softened by London."
+    },
+    {
+      "file": "ade_3.mp3",
+      "generated_voice_id": "fQauodbiFJ2bIAkcAQ6p",
+      "description": "A 58-year-old Nigerian-born building porter who has lived in London for twenty years, 1970s. Formal, warm, proud, deep and measured; a Nigerian English accent softened by London."
+    }
+  ],
+  "rook": [
+    {
+      "file": "rook_1.mp3",
+      "generated_voice_id": "e0az1ohlm99YR2DuwLC6",
+      "description": "An 81-year-old London widow. Sharp, precise, dry, never raises her voice; an old woman's thin but steady voice, every sentence a verdict."
+    },
+    {
+      "file": "rook_2.mp3",
+      "generated_voice_id": "sjHRvglvYzRbpI33diAl",
+      "description": "An 81-year-old London widow. Sharp, precise, dry, never raises her voice; an old woman's thin but steady voice, every sentence a verdict."
+    },
+    {
+      "file": "rook_3.mp3",
+      "generated_voice_id": "Jiz4NiUXwzjMzUamXRV5",
+      "description": "An 81-year-old London widow. Sharp, precise, dry, never raises her voice; an old woman's thin but steady voice, every sentence a verdict."
+    }
+  ],
+  "hurst": [
+    {
+      "file": "hurst_1.mp3",
+      "generated_voice_id": "5DDz5z8XuaJKkHj0OM1o",
+      "description": "A 74-year-old retired English music teacher, a widower. Soft, careful, apologetic, slightly frail; an educated older London voice that hesitates and fills silences."
+    },
+    {
+      "file": "hurst_2.mp3",
+      "generated_voice_id": "UB5Ahy9YR8eA4nBxhpJC",
+      "description": "A 74-year-old retired English music teacher, a widower. Soft, careful, apologetic, slightly frail; an educated older London voice that hesitates and fills silences."
+    },
+    {
+      "file": "hurst_3.mp3",
+      "generated_voice_id": "QSKJPcOl5QqOvDnALp7o",
+      "description": "A 74-year-old retired English music teacher, a widower. Soft, careful, apologetic, slightly frail; an educated older London voice that hesitates and fills silences."
+    }
+  ],
+  "gemma": [
+    {
+      "file": "gemma_1.mp3",
+      "generated_voice_id": "i2DUnmLSrvsXDTDjjvAn",
+      "description": "A 26-year-old London woman, a young mother, 1970s. Fast, funny, worn out; a lively Cockney accent."
+    },
+    {
+      "file": "gemma_2.mp3",
+      "generated_voice_id": "hzqRb1OPm9TKb1eWTylX",
+      "description": "A 26-year-old London woman, a young mother, 1970s. Fast, funny, worn out; a lively Cockney accent."
+    },
+    {
+      "file": "gemma_3.mp3",
+      "generated_voice_id": "E1FRKUP4pCaC1qcCswMe",
+      "description": "A 26-year-old London woman, a young mother, 1970s. Fast, funny, worn out; a lively Cockney accent."
+    }
+  ],
+  "sister": [
+    {
+      "file": "sister_1.mp3",
+      "generated_voice_id": "JsrMqg6V0rWXbmRDovBf",
+      "description": "A 19-year-old English girl who vanished seven years ago, heard on an old telephone line. Warm, quiet, very close to the microphone, never hurried; intimate and slightly breathy, gently uncanny. Light London accent."
+    },
+    {
+      "file": "sister_2.mp3",
+      "generated_voice_id": "FW8WeY1SRfdOOcNqAXWb",
+      "description": "A 19-year-old English girl who vanished seven years ago, heard on an old telephone line. Warm, quiet, very close to the microphone, never hurried; intimate and slightly breathy, gently uncanny. Light London accent."
+    },
+    {
+      "file": "sister_3.mp3",
+      "generated_voice_id": "MOdgTDmqiB4hTMtTnKws",
+      "description": "A 19-year-old English girl who vanished seven years ago, heard on an old telephone line. Warm, quiet, very close to the microphone, never hurried; intimate and slightly breathy, gently uncanny. Light London accent."
+    }
+  ]
+}
