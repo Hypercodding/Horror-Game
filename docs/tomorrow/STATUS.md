@@ -27,6 +27,16 @@ Last updated: 2026-10-17, 08:10, after the overnight build. Read this file first
   - QA report: https://claude.ai/artifact/MRRFL1QNcf3QobSTTSkwdP
   - Locomotion comparison: https://claude.ai/artifact/LphTS42rTGcm1wopyBTFYr
 
+## Today's notebook (2026-10-20, uncommitted at hand-over)
+
+Owner feedback: "I talked to Irene but I'm clueless what I need to do in Today." Built: the leads notebook (every clue
+read in Tomorrow is a lead with where and by when; done/missed resolved by the sim), a NEXT line naming the most
+urgent lead, a stuck nudge from the porter (in person or by the lobby phone) after two minutes of play with no
+progress, stage directions moved out of shown text into `action:` (played as a late look-up, a glance, a face) and
+props on the people (Irene's bag of exercise books, Harker's camera, Ade's newspaper and round book, Mrs Rook's
+notebook, Martin's keys, Gemma's washing), plus more afternoon beats. Details: `docs/tomorrow/sim.md` "Leads, deadlines
+and the stuck nudge"; spoken-line voice ids: `tools/voice_lines`. Not yet seen in Unity or on a device.
+
 ## Phases
 
 | Phase | State | Main docs and code | Key commits |

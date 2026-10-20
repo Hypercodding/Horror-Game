@@ -22,6 +22,11 @@
         "text"
       ],
       "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^(call|vm)\\.[a-z0-9_]+(\\.[a-z0-9_]+)*$",
+          "description": "Stable voice id of a spoken line (the recording is keyed to it; tools/voice_lines lists them)."
+        },
         "who": {
           "type": "string",
           "description": "Speaker shown in the subtitle (empty for a sound)."

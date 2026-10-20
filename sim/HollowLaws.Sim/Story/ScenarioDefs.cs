@@ -185,8 +185,10 @@ namespace HollowLaws.Sim.Story
         public List<string> Sets { get; set; } = new List<string>();
         public bool Once { get; set; }
         public int? UnlessTrustAtLeast { get; set; }
-        /// <summary>What they say when they notice you (words only).</summary>
+        /// <summary>What they say when they notice you (words only), its voice id, and how (never shown).</summary>
         public string? Says { get; set; }
+        public string? Id { get; set; }
+        public string? Action { get; set; }
     }
 
     public sealed class DialogueChoiceDef
@@ -199,12 +201,40 @@ namespace HollowLaws.Sim.Story
         public string? Reply { get; set; }
     }
 
+    /// <summary>How a line is played in the scene (presentation only; Unity's StoryActors): they finish what they are doing
+    /// before they look up, a face, a glance somewhere first.</summary>
+    public sealed class DialogueBeatDef
+    {
+        public float LookAfterS { get; set; }
+        /// <summary>neutral, worried or afraid (null: as they are).</summary>
+        public string? Face { get; set; }
+        /// <summary>[x, y] on their floor they look at first; null with <see cref="GlanceS"/>: a look about.</summary>
+        public List<float>? GlanceAt { get; set; }
+        public float GlanceS { get; set; }
+    }
+
+    /// <summary>Something a person holds or wears in the scene (presentation only; Unity's StoryProps).</summary>
+    public sealed class PersonPropDef
+    {
+        public string Prop { get; set; } = "";
+        /// <summary>hand.L, hand.R or chest (the rig's bone).</summary>
+        public string At { get; set; } = "hand.R";
+        public string? From { get; set; }
+        public string? To { get; set; }
+        /// <summary>Shown only in these rooms (empty: anywhere).</summary>
+        public List<string> Rooms { get; set; } = new List<string>();
+        /// <summary>Never shown in these rooms.</summary>
+        public List<string> HideIn { get; set; } = new List<string>();
+    }
+
     public sealed class DialogueNodeDef
     {
         public string Id { get; set; } = "";
         public string Line { get; set; } = "";
-        /// <summary>Stage direction for the line (words only).</summary>
-        public string? Direction { get; set; }
+        /// <summary>What they are doing as they say it: a hint for the scene and the voice, never shown as text.</summary>
+        public string? Action { get; set; }
+        /// <summary>The part of <see cref="Action"/> the scene plays (presentation only).</summary>
+        public DialogueBeatDef? Beat { get; set; }
         public string? From { get; set; }
         public string? To { get; set; }
         public int? MinTrust { get; set; }
@@ -227,6 +257,8 @@ namespace HollowLaws.Sim.Story
         public HuntDef? Hunt { get; set; }
         public List<NoticeRuleDef> OnNotice { get; set; } = new List<NoticeRuleDef>();
         public List<DialogueNodeDef> Dialogue { get; set; } = new List<DialogueNodeDef>();
+        /// <summary>What they hold or wear in the scene (presentation only).</summary>
+        public List<PersonPropDef> Props { get; set; } = new List<PersonPropDef>();
     }
 
     public sealed class MoveDef
@@ -278,6 +310,8 @@ namespace HollowLaws.Sim.Story
         public string? BotAfterRoom { get; set; }
         /// <summary>Said or heard when it happens (words only).</summary>
         public List<CallLineDef> Lines { get; set; } = new List<CallLineDef>();
+        /// <summary>An engage's line when it ends before its window does (words only).</summary>
+        public CallLineDef? ReleaseLine { get; set; }
     }
 
     public sealed class OutcomeDef

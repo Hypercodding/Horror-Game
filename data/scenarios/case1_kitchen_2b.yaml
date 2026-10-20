@@ -366,18 +366,23 @@ people:
     start_room: offsite        # at school (St Brendan's Primary) until the bell; in by the street door at 15:50
     trust: 0
     awareness: {sight_m: 8, hear_m: 6}
+    # What they hold or wear in the scene (presentation; the sim ignores it). from/to: story time; rooms: only there;
+    # hide_in: never there (put down at home). Unity: Game/Story/StoryProps.cs.
+    props:
+      - {prop: prop.exercise_books, at: hand.L, from: "15:50", to: "18:00", hide_in: [room.2b_living, room.2b_kitchen]}
     schedule:
       - {from: "15:00", to: "15:50", room: offsite}
       - {from: "15:50", to: "16:10", room: room.lobby}          # in from school: the afternoon post, a word with the porter
       - {from: "16:10", to: "23:05", room: room.2b_living}      # marking at the table (18:00 -> 23:10 off stage)
       - {from: "23:05", to: "23:40", room: room.2b_kitchen}
     on_notice:
-      - {rooms: [room.2b_hall, room.2b_kitchen, room.2b_living], trust: -1, once: true, unless_trust_at_least: 2,
+      - {id: say.irene.notice1, rooms: [room.2b_hall, room.2b_kitchen, room.2b_living], trust: -1, once: true, unless_trust_at_least: 2,
          says: "What are you doing in my flat? Out, or I shout for Mr Okafor."}
     # Lines unlock in this order: the first unused line whose window, trust and flags allow is the one she says.
     dialogue:
       - id: dlg.irene.post
-        direction: "Coat still on, a bag of exercise books on one arm. She doesn't look up straight away."
+        action: "Coat still on, a bag of exercise books on one arm. She doesn't look up straight away."
+        beat: {look_after_s: 1.4}
         line: "I've had thirty eight-year-olds all day. You're not from this building. Who are you looking for?"
         from: "15:50"
         to: "18:00"
@@ -389,7 +394,8 @@ people:
           - {id: martin, text: "Your husband asked me to look in on you.", trust: -1,
              reply: "Martin doesn't ask anybody anything. Excuse me."}
       - id: dlg.irene.photos
-        direction: "She keeps her voice low, though there's nobody near enough to hear."
+        action: "She keeps her voice low, though there's nobody near enough to hear."
+        beat: {face: worried, glance_s: 0.8}
         line: "You said photographs. Whose?"
         requires: [irene_warned]
         min_trust: 1
@@ -425,7 +431,8 @@ people:
           - {id: alone, text: "Don't be on your own at eleven.", trust: 0,
              reply: "I'm always on my own at eleven. Martin's on the back shift."}
       - id: dlg.irene.kitchen
-        direction: "The kettle is on. Her eyes go to the phone in the hall before she answers."
+        action: "The kettle is on. Her eyes go to the phone in the hall before she answers."
+        beat: {glance_at: [21.5, 10.4], glance_s: 1.2}
         line: "I was about to make tea. How do you know my name?"
         min_trust: 2
         from: "23:05"
@@ -453,13 +460,16 @@ people:
     start_room: offsite        # on the back shift at the docks
     trust: 0
     awareness: {sight_m: 8, hear_m: 6}
+    props:
+      - {prop: prop.keys, at: hand.R}
     schedule: []
     on_notice:
-      - {rooms: [room.2b_hall, room.2b_kitchen, room.2b_living], trust: -1, once: true,
+      - {id: say.martin.notice1, rooms: [room.2b_hall, room.2b_kitchen, room.2b_living], trust: -1, once: true,
          says: "Oi! Who are you? What are you doing in my flat?"}
     dialogue:
       - id: dlg.martin.door
-        direction: "On the landing, keys in his fist, out of breath from the stairs."
+        action: "On the landing, keys in his fist, out of breath from the stairs."
+        beat: {face: worried}
         line: "Who are you? What are you doing outside my door?"
         blocked_by: [irene_dead]
         from: "23:16"
@@ -480,7 +490,8 @@ people:
           - {id: guess, text: "Lucky guess.", trust: 0, reply: "Nobody guesses like that."}
           - {id: harker, text: "Ask the man in 3D.", trust: 0, reply: "Harker? He took our wedding photos. He..."}
       - id: dlg.martin.body
-        direction: "Kneeling in the kitchen doorway. He hasn't seen you yet."
+        action: "Kneeling in the kitchen doorway. He hasn't seen you yet."
+        beat: {look_after_s: 1.8, face: afraid}
         line: "Irene? Irene! Who are you? Did you do this?"
         requires: [irene_dead]
         from: "23:16"
@@ -497,6 +508,8 @@ people:
     start_room: room.3d_darkroom
     trust: 0
     awareness: {sight_m: 9, hear_m: 8}
+    props:
+      - {prop: prop.camera, at: chest}
     schedule:
       - {from: "15:00", to: "16:30", room: room.3d_darkroom}
       - {from: "16:30", to: "16:55", room: room.laundry}        # down under cover of Mr Hurst's piano: he doctors 2B's pint
@@ -516,17 +529,17 @@ people:
       on_recover_sets: [sheets_recovered]
       on_recover_clears: [harker_searching, sheets_taken]
       says:
-        - "Hello? It's only Dennis. From the third floor."
-        - "I'm not cross. I'd just like them back."
-        - "You'll get lost on these stairs. Everybody does."
-        - "Seventy-two steps to the top. I always count them."
-      on_catch_says: "There. That wasn't so hard, was it? Now. Smile."
+        - {id: say.harker.hunt1, text: "Hello? It's only Dennis. From the third floor."}
+        - {id: say.harker.hunt2, text: "I'm not cross. I'd just like them back."}
+        - {id: say.harker.hunt3, text: "You'll get lost on these stairs. Everybody does."}
+        - {id: say.harker.hunt4, text: "Seventy-two steps to the top. I always count them."}
+      on_catch_says: {id: say.harker.caught, text: "There. That wasn't so hard, was it? Now. Smile."}
     on_notice:
-      - {rooms: [room.3d_living, room.3d_darkroom], trust: -2, sets: [harker_alerted],
+      - {id: say.harker.notice1, rooms: [room.3d_living, room.3d_darkroom], trust: -2, sets: [harker_alerted],
          says: "This is a darkroom. You'll fog the prints. Out, please. Now."}
     dialogue:
       - id: dlg.harker.stairs
-        direction: "A camera on a strap round his neck. He's smiling before you speak."
+        action: "A camera on a strap round his neck. He's smiling before you speak."
         line: "Hello. Lovely light on these stairs, isn't it? Are you new?"
         from: "15:00"
         to: "23:40"
@@ -565,6 +578,9 @@ people:
     start_room: room.lobby
     trust: 0
     awareness: {sight_m: 10, hear_m: 8}
+    props:
+      - {prop: prop.newspaper, at: hand.R, rooms: [room.lobby]}
+      - {prop: prop.round_book, at: hand.L, hide_in: [room.lobby]}
     schedule:
       - {from: "15:00", to: "15:10", room: room.lobby}
       - {from: "15:10", to: "15:45", route: [room.1_corridor, room.2_corridor, room.3_corridor, room.b_passage, room.laundry]}
@@ -572,18 +588,19 @@ people:
       - {from: "23:00", to: "23:12", route: [room.1_corridor, room.2_corridor, room.3_corridor]}
       - {from: "23:12", to: "23:40", room: room.lobby}
     on_notice:
-      - {rooms: [room.2b_hall, room.2b_kitchen, room.2b_living, room.3d_living, room.3d_darkroom, room.1a_hall, room.2a_living],
+      - {id: say.ade.notice1, rooms: [room.2b_hall, room.2b_kitchen, room.2b_living, room.3d_living, room.3d_darkroom, room.1a_hall, room.2a_living],
          trust: -1, sets: [porter_suspicious], says: "Excuse me! That is somebody's home. Out. Now, please."}
-      - {rooms: [room.1_corridor, room.2_corridor, room.3_corridor, room.b_passage, room.laundry], trust: 0, sets: [porter_saw_players], once: true,
+      - {id: say.ade.notice2, rooms: [room.1_corridor, room.2_corridor, room.3_corridor, room.b_passage, room.laundry], trust: 0, sets: [porter_saw_players], once: true,
          says: "Hello. Visitors stay where I can see them, please."}
     dialogue:
       - id: dlg.ade.desk
-        direction: "He finishes the line he's writing before he looks up."
+        action: "He finishes the line he's writing before he looks up."
+        beat: {look_after_s: 1.6}
         line: "Can I help you? Visitors sign the book."
         from: "15:00"
         to: "23:40"
         choices:
-          - {id: sign, text: "Of course. (Sign the book.)", trust: 1,
+          - {id: sign, text: "Of course. I'll sign it.", trust: 1,
              reply: "Thank you. This is not a hotel, but it is not a doss-house either."}
           - {id: refuse, text: "I'd rather not.", trust: -1,
              reply: "Then you are not visiting. You are trespassing. Politely."}
@@ -629,14 +646,16 @@ people:
     trust: -1
     speed: 0.45            # an elderly pace near the motion-capture walk (feet slid at 1.4 m/s, owner QA 2026-10-17)
     awareness: {sight_m: 6, hear_m: 9, peephole: room.1_corridor}
+    props:
+      - {prop: prop.notebook, at: hand.L}
     schedule:
       - {from: "15:00", to: "23:40", room: room.1a_hall}
     on_notice:
-      - {rooms: [room.1_corridor], trust: 0, sets: [rook_saw_players], once: true,
-         says: "(Behind her door.) I can see you. I'm writing you down."}
+      - {id: say.rook.notice1, rooms: [room.1_corridor], trust: 0, sets: [rook_saw_players], once: true,
+         action: "Behind her door.", says: "I can see you. I'm writing you down."}
     dialogue:
       - id: dlg.rook.door
-        direction: "Through the gap of the chain. One eye, huge behind thick glasses."
+        action: "Through the gap of the chain. One eye, huge behind thick glasses."
         line: "I know every face in this building. Not yours."
         from: "15:00"
         to: "23:40"
@@ -648,7 +667,8 @@ people:
           - {id: passing, text: "Just passing, love.", trust: -1,
              reply: "Nobody passes the first floor. They go up or they go down."}
       - id: dlg.rook.down
-        direction: "The chain is off for once. She has her notebook open against the door frame."
+        action: "The chain is off for once. She has her notebook open against the door frame."
+        beat: {face: worried}
         line: "Him from 3D just went down. Gloves on. Who wears gloves in his own building?"
         requires: [rook_saw_harker]
         from: "16:30"
@@ -699,10 +719,11 @@ people:
     schedule:
       - {from: "15:00", to: "23:40", room: room.2a_living}
     on_notice:
-      - {rooms: [room.2a_living], trust: 0, once: true, says: "Oh! You gave me a start. Well. Come in, since you're in."}
+      - {id: say.hurst.notice1, rooms: [room.2a_living], trust: 0, once: true, says: "Oh! You gave me a start. Well. Come in, since you're in."}
     dialogue:
       - id: dlg.hurst.hatch
-        direction: "His door is open. He's in a cardigan at the piano, not playing."
+        action: "His door is open. He's in a cardigan at the piano, not playing."
+        beat: {look_after_s: 1.0}
         line: "You hear things in these walls. A hatch, some nights. Somebody going up and down."
         from: "15:00"
         to: "23:40"
@@ -737,13 +758,20 @@ people:
     start_room: room.1c_living
     trust: 0
     awareness: {sight_m: 6, hear_m: 4}
+    props:
+      - {prop: prop.washing_basket, at: hand.R, from: "17:00", to: "17:20", rooms: [room.laundry, room.b_passage, room.b_stair, room.g_stair, room.1_stair, room.1_corridor]}
     schedule:
-      - {from: "15:00", to: "23:40", room: room.1c_living}
+      - {from: "15:00", to: "16:15", room: room.1c_living}
+      - {from: "16:15", to: "16:25", room: room.lobby}           # down for the afternoon post
+      - {from: "16:25", to: "17:05", room: room.1c_living}
+      - {from: "17:05", to: "17:15", room: room.laundry}         # a basket of washing to the mangle
+      - {from: "17:15", to: "23:40", room: room.1c_living}
     on_notice:
-      - {rooms: [room.1c_living], trust: -1, once: true, says: "Rob! ROB! There's someone in the flat!"}
+      - {id: say.gemma.notice1, rooms: [room.1c_living], trust: -1, once: true, says: "Rob! ROB! There's someone in the flat!"}
     dialogue:
       - id: dlg.pryces.door
-        direction: "Door on the chain. Shouting behind her stops mid-word."
+        action: "Door on the chain. Shouting behind her stops mid-word."
+        beat: {face: worried}
         line: "What? If it's about the noise, he started it."
         from: "15:00"
         to: "23:40"
@@ -768,9 +796,13 @@ people:
 # Today is the afternoon (15:00-18:00); from 23:10 the night. The poisoned pint waits in the laundry from 16:35 until
 # Irene pulls it up on the hatch at 23:12, so a swap in Today still saves her at night.
 events:
+  - {id: event.lift_down, at: "15:05", presentation: sound.lift_runs}
   - {id: event.nurse_leaves, at: "15:20", presentation: sound.street_door}
+  - {id: event.door_upstairs, at: "15:40", presentation: sound.door_upstairs}
   - {id: event.pryces_argue_1, at: "15:30", presentation: sound.pryces_argue}
   - {id: event.irene_home, at: "15:50", presentation: sound.street_door}
+  - {id: event.school_out, at: "16:00", presentation: sound.children_street}
+  - {id: event.irene_radio, at: "16:18", until: "16:40", actor: person.irene_vale, room: room.2b_living, presentation: sound.radio_2b}
   - {id: event.piano, at: "16:30", actor: person.leonard_hurst, presentation: sound.piano_starts}
   # Harker goes down twice (Mrs Rook hears her chain-side of it the first time): at 16:30 to doctor 2B's pint, at 17:30
   # to look at it again. While he is down, his darkroom is empty: two chances at the contact sheets.
@@ -784,12 +816,16 @@ events:
      requires: [sheets_taken], sets: [harker_searching]}
   - {id: event.harker_alerted_search, at: "15:00", until: "23:19", requires: [harker_alerted, sheets_taken], blocked_by: [harker_searching],
      sets: [harker_searching]}
+  - {id: event.cistern, at: "16:45", presentation: sound.cistern}
   - {id: event.pryces_argue_2, at: "16:55", presentation: sound.pryces_argue}
   - {id: event.lobby_phone, at: "17:00", actor: person.ade_okafor, room: room.lobby, presentation: sound.lobby_phone}
+  - {id: event.lift_up, at: "17:05", presentation: sound.lift_runs}
   - {id: event.baby_cries, at: "17:15", presentation: sound.baby_3b}
+  - {id: event.hoover_3a, at: "17:22", presentation: sound.hoover_3a}
   - {id: event.harker_checks_milk, at: "17:30", until: "17:50", actor: person.dennis_harker, room: room.laundry,
      presentation: sound.cap_lifted}
   - {id: event.pryces_argue_3, at: "17:45", presentation: sound.pryces_argue}
+  - {id: event.home_from_work, at: "17:56", presentation: sound.street_door}
   - {id: event.tea_drunk, at: "23:15", actor: person.irene_vale, room: room.2b_kitchen, blocked_by: [irene_engaged],
      sets: [tea_drunk], presentation: sound.kettle_click}
   - {id: event.tea_skipped, at: "23:15", requires: [irene_engaged], blocked_by: [tea_drunk], sets: [tea_skipped]}
@@ -869,14 +905,14 @@ interventions:
     needs_clues_any: [clue.almond_teacup, clue.coroner_tag, clue.body]
     sets_while: [irene_engaged]
     lines:
-      - {at: "23:10", who: "Irene Vale", text: "Sit, if you're staying. Don't touch the cups."}
-      - {at: "23:11", who: "Irene Vale", text: "Martin hates me talking to strangers. Martin hates a lot of things."}
-      - {at: "23:12", who: "Irene Vale", text: "I should pull my milk up before it's too late to bother."}
-      - {at: "23:13", who: "Irene Vale", text: "I teach eight-year-olds. They lie better than you."}
-      - {at: "23:14", who: "Irene Vale", text: "You keep looking at the hatch. Why do you keep looking at the hatch?"}
-      - {at: "23:15", who: "Irene Vale", text: "There's the kettle. Leave it. Tell me what you know.", cue: "sound.kettle_click"}
-      - {at: "23:16", who: "Irene Vale", text: "You said my name before I told you it."}
-    release_line: {who: "Irene Vale", text: "Fine. Go, then. Go on."}
+      - {id: say.keep_irene_talking.01, at: "23:10", who: "Irene Vale", text: "Sit, if you're staying. Don't touch the cups."}
+      - {id: say.keep_irene_talking.02, at: "23:11", who: "Irene Vale", text: "Martin hates me talking to strangers. Martin hates a lot of things."}
+      - {id: say.keep_irene_talking.03, at: "23:12", who: "Irene Vale", text: "I should pull my milk up before it's too late to bother."}
+      - {id: say.keep_irene_talking.04, at: "23:13", who: "Irene Vale", text: "I teach eight-year-olds. They lie better than you."}
+      - {id: say.keep_irene_talking.05, at: "23:14", who: "Irene Vale", text: "You keep looking at the hatch. Why do you keep looking at the hatch?"}
+      - {id: say.keep_irene_talking.06, at: "23:15", who: "Irene Vale", text: "There's the kettle. Leave it. Tell me what you know.", cue: "sound.kettle_click"}
+      - {id: say.keep_irene_talking.07, at: "23:16", who: "Irene Vale", text: "You said my name before I told you it."}
+    release_line: {id: say.keep_irene_talking.release, who: "Irene Vale", text: "Fine. Go, then. Go on."}
   - id: intervention.tell_porter
     name: Tell the porter
     kind: act
@@ -889,9 +925,9 @@ interventions:
     blocked_by: [porter_told]
     sets: [porter_told]
     lines:
-      - {who: "You", text: "Ring the police at twenty-five past eleven. Flat 2B."}
-      - {who: "Ade Okafor", text: "Twenty-five past? You can't know a thing like that."}
-      - {who: "Ade Okafor", text: "All right. I'll ring. And then you'll explain it to them."}
+      - {id: say.tell_porter.01, who: "You", text: "Ring the police at twenty-five past eleven. Flat 2B."}
+      - {id: say.tell_porter.02, who: "Ade Okafor", text: "Twenty-five past? You can't know a thing like that."}
+      - {id: say.tell_porter.03, who: "Ade Okafor", text: "All right. I'll ring. And then you'll explain it to them."}
   - id: intervention.take_sheets
     name: Take Harker's contact sheets
     kind: act
@@ -920,9 +956,9 @@ interventions:
     needs_clues_any: [clue.cctv_tape, clue.knife, clue.coroner_tag]
     sets: [martin_called]
     lines:
-      - {who: "You", text: "Ring the docks. Get word to Martin Vale: home early tonight."}
-      - {who: "Ade Okafor", text: "Dock office? Ade Okafor, Harrow Court. A message for Martin Vale, please.", cue: "sound.phone_dial"}
-      - {who: "Ade Okafor", text: "He's on the cranes. They'll let him off a quarter of an hour early. Best they can do."}
+      - {id: say.bring_martin_early.01, who: "You", text: "Ring the docks. Get word to Martin Vale: home early tonight."}
+      - {id: say.bring_martin_early.02, who: "Ade Okafor", text: "Dock office? Ade Okafor, Harrow Court. A message for Martin Vale, please.", cue: "sound.phone_dial"}
+      - {id: say.bring_martin_early.03, who: "Ade Okafor", text: "He's on the cranes. They'll let him off a quarter of an hour early. Best they can do."}
 
 # Checked in order at 23:40; the first whose conditions hold is the outcome. The last has none (the fallback).
 # The paper, the photo caption and the voicemail's words are in case1_kitchen_2b_text.yaml.
@@ -1035,6 +1071,12 @@ cues:
   - {key: sound.sirens, kind: sound, text: "Sirens, two cars, coming up the hill. Blue light across the stairwell glass."}
   - {key: sound.latch, kind: sound, text: "A stiff catch forced home. The shaft rings like a bell for a second."}
   - {key: sound.paper, kind: sound, text: "Photographic paper peeled off a line. A sticky, tearing whisper."}
+  - {key: sound.children_street, kind: sound, text: "Children let out of school go past in the street, shouting, a ball against the railings."}
+  - {key: sound.cistern, kind: sound, text: "A cistern flushes somewhere above. The pipes in the wall knock and settle."}
+  - {key: sound.lift_runs, kind: sound, text: "The lift groans in its shaft, a floor at a time, and stops with a clank."}
+  - {key: sound.door_upstairs, kind: sound, text: "A flat door shuts somewhere upstairs. Steps on the landing, then not."}
+  - {key: sound.radio_2b, kind: sound, text: "Through 2B's wall: the wireless, the afternoon play, turned low."}
+  - {key: sound.hoover_3a, kind: sound, text: "A hoover starts up on the third floor, bumping the skirting."}
 
 # "You understand too much" (Tomorrow, the third key clue): the street door buzzes and someone climbs the stairs. It is a
 # sound sequence heard everywhere in the building. It wakes the Echo through the sim (a cue, never a position).

@@ -46,6 +46,95 @@ namespace HollowLaws.Game.Story
 
         private int _snapAtTick = -1;
 
+        /// <summary>The person's body root (and their rig's visual root, null for a stand-in), once made; else null.</summary>
+        public Transform BodyOf(string id, out Transform visual)
+        {
+            visual = null;
+            if (!_people.TryGetValue(id, out var b)) return null;
+            if (b.View != null) visual = b.View.transform;
+            return b.Root;
+        }
+
+        // ---------------------------------------------------------------- a conversation (the dialogue card)
+
+        private string _talkTo;
+        private DialogueBeatDef _beat;
+        private float _talkFrom, _talkUntil = -1f;
+        private bool _talkOpen;
+
+        /// <summary>
+        /// A dialogue card opened on this person (StoryHud): they play the line's beat (data: <c>beat</c>, the part of its
+        /// <c>action</c> the scene can show): finish what they are doing before they look up (look_after_s), glance at
+        /// something first (glance_at, glance_s) or about them, make a face; then they turn to the Warden, look them in
+        /// the eye and talk (PersonView.Focus / SetTalking).
+        /// </summary>
+        public void BeginTalk(string personId, DialogueBeatDef beat)
+        {
+            if (_talkTo != null && _talkTo != personId) StopTalk();
+            _talkTo = personId;
+            _beat = beat;
+            _talkFrom = Time.time;
+            _talkOpen = true;
+            _talkUntil = -1f;
+        }
+
+        /// <summary>The card closed: they go on talking for <paramref name="seconds"/> (their reply), then let you go.</summary>
+        public void EndTalk(float seconds)
+        {
+            if (_talkTo == null) return;
+            _talkOpen = false;
+            _talkUntil = Time.time + Mathf.Max(0f, seconds);
+        }
+
+        private void StopTalk()
+        {
+            if (_talkTo != null && _people.TryGetValue(_talkTo, out var b) && b.View != null) b.View.Unfocus();
+            _talkTo = null;
+            _beat = null;
+            _talkOpen = false;
+        }
+
+        private static HollowLaws.Game.People.PersonFace FaceOf(string face) =>
+            face == "afraid" ? HollowLaws.Game.People.PersonFace.Afraid : face == "worried" ? HollowLaws.Game.People.PersonFace.Worried : HollowLaws.Game.People.PersonFace.Neutral;
+
+        /// <summary>Per frame while a conversation holds: where the person looks, and whether their mouth moves.</summary>
+        private void DriveTalk(StoryMatch m)
+        {
+            if (_talkTo == null) return;
+            if (!_talkOpen && Time.time >= _talkUntil) { StopTalk(); return; }
+            if (!_people.TryGetValue(_talkTo, out var b) || b.View == null || !m.Scenario.HasPerson(_talkTo)) return;
+            var a = m.Person(_talkTo);
+            var cam = stage.playerCamera;
+            if (a.Offsite || cam == null) { StopTalk(); return; }
+            float t = Time.time - _talkFrom;
+            var face = FaceOf(_beat != null ? _beat.Face : null);
+            float late = _beat != null ? _beat.LookAfterS : 0f, glance = _beat != null ? _beat.GlanceS : 0f;
+            if (t < late)
+            {
+                // still busy with what they were doing: no turn, no eyes on you yet, the face already
+                if (b.View.Focused) b.View.Unfocus();
+                b.View.SetFace(face);
+                return;
+            }
+            if (t < late + glance)
+            {
+                Vector3 look;
+                if (_beat.GlanceAt != null && _beat.GlanceAt.Count == 2) look = stage.ToUnity(new Vec2(_beat.GlanceAt[0], _beat.GlanceAt[1], a.Pos.Floor), 1.45f);
+                else
+                {
+                    // a look about, as if someone might hear: past the Warden's shoulder
+                    var from = b.View.transform.position;
+                    var to = cam.transform.position - from;
+                    look = from + Quaternion.Euler(0f, 70f, 0f) * new Vector3(to.x, 0f, to.z).normalized * 3f + Vector3.up * 1.5f;
+                }
+                b.View.Focus(look, face);
+                b.View.SetTalking(false);
+                return;
+            }
+            b.View.Focus(cam.transform.position, face);
+            b.View.SetTalking(true);
+        }
+
         /// <summary>
         /// The story moved people a long way in one go (a wait ran the clock on, the time jump, a test's RunUntil): put
         /// every view straight where the sim has them instead of walking there, once the story (online: the replica) has
@@ -120,6 +209,8 @@ namespace HollowLaws.Game.Story
                 }
             }
             else foreach (var b in _people.Values) b.Root.gameObject.SetActive(false);
+            if (m.Living) DriveTalk(m);
+            else if (_talkTo != null) StopTalk();
 
             // the other Wardens (online): from the story's players (Today) or the scene match's (Tomorrow)
             if (stage.Online)

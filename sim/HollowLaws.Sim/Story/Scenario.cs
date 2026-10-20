@@ -42,6 +42,8 @@ namespace HollowLaws.Sim.Story
         public int LivingTicks { get; }
         public int TomorrowTicks { get; }
         public IReadOnlyList<CompiledEvent> Events => _events;
+        /// <summary>Today's notebook (data/scenarios/&lt;case&gt;_leads.yaml); empty when the case has none.</summary>
+        public LeadBook Leads { get; internal set; } = LeadBook.Empty;
 
         private readonly List<CompiledEvent> _events = new List<CompiledEvent>();
         private readonly Dictionary<string, int> _person = new Dictionary<string, int>(StringComparer.Ordinal);
@@ -142,6 +144,7 @@ namespace HollowLaws.Sim.Story
             foreach (var i in Def.Interventions) { Mix(i.Id); Mix(i.From); Mix(i.To); }
             foreach (var c in Def.Clues) { Mix(c.Id); Mix(c.Room); }
             foreach (var o in Def.Outcomes) Mix(o.Id);
+            Leads.Mix(Mix);
             return h;
         }
     }

@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Every spoken line of the story cases with its stable voice id (for recording). See tools/hl/voice_lines.py.
+here="$(cd "$(dirname "$0")" && pwd)"
+py="$here/.venv/bin/python"
+[ -x "$py" ] || { echo "tools/voice_lines: Python venv missing. Run: python3 -m venv tools/.venv && tools/.venv/bin/pip install -r tools/requirements.txt" >&2; exit 1; }
+cd "$here/.." && exec "$py" -m tools.hl.voice_lines "$@"

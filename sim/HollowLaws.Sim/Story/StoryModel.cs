@@ -52,6 +52,10 @@ namespace HollowLaws.Sim.Story
         /// <summary>The story minute this Warden asked to wait until (<see cref="StoryCommandKind.Wait"/>), or -1.</summary>
         public int WaitVote = -1;
         public int WaitVoteTick;
+        /// <summary>The stuck nudge (StoryMatch.Hints): the tick the next nudge is due (-1: not started), and the nudges
+        /// given since this Warden's last progress.</summary>
+        public int HintDueTick = -1;
+        public int HintsGiven;
 
         public StoryPlayer(string id, int index) { Id = id; Index = index; }
         public bool Carries(string item) => Carrying.Contains(item);

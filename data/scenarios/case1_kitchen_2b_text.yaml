@@ -15,16 +15,16 @@ calls:
     lines:
       - {who: "", text: "(The desk phone rings three times, stops, and rings again.)", cue: sound.phone_ring}
       - {who: "", text: "(Rain on the line. Someone breathing, close.)", cue: sound.line_hiss}
-      - {who: "Your sister", text: "Don't say anything. Just listen."}
-      - {who: "Your sister", text: "There's a new drawer in the cabinet. It wasn't there this morning."}
+      - {id: call.case1.opening.03, who: "Your sister", text: "Don't say anything. Just listen."}
+      - {id: call.case1.opening.04, who: "Your sister", text: "There's a new drawer in the cabinet. It wasn't there this morning."}
       - {who: "", text: "(A pause.)", cue: pause.2s}
-      - {who: "Your sister", text: "Harrow Court. Flat 2B. Her name is Irene."}
-      - {who: "Your sister", text: "She dies tomorrow night. Twenty past eleven."}
+      - {id: call.case1.opening.06, who: "Your sister", text: "Harrow Court. Flat 2B. Her name is Irene."}
+      - {id: call.case1.opening.07, who: "Your sister", text: "She dies tomorrow night. Twenty past eleven."}
       - {who: "", text: "(Static. When her voice comes back it is nearer.)", cue: sound.static}
-      - {who: "Your sister", text: "You have eleven minutes. Find out how she died."}
-      - {who: "Your sister", text: "Don't look under the bed."}
+      - {id: call.case1.opening.09, who: "Your sister", text: "You have eleven minutes. Find out how she died."}
+      - {id: call.case1.opening.10, who: "Your sister", text: "Don't look under the bed."}
       - {who: "", text: "(A breath. Almost a laugh.)", cue: sound.breath}
-      - {who: "Your sister", text: "I missed you."}
+      - {id: call.case1.opening.12, who: "Your sister", text: "I missed you."}
       - {who: "", text: "(The line goes dead.)", cue: sound.line_dead}
 
   # Between the stages (docs/tomorrow/case1_script.md §3): back from Tomorrow, before Today. Two versions: she knows
@@ -36,11 +36,11 @@ calls:
     from: Unknown caller
     lines:
       - {who: "", text: "(The phone rings once. Picks itself up.)", cue: sound.phone_pickup}
-      - {who: "Your sister", text: "You saw her."}
-      - {who: "Your sister", text: "Now go back. Not tomorrow. Today. Three o'clock. The building's awake."}
-      - {who: "Your sister", text: "The old woman on the first floor writes everyone down. Be someone worth writing down."}
+      - {id: call.case1.between.02, who: "Your sister", text: "You saw her."}
+      - {id: call.case1.between.03, who: "Your sister", text: "Now go back. Not tomorrow. Today. Three o'clock. The building's awake."}
+      - {id: call.case1.between.04, who: "Your sister", text: "The old woman on the first floor writes everyone down. Be someone worth writing down."}
       - {who: "", text: "(A pause.)", cue: pause.2s}
-      - {who: "Your sister", text: "Save her. If that's what you want to do."}
+      - {id: call.case1.between.06, who: "Your sister", text: "Save her. If that's what you want to do."}
       - {who: "", text: "(The line goes dead.)", cue: sound.line_dead}
   - id: call.case1.between_looked
     kind: call
@@ -49,13 +49,13 @@ calls:
     from: Unknown caller
     lines:
       - {who: "", text: "(The phone rings once. Picks itself up.)", cue: sound.phone_pickup}
-      - {who: "Your sister", text: "You looked."}
+      - {id: call.case1.between_looked.02, who: "Your sister", text: "You looked."}
       - {who: "", text: "(A breath.)", cue: sound.breath}
-      - {who: "Your sister", text: "I asked you one thing."}
-      - {who: "Your sister", text: "Now go back. Not tomorrow. Today. Three o'clock. The building's awake."}
-      - {who: "Your sister", text: "The old woman on the first floor writes everyone down. Be someone worth writing down."}
+      - {id: call.case1.between_looked.04, who: "Your sister", text: "I asked you one thing."}
+      - {id: call.case1.between_looked.05, who: "Your sister", text: "Now go back. Not tomorrow. Today. Three o'clock. The building's awake."}
+      - {id: call.case1.between_looked.06, who: "Your sister", text: "The old woman on the first floor writes everyone down. Be someone worth writing down."}
       - {who: "", text: "(A pause.)", cue: pause.2s}
-      - {who: "Your sister", text: "Save her. If that's what you want to do."}
+      - {id: call.case1.between_looked.08, who: "Your sister", text: "Save her. If that's what you want to do."}
       - {who: "", text: "(The line goes dead.)", cue: sound.line_dead}
 
   # ---- voicemails, one per outcome's `voicemail` ----
@@ -66,11 +66,11 @@ calls:
     from: Unknown caller
     lines:
       - {who: "", text: "(The machine beeps. Rain on the line.)", cue: sound.machine_beep}
-      - {who: "Your sister", text: "Nothing changed."}
-      - {who: "Your sister", text: "Martin came home at half eleven and picked up the knife. They'll give him life."}
+      - {id: vm.case1.sister.02, who: "Your sister", text: "Nothing changed."}
+      - {id: vm.case1.sister.03, who: "Your sister", text: "Martin came home at half eleven and picked up the knife. They'll give him life."}
       - {who: "", text: "(A long pause.)", cue: pause.3s}
-      - {who: "Your sister", text: "It's all right. You'll get better at it."}
-      - {who: "Your sister", text: "There are other files. The porter's is next. He doesn't know yet."}
+      - {id: vm.case1.sister.05, who: "Your sister", text: "It's all right. You'll get better at it."}
+      - {id: vm.case1.sister.06, who: "Your sister", text: "There are other files. The porter's is next. He doesn't know yet."}
       - {who: "", text: "(The line goes dead.)", cue: sound.line_dead}
 
   # outcome.two_bodies: no words but one.
@@ -83,7 +83,7 @@ calls:
       - {who: "", text: "(It goes on for a long time.)", cue: pause.10s}
       - {who: "", text: "(Inside a wall, two knocks. Climbing.)", cue: sound.hatch_knock}
       - {who: "", text: "(Someone very close to the phone breathes out.)", cue: sound.breath}
-      - {who: "Your sister", text: "Two."}
+      - {id: vm.case1.silence.06, who: "Your sister", text: "Two."}
       - {who: "", text: "(The line goes dead.)", cue: sound.line_dead}
 
   # outcome.wrong_man: the porter rang the police, and they took Martin.
@@ -92,12 +92,12 @@ calls:
     from: Harrow Court, porter
     lines:
       - {who: "", text: "(The machine beeps.)", cue: sound.machine_beep}
-      - {who: "Ade Okafor", text: "This is Ade Okafor. The porter at Harrow Court. You left this number in my book."}
-      - {who: "Ade Okafor", text: "I rang them like you said. And they took Martin."}
-      - {who: "Ade Okafor", text: "He came in at half eleven. It's on my tape. They don't want my tape."}
+      - {id: vm.case1.porter.02, who: "Ade Okafor", text: "This is Ade Okafor. The porter at Harrow Court. You left this number in my book."}
+      - {id: vm.case1.porter.03, who: "Ade Okafor", text: "I rang them like you said. And they took Martin."}
+      - {id: vm.case1.porter.04, who: "Ade Okafor", text: "He came in at half eleven. It's on my tape. They don't want my tape."}
       - {who: "", text: "(A pause. A clock ticking in the lobby.)", cue: pause.2s}
-      - {who: "Ade Okafor", text: "They asked how I knew to ring. I said a visitor told me. They want your name."}
-      - {who: "Ade Okafor", text: "Mrs Vale was a good woman. I don't know what you are."}
+      - {id: vm.case1.porter.06, who: "Ade Okafor", text: "They asked how I knew to ring. I said a visitor told me. They want your name."}
+      - {id: vm.case1.porter.07, who: "Ade Okafor", text: "Mrs Vale was a good woman. I don't know what you are."}
       - {who: "", text: "(He hangs up.)", cue: sound.hang_up}
 
   # outcome.killer_arrested_too_late: Harker taken, Irene dead anyway.
@@ -106,11 +106,11 @@ calls:
     from: Harrow Court, porter
     lines:
       - {who: "", text: "(The machine beeps.)", cue: sound.machine_beep}
-      - {who: "Ade Okafor", text: "Ade Okafor, Harrow Court. They've taken Mr Harker. Mrs Rook saw him on the stairs."}
-      - {who: "Ade Okafor", text: "It didn't help Mrs Vale. She was already... She was already."}
+      - {id: vm.case1.porter_harker.02, who: "Ade Okafor", text: "Ade Okafor, Harrow Court. They've taken Mr Harker. Mrs Rook saw him on the stairs."}
+      - {id: vm.case1.porter_harker.03, who: "Ade Okafor", text: "It didn't help Mrs Vale. She was already... She was already."}
       - {who: "", text: "(A pause.)", cue: pause.2s}
-      - {who: "Ade Okafor", text: "They found photographs in his flat. Boxes. All of us. Twenty-two years of us."}
-      - {who: "Ade Okafor", text: "You knew. Please don't come to my building again."}
+      - {id: vm.case1.porter_harker.05, who: "Ade Okafor", text: "They found photographs in his flat. Boxes. All of us. Twenty-two years of us."}
+      - {id: vm.case1.porter_harker.06, who: "Ade Okafor", text: "You knew. Please don't come to my building again."}
       - {who: "", text: "(He hangs up.)", cue: sound.hang_up}
 
   # outcome.dead_killer_named: Mrs Rook saw him; Irene died anyway.
@@ -119,12 +119,12 @@ calls:
     from: Mrs D. Rook
     lines:
       - {who: "", text: "(The machine beeps.)", cue: sound.machine_beep}
-      - {who: "Dorothy Rook", text: "This is Mrs Rook. Dorothy Rook. You'll remember me."}
-      - {who: "Dorothy Rook", text: "I saw him. Twenty past eleven, on the stairs, in his socks. I wrote it down."}
-      - {who: "Dorothy Rook", text: "The police wrote it down too. Like a shopping list."}
+      - {id: vm.case1.rook.02, who: "Dorothy Rook", text: "This is Mrs Rook. Dorothy Rook. You'll remember me."}
+      - {id: vm.case1.rook.03, who: "Dorothy Rook", text: "I saw him. Twenty past eleven, on the stairs, in his socks. I wrote it down."}
+      - {id: vm.case1.rook.04, who: "Dorothy Rook", text: "The police wrote it down too. Like a shopping list."}
       - {who: "", text: "(A pause.)", cue: pause.2s}
-      - {who: "Dorothy Rook", text: "She's dead. The Vale woman. You knew she would be. You knew the time."}
-      - {who: "Dorothy Rook", text: "I've written you down as well."}
+      - {id: vm.case1.rook.06, who: "Dorothy Rook", text: "She's dead. The Vale woman. You knew she would be. You knew the time."}
+      - {id: vm.case1.rook.07, who: "Dorothy Rook", text: "I've written you down as well."}
       - {who: "", text: "(She puts the receiver down very gently.)", cue: sound.hang_up}
 
   # outcome.dead_sheets_kept: you have his sheets; Irene died of the poison.
@@ -133,11 +133,11 @@ calls:
     from: Unknown caller
     lines:
       - {who: "", text: "(The machine beeps. Breathing. A man, unhurried.)", cue: sound.breath}
-      - {who: "Dennis Harker", text: "Hello. I think you have something of mine."}
-      - {who: "Dennis Harker", text: "Some photographs. Early work. Not very good."}
-      - {who: "Dennis Harker", text: "I'd like them back. I don't mind coming to collect them."}
+      - {id: vm.case1.harker_breathing.02, who: "Dennis Harker", text: "Hello. I think you have something of mine."}
+      - {id: vm.case1.harker_breathing.03, who: "Dennis Harker", text: "Some photographs. Early work. Not very good."}
+      - {id: vm.case1.harker_breathing.04, who: "Dennis Harker", text: "I'd like them back. I don't mind coming to collect them."}
       - {who: "", text: "(A pause.)", cue: pause.2s}
-      - {who: "Dennis Harker", text: "It's a nice office. Your desk faces the door."}
+      - {id: vm.case1.harker_breathing.06, who: "Dennis Harker", text: "It's a nice office. Your desk faces the door."}
       - {who: "", text: "(Click.)", cue: sound.hang_up}
 
   # outcome.saved_hunted: Irene lives, but he caught you with the sheets.
@@ -147,8 +147,8 @@ calls:
     lines:
       - {who: "", text: "(The machine beeps. Breathing, very close.)", cue: sound.breath}
       - {who: "", text: "(A camera shutter. Then another.)", cue: sound.shutter}
-      - {who: "Dennis Harker", text: "You looked back. On the stairs. People always look back."}
-      - {who: "Dennis Harker", text: "It came out beautifully."}
+      - {id: vm.case1.harker_shutter.03, who: "Dennis Harker", text: "You looked back. On the stairs. People always look back."}
+      - {id: vm.case1.harker_shutter.04, who: "Dennis Harker", text: "It came out beautifully."}
       - {who: "", text: "(The shutter again. The line goes dead.)", cue: sound.line_dead}
 
   # The best outcomes (saved_arrested, saved_named, saved_sheets): Irene lives. The twist. The footsteps at the end are
@@ -159,17 +159,17 @@ calls:
     from: Irene Vale
     lines:
       - {who: "", text: "(The machine beeps.)", cue: sound.machine_beep}
-      - {who: "Irene Vale", text: "Hello? Is this the... the office? It's Irene Vale. Harrow Court."}
-      - {who: "Irene Vale", text: "I don't know what you did last night. I don't think I want to."}
-      - {who: "Irene Vale", text: "I wanted to say thank you. I think I'm meant to say thank you."}
+      - {id: vm.case1.irene_alive.02, who: "Irene Vale", text: "Hello? Is this the... the office? It's Irene Vale. Harrow Court."}
+      - {id: vm.case1.irene_alive.03, who: "Irene Vale", text: "I don't know what you did last night. I don't think I want to."}
+      - {id: vm.case1.irene_alive.04, who: "Irene Vale", text: "I wanted to say thank you. I think I'm meant to say thank you."}
       - {who: "", text: "(A pause.)", cue: pause.2s}
-      - {who: "Irene Vale", text: "That photograph you carry. The girl. Where did you get it?"}
-      - {who: "Irene Vale", text: "Because your sister called me yesterday."}
-      - {who: "Irene Vale", text: "She said you'd come here pretending to save me."}
+      - {id: vm.case1.irene_alive.06, who: "Irene Vale", text: "That photograph you carry. The girl. Where did you get it?"}
+      - {id: vm.case1.irene_alive.07, who: "Irene Vale", text: "Because your sister called me yesterday."}
+      - {id: vm.case1.irene_alive.08, who: "Irene Vale", text: "She said you'd come here pretending to save me."}
       - {who: "", text: "(Her breath, shaking.)", cue: sound.breath}
-      - {who: "Irene Vale", text: "She said I mustn't let you in."}
+      - {id: vm.case1.irene_alive.10, who: "Irene Vale", text: "She said I mustn't let you in."}
       - {who: "", text: "(Footsteps outside her door. Slow. Stockinged. The steps from the stairs.)", cue: sound.footsteps_outside}
-      - {who: "Irene Vale", text: "Hold on. There's someone at the door."}
+      - {id: vm.case1.irene_alive.12, who: "Irene Vale", text: "Hold on. There's someone at the door."}
       - {who: "", text: "(The footsteps stop.)", cue: pause.3s}
       - {who: "", text: "(The line stays open. Nobody speaks. Then it goes dead.)", cue: sound.line_dead}
 
@@ -179,13 +179,13 @@ calls:
     from: Irene Vale
     lines:
       - {who: "", text: "(The machine beeps.)", cue: sound.machine_beep}
-      - {who: "Irene Vale", text: "It's Irene Vale. You were right about the hatch."}
-      - {who: "Irene Vale", text: "Twenty past eleven it slid up. A hand came out and took the envelope off my side."}
-      - {who: "Irene Vale", text: "I just watched it. I couldn't move."}
-      - {who: "Irene Vale", text: "Every photograph. Gone. Martin says I dreamt it."}
+      - {id: vm.case1.irene_alive_footsteps.02, who: "Irene Vale", text: "It's Irene Vale. You were right about the hatch."}
+      - {id: vm.case1.irene_alive_footsteps.03, who: "Irene Vale", text: "Twenty past eleven it slid up. A hand came out and took the envelope off my side."}
+      - {id: vm.case1.irene_alive_footsteps.04, who: "Irene Vale", text: "I just watched it. I couldn't move."}
+      - {id: vm.case1.irene_alive_footsteps.05, who: "Irene Vale", text: "Every photograph. Gone. Martin says I dreamt it."}
       - {who: "", text: "(Above her, footsteps cross a floor. Slow.)", cue: sound.footsteps_above}
-      - {who: "Irene Vale", text: "He's walking about up there. He's always walking about up there."}
-      - {who: "Irene Vale", text: "Your sister said..."}
+      - {id: vm.case1.irene_alive_footsteps.07, who: "Irene Vale", text: "He's walking about up there. He's always walking about up there."}
+      - {id: vm.case1.irene_alive_footsteps.08, who: "Irene Vale", text: "Your sister said..."}
       - {who: "", text: "(She stops. The line goes dead.)", cue: sound.line_dead}
 
 # The evening paper on the desk: The Harbour Evening Post, Friday 14 March. One per outcome.

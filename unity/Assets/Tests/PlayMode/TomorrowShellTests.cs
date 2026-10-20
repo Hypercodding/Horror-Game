@@ -301,12 +301,32 @@ namespace HollowLaws.Tests
 
         // ---------------------------------------------------------------- the lobby's mode
 
+        /// <summary>Owner QA 2026-10-20 ("multiplayer is not active on the new game"): WITH FRIENDS from the Tomorrow's
+        /// Files tab opens the room on the story, not on Hollow Laws.</summary>
+        [UnityTest]
+        public IEnumerator FriendsFromTheStoryTabOpensAStoryRoom()
+        {
+            NetService.ForceLoopback = true;
+            NetService.FakeFriends = 1;
+            yield return Office();
+            Menu.SetMode(OfficeMenu.FrontMode.TomorrowsFiles);
+            Menu.OpenFriends();
+            var friends = Menu.Friends;
+            friends.Create();
+            yield return Until(() => friends.View == "lobby", 3f);
+            yield return new WaitForSecondsRealtime(0.5f);
+            var d = NetService.Instance.Driver;
+            Assert.IsTrue(d.Mode.IsStory, "a room from the story tab is a story room");
+            StringAssert.Contains("TOMORROW'S FILES", friends.ModeText);
+        }
+
         [UnityTest]
         public IEnumerator TheHostPicksTomorrowsFilesAndTheGuestsSeeIt()
         {
             NetService.ForceLoopback = true;
             NetService.FakeFriends = 1;
             yield return Office();
+            Menu.SetMode(OfficeMenu.FrontMode.HollowLaws);               // from the Hollow Laws tab: the room opens on Hollow Laws
             Menu.OpenFriends();
             var friends = Menu.Friends;
             friends.Create();

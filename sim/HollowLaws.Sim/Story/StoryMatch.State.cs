@@ -51,10 +51,13 @@ namespace HollowLaws.Sim.Story
                     foreach (var c in p.Carrying) w.Str(c);
                     w.Bool(p.Away); w.Int(p.AwayUntilTick); w.Bool(p.Left);
                     w.Int(p.UnseenUntilTick); w.Int(p.HoldInputUntilTick); w.Int(p.WaitVote); w.Int(p.WaitVoteTick);
+                    w.Int(p.HintDueTick); w.Int(p.HintsGiven);
                 }
                 w.VarU((ulong)Dropped.Count);
                 foreach (var d in Dropped) { w.Str(d.Item); w.Vec(d.Pos); w.Str(d.By); }
                 w.Int(WaitTargetTick);
+                w.VarU((ulong)_steps.Length);
+                foreach (var st in _steps) w.Byte((byte)st);
                 w.VarU((ulong)People.Count);
                 foreach (var a in People)
                 {
@@ -114,10 +117,19 @@ namespace HollowLaws.Sim.Story
                     for (int n = r.Count(64); n > 0; n--) p.Carrying.Add(r.StrNotNull());
                     p.Away = r.Bool(); p.AwayUntilTick = r.Int(); p.Left = r.Bool();
                     p.UnseenUntilTick = r.Int(); p.HoldInputUntilTick = r.Int(); p.WaitVote = r.Int(); p.WaitVoteTick = r.Int();
+                    p.HintDueTick = r.Int(); p.HintsGiven = r.Int();
                 }
                 Dropped.Clear();
                 for (int n = r.Count(64); n > 0; n--) Dropped.Add(new DroppedItem { Item = r.StrNotNull(), Pos = r.Vec(), By = r.StrNotNull() });
                 WaitTargetTick = r.Int();
+                if (r.Count(4096) != _steps.Length) throw new StateException("lead steps differ");
+                for (int i = 0; i < _steps.Length; i++)
+                {
+                    byte b = r.Byte();
+                    if (b > (byte)LeadStatus.Failed) throw new StateException("bad lead status " + b);
+                    _steps[i] = (LeadStatus)b;
+                }
+                _hintCursor = 0;
                 if (r.Count(256) != People.Count) throw new StateException("people count differs");
                 foreach (var a in People)
                 {

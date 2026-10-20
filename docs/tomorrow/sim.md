@@ -134,6 +134,35 @@ Events: `wait_ask` (actor the Warden, detail the time, "none" or "lapsed"), `wai
 (detail "time reason": "reached", "noticed person.x", "hunting person.x", "caught", "engage", "away", "time_jump").
 State for the HUD: `WhyNotWait(playerId[, minute])`, `WaitMinute(arg)`, `WaitAsks`, `WaitAsksNeeded`, `WaitTargetTick`.
 
+## Leads, deadlines and the stuck nudge (Today's notebook, 2026-10-20)
+
+The owner played Today and was lost after talking to Irene. Every clue read in Tomorrow now becomes a lead:
+`data/scenarios/<case>_leads.yaml` (schema `story_leads`, cross-checks `tools/hl/leads_check.py`; sim guard
+`LeadBook.Check`). A lead has its clues (any one makes it known), one note per clue (shown only for the clues you
+have, so it never says more than its clue did), what could change, people who help or get in the way, and 1-4 steps.
+A step has a room and place words, windows (`from`..`by`, never outside the linked intervention's window), a `done`
+condition (flags, `trust_at_least`, an intervention made) and optional `fail_flags`.
+
+- **Resolution (`StoryMatch.Leads`):** each living tick, after the timeline and the people, each step is Waiting, Open,
+  Between (Harker's two trips), Done (latched) or Failed (latched: its last window passed undone, or a fail flag).
+  Event `lead` (actor the lead id, detail `open|done|failed <step>`), only for leads the Wardens know.
+- **Ranking (`RankLeads`, `MostUrgentLead`, `LeadNextLine`):** a step open now that closes in this stage; then one opening
+  within 20 story minutes that closes in this stage; then the rest in data order. `LeadText` words the time ("before
+  16:55", "15:50 to 16:10", "from 16:35 until 23:15 tonight"). The HUD's NEXT line: "Here: X" when an act is possible
+  where you stand, else `NEXT · <step> — <place>, <when>`.
+- **The stuck nudge (`StoryMatch.Hints`):** per human Warden in play, the next nudge is due `after_s` (120 s of play, in
+  ticks) after their last progress (their talk, intervention, conversation, pick-up, return; a lead step the team has
+  done; a wait; the jump), then every `again_s`, at most `max_per_spell`; level 1 gentle, then 2 direct. Source: the porter
+  in earshot (`near`), else the lobby phone while he is at his desk (`phone`: he calls a message up the stairwell), else
+  it waits (he is on his rounds). Never in Tomorrow, during a wait, a conversation the Warden holds, or a hunt. Event
+  `hint` (actor the Warden, detail `<lead> <level> <near|phone>`); only that Warden's HUD shows it, never over a card.
+  Leads with no `hints` (Martin: maybe a trap) are never nudged toward.
+- **Snapshot:** format 5 adds each step's status and each Warden's `HintDueTick`/`HintsGiven`.
+- **Pacing:** Today now has a sound or someone moving at least every 12 story minutes (~43 s of play):
+  `TodayPacingTests`. New afternoon beats (data only): the lift (15:05, 17:05), a door upstairs (15:40), children out of
+  school (16:00), 2B's wireless (16:18), a cistern (16:45), a hoover on three (17:22), someone home from work (17:56),
+  and Gemma Pryce down to the lobby for the post (16:15) and to the laundry with her washing (17:05).
+
 ## For Unity and the net layer (what must call or read what)
 
 - **Light:** `StoryMatch.Light` is the current stage's time of day ("afternoon" in Today, "night" in the Deadline and

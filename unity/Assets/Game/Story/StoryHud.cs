@@ -52,6 +52,11 @@ namespace HollowLaws.Game.Story
         private RectTransform _end;
         private Text _endHead, _endBody;
         private string _shownClock, _shownObjective, _shownNext;
+        private StoryNotebook _notebook;
+        /// <summary>A stuck nudge for this Warden waiting for the cards to close: lead index, level, source; -1: none.</summary>
+        private int _hintLead = -1, _hintLevel;
+        private string _hintSource;
+        private int _engageMinute = -1;
         private int _clockMinute = -1;
 
         // WAIT (Today): a round clock button bottom right, a caption under it ("WAIT", online "WAITING 1/3"), a small choice
@@ -77,6 +82,10 @@ namespace HollowLaws.Game.Story
         public string TitleText => _titleText != null ? _titleText.text : "";
         public bool TitleShowing => _title != null && _title.alpha > 0.05f;
         public bool CardOpen => _modal != null && _modal.gameObject.activeSelf;
+        /// <summary>Any card is up: a dialogue or clue card, or the notebook (no prompts, no nudge over it).</summary>
+        public bool AnyCard => CardOpen || (_notebook != null && _notebook.IsOpen);
+        /// <summary>Today's notebook (tests open it).</summary>
+        public StoryNotebook Notebook => _notebook;
 
         /// <summary>A dialogue card is up on this phone (the first-person hands lower out of its way).</summary>
         public static bool CardUp { get; private set; }
@@ -174,6 +183,10 @@ namespace HollowLaws.Game.Story
             ((RectTransform)_objective.transform).offsetMax = new Vector2(-12, -8);
             _next = Text(_objCard, "", 24, TextAnchor.LowerCenter, WardenHud.Amber);
             ((RectTransform)_next.transform).offsetMin = new Vector2(12, 8);
+            _next.resizeTextForBestFit = true;                  // a lead's NEXT line names the place and the time
+            _next.resizeTextMinSize = 18;
+            _next.resizeTextMaxSize = 24;
+            _next.verticalOverflow = VerticalWrapMode.Truncate;
 
             // the title card
             var title = new GameObject("Title", typeof(RectTransform), typeof(CanvasGroup)).GetComponent<RectTransform>();
@@ -207,6 +220,12 @@ namespace HollowLaws.Game.Story
             _leave.gameObject.SetActive(false);
 
             BuildWait();
+
+            // Today's notebook: a button at the end of the task card, and its card (StoryNotebook)
+            _notebook = gameObject.AddComponent<StoryNotebook>();
+            _notebook.stage = stage;
+            _notebook.font = font;
+            _notebook.Build(_canvas, _objCard, _rounded);
 
             // the modal card: a clue's text, or a person's line with choices
             _modal = Ui.Img("Modal", _canvas, null, new Color(0, 0, 0, 0.55f), stretch: true);
@@ -423,7 +442,7 @@ namespace HollowLaws.Game.Story
             // the title waits for the black card to lift, so the two never print over each other (shot 21: THE DEADLINE on THAT NIGHT)
             if (_jump.alpha > 0.05f && _titleUntil > Time.unscaledTime) _titleUntil = Mathf.Max(_titleUntil, Time.unscaledTime + 4f);
             _title.alpha = _jump.alpha > 0.05f ? 0f : Mathf.MoveTowards(_title.alpha, Time.unscaledTime < _titleUntil ? 1f : 0f, Time.unscaledDeltaTime * 1.2f);
-            CardUp = CardOpen;
+            CardUp = AnyCard;
             // a resumed save or a guest joining after the jump never sees time_jump: follow the sim's light (idempotent)
             if (m.Light == "night" && HollowLaws.Game.Harrow.HarrowRuntime.Instance != null && HollowLaws.Game.Harrow.HarrowRuntime.Instance.GoNight())
                 _jumpUntil = Time.unscaledTime + 0.5f;       // QA H5: the swap after a resume or a late join happens under black too
@@ -433,9 +452,12 @@ namespace HollowLaws.Game.Story
             _jump.blocksRaycasts = _jump.alpha > 0.05f;
             _toastGroup.alpha = Mathf.MoveTowards(_toastGroup.alpha, Time.unscaledTime < _toastUntil ? 1f : 0f, Time.unscaledDeltaTime * 3f);
 
+            _notebook.Tick(m, _signature, !stage.Ended && _jump.alpha < 0.05f && !CardOpen);
             if (stage.Ended) { ShowEnd(stage.EndProgress, m); HidePrompts(); _leave.gameObject.SetActive(false); UpdateWait(m, false); return; }
-            UpdateWait(m, !CardOpen && _jump.alpha < 0.05f);
-            if (CardOpen || _waitChoice.gameObject.activeSelf) { HidePrompts(); return; }
+            UpdateWait(m, !AnyCard && _jump.alpha < 0.05f);
+            if (_hintLead >= 0 && !AnyCard && _jump.alpha < 0.05f) ShowHint(m);
+            if (m.Minute != _engageMinute) { _engageMinute = m.Minute; EngageLines(m); }
+            if (AnyCard || _waitChoice.gameObject.activeSelf) { HidePrompts(); return; }
             UpdatePrompts(m, me);
             bool atExit = m.Tomorrow != null && m.Tomorrow.RoomOf(PlayerPos()).Id == m.Scenario.Def.Stages.Tomorrow.ExitRoom;
             if (_leave.gameObject.activeSelf != atExit) _leave.gameObject.SetActive(atExit);
@@ -455,18 +477,25 @@ namespace HollowLaws.Game.Story
                     : found == 0 ? "NEXT  ·  Go up to the Vales' kitchen, 2B." : "NEXT  ·  Keep looking, or leave by the lobby with what you have.";
                 return;
             }
-            var done = m.Done.Count;
-            obj = m.Stage == Stage.Deadline ? "The deadline: stop what happens at 23:20." : "Change what happens tonight before 23:40.";
-            string doable = null;
+            // Today and the Deadline: the notebook (StoryMatch.Leads) says what is most urgent, where and by when
+            m.RankLeads(_ranked);
+            int known = 0;
+            for (int i = 0; i < m.Leads.Leads.Count; i++) if (m.LeadKnown(i)) known++;
+            obj = m.Stage == Stage.Deadline ? "The deadline: stop what happens at 23:20." : "Change what happens tonight.";
+            if (known > 0) obj += _ranked.Count == 0 ? "   ·   notebook: nothing left to do" : "   ·   " + _ranked.Count + " lead" + (_ranked.Count == 1 ? "" : "s") + " open";
+            // something you can do right here comes first (the prompt is on it)
+            string here = null;
             foreach (var iv in m.Scenario.Def.Interventions)
-            {
-                var why = m.WhyNot(stage.LocalId, iv.Id);
-                if (why == null) { doable = iv.Name; break; }
-            }
-            next = doable != null ? "NEXT  ·  You can: " + doable
-                : done > 0 ? $"NEXT  ·  {done} change{(done == 1 ? "" : "s")} made. What else does tomorrow need?"
-                : "NEXT  ·  Talk to people. Go where tomorrow's clues point.";
+                if (iv.Kind == "act" && m.WhyNot(stage.LocalId, iv.Id) == null) { here = iv.Name; break; }
+            string lead = _ranked.Count > 0 ? m.LeadNextLine(_ranked[0]) : null;
+            next = here != null ? "NEXT  ·  Here: " + here
+                : lead != null ? "NEXT  ·  " + lead
+                : known == 0 ? "NEXT  ·  You brought nothing back from the scene. Ask the porter about the residents."
+                : m.Stage == Stage.Deadline ? "NEXT  ·  Nothing more in the notebook. Be where you're needed at 23:20."
+                : "NEXT  ·  Nothing more in the notebook. WAIT for tonight, or keep watch.";
         }
+
+        private readonly List<int> _ranked = new List<int>(8);
 
         // ---------------------------------------------------------------- prompts
 
@@ -768,7 +797,8 @@ namespace HollowLaws.Game.Story
             _modal.gameObject.SetActive(true);
             Ui.Anchor((RectTransform)_cardBody.transform, new Vector2(0.5f, 1f), new Vector2(0, -170), new Vector2(980, 190));
             _cardHead.text = a.Def.Name.ToUpperInvariant();
-            _cardBody.text = (string.IsNullOrEmpty(line.Direction) ? "" : "<i>(" + line.Direction + ")</i>\n") + "“" + line.Line + "”";
+            _cardBody.text = "“" + line.Line + "”";            // what they do (line.Action) is played, never printed
+            if (actors != null) actors.BeginTalk(personId, line.Beat);
             for (int i = 0; i < _choices.Count; i++)
             {
                 bool on = i < line.Choices.Count;
@@ -788,12 +818,14 @@ namespace HollowLaws.Game.Story
                 stage.Command(new StoryCommand(StoryCommandKind.Talk, stage.LocalId, a.Id, line.Choices[i].Id));
                 var reply = line.Choices[i].Reply;
                 if (!string.IsNullOrEmpty(reply)) Say(First(a.Def.Name), reply);
+                if (actors != null) actors.EndTalk(string.IsNullOrEmpty(reply) ? 0.5f : Mathf.Clamp(reply.Length * 0.06f, 2.2f, 5f));
             }
             CloseCard();
         }
 
         public void CloseCard()
         {
+            if (_talkingTo != null && actors != null) actors.EndTalk(0.6f);     // walked off without answering
             _modal.gameObject.SetActive(false);
             _talkingTo = null;
         }
@@ -841,8 +873,30 @@ namespace HollowLaws.Game.Story
                     int ii = m.Scenario.InterventionIndex(e.Detail ?? "");
                     if (ii >= 0 && e.Actor == stage.LocalId) foreach (var l in m.Scenario.Def.Interventions[ii].Lines) if (l.At == null) Say(l.Who, l.Text);
                     break;
-                case "engage": Toast(e.Actor == stage.LocalId ? "You keep them talking. Stay close." : NameOf(e.Actor) + " is keeping someone talking."); break;
-                case "engage_end": if (e.Actor == stage.LocalId) Toast("The conversation ends."); break;
+                case "engage":
+                    Toast(e.Actor == stage.LocalId ? "You keep them talking. Stay close." : NameOf(e.Actor) + " is keeping someone talking.");
+                    if (e.Actor == stage.LocalId) EngageLines(m);          // this minute's line too, not only the next one's
+                    break;
+                case "lead": LeadEvent(m, e); break;
+                case "hint":
+                    // a stuck nudge for this Warden only (online every phone sees it); shown when no card is up
+                    if (e.Actor == stage.LocalId && e.Detail != null)
+                    {
+                        var hp = e.Detail.Split(' ');
+                        int li = hp.Length == 3 ? m.Leads.LeadIndex(hp[0]) : -1;
+                        if (li >= 0 && int.TryParse(hp[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out var lv)) { _hintLead = li; _hintLevel = lv; _hintSource = hp[2]; }
+                    }
+                    break;
+                case "engage_end":
+                    if (e.Actor == stage.LocalId)
+                    {
+                        // ended early (walked away, the jump): the release line if the case has one
+                        int ri = m.Scenario.InterventionIndex((e.Detail ?? "").Split(' ')[0]);
+                        var rel = ri >= 0 ? m.Scenario.Def.Interventions[ri].ReleaseLine : null;
+                        if (rel != null && e.Detail != null && !e.Detail.EndsWith(" window")) Say(rel.Who, rel.Text);
+                        else Toast("The conversation ends.");
+                    }
+                    break;
                 case "time_jump":
                     // "18:00 23:10": the card says where the clock lands (QA H8: no hard-coded hours)
                     var hop = (e.Detail ?? "").Split(' ');
@@ -914,6 +968,55 @@ namespace HollowLaws.Game.Story
                     WaitEnded(m, e.Detail);
                     break;
                 case "stage": if (e.Detail == "deadline") { ShowTitle(m); if (stage.SavePointWritten || !stage.Online) Toast("Saved. The file can be resumed at 23:10.", 3f + Mathf.Max(0f, _jumpUntil - Time.unscaledTime) + 2f); } break;
+            }
+        }
+
+        /// <summary>A lead's step opened, was done or was missed ("open 0", "done 1", "failed 0"): say so, in words.</summary>
+        private void LeadEvent(StoryMatch m, SimEvent e)
+        {
+            int li = m.Leads.LeadIndex(e.Actor ?? "");
+            if (li < 0 || e.Detail == null) return;
+            int sp = e.Detail.IndexOf(' ');
+            if (sp < 0 || !int.TryParse(e.Detail.Substring(sp + 1), NumberStyles.Integer, CultureInfo.InvariantCulture, out var si)) return;
+            var lead = m.Leads.Leads[li];
+            if (si < 0 || si >= lead.Steps.Count) return;
+            var step = lead.Steps[si];
+            switch (e.Detail.Substring(0, sp))
+            {
+                case "open": Say("", "NOTEBOOK  ·  Now: " + step.Text + " \u2014 " + (m.StepWindow(m.Leads.First[li] + si) is int w && w >= 0 ? m.Leads.Steps[m.Leads.First[li] + si].Windows[w].Place : step.Place)); break;
+                case "done": Say("", "NOTEBOOK  ·  Done: " + step.DoneText); break;
+                case "failed": Say("", "NOTEBOOK  ·  Too late: " + step.FailedText); break;
+            }
+        }
+
+        /// <summary>The porter's nudge, now no card is up: in person, or by the lobby phone and up the stairwell.</summary>
+        private void ShowHint(StoryMatch m)
+        {
+            var line = m.Leads.Hint(_hintLead, _hintSource, _hintLevel);
+            _hintLead = -1;
+            if (line == null) return;
+            var stuck = m.Leads.Def;
+            string who = stuck != null && m.Scenario.HasPerson(stuck.Stuck.Person) ? First(m.Person(stuck.Stuck.Person).Def.Name) : "";
+            if (_hintSource == "phone")
+            {
+                // the ring is heard from the lobby, through the floors (HarrowCueAudio muffles it by distance)
+                var cues = stage.GetComponent<HollowLaws.Game.Audio.Harrow.HarrowCueAudio>();
+                if (cues != null && stuck != null && !string.IsNullOrEmpty(stuck.Stuck.PhoneCue)) cues.PlayCue(stuck.Stuck.PhoneCue);
+                Say("", "(Down in the lobby the porter's telephone rings. Then " + who + "'s voice, up the stairwell.)");
+                Say(who + ", below", line.Text);
+            }
+            else Say(who, line.Text);
+        }
+
+        /// <summary>While this Warden keeps someone talking (an engage), what they say at each story minute.</summary>
+        private void EngageLines(StoryMatch m)
+        {
+            foreach (var en in m.Engagements)
+            {
+                if (en.PlayerId != stage.LocalId) continue;
+                var iv = m.Scenario.Def.Interventions[en.Intervention];
+                string clock = m.Clock;
+                foreach (var l in iv.Lines) if (l.At == clock) Say(l.Who, l.Text);
             }
         }
 

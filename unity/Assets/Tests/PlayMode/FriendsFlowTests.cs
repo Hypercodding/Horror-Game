@@ -34,6 +34,7 @@ namespace HollowLaws.Tests
             _office = new GameObject("Office");
             var menu = _office.AddComponent<OfficeMenu>();
             yield return null;                                         // Start builds the UI
+            menu.SetMode(OfficeMenu.FrontMode.HollowLaws);              // the tab is remembered between runs; these rooms are Hollow Laws
             menu.OpenFriends();
             Assert.AreEqual("friends", menu.Current);
             Assert.IsNotNull(menu.Friends);

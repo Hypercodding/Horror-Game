@@ -244,6 +244,7 @@ namespace HollowLaws.Game.Story
             yield return WaitFor(() => hud.TitleShowing, 6f);
             Check("Today opens on the lobby, not the bare core", HollowLaws.Game.Harrow.HarrowStreamer.Instance == null || HollowLaws.Game.Harrow.HarrowStreamer.Instance.Ready);
             yield return Shot("today_title");
+            yield return Notebook(stage, hud, m);
             // WAIT (D-24 audit): solo, one ask runs the clock on at once (it may stop early if someone sees you)
             yield return WaitFor(() => hud.WaitShown, 5f);
             Check("the WAIT button shows in Today", hud.WaitShown && hud.WaitAllowed, hud.WaitCaption + " " + (m.WhyNotWait(stage.LocalId) ?? ""));
@@ -275,6 +276,10 @@ namespace HollowLaws.Game.Story
             hud.OpenDialogue("person.irene_vale");
             yield return new WaitForSecondsRealtime(0.5f);
             Check("Irene has a line for you", hud.CardOpen, hud.CardText);
+            Check("the dialogue card shows no stage directions", hud.CardOpen && !hud.CardText.Contains("(") && !hud.CardText.Contains("<i>"), hud.CardText);
+            var props = stage.GetComponent<StoryProps>();
+            Check("Irene carries her bag of exercise books in from school", props != null && props.IsShown("person.irene_vale", "prop.exercise_books"),
+                props != null ? props.Shown + " props shown" : "no StoryProps");
             yield return Shot("dialogue");
             var line = m.CurrentLine(irene);
             if (line != null)
@@ -292,6 +297,9 @@ namespace HollowLaws.Game.Story
             stage.Command(new StoryCommand(StoryCommandKind.Intervene, stage.LocalId, "intervention.lock_hatch"));
             yield return new WaitForSecondsRealtime(0.6f);
             Check("the hatch is locked", m.HasFlag("hatch_locked"), m.WhyNot(stage.LocalId, "intervention.lock_hatch") ?? m.LastRefusal ?? "");
+            yield return new WaitForSecondsRealtime(0.3f);
+            int hatchLead = m.Leads.LeadIndex("lead.hatch");
+            Check("the notebook marks the hatch lead done", hatchLead >= 0 && m.LeadState(hatchLead) == LeadStatus.Done, hatchLead >= 0 ? m.LeadState(hatchLead).ToString() : "no lead.hatch");
             yield return Shot("hatch_locked");
             // the milk: doctored about 16:35, Harker back down to look at it 17:30-17:50; swap it once he has gone
             stage.RunUntil("17:57");
@@ -321,6 +329,9 @@ namespace HollowLaws.Game.Story
             yield return WaitFor(() => stage.Ended, 5f);
             Check("the night ends with an outcome", m.Outcome != null, m.Outcome?.Id ?? "");
             Log("outcome " + (m.Outcome?.Id ?? "-") + (m.Outcome != null && m.Outcome.Best ? " (best)" : ""));
+            int nudges = 0;
+            foreach (var e in m.Events) if (e.Kind == "hint" && e.Actor == stage.LocalId) nudges++;
+            Log($"stuck nudges to this Warden: {nudges} (the walkthrough stands still through its RunUntil jumps)");
             yield return new WaitForSecondsRealtime(1f);
             yield return Shot("deadline_end");
 
@@ -357,6 +368,41 @@ namespace HollowLaws.Game.Story
             for (int i = 0; i < _unease.Count; i++) _json.Append(i > 0 ? "," : "").Append('"').Append(_unease[i].Replace("\"", "'")).Append('"');
             _json.Append("],");
             Finish();
+        }
+
+        /// <summary>Today's notebook: the NEXT line names the most urgent lead with its place and time; the NOTEBOOK button
+        /// opens a card listing the open leads, most urgent first; a tap reads one.</summary>
+        private IEnumerator Notebook(StoryStage stage, StoryHud hud, StoryMatch m)
+        {
+            yield return WaitFor(() => hud.NextText.Length > 0, 3f);
+            string next = hud.NextText;
+            bool named = false;
+            foreach (var st in m.Leads.Steps) if (next.Contains(st.Def.Text)) named = true;
+            if (!named) foreach (var iv in m.Scenario.Def.Interventions) if (next.Contains("Here: " + iv.Name)) named = true;
+            bool timed = System.Text.RegularExpressions.Regex.IsMatch(next, "[0-9][0-9]:[0-9][0-9]") || next.Contains("Here: ");
+            Check("NEXT names a lead with its place and time", next.StartsWith("NEXT") && named && timed, next);
+            var ranked = new List<int>();
+            m.RankLeads(ranked);
+            Check("the notebook has open leads from Tomorrow's clues", ranked.Count >= 3, ranked.Count + " open of " + m.Leads.Leads.Count);
+            var nb = hud.Notebook;
+            yield return WaitFor(() => nb != null && nb.ButtonShown, 3f);
+            Check("the NOTEBOOK button shows in Today", nb != null && nb.ButtonShown);
+            if (nb == null) yield break;
+            nb.Open();
+            yield return new WaitForSecondsRealtime(0.5f);
+            string first = ranked.Count > 0 ? m.Leads.Leads[ranked[0]].Title.ToUpperInvariant() : "?";
+            Check("the notebook opens on the leads, most urgent first", nb.IsOpen && nb.Listed >= ranked.Count && nb.CardText.Split('|').Length > 1 && nb.CardText.Split('|')[1].Contains(first),
+                nb.CardText.Replace("\n", " "));
+            Check("the notebook holds the prompts back", hud.AnyCard && !new List<string>(hud.PromptLabels).Exists(l => l.Length > 0));
+            yield return Shot("today_notebook");
+            if (ranked.Count > 0) nb.OpenLead(ranked[0]);
+            yield return new WaitForSecondsRealtime(0.5f);
+            Check("a lead reads what it means, what could change, where and when", nb.Reading == (ranked.Count > 0 ? ranked[0] : -2)
+                && nb.CardText.Contains("What could change") && nb.CardText.Contains("Where and when"), nb.CardText.Replace("\n", " "));
+            yield return Shot("today_notebook_lead");
+            nb.Close();
+            yield return new WaitForSecondsRealtime(0.3f);
+            Check("the notebook closes", !nb.IsOpen && !hud.AnyCard);
         }
 
         private static void Face(StoryStage stage, string personId)

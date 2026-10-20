@@ -57,8 +57,9 @@ namespace HollowLaws.Sim.Tests.Story
             public List<WChoice> Choices { get; set; } = new List<WChoice>();
         }
         public sealed class WChoice { public string Id { get; set; } = ""; public string Text { get; set; } = ""; public string? Reply { get; set; } }
-        public sealed class WNotice { public string? Says { get; set; } }
-        public sealed class WHunt { public List<string> Says { get; set; } = new List<string>(); public string? OnCatchSays { get; set; } }
+        public sealed class WNotice { public string? Says { get; set; } public string? Id { get; set; } }
+        public sealed class WSpoken { public string Id { get; set; } = ""; public string Text { get; set; } = ""; }
+        public sealed class WHunt { public List<WSpoken> Says { get; set; } = new List<WSpoken>(); public WSpoken? OnCatchSays { get; set; } }
         public sealed class WIntervention
         {
             public string Id { get; set; } = "";
@@ -224,7 +225,8 @@ namespace HollowLaws.Sim.Tests.Story
         {
             var h = Words.People.Single(p => p.Id == "person.dennis_harker").Hunt!;
             Assert.True(h.Says.Count >= 2);
-            Assert.False(string.IsNullOrWhiteSpace(h.OnCatchSays));
+            Assert.False(string.IsNullOrWhiteSpace(h.OnCatchSays?.Text));
+            Assert.All(h.Says, l => Assert.StartsWith("say.harker.", l.Id));
         }
 
         /// <summary>"Keep Irene talking" works as a scene: she has something to say every story minute of the window.</summary>

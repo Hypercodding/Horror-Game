@@ -14,12 +14,16 @@
     "rooms": {"type": "array", "items": {"$ref": "#/$defs/room"}, "minItems": 1, "uniqueItems": true},
     "person": {"type": "string", "pattern": "^person\\.[a-z0-9_]+$"},
     "say": {"type": "string", "minLength": 1, "maxLength": 110, "description": "A short spoken line (text only; the sim ignores it)."},
+    "line_id": {"type": "string", "pattern": "^(say|hint|call|vm)\\.[a-z0-9_]+(\\.[a-z0-9_]+)*$", "description": "Stable id of a spoken line: the recorded voice is keyed to it (tools/voice_lines lists them)."},
+    "spoken": {"type": "object", "additionalProperties": false, "required": ["id", "text"], "description": "A spoken line with its voice id.",
+               "properties": {"id": {"$ref": "#/$defs/line_id"}, "text": {"$ref": "#/$defs/say"}}},
     "line": {
       "type": "object",
       "additionalProperties": false,
       "required": ["who", "text"],
       "description": "A spoken or narrated line (text only). Same shape as the lines of story_text.schema.json.",
       "properties": {
+        "id": {"$ref": "#/$defs/line_id"},
         "who": {"type": "string", "description": "Speaker shown in the subtitle; empty for narration or a sound."},
         "text": {"type": "string", "minLength": 1},
         "cue": {"type": "string", "pattern": "^[a-z][a-z0-9_.]*$", "description": "Presentation cue played with the line."},
@@ -172,6 +176,23 @@
               "peephole": {"$ref": "#/$defs/room"}
             }
           },
+          "props": {
+            "type": "array",
+            "description": "What they hold or wear in the scene (presentation only; Game/Story/StoryProps).",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["prop", "at"],
+              "properties": {
+                "prop": {"enum": ["prop.exercise_books", "prop.camera", "prop.newspaper", "prop.round_book", "prop.keys", "prop.notebook", "prop.washing_basket"]},
+                "at": {"enum": ["hand.L", "hand.R", "chest"]},
+                "from": {"$ref": "#/$defs/time"},
+                "to": {"$ref": "#/$defs/time"},
+                "rooms": {"$ref": "#/$defs/rooms", "description": "Shown only in these rooms."},
+                "hide_in": {"$ref": "#/$defs/rooms", "description": "Never shown in these rooms (put down at home)."}
+              }
+            }
+          },
           "schedule": {
             "type": "array",
             "items": {
@@ -201,8 +222,8 @@
               "on_catch_clears": {"$ref": "#/$defs/flags"},
               "on_recover_sets": {"$ref": "#/$defs/flags", "description": "When he takes his item back off the floor (a Warden who went away dropped it, D-21), or nobody holds it when the night ends."},
               "on_recover_clears": {"$ref": "#/$defs/flags"},
-              "says": {"type": "array", "items": {"$ref": "#/$defs/say"}, "description": "Barks while hunting (text only)."},
-              "on_catch_says": {"$ref": "#/$defs/say"}
+              "says": {"type": "array", "items": {"$ref": "#/$defs/spoken"}, "description": "Barks while hunting (text only)."},
+              "on_catch_says": {"$ref": "#/$defs/spoken"}
             }
           },
           "on_notice": {
@@ -217,7 +238,9 @@
                 "sets": {"$ref": "#/$defs/flags"},
                 "once": {"type": "boolean", "default": false},
                 "unless_trust_at_least": {"type": "integer", "minimum": -2, "maximum": 3},
-                "says": {"$ref": "#/$defs/say", "description": "What they say when they notice you (text only)."}
+                "says": {"$ref": "#/$defs/say", "description": "What they say when they notice you (text only)."},
+                "id": {"$ref": "#/$defs/line_id", "description": "Voice id of `says`."},
+                "action": {"type": "string", "description": "How it is said (never shown; the scene plays it where it can)."}
               }
             }
           },
@@ -230,7 +253,18 @@
               "properties": {
                 "id": {"type": "string", "pattern": "^dlg\\.[a-z0-9_]+\\.[a-z0-9_]+$"},
                 "line": {"$ref": "#/$defs/say"},
-                "direction": {"type": "string", "description": "Stage direction for the line (text only)."},
+                "action": {"type": "string", "description": "What they are doing as they say it: a hint for the scene and the voice, never shown as text."},
+                "beat": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "description": "The part of `action` the scene plays (Game/Story/StoryActors): they look up late, a face, a glance first.",
+                  "properties": {
+                    "look_after_s": {"type": "number", "minimum": 0, "maximum": 5, "description": "They finish what they are doing before they look at you."},
+                    "face": {"enum": ["neutral", "worried", "afraid"]},
+                    "glance_at": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2, "description": "[x, y] on their floor they look at first (the hall phone)."},
+                    "glance_s": {"type": "number", "minimum": 0, "maximum": 5, "description": "How long the glance lasts (no glance_at: a look about, as if someone might hear)."}
+                  }
+                },
                 "from": {"$ref": "#/$defs/time"},
                 "to": {"$ref": "#/$defs/time"},
                 "min_trust": {"type": "integer", "minimum": -2, "maximum": 3},

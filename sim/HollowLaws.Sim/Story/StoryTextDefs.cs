@@ -59,6 +59,8 @@ namespace HollowLaws.Sim.Story
 
     public sealed class CallLineDef
     {
+        /// <summary>Stable voice id of a spoken line (the recording is keyed to it); null for a sound or narration.</summary>
+        public string? Id { get; set; }
         public string Who { get; set; } = "";
         public string Text { get; set; } = "";
         /// <summary>An optional presentation cue played with the line (sound.footsteps_outside, a pause...).</summary>

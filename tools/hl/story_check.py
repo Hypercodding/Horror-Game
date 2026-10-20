@@ -161,10 +161,20 @@ def _check_case(d, report, laws, bodies, maps, directors) -> None:
                 _room(d, report, maps, s, ["people", pi, "hunt", "route", ri], r)
         for ni, n in enumerate(p.get("on_notice", []) or []):
             set_flags.update(n.get("sets", []) or [])
+            if "(" in (n.get("says") or ""):
+                report.add(d, ["people", pi, "on_notice", ni, "says"], "a stage direction in brackets in a spoken line: put it in `action`")
             for ri, r in enumerate(n.get("rooms", []) or []):
                 _room(d, report, maps, s, ["people", pi, "on_notice", ni, "rooms", ri], r)
+        for ri, pr in enumerate(p.get("props", []) or []):                 # what they hold (presentation)
+            for key in ("rooms", "hide_in"):
+                for k, r in enumerate(pr.get(key, []) or []):
+                    _room(d, report, maps, s, ["people", pi, "props", ri, key, k], r)
+            if pr.get("from") and pr.get("to") and minutes(pr["to"]) <= minutes(pr["from"]):
+                report.add(d, ["people", pi, "props", ri], f"props window {pr['from']}..{pr['to']} is empty")
         for di, dl in enumerate(p.get("dialogue", []) or []):
             window(["people", pi, "dialogue", di], dl.get("from"), dl.get("to"))
+            if "(" in dl.get("line", "") or any("(" in (c.get("reply") or "") for c in dl.get("choices", []) or []):
+                report.add(d, ["people", pi, "dialogue", di], "a stage direction in brackets in a spoken line: put it in `action`")
             if dl.get("from") and dl.get("to"):
                 not_in_jump(["people", pi, "dialogue", di], dl["from"], dl["to"])
             tests(["people", pi, "dialogue", di], dl)

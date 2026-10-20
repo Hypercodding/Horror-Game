@@ -136,6 +136,9 @@ namespace HollowLaws.Game.Story
             actors.stage = this;
             _actors = actors;
             gameObject.AddComponent<StoryMarkers>().stage = this;
+            var props = gameObject.AddComponent<StoryProps>();      // what the people hold (data: props)
+            props.stage = this;
+            props.actors = actors;
             var shell = gameObject.AddComponent<StoryHud>();
             shell.stage = this;
             shell.actors = actors;

@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "story_leads.schema.json",
+  "title": "Tomorrow's Files: a case's Today notebook (data/scenarios/<case>_leads.yaml)",
+  "description": "Every clue read in Tomorrow becomes a lead in Today: what it means, what could be changed, where and by when. Steps' windows and done/fail conditions are rules (sim: Story/LeadBook, StoryMatch.Leads); titles, notes, people and hints are words. Cross-references: tools/hl/leads_check.py.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "case", "stuck", "leads"],
+  "$defs": {
+    "time": {"type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"},
+    "room": {"type": "string", "pattern": "^room\\.[a-z0-9_]+$"},
+    "flag": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+    "short": {"type": "string", "minLength": 1, "maxLength": 140},
+    "window": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["by"],
+      "properties": {
+        "from": {"$ref": "#/$defs/time", "description": "Opens at (default: the start of Today)."},
+        "by": {"$ref": "#/$defs/time", "description": "Closes at (exclusive). Never later than the linked intervention allows."},
+        "room": {"$ref": "#/$defs/room", "description": "Where in this window, when not the step's room."},
+        "place": {"type": "string", "minLength": 1, "maxLength": 50, "description": "The place in words, when not the step's."}
+      }
+    },
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text", "room", "place", "windows", "done", "done_text", "failed_text"],
+      "properties": {
+        "text": {"type": "string", "minLength": 1, "maxLength": 40, "description": "Imperative, short: the NEXT line names it."},
+        "room": {"$ref": "#/$defs/room"},
+        "place": {"type": "string", "minLength": 1, "maxLength": 50},
+        "intervention": {"type": "string", "pattern": "^intervention\\.[a-z0-9_]+$"},
+        "windows": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/window"}},
+        "done": {
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "properties": {
+            "flags": {"type": "array", "items": {"$ref": "#/$defs/flag"}},
+            "trust_at_least": {"type": "object", "propertyNames": {"pattern": "^person\\.[a-z0-9_]+$"}, "additionalProperties": {"type": "integer", "minimum": -2, "maximum": 3}},
+            "intervention": {"type": "string", "pattern": "^intervention\\.[a-z0-9_]+$"}
+          }
+        },
+        "fail_flags": {"type": "array", "items": {"$ref": "#/$defs/flag"}},
+        "done_text": {"$ref": "#/$defs/short"},
+        "failed_text": {"$ref": "#/$defs/short"}
+      }
+    }
+  },
+  "properties": {
+    "id": {"type": "string", "pattern": "^scenario_leads\\.[a-z0-9_]+$"},
+    "case": {"type": "string", "pattern": "^scenario\\.[a-z0-9_]+$"},
+    "stuck": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["after_s", "again_s", "person"],
+      "properties": {
+        "after_s": {"type": "integer", "minimum": 10, "maximum": 900, "description": "Seconds of play (ticks) with no progress before the first nudge."},
+        "again_s": {"type": "integer", "minimum": 10, "maximum": 900},
+        "max_per_spell": {"type": "integer", "minimum": 1, "maximum": 20},
+        "person": {"type": "string", "pattern": "^person\\.[a-z0-9_]+$"},
+        "hear_m": {"type": "number", "exclusiveMinimum": 0, "maximum": 40},
+        "desk_room": {"$ref": "#/$defs/room"},
+        "phone_cue": {"type": "string", "pattern": "^sound\\.[a-z0-9_]+$"}
+      }
+    },
+    "leads": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "clues", "title", "notes", "change", "steps"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^lead\\.[a-z0-9_]+$"},
+          "clues": {"type": "array", "minItems": 1, "items": {"type": "string", "pattern": "^clue\\.[a-z0-9_]+$"}},
+          "title": {"type": "string", "minLength": 1, "maxLength": 32},
+          "notes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["clue", "text"],
+              "properties": {"clue": {"type": "string", "pattern": "^clue\\.[a-z0-9_]+$"}, "text": {"$ref": "#/$defs/short"}}
+            }
+          },
+          "change": {"$ref": "#/$defs/short"},
+          "people": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["person", "role", "note"],
+              "properties": {
+                "person": {"type": "string", "pattern": "^person\\.[a-z0-9_]+$"},
+                "role": {"enum": ["help", "obstruct"]},
+                "note": {"$ref": "#/$defs/short"},
+                "if_clue_any": {"type": "array", "items": {"type": "string", "pattern": "^clue\\.[a-z0-9_]+$"}}
+              }
+            }
+          },
+          "steps": {"type": "array", "minItems": 1, "maxItems": 4, "items": {"$ref": "#/$defs/step"}},
+          "hints": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["id", "source", "level", "text"],
+              "properties": {
+                "id": {"type": "string", "pattern": "^hint\\.[a-z0-9_]+\\.[a-z0-9_]+\\.[a-z0-9_]+$", "description": "Stable id for the recorded line."},
+                "source": {"enum": ["near", "phone"]},
+                "level": {"enum": [1, 2]},
+                "text": {"type": "string", "minLength": 1, "maxLength": 110}
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

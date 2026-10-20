@@ -17,8 +17,12 @@ namespace HollowLaws.Sim.Story
             if (!content.Scenarios.TryGetValue(scenarioId, out var def))
                 throw new KeyNotFoundException("scenario " + scenarioId + " (data/scenarios/)");
             var errors = Check(content, def, mapId ?? def.Map);
+            content.Leads.TryGetValue(scenarioId, out var leads);
+            if (leads != null && content.Maps.TryGetValue(mapId ?? def.Map, out var map)) errors.AddRange(LeadBook.Check(def, leads, map));
             if (errors.Count > 0) throw new InvalidOperationException($"{scenarioId}: " + string.Join("; ", errors));
-            return new Scenario(def);
+            var s = new Scenario(def);
+            if (leads != null) s.Leads = new LeadBook(leads, s);
+            return s;
         }
 
         /// <summary>Every problem with a case, as text (empty when it is good).</summary>

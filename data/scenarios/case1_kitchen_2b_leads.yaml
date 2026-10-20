@@ -1,0 +1,192 @@
+# Tomorrow's Files, case 1: Today's notebook (schema: story_leads.schema.json; sim: Story/LeadBook, StoryMatch.Leads,
+# StoryMatch.Hints; docs/tomorrow/sim.md "Leads"). Every clue read in Tomorrow becomes a lead here: what it means (one
+# note per clue, shown only for the clues you have), what could be changed, where, and by when. The sim resolves each
+# step as the session runs: done when its `done` holds (and it stays done), failed when its last window has passed (or a
+# `fail_flags` flag is set). A window is never later than the sim allows the linked intervention (tools/validate checks).
+# The HUD's NEXT line names the most urgent step. `hints` are the porter's nudges to a Warden who has made no progress
+# for `stuck.after_s` seconds of play: "near" he says it himself, "phone" he passes on a message from the lobby phone.
+# A lead with no hints (Martin) is never nudged toward: it may be a trap. Words: 1970s British, short (a phone screen),
+# never more than its clue already shows. Spoken hint lines carry an `id` for the recorded voice.
+id: scenario_leads.case1_kitchen_2b
+case: scenario.case1_kitchen_2b
+
+stuck:
+  after_s: 120               # two minutes of play with nothing done, said or opened
+  again_s: 120               # then a more direct nudge every two minutes
+  max_per_spell: 4
+  person: person.ade_okafor  # the porter: he knows the building, never the case
+  hear_m: 10
+  desk_room: room.lobby
+  phone_cue: sound.lobby_phone
+
+leads:
+  # ---- Irene herself: the only lead that is a person, and the one with the earliest window
+  - id: lead.irene
+    clues: [clue.body, clue.coroner_tag, clue.almond_teacup]
+    title: Keep Irene from her tea
+    notes:
+      - {clue: clue.body, text: "She went over with the chair before anyone touched her. She fell first."}
+      - {clue: clue.coroner_tag, text: "Collapsed at 23:20, by the coroner. The wound came after."}
+      - {clue: clue.almond_teacup, text: "Her teacup smelt of bitter almonds. It was the tea that felled her."}
+    change: "If she is still talking when the kettle clicks off at 23:15, she never drinks the tea."
+    people:
+      - {person: person.irene_vale, role: help, note: "She talks to people she trusts. Strangers in her flat get shown the door."}
+      - {person: person.ade_okafor, role: help, note: "Ask him about the Vales. He knows when she comes and goes."}
+    steps:
+      - text: Win Irene's trust
+        room: room.lobby
+        place: the lobby
+        windows:
+          - {from: "15:50", by: "16:10", place: "the lobby, when she's in from school"}
+          - {from: "16:10", by: "23:16", room: room.2b_living, place: "her flat, 2B"}
+        done: {trust_at_least: {person.irene_vale: 2}}
+        done_text: "She trusts you. Enough to let you sit with her tonight."
+        failed_text: "She never warmed to you. Tonight she shuts the door."
+      - text: Keep Irene talking past the kettle
+        room: room.2b_kitchen
+        place: 2B kitchen
+        intervention: intervention.keep_irene_talking
+        windows:
+          - {from: "23:10", by: "23:15"}
+        done: {flags: [tea_skipped]}
+        fail_flags: [tea_drunk]
+        done_text: "The kettle went cold. She never drank the tea."
+        failed_text: "The kettle clicked off and she poured. Too late for that."
+    hints:
+      - {id: hint.case1.irene.near1, source: near, level: 1, text: "Mrs Vale, 2B? In from school about ten to four. She always stops for her post."}
+      - {id: hint.case1.irene.near2, source: near, level: 2, text: "If it's Mrs Vale you want, be kind and be quick. She doesn't suffer strangers."}
+      - {id: hint.case1.irene.phone1, source: phone, level: 1, text: "A young lady on my telephone, for the visitor. She says: 'Be kind to Irene.'"}
+      - {id: hint.case1.irene.phone2, source: phone, level: 2, text: "That young lady again. She says: 'Make her trust you. Before tonight.'"}
+
+  - id: lead.hatch
+    clues: [clue.unlatched_hatch, clue.wet_footprints, clue.hatch_scrape, clue.rook_notebook]
+    title: The dumbwaiter hatch
+    notes:
+      - {clue: clue.unlatched_hatch, text: "Her hatch was opened from the shaft side, with a wire. The inner catch was never set."}
+      - {clue: clue.wet_footprints, text: "The wet prints came from under the hatch, not from the door."}
+      - {clue: clue.hatch_scrape, text: "Someone climbed the shaft on the second floor, and went back up, not down."}
+      - {clue: clue.rook_notebook, text: "At 23:20 Mrs Rook heard knocking in the shaft, and nobody on the stairs."}
+    change: "Set the inner catch, and whoever uses the shaft has to come by the stairs instead."
+    people:
+      - {person: person.irene_vale, role: obstruct, note: "She won't thank you for being in her kitchen. The shaft door on the stair is quieter."}
+      - {person: person.dorothy_rook, role: help, note: "She watches the stairs from her door. Nobody passes her.", if_clue_any: [clue.rook_notebook]}
+    steps:
+      - text: Lock the dumbwaiter hatch
+        room: room.2b_kitchen
+        place: "2B kitchen, or the shaft door on the stair"
+        intervention: intervention.lock_hatch
+        windows:
+          - {by: "23:20"}
+        done: {flags: [hatch_locked]}
+        done_text: "The catch is home. The shaft is shut at the second floor."
+        failed_text: "Twenty past eleven came, and the hatch was still open."
+    hints:
+      - {id: hint.case1.hatch.near1, source: near, level: 1, text: "Mr Hurst swears the old hatches knock at night. Pipes, I tell him."}
+      - {id: hint.case1.hatch.near2, source: near, level: 2, text: "If that hatch on two bothers you, the shaft door's by the stairs. Stiff catch, but it goes."}
+      - {id: hint.case1.hatch.phone1, source: phone, level: 1, text: "A young lady on the telephone, for you. She says: 'Mind the hatch.'"}
+      - {id: hint.case1.hatch.phone2, source: phone, level: 2, text: "Her again. She says: 'Second floor. The catch. You know which.'"}
+
+  - id: lead.milk
+    clues: [clue.almond_teacup, clue.milk_bottle, clue.crate_tag, clue.round_book]
+    title: 2B's milk
+    notes:
+      - {clue: clue.almond_teacup, text: "The teacup smelt of bitter almonds, and there was milk in the tea."}
+      - {clue: clue.milk_bottle, text: "2B's foil cap had been lifted and pressed back. She pulls her pint up on the hatch for her tea."}
+      - {clue: clue.crate_tag, text: "2B's pint sits in its crate in the laundry from the morning round until she fetches it."}
+      - {clue: clue.round_book, text: "On Wednesday Mr Harker asked Ade which crate was 2B's. Said he owed them a pint."}
+    change: "Take 2B's pint from its crate and leave a clean one from the spare crate."
+    people:
+      - {person: person.ade_okafor, role: obstruct, note: "He won't like a stranger at the residents' crates. Not while he's watching."}
+      - {person: person.dennis_harker, role: obstruct, note: "Mr Harker of 3D takes an interest in that crate.", if_clue_any: [clue.round_book]}
+    steps:
+      - text: Swap 2B's milk
+        room: room.laundry
+        place: "the laundry, in the basement"
+        intervention: intervention.swap_milk
+        windows:
+          - {from: "16:35", by: "23:15"}
+        done: {flags: [milk_swapped]}
+        done_text: "The doctored pint is in your coat. Hers is clean."
+        failed_text: "She pulled the pint up and made her tea. The milk was never changed."
+    hints:
+      - {id: hint.case1.milk.near1, source: near, level: 1, text: "Residents' milk sits in the crates down in the laundry. They fetch their own."}
+      - {id: hint.case1.milk.near2, source: near, level: 2, text: "Somebody's been at the milk crates. Clinking about down there this afternoon."}
+      - {id: hint.case1.milk.phone1, source: phone, level: 1, text: "A young lady rang for you. She says: 'The milk.' Just that."}
+      - {id: hint.case1.milk.phone2, source: phone, level: 2, text: "Her again. She says: 'The laundry. Her pint. Swap it.' Then she rang off."}
+
+  - id: lead.sheets
+    clues: [clue.contact_sheet_scrap, clue.chemical_stain, clue.under_bed, clue.rook_notebook]
+    title: The photographs in 3D
+    notes:
+      - {clue: clue.contact_sheet_scrap, text: "The man in 3D photographs the residents through their windows. Frame 36 is your sister."}
+      - {clue: clue.chemical_stain, text: "In 3D's darkroom: a poison tin with a fresh thumbprint, and a ring the size of a milk bottle."}
+      - {clue: clue.under_bed, text: "Irene knew. 'Same girl. 3D. Frame 36. Tell police Thurs.'"}
+      - {clue: clue.rook_notebook, text: "Mrs Rook saw 3D go down at 16:33 and 17:33, and come back up twenty minutes later."}
+    change: "Take the contact sheets off his drying line while his darkroom is empty."
+    people:
+      - {person: person.dennis_harker, role: obstruct, note: "When he finds the sheets gone he will look for them. Don't be holding them where he can see."}
+      - {person: person.dorothy_rook, role: help, note: "She knows when he goes down. She writes it down.", if_clue_any: [clue.rook_notebook]}
+    steps:
+      - text: Take Harker's contact sheets
+        room: room.3d_darkroom
+        place: "3D darkroom, top floor"
+        intervention: intervention.take_sheets
+        windows:
+          - {from: "16:30", by: "16:55"}
+          - {from: "17:30", by: "17:50"}
+        done: {flags: [sheets_taken]}
+        done_text: "You have the sheets. Faces in rows, and your sister's."
+        failed_text: "He is back in his darkroom for the night. The sheets stay on his line."
+    hints:
+      - {id: hint.case1.sheets.near1, source: near, level: 1, text: "Mr Harker's in and out this afternoon. Down the cellar, half four, half five. Regular."}
+      - {id: hint.case1.sheets.near2, source: near, level: 2, text: "Mr Harker goes down for twenty minutes at a time. Never locks his door, that man."}
+      - {id: hint.case1.sheets.phone1, source: phone, level: 1, text: "A young lady for the visitor. She says: 'His pictures. Frame thirty-six.'"}
+      - {id: hint.case1.sheets.phone2, source: phone, level: 2, text: "Her again. She says: 'When he goes down, go up. Take them.'"}
+
+  - id: lead.police
+    clues: [clue.police_letter, clue.coroner_tag, clue.cctv_tape]
+    title: The police
+    notes:
+      - {clue: clue.police_letter, text: "She wrote to the police about the man in 3D, and never posted it."}
+      - {clue: clue.coroner_tag, text: "Nobody rang anyone until Martin found her at 23:31."}
+      - {clue: clue.cctv_tape, text: "Ade logs every soul through the street door, and rings for help when it's needed."}
+    change: "Ade will ring the police for you at twenty-five past eleven, if he trusts you. They take whoever they find."
+    people:
+      - {person: person.ade_okafor, role: help, note: "Sign his book first. He won't do a stranger favours."}
+    steps:
+      - text: Ask Ade to ring the police tonight
+        room: room.lobby
+        place: "the porter's desk, lobby"
+        intervention: intervention.tell_porter
+        windows:
+          - {by: "23:24"}
+        done: {flags: [porter_told]}
+        done_text: "Ade will ring them at twenty-five past eleven."
+        failed_text: "Nobody rang the police before it happened."
+    hints:
+      - {id: hint.case1.police.near1, source: near, level: 1, text: "I've a telephone on this desk and a number for every emergency in this city."}
+      - {id: hint.case1.police.near2, source: near, level: 2, text: "If something's going to happen in this building, you tell me. I'll ring them. That's the job."}
+      - {id: hint.case1.police.phone1, source: phone, level: 1, text: "A young lady for you. She says: 'Tell the porter.' Tell me what?"}
+      - {id: hint.case1.police.phone2, source: phone, level: 2, text: "Her again. She says: 'Twenty-five past eleven. He has to ring.' Ring who?"}
+
+  # ---- Martin: no nudges. Bringing him home early may not be the kindness it looks.
+  - id: lead.martin
+    clues: [clue.cctv_tape, clue.knife]
+    title: Martin
+    notes:
+      - {clue: clue.cctv_tape, text: "Martin came in at 23:31, off the back shift. Nobody else came in all night."}
+      - {clue: clue.knife, text: "His prints on the knife are smeared, as if he pulled it out, not pushed it in."}
+    change: "Ade can get word to the docks. Martin would be home a quarter of an hour sooner."
+    people:
+      - {person: person.ade_okafor, role: help, note: "He'll ring the dock office, if he trusts you."}
+    steps:
+      - text: Get word to Martin at the docks
+        room: room.lobby
+        place: "the porter's desk, lobby"
+        intervention: intervention.bring_martin_early
+        windows:
+          - {by: "23:12"}
+        done: {flags: [martin_called]}
+        done_text: "Martin will be let off a quarter of an hour early."
+        failed_text: "Martin came home at 23:31, as he always does."
+    hints: []

@@ -277,6 +277,12 @@ cues:
   - {key: sound.cap_lifted, clip: cue_cap_lifted, room: room.laundry, radius_m: 8, volume: 0.6}
   # school out (no timeline event plays it yet: an `event.school_out` with this presentation can go back into the case)
   - {key: sound.children_street, clip: os_children_street_0, room: room.lobby, radius_m: 40, volume: 0.6}
+  # Today's afternoon beats (data/scenarios/case1_kitchen_2b.yaml events): the building's own one-shots, reused
+  - {key: sound.lift_runs, clip: os_lift_run_distant, room: room.g_lift, radius_m: 30, volume: 0.8}
+  - {key: sound.door_upstairs, clip: os_door_through_wall_0, room: room.3_corridor, radius_m: 26, volume: 0.8}
+  - {key: sound.radio_2b, clip: os_radio_through_wall, room: room.2b_living, radius_m: 14, volume: 0.7}
+  - {key: sound.cistern, clip: os_toilet_above, room: room.3_corridor, radius_m: 22, volume: 0.6}
+  - {key: sound.hoover_3a, clip: os_vacuum_next_door, room: room.3a, radius_m: 20, volume: 0.6}
 
 # Stage stingers (research/31 §4): played once when a stage begins in the building.
 stingers:

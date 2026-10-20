@@ -28,12 +28,13 @@ FOLDER_SCHEMA = {
     "scenarios": "story_scenario.schema.json",   # Tomorrow's Files cases (tools/hl/story_check.py)
     "scenario_texts": "story_text.schema.json",  # their office text: data/scenarios/<case>_text.yaml
     "scenario_unease": "story_unease.schema.json",  # their Tomorrow incidents: data/scenarios/<case>_unease.yaml (unease_check)
+    "scenario_leads": "story_leads.schema.json",    # their Today notebook: data/scenarios/<case>_leads.yaml (leads_check)
     "people": "person_look.schema.json",         # how the story's people look (blender/scripts/people)
     "audio": "soundscape.schema.json",           # a map's ambience, footsteps and case cues (tools/hl/soundscape_check.py)
 }
 # docs kinds that live in another kind's folder, picked by file name suffix
-SUFFIX_KIND = {"scenarios": (("_text.yaml", "scenario_texts"), ("_unease.yaml", "scenario_unease"))}
-FOLDER_OF = {"scenario_texts": None, "scenario_unease": None}
+SUFFIX_KIND = {"scenarios": (("_text.yaml", "scenario_texts"), ("_unease.yaml", "scenario_unease"), ("_leads.yaml", "scenario_leads"))}
+FOLDER_OF = {"scenario_texts": None, "scenario_unease": None, "scenario_leads": None}
 
 
 @dataclass
@@ -150,6 +151,8 @@ def check_cross_refs(docs, report: Report):
     soundscape_check.check(docs, report, ids)
     from tools.hl import unease_check
     unease_check.check(docs, report)
+    from tools.hl import leads_check
+    leads_check.check(docs, report)
 
     # duplicate ids and file name convention
     for folder in FOLDER_SCHEMA:
@@ -169,6 +172,8 @@ def check_cross_refs(docs, report: Report):
                 expected = None                      # tools/hl/story_check.py says what the name must be
             if folder == "scenario_unease":
                 expected = i.split(".", 1)[-1] + "_unease.yaml"
+            if folder == "scenario_leads":
+                expected = i.split(".", 1)[-1] + "_leads.yaml"
             if expected is not None and d.path.name != expected:
                 report.add(d, ["id"], f"file should be named {expected} to match id {i}")
 

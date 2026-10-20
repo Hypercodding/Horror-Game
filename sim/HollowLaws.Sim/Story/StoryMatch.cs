@@ -101,6 +101,7 @@ namespace HollowLaws.Sim.Story
                 }
             }
             Bots = new StoryBots(this);
+            InitLeads();
             Emit("stage", "story", Stage == Stage.Tomorrow ? "tomorrow" : "today");
         }
 
@@ -146,6 +147,8 @@ namespace HollowLaws.Sim.Story
             FireEvents();
             UpdateEngagements();
             TickPeople();
+            UpdateLeads(emit: true);
+            UpdateHints();
             Tick++;
             if (Tick == Scenario.TodayTicks && Stage == Stage.Today)
             {
