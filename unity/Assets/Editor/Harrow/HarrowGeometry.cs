@@ -53,6 +53,7 @@ namespace HollowLaws.EditorTools.Harrow
             var floors = new HarrowMesh();
             var ceilings = new HarrowMesh();
             FloorsAndCeilings(map, floor, core, floors, ceilings);
+            Thresholds(map, floor, core, floors);
             var floorGo = floors.Emit($"Floors_L{floor}_{(core ? "Core" : "Level")}", parent, true, statics);
             // each room's slab is its own lightmap chart: where two open rooms meet (the lobby and the ground-floor hall)
             // the chart edges showed as a crisp pale line on Android (owner QA 2026-10-21); stitch the shared edges
@@ -205,6 +206,39 @@ namespace HollowLaws.EditorTools.Harrow
             {
                 if (h) mb.Box("HarrowGloss", new Vector3(a, yb, c0 - t), new Vector3(b, yb + sh, c0), bottom: false);
                 else mb.Box("HarrowGloss", new Vector3(c0 - t, yb, a), new Vector3(c0, yb + sh, b), bottom: false);
+            }
+        }
+
+        // ---------------------------------------------------------------- thresholds
+
+        /// <summary>
+        /// A slim wooden threshold strip across every doorway and opening, as a real block has. Each room's floor is its
+        /// own lightmap chart, so where two rooms meet in a doorway the charts' edges showed on Android as a crisp pale
+        /// line across the floor (owner QA 2026-10-21, the lobby into the ground-floor hall); the strip covers the joint.
+        /// Same widths as the wall gaps (Walls), 9 cm across, 6 mm proud.
+        /// </summary>
+        private static void Thresholds(WorldMap map, int floor, bool core, HarrowMesh mb)
+        {
+            float y0 = Base(floor);
+            foreach (var d in map.Doors)
+            {
+                if (d.A.Floor != floor || d.B.Floor != floor || d.Def.Kind == "lift_gate") continue;
+                if (d.A.Def.Kind == "stairs" && d.B.Def.Kind == "stairs") continue;
+                if ((IsCore(d.A) || IsCore(d.B)) != core) continue;
+                var ca = d.A.Center; var cb = d.B.Center;
+                bool h = Mathf.Abs(ca.Y - cb.Y) >= Mathf.Abs(ca.X - cb.X);   // rooms either side in z: the joint runs along x
+                float w;
+                if (d.Def.Kind == "opening")
+                {
+                    float shared = (h ? Mathf.Min(d.A.X + d.A.W, d.B.X + d.B.W) - Mathf.Max(d.A.X, d.B.X)
+                                      : Mathf.Min(d.A.Y + d.A.D, d.B.Y + d.B.D) - Mathf.Max(d.A.Y, d.B.Y));
+                    w = shared >= 4.5f ? 3.0f : Mathf.Min(1.6f, shared - 0.3f);
+                }
+                else w = DoorW;
+                float px = d.Def.Pos[0], pz = d.Def.Pos[1];
+                const float half = 0.045f, rise = 0.006f;
+                if (h) mb.Box("HarrowFrameWood", new Vector3(px - w / 2f, y0, pz - half), new Vector3(px + w / 2f, y0 + rise, pz + half), bottom: false);
+                else mb.Box("HarrowFrameWood", new Vector3(px - half, y0, pz - w / 2f), new Vector3(px + half, y0 + rise, pz + w / 2f), bottom: false);
             }
         }
 
