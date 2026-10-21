@@ -53,7 +53,10 @@ namespace HollowLaws.EditorTools.Harrow
             var floors = new HarrowMesh();
             var ceilings = new HarrowMesh();
             FloorsAndCeilings(map, floor, core, floors, ceilings);
-            floors.Emit($"Floors_L{floor}_{(core ? "Core" : "Level")}", parent, true, statics);
+            var floorGo = floors.Emit($"Floors_L{floor}_{(core ? "Core" : "Level")}", parent, true, statics);
+            // each room's slab is its own lightmap chart: where two open rooms meet (the lobby and the ground-floor hall)
+            // the chart edges showed as a crisp pale line on Android (owner QA 2026-10-21); stitch the shared edges
+            if (floorGo != null) floorGo.GetComponent<MeshRenderer>().stitchLightmapSeams = true;
             ceilings.Emit($"Ceilings_L{floor}_{(core ? "Core" : "Level")}", parent, false, statics);
             if (core) Stair(map, floor, parent, statics);
             return shell;
