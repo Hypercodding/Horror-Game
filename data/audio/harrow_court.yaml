@@ -244,14 +244,18 @@ surfaces:
   rules:
     - {surface: concrete, floors: [0]}
     - {surface: concrete, rooms: [room.roof_walk, room.roof_hatch, room.water_tanks, room.lift_motor_room, room.washing_lines, room.parapet_walk, room.*_riser, room.*_lift]}
-    - {surface: terrazzo, rooms: [room.lobby, room.g_hall, room.*_stair, room.r_stair_head]}
-    - {surface: lino, rooms: [room.*_corridor, room.*_kitchen, room.*_bath, room.3d_darkroom]}
+    # the lobby, the ground-floor hall and the landings' corridors read as brown carpet on screen: soft, muffled steps
+    # (owner QA 2026-10-21); the stairs stay hard
+    - {surface: carpet, rooms: [room.lobby, room.g_hall, room.*_corridor]}
+    - {surface: terrazzo, rooms: [room.*_stair, room.r_stair_head]}
+    - {surface: lino, rooms: [room.*_kitchen, room.*_bath, room.3d_darkroom]}
     - {surface: parquet, rooms: [room.*_hall, room.*_living, room.*_bedroom, room.*_box, room.g2_lounge]}
   steps:
-    concrete: [step_concrete_0, step_concrete_1, step_concrete_2, step_concrete_3, step_concrete_4]
-    terrazzo: [step_terrazzo_0, step_terrazzo_1, step_terrazzo_2, step_terrazzo_3, step_terrazzo_4]
-    parquet: [step_parquet_0, step_parquet_1, step_parquet_2, step_parquet_3, step_parquet_4]
-    lino: [step_lino_0, step_lino_1, step_lino_2, step_lino_3, step_lino_4]
+    carpet: [step_carpet_0, step_carpet_1, step_carpet_2, step_carpet_3, step_carpet_4, step_carpet_5]
+    concrete: [step_concrete_0, step_concrete_1, step_concrete_2, step_concrete_3, step_concrete_4, step_concrete_5]
+    terrazzo: [step_terrazzo_0, step_terrazzo_1, step_terrazzo_2, step_terrazzo_3, step_terrazzo_4, step_terrazzo_5]
+    parquet: [step_parquet_0, step_parquet_1, step_parquet_2, step_parquet_3, step_parquet_4, step_parquet_5]
+    lino: [step_lino_0, step_lino_1, step_lino_2, step_lino_3, step_lino_4, step_lino_5]
 
 # The case's sound cues (data/scenarios/*: timeline `presentation`, `cues`) heard in the building in Today and the
 # Deadline. `at`: the event's room, else the room named here, else around you. `through`: a wall or floor between

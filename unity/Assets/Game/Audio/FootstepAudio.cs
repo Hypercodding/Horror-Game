@@ -37,8 +37,9 @@ namespace HollowLaws.Game.Audio
             int i = Random.Range(0, steps.Length);
             if (i == _lastIndex) i = (i + 1) % steps.Length;
             _lastIndex = i;
-            _src.pitch = Random.Range(0.92f, 1.08f) * (sprint ? 1.05f : 1f);
-            _src.PlayOneShot(steps[i], sprint ? 1f : crouch ? 0.35f : 0.7f);
+            // a narrow pitch spread: +-8 % made the same shoe sound like different feet (owner QA 2026-10-21, "not normal")
+            _src.pitch = Random.Range(0.97f, 1.03f) * (sprint ? 1.03f : 1f);
+            _src.PlayOneShot(steps[i], sprint ? 0.85f : crouch ? 0.3f : 0.6f);
         }
     }
 }

@@ -214,10 +214,40 @@ namespace HollowLaws.Game.Story
 
         // ---------------------------------------------------------------- the frame
 
+        // ---------------------------------------------------------------- the fall net
+
+        private Vector3 _safe;
+        private float _safeAt;
+        private bool _hasSafe;
+
+        /// <summary>
+        /// Owner QA 2026-10-21: "I suddenly get out of the house and only sky is visible": a gap let the Warden drop below
+        /// the building, where the camera sees only the skybox. Remember where they last stood on something (twice a
+        /// second); if they drop 3.5 m with nothing underfoot, or under the ground, put them back.
+        /// </summary>
+        private void FallNet()
+        {
+            var cc = player.GetComponent<CharacterController>();
+            if (cc == null || !cc.enabled) return;
+            var p = player.position;
+            if (cc.isGrounded && Time.time >= _safeAt)
+            {
+                _safe = p; _safeAt = Time.time + 0.5f; _hasSafe = true;
+            }
+            if (!_hasSafe) return;
+            // stairs and the lift keep you grounded all the way, so a long drop with nothing underfoot is a fall
+            if ((!cc.isGrounded && _safe.y - p.y > 3.5f) || p.y < -4f)
+            {
+                Debug.LogWarning($"[Story] fall net: the Warden dropped to y {p.y:0.0} from {_safe.y:0.0}; back to {_safe}");
+                Respawn(_safe + Vector3.up * 0.05f, player.eulerAngles.y);
+            }
+        }
+
         private void Update()
         {
             var m = Match;
             if (m == null || player == null) return;
+            FallNet();
             var pos = LocalSimPos();
             var input = new PlayerInput
             {

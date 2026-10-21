@@ -286,12 +286,11 @@ namespace HollowLaws.EditorTools.Harrow
                 {
                     float za = north ? z0 + run * i : z1 - run * (i + 1), zb = za + run;
                     float top = y0 + f.From + rise * (i + 1);
-                    mb.Box("HarrowStair", new Vector3(x0, top - rise - 0.12f, za), new Vector3(x1, top, zb), bottom: false);
+                    // closed underneath: an open-bottomed step showed as a gap you could see through, from below and when
+                    // climbing (owner QA 2026-10-21, "gaps in the floor when we walk up the stairs"). The stepped underside
+                    // is the flight's soffit now (the old sloped quad sat behind the steps' bottoms and was never seen).
+                    mb.Box("HarrowStair", new Vector3(x0, top - rise - 0.12f, za), new Vector3(x1, top, zb), bottom: true);
                 }
-                // the flight's soffit
-                float fy = y0 + f.From - 0.12f, hy = y0 + f.To - 0.12f;
-                Vector3 a = new Vector3(x0, fy, north ? z0 : z1), b = new Vector3(x1, fy, north ? z0 : z1), c = new Vector3(x1, hy, north ? z1 : z0), d = new Vector3(x0, hy, north ? z1 : z0);
-                mb.Quad("Ceiling", a, b, c, d, Vector3.down);
                 var foot = new Vector3((x0 + x1) / 2f, y0 + f.From, north ? z0 : z1);
                 var head = new Vector3((x0 + x1) / 2f, y0 + f.To, north ? z1 : z0);
                 ramps.Add((foot, head, x1 - x0));
